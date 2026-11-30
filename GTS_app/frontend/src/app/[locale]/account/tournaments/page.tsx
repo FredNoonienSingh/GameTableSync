@@ -151,7 +151,7 @@ export default function AccountTournamentsPage() {
   );
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p={{ base: 'lg', md: 'xl' }} radius="md" withBorder className="gts-panel-header">
         <Stack gap="xs">
           <Badge variant="outline" size="sm" className="brand-logo gts-game-meta-tag" w="fit-content">

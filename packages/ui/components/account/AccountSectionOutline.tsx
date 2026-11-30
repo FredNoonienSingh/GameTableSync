@@ -27,7 +27,7 @@ export function AccountSectionOutline({
   children,
 }: AccountSectionOutlineProps) {
   return (
-    <Stack gap="lg" maw={1200}>
+    <Stack gap="lg" className="gts-full-width">
       {/* Section Header */}
       <Paper
         p={{ base: 'lg', md: 'xl' }}

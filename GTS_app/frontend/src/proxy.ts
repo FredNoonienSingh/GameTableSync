@@ -26,8 +26,13 @@ export function proxy(request: NextRequest) {
 
   if (subdomain) {
     // If hitting root or locale root on slug.gametablesync.com, rewrite to /[locale]/s/[slug]
-    if (pathname === '/' || pathname === '/de' || pathname === '/en') {
-      const locale = pathname === '/en' ? 'en' : routing.defaultLocale;
+    const segments = pathname.split('/').filter(Boolean);
+    const maybeLocale = segments[0];
+    const isLocaleRoot =
+      segments.length === 1 &&
+      (routing.locales as readonly string[]).includes(maybeLocale);
+    if (pathname === '/' || isLocaleRoot) {
+      const locale = isLocaleRoot ? maybeLocale : routing.defaultLocale;
       const url = request.nextUrl.clone();
       url.pathname = `/${locale}/s/${subdomain}`;
       return NextResponse.rewrite(url);
@@ -38,5 +43,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/(de|en)/:path*'],
+  matcher: ['/', '/(de|en|fr|pl)/:path*'],
 };

@@ -22,23 +22,29 @@ import {
   IconLayoutGrid,
   IconWorld,
   IconCalendarEvent,
+  IconCompass,
+  IconSpeakerphone,
   IconTrophy,
   IconPhoto,
   IconBan,
   IconUsers,
   IconCreditCard,
   IconLogout,
+  IconBrandDiscord,
 } from '@tabler/icons-react';
 
 export interface ClubShellLabels {
   title: string;
   overview: string;
   publicPage?: string;
+  announcements?: string;
   events: string;
   tournaments: string;
+  campaigns?: string;
   pictures: string;
   banlist: string;
   employees: string;
+  discord?: string;
   licenses: string;
   logout: string;
   mobileMenuButton: string;
@@ -155,6 +161,19 @@ export function ClubShell({
           className="gts-shell-navlink"
         />
 
+        {labels.announcements && (
+          <NavLink
+            component={Link}
+            href={p('announcements')}
+            label={labels.announcements}
+            leftSection={<IconSpeakerphone size={18} />}
+            active={isRouteActive(p('announcements'))}
+            onClick={closeMobile}
+            variant="light"
+            className="gts-shell-navlink"
+          />
+        )}
+
         <NavLink
           component={Link}
           href={p('events')}
@@ -176,6 +195,19 @@ export function ClubShell({
           variant="light"
           className="gts-shell-navlink"
         />
+
+        {labels.campaigns && (
+          <NavLink
+            component={Link}
+            href={p('campaigns')}
+            label={labels.campaigns}
+            leftSection={<IconCompass size={18} />}
+            active={isRouteActive(p('campaigns'))}
+            onClick={closeMobile}
+            variant="light"
+            className="gts-shell-navlink"
+          />
+        )}
 
         <NavLink
           component={Link}
@@ -205,6 +237,17 @@ export function ClubShell({
           label={labels.employees}
           leftSection={<IconUsers size={18} />}
           active={isRouteActive(p('employees'))}
+          onClick={closeMobile}
+          variant="light"
+          className="gts-shell-navlink"
+        />
+
+        <NavLink
+          component={Link}
+          href={p('discord')}
+          label={labels.discord || 'Discord'}
+          leftSection={<IconBrandDiscord size={18} />}
+          active={isRouteActive(p('discord'))}
           onClick={closeMobile}
           variant="light"
           className="gts-shell-navlink"
@@ -294,7 +337,7 @@ export function ClubShell({
         size="280px"
         padding="md"
         hiddenFrom="md"
-        zIndex={1000}
+        zIndex={1150}
         classNames={{
           content: 'gts-modal-content',
           header: 'gts-modal-header',

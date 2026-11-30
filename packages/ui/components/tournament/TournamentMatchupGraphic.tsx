@@ -14,6 +14,7 @@ export interface UITournamentParticipant {
   bio?: string | null;
   discord_account?: string | null;
   profile?: ProfileSmallProps['player'] | null;
+  elo?: number | null;
   army_list_id?: number | null;
   army_list_name?: string | null;
   is_disqualified?: boolean;

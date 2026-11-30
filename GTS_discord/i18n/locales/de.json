@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "name": "Deutsch",
+    "flag": "🇩🇪"
+  },
+  "common": {
+    "guild_only": "Bitte führe diesen Befehl in einem Discord-Server aus.",
+    "not_linked_club": "Dieser Discord-Server ist noch mit keinem Club verknüpft. Nutze zuerst `/link-club`.",
+    "not_linked_account": "Verknüpfe zuerst deinen Discord-Account unter **GameTableSync → Account-Einstellungen**, um diese Steuerung zu nutzen.",
+    "link_account_button": "Account auf GTS verknüpfen",
+    "open_in_gts": "In GTS öffnen",
+    "error_generic": "Etwas ist schiefgelaufen ({status}): {msg}",
+    "updated": "Aktualisiert!",
+    "tbd": "Offen",
+    "none": "Keine",
+    "waiting_players": "Wartet auf Mitspieler...",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "cancelled": "Aktion abgebrochen."
+  },
+  "setup": {
+    "welcome_title": "GameTableSync // Server-Einrichtung",
+    "welcome_description": "Willkommen bei **GameTableSync**! Wähle zuerst die Sprache für diesen Server. Danach kannst du den Server mit `/link-club` an deinen GTS-Club anbinden.",
+    "language_set": "Serversprache wurde auf **{flag} {name}** eingestellt.",
+    "language_invalid": "Nicht unterstützte Sprache. Verfügbar: `de`, `en`, `fr`, `pl`.",
+    "language_admin_only": "Nur Server-Administratoren (`Server verwalten`) können die Botsprache ändern.",
+    "ping_response": "Discord-Latenz: `{latency}ms` | Backend ({status}): `{backend_status}` | Club: **{club_info}** | Sprache: **{lang}**",
+    "not_linked_label": "Nicht verknüpft",
+    "status_title": "GameTableSync // Berechtigungs- & Systemcheck",
+    "status_all_ok": "Alle benötigten Bot-Berechtigungen sind vorhanden.",
+    "status_missing_perms": "Einige Berechtigungen fehlen — bitte in den Server-Rollen aktivieren:",
+    "status_field_perms": "Berechtigungen",
+    "status_field_hierarchy": "Rollen-Hierarchie",
+    "status_hierarchy_ok": "Bot-Rolle `{role}` steht auf Position `{pos}` (über {below} Rollen).",
+    "status_hierarchy_warn": "Bot-Rolle `{role}` steht ganz unten — ziehe sie in den Server-Einstellungen über alle Rollen, die GTS verwalten soll.",
+    "status_field_club": "Verknüpfter Club",
+    "status_field_lang": "Serversprache",
+    "perm_ok": "✅ {perm}",
+    "perm_missing": "❌ {perm}"
+  },
+  "games": {
+    "no_upcoming": "Aktuell keine offenen Spielersuchen für diesen Club.",
+    "error_loading": "Fehler beim Laden der Spiele.",
+    "embed_title": "{system} ({format_type})",
+    "embed_default_desc": "Offene Spielersuche über GameTableSync.",
+    "field_start": "Start",
+    "field_points": "Punkte",
+    "field_status": "Status",
+    "field_players": "Spieler",
+    "btn_join_leave": "Beitreten / Verlassen",
+    "btn_create_game": "Pick-Up Game erstellen",
+    "panel_title": "GameTableSync // Spielersuche",
+    "panel_description": "Suche Mitspieler für dein nächstes Match! Klicke unten auf **Pick-Up Game erstellen**, um ein neues Spiel mit eigenem Forum-Thread anzulegen.\n\n*Hinweis: Nur Discord-Mitglieder mit verknüpftem GTS-Account können das Panel nutzen.*",
+    "panel_posted": "Spielersuche-Panel wurde in <#{channel_id}> erstellt.",
+    "wizard_title": "Neues Pick-Up Game // Schritt {step} von 2",
+    "wizard_step1_desc": "Wähle **System**, **Format** und **Punkte/Größe**, dann klicke auf **Weiter zu Datum & Uhrzeit**.",
+    "wizard_step2_desc": "Wähle **Tag** und **Startzeit** für dein Spiel. Freie Club-Tische werden automatisch geprüft.",
+    "wizard_select_system": "Spielsystem wählen...",
+    "wizard_select_format": "Format wählen...",
+    "wizard_select_points": "Punkte / Größe wählen...",
+    "wizard_select_day": "Tag wählen...",
+    "wizard_select_time": "Uhrzeit wählen...",
+    "wizard_btn_next": "Weiter: Datum & Zeit ▶",
+    "wizard_btn_back": "◀ Zurück",
+    "wizard_btn_notes": "Notizen hinzufügen",
+    "wizard_btn_submit": "Spiel erstellen",
+    "wizard_btn_prev_week": "◀ Vorherige 14 Tage",
+    "wizard_btn_next_week": "Nächste 14 Tage ▶",
+    "wizard_summary": "**System:** {system}\n**Format:** {format_type}\n**Punkte:** {points}\n**Start:** {start_display}\n**Notizen:** {notes}",
+    "wizard_tables_free": "🟢 **{count}** freie(r) Tisch(e) in diesem Zeitfenster.",
+    "wizard_tables_none": "🟡 Keine physischen Tische frei (virtuelles Spiel oder andere Zeit wählen).",
+    "wizard_tables_unknown": "ℹ️ Tischverfügbarkeit wird beim Erstellen geprüft.",
+    "wizard_notes_modal_title": "Spiel-Details & Notizen",
+    "wizard_notes_title_label": "Titel / Mission (optional)",
+    "wizard_notes_title_placeholder": "z.B. 2000 Pkt Pariah Nexus Trainingsmatch",
+    "wizard_notes_body_label": "Beschreibung / Armee-Hinweise (optional)",
+    "wizard_notes_body_placeholder": "z.B. Suche entspanntes Spiel, spiele Space Marines...",
+    "wizard_notes_saved": "Notizen gespeichert!",
+    "wizard_created": "✅ Spiel **{system}** wurde erstellt!",
+    "wizard_api_not_ready": "Deine Auswahl ist bereit ({system}, {format_type}, {points}, {start_display}), aber der Backend-Endpunkt `POST /api/bot/guilds/{{guild_id}}/games` ist noch nicht freigeschaltet.",
+    "join_error": "Spielteilnahme konnte nicht aktualisiert werden."
+  },
+  "events": {
+    "no_upcoming": "Keine kommenden Club-Events gefunden.",
+    "error_loading": "Fehler beim Laden der Events.",
+    "default_title": "Club-Event",
+    "default_desc": "Keine Beschreibung hinterlegt.",
+    "field_start": "Start",
+    "field_attendees": "Zusagen",
+    "btn_rsvp": "Zusagen / Absagen"
+  },
+  "tables": {
+    "error_loading": "Fehler beim Laden der Tischverfügbarkeit.",
+    "none_available": "Aktuell keine passenden Tische verfügbar.",
+    "available_header": "**Verfügbare Tische ({count}):**",
+    "default_dimensions": "Standard-Tisch"
+  },
+  "tournaments": {
+    "btn_report_score": "Ergebnis melden",
+    "modal_title": "Turnier-Ergebnis melden",
+    "modal_my_score": "Deine Punkte",
+    "modal_opp_score": "Punkte des Gegners",
+    "modal_score_placeholder": "z.B. 85",
+    "invalid_score": "Bitte gib gültige ganze Zahlen für beide Punktzahlen ein."
+  },
+  "match_room": {
+    "created": "Rolle **{role_name}** und Sprachkanal <#{channel_id}> erstellt (verschoben: {moved}, übersprungen: {skipped}).",
+    "failed": "Erstellen fehlgeschlagen ({status}): {msg}"
+  },
+  "legacy": {
+    "sync_online": "GameTableSync Tactical Link: **ONLINE**"
+  }
+}

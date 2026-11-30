@@ -1,18 +1,18 @@
 'use client';
 
-import type { CSSProperties } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { Container, Paper, Stack, Group, Badge, Title, Text, Box } from '@mantine/core';
+import { Container, Stack, Badge, Title, Text, Box } from '@mantine/core';
 import {
   IconSwords,
   IconCards,
   IconDice2,
-  IconSparkles,
 } from '@tabler/icons-react';
 import {
   AnimatedBackground,
   LandingNavbar,
   TabbedShowcase,
+  PlayerHighlightsGrid,
+  PlayerFreePromiseBanner,
   Footer,
   type TabbedShowcaseItem,
 } from '@gts/ui';
@@ -51,72 +51,93 @@ export default function PlayersPage() {
   ];
 
   return (
-    <main style={{ position: 'relative', overflowX: 'clip', minHeight: '100vh' }}>
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
 
-      <Box component="section" pt={{ base: 110, md: 140 }} pb={{ base: 20, md: 30 }} style={{ position: 'relative', zIndex: 2 }}>
+      {/* 1. Hero Header */}
+      <Box
+        component="section"
+        pt={{ base: 110, md: 140 }}
+        pb={{ base: 20, md: 30 }}
+        className="gts-players-hero-section"
+      >
         <Container size="lg">
-          <Stack align="center" ta="center" gap="md" mb="xl">
+          <Stack align="center" ta="center" gap="md" mb="md">
             <Badge variant="outline" size="lg" className="brand-logo gts-game-meta-tag">
               {t('hero.badge')}
             </Badge>
             <Title order={1} className="brand-logo gts-section-intro-title">
               {t('hero.title')}
             </Title>
-            <Text size="lg" maw={680} style={{ color: 'var(--gts-text-secondary)' }}>
+            <Text size="lg" maw={680} className="gts-players-hero-subtitle">
               {t('hero.subtitle')}
             </Text>
           </Stack>
-
-
         </Container>
       </Box>
 
-      {/* 2. Dynamic Tabbed Showcase (Wargaming | TCG | RPG) */}
+      {/* 2. Live Game Companions, Deckbuilder & Core Player Highlights */}
+      <PlayerHighlightsGrid
+        demo40kHref={`/${locale}/demo-40k`}
+        demoMtgHref={`/${locale}/demo-mtg`}
+        labels={{
+          sectionBadge: t('highlights.badge'),
+          sectionTitle: t('highlights.title'),
+          sectionSubtitle: t('highlights.subtitle'),
+          companion40k: {
+            badge: t('highlights.companion40k.badge'),
+            title: t('highlights.companion40k.title'),
+            description: t('highlights.companion40k.description'),
+            cta: t('highlights.companion40k.cta'),
+          },
+          companionTcg: {
+            badge: t('highlights.companionTcg.badge'),
+            title: t('highlights.companionTcg.title'),
+            description: t('highlights.companionTcg.description'),
+            cta: t('highlights.companionTcg.cta'),
+          },
+          deckbuilderAndRoster: {
+            badge: t('highlights.deckbuilderAndRoster.badge'),
+            title: t('highlights.deckbuilderAndRoster.title'),
+            description: t('highlights.deckbuilderAndRoster.description'),
+          },
+          discordSync: {
+            badge: t('highlights.discordSync.badge'),
+            title: t('highlights.discordSync.title'),
+            description: t('highlights.discordSync.description'),
+          },
+          eloAndLeagues: {
+            badge: t('highlights.eloAndLeagues.badge'),
+            title: t('highlights.eloAndLeagues.title'),
+            description: t('highlights.eloAndLeagues.description'),
+          },
+          narrativeCampaigns: {
+            badge: t('highlights.narrativeCampaigns.badge'),
+            title: t('highlights.narrativeCampaigns.title'),
+            description: t('highlights.narrativeCampaigns.description'),
+          },
+        }}
+      />
+
+      {/* 3. Forever Free Player Promise Banner (Full Width Above Tabbed Showcase) */}
+      <PlayerFreePromiseBanner
+        labels={{
+          badge: t('promise.badge'),
+          freeForeverTag: t('promise.freeForeverTag'),
+          title: t('promise.title'),
+          description: t('promise.description'),
+        }}
+      />
+
+      {/* 4. Dynamic Tabbed Showcase (Wargaming | TCG | RPG) */}
       <TabbedShowcase
-        //badge={t('switcher.badge')}
-        //title={t('switcher.title')}
-        //subtitle={t('switcher.subtitle')}
         tabs={playerTabs}
         fullHeight
         containerSize="xl"
       />
 
-      <Container size="xl" style={{ paddingBottom: 100 }}>
-        <Paper
-          p={{ base: 'lg', md: 'xl' }}
-          radius="md"
-          className="gts-price-card"
-          style={{ '--card-color': 'var(--gts-accent)' } as CSSProperties}
-        >
-          <Group justify="space-between" align="center" wrap="wrap" gap="lg">
-            <Stack gap={6} style={{ flex: 1, minWidth: 260 }}>
-              <Group gap="xs">
-                <Badge
-                  variant="outline"
-                  size="sm"
-                  leftSection={<IconSparkles size={12} />}
-                  className="brand-logo gts-game-badge"
-                >
-                  {t('promise.badge')}
-                </Badge>
-                <Badge variant="outline" size="sm" className="brand-logo gts-game-meta-tag">
-                  0,00 € FOREVER
-                </Badge>
-              </Group>
-              <Title order={3} className="brand-logo gts-army-title">
-                {t('promise.title')}
-              </Title>
-              <Text size="sm" style={{ color: 'var(--gts-text-secondary)', lineHeight: 1.6 }}>
-                {t('promise.description')}
-              </Text>
-            </Stack>
-          </Group>
-        </Paper>
-      </Container>
-
-      {/* 3. Footer */}
+      {/* 5. Footer */}
       <Footer
         imprintHref={`/${locale}/imprint`}
         privacyHref={`/${locale}/privacy`}

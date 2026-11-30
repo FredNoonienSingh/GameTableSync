@@ -19,12 +19,96 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.gts-game-card[data-category="wargaming"] {
+  --card-color: var(--gts-primary);
+}
+
+.gts-game-card[data-category="tcg"] {
+  --card-color: var(--gts-accent);
+}
+
+.gts-game-card[data-category="rpg"] {
+  --card-color: var(--gts-warning);
+}
+
 .gts-game-card[data-matched="true"] {
   --card-color: var(--gts-accent);
 }
 
 .gts-game-card[data-pending="true"] {
   --card-color: var(--gts-warning);
+}
+
+.gts-games-grid {
+  align-items: start;
+}
+
+.gts-game-card[data-expandable="true"] {
+  height: auto;
+}
+
+.gts-game-card[data-expandable="true"]:hover {
+  border-color: color-mix(in srgb, var(--card-color) 52%, transparent);
+  box-shadow: var(--gts-shadow-card), 0 0 22px color-mix(in srgb, var(--card-color) 20%, transparent);
+}
+
+.gts-game-card-summary {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gts-game-card[data-expandable="true"] .gts-game-card-summary {
+  cursor: pointer;
+}
+
+.gts-game-card-summary:focus {
+  outline: none;
+}
+
+.gts-game-card-summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--card-color) 75%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.gts-game-category-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--card-color);
+  background-color: color-mix(in srgb, var(--card-color) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-color) 40%, transparent);
+}
+
+.gts-game-club-logo {
+  flex-shrink: 0;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+  color: var(--gts-text-secondary);
+}
+
+.gts-game-expand-chevron {
+  flex-shrink: 0;
+  color: var(--gts-text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.gts-game-expand-chevron[data-expanded="true"] {
+  transform: rotate(180deg);
+  color: var(--card-color);
+}
+
+.gts-game-card-details {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--gts-border-subtle);
 }
 
 /* Fixed-structure top header: Badge on top, Timestamp directly below or inline without shifting height */
@@ -218,6 +302,266 @@
   background-color: color-mix(in srgb, var(--card-color) 28%, transparent);
   border-color: var(--card-color);
   color: var(--gts-text-heading);
+}
+
+/* Role-based Dashboard Hub */
+.gts-hub-shell,
+.gts-hub-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-hub-tabs-list {
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gts-hub-panel-feed {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-hub-panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  padding-bottom: 24px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gts-border-subtle) transparent;
+}
+
+.gts-hub-elo-card {
+  border-left: 3px solid var(--gts-primary);
+}
+
+.gts-hub-elo-value {
+  color: var(--gts-accent);
+  line-height: 1.1;
+}
+
+.gts-hub-link-card {
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gts-hub-link-card:hover {
+  border-color: var(--gts-primary);
+}
+
+.gts-hub-leaderboard-me {
+  background-color: color-mix(in srgb, var(--gts-accent) 12%, transparent) !important;
+}
+
+/* Staff Portal */
+.gts-staff-club-filter {
+  min-width: 200px;
+}
+
+/* Clean card sub-hierarchy (replaces repetitive pill walls) */
+.gts-game-venue-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--gts-text-secondary);
+}
+
+.gts-game-venue-name {
+  font-weight: 600;
+  color: var(--gts-text-heading);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gts-game-spec-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--gts-text-muted);
+}
+
+.gts-game-distance-pill {
+  background-color: color-mix(in srgb, var(--gts-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 45%, transparent);
+  color: var(--gts-accent);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.gts-game-rules-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.gts-game-rule-chip {
+  font-size: 0.68rem;
+  color: var(--gts-text-muted);
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-subtle);
+  border-radius: 4px;
+  padding: 2px 7px;
+  line-height: 1.35;
+}
+
+/* Compact Expandable Server-Browser Row Layout */
+.gts-game-row {
+  --card-color: var(--gts-primary);
+  position: relative;
+  width: 100%;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--card-color) 24%, transparent);
+  border-left: 4px solid var(--card-color);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gts-game-row:hover {
+  background-color: color-mix(in srgb, var(--card-color) 7%, var(--gts-bg-card));
+  border-color: color-mix(in srgb, var(--card-color) 52%, transparent);
+}
+
+.gts-game-row[data-expanded="true"] {
+  border-color: color-mix(in srgb, var(--card-color) 55%, transparent);
+  box-shadow: var(--gts-shadow-card), 0 0 20px color-mix(in srgb, var(--card-color) 16%, transparent);
+}
+
+.gts-game-row[data-category="wargaming"] {
+  --card-color: var(--gts-primary);
+}
+
+.gts-game-row[data-category="tcg"] {
+  --card-color: var(--gts-accent);
+}
+
+.gts-game-row[data-category="rpg"] {
+  --card-color: var(--gts-warning);
+}
+
+.gts-game-row[data-matched="true"] {
+  --card-color: var(--gts-accent);
+}
+
+.gts-game-row[data-pending="true"] {
+  --card-color: var(--gts-warning);
+}
+
+.gts-game-row-header {
+  width: 100%;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(190px, 1.35fr) minmax(200px, 1.45fr) minmax(150px, 0.9fr) auto;
+  grid-template-areas: "system venue time chevron";
+  align-items: center;
+  gap: 12px 18px;
+  padding: 12px 16px;
+  border-radius: inherit;
+}
+
+.gts-game-row-header:focus {
+  outline: none;
+}
+
+.gts-game-row-header:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--card-color) 75%, transparent);
+  outline-offset: -2px;
+}
+
+.gts-game-row-system-col {
+  grid-area: system;
+  min-width: 0;
+}
+
+.gts-game-row-venue-col {
+  grid-area: venue;
+  min-width: 0;
+}
+
+.gts-game-row-time-col {
+  grid-area: time;
+  justify-self: end;
+}
+
+.gts-game-row-chevron {
+  grid-area: chevron;
+  justify-self: end;
+}
+
+.gts-game-row-details {
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--gts-border-subtle);
+  background-color: color-mix(in srgb, var(--gts-bg-subcard) 55%, transparent);
+}
+
+.gts-game-row-details-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gts-game-row-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gts-game-row-system {
+  color: var(--gts-text-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gts-game-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .gts-game-row-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "system chevron"
+      "venue venue"
+      "time time";
+    gap: 8px 10px;
+    padding: 12px 14px;
+  }
+  .gts-game-row-time-col {
+    justify-self: start;
+    margin-left: 0;
+  }
+  .gts-game-row-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gts-game-row-actions {
+    justify-content: stretch;
+  }
+  .gts-game-row-actions > * {
+    flex: 1;
+  }
 }
 
 /* --- Gallery Showcase --- */
@@ -775,4 +1119,195 @@
   color: var(--gts-text-muted);
   margin-top: 1px;
 }
+
+/* ==========================================================================
+   BATTLE COMPANIONS, TCG DATA SOURCES & RPG CHARACTER SHEETS
+   ========================================================================== */
+.gts-companion-shell {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-card);
+  border-radius: 10px;
+}
+
+.gts-companion-score-number {
+  font-family: var(--gts-font-brand);
+  font-size: clamp(1.5rem, 3.2vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--gts-accent);
+}
+
+.gts-companion-lp-display {
+  font-family: var(--gts-font-brand);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  color: var(--gts-text-heading);
+}
+
+.gts-companion-lp-display[data-danger="true"] {
+  color: var(--gts-danger);
+}
+
+.gts-companion-phase-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gts-companion-prize-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.gts-companion-prize-card {
+  padding: 8px 6px;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+  user-select: none;
+}
+
+.gts-companion-prize-card[data-taken="true"] {
+  opacity: 0.42;
+  border-style: dashed;
+}
+
+.gts-companion-operative-row {
+  border-left: 3px solid var(--gts-primary);
+}
+
+.gts-companion-operative-row[data-expended="true"] {
+  opacity: 0.62;
+  border-left-color: var(--gts-border-subtle);
+}
+
+.gts-sheet-ability-box {
+  text-align: center;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+  border-radius: 8px;
+  padding: 10px 6px;
+}
+
+.gts-sheet-ability-mod {
+  font-family: var(--gts-font-brand);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--gts-accent);
+  line-height: 1.1;
+}
+
+.gts-sheet-action-pip {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+  font-weight: 800;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.gts-sheet-action-pip[data-active="true"] {
+  background-color: color-mix(in srgb, var(--gts-primary) 28%, transparent);
+  border-color: var(--gts-accent);
+  color: var(--gts-accent);
+}
+
+.gts-sheet-monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 6px;
+}
+
+.gts-sheet-monitor-box {
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+  user-select: none;
+}
+
+.gts-sheet-monitor-box[data-filled="true"] {
+  background-color: color-mix(in srgb, var(--gts-danger) 32%, transparent);
+  border-color: var(--gts-danger);
+  color: var(--gts-text-heading);
+}
+
+.gts-tcg-card-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.gts-tcg-card-thumb {
+  width: 56px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid var(--gts-border-faint);
+}
+
+/* Sudo Admin & Dev Viewport Scaling Preview Stage */
+.gts-companion-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  width: 100vw;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--gts-bg-canvas);
+  padding: 16px 24px 32px;
+}
+
+.gts-companion-preview-frame {
+  width: 100%;
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.gts-companion-preview-stage {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  transition: max-width 0.2s ease;
+}
+
+.gts-companion-preview-stage[data-viewport="tablet"] {
+  max-width: 768px;
+  border: 1px dashed var(--gts-border-subtle);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.gts-companion-preview-stage[data-viewport="mobile"] {
+  max-width: 390px;
+  border: 1px dashed var(--gts-accent);
+  border-radius: 12px;
+  padding: 10px;
+}
+
 

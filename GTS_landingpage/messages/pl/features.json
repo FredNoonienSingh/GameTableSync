@@ -1,0 +1,70 @@
+{
+  "general": {
+    "badge": "SILNIK SKLEPU I SPOŁECZNOŚCI",
+    "title": "CENTRALNA INFRASTRUKTURA DOWODZENIA",
+    "description": "Wszystko, czego potrzebuje Twój sklep lub klub do zarządzania stołami, wydarzeniami, turniejami, Discordem i zespołem — podczas gdy gracze dołączają za darmo.",
+    "subScheduling": {
+      "title": "KALENDARZ STOŁÓW, REZERWACJE I GRAFIK ZMIAN",
+      "description": "Wymiary stołów (44×60\", 120×120 cm, salka RPG), rezerwacje online, blokady 1 kliknięciem oraz pełny grafik pracowników i zmian."
+    },
+    "subDiscord": {
+      "title": "DWUKIERUNKOWA SYNCHRONIZACJA DISCORD (DISCORD ↔ GTS)",
+      "description": "Dwukierunkowa synchronizacja między serwerem Discord a GTS: wydarzenia, parowania i mecze trafiają na kanał — zapisy z Discorda wracają na żywo."
+    },
+    "subMatchmaking": {
+      "title": "ORGANIZED PLAY SYNC I ASYNC + ELO",
+      "description": "Jednodniowe turnieje i wielotygodniowe ligi asynchroniczne (Swiss i KO) z podwójnym potwierdzaniem wyników, panelem Sędziego i oficjalnym ELO."
+    }
+  },
+  "tabletop": {
+    "badge": "WARGAMING I TABLETOP",
+    "title": "WIELOSYSTEMOWE DOWODZENIE TABLETOP",
+    "description": "Stworzone dla Warhammer 40k, Age of Sigmar, Horus Heresy, The Old World, Kill Team i bitewniaków historycznych — od gier Pickup po Grand Tournaments.",
+    "subSystems": {
+      "title": "GRY PICKUP I LIVE BATTLE COMPANIONS",
+      "description": "Wyzwania 1v1 i 2v2 z rezerwacją stołu oraz Live Tactical HUD, tablicą WTC 20-0 i trackerem tur oraz rund bezpośrednio przy stole."
+    },
+    "subCampaign": {
+      "title": "KAMPANIE NARRACYJNE I KRONIKI CRUSADE",
+      "description": "Wielorozdziałowe kampanie Crusade i Path to Glory z postępem rozdziałów, harmonogramem sesji i dedykowanym edytorem MG."
+    },
+    "subListViewer": {
+      "title": "IMPORT ROZPISEK NEWRECRUIT JSON I PRZEGLĄDARKA",
+      "description": "Przesyłaj wyeksportowane rozpiski z NewRecruit w formacie JSON, przeglądaj je wygodnie na telefonie i udostępniaj w meczach open-list."
+    }
+  },
+  "rpg": {
+    "badge": "PEN & PAPER RPG",
+    "title": "ŻYWE KAMPANIE I HUB MISTRZA GRY",
+    "description": "Prowadź otwarte stoły sklepowe, grupy West Marches i długie kampanie w D&D 5e, Das Schwarze Auge (DSA), Pathfinder 2e, Zew Cthulhu i Cyberpunk.",
+    "subSheets": {
+      "title": "CYFROWE KARTY POSTACI I GAME COMPANIONS",
+      "description": "Interaktywne szablony kart postaci dla D&D 5e, PF2e, CoC, DSA i Cyberpunk z wbudowanym rzutnikiem kości i śledzeniem zasobów."
+    },
+    "subWorldMap": {
+      "title": "ROZDZIAŁY KAMPANII I OŚ CZASU SESJI",
+      "description": "Mistrzowie Gry zarządzają rozdziałami, terminami sesji, podsumowaniami i miejscami graczy bezpośrednio w edytorze MG."
+    },
+    "subSession": {
+      "title": "REZERWACJA SALEK I STOŁÓW RPG W SKLEPACH",
+      "description": "Rezerwuj dedykowane pokoje Pen & Paper lub stoły w lokalnych sklepach partnerskich i rekrutuj nowych graczy w swojej okolicy."
+    }
+  },
+  "tcg": {
+    "badge": "TRADING CARD GAMES",
+    "title": "SZYBKA ARENA TCG I DECKBUILDER",
+    "description": "Idealne na Friday Night Magic, pody Commander, Store Championships i ligi sezonowe w MTG, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana i Star Wars Unlimited.",
+    "subDeckViewer": {
+      "title": "DECKBUILDER TCG I SPRAWDZANIE LEGALNOŚCI",
+      "description": "Buduj i zarządzaj własnymi taliami, wyszukuj karty na żywo i załączaj gotowe decklisty do turniejów i wyzwań jednym kliknięciem."
+    },
+    "subIngame": {
+      "title": "LIVE TCG MATCH COMPANIONS",
+      "description": "4-osobowy HUD Commander z licznikiem życia, obrażeniami dowódcy i zegarem rundy oraz companiony dla Yu-Gi-Oh!, Pokémon i Leader TCG."
+    },
+    "subDraft": {
+      "title": "TURNIEJE SWISS I KO BEZ PAPIEROWYCH KARTEK",
+      "description": "Mobilne parowania rund, numery stołów, podwójne zgłaszanie wyników przez graczy i automatyczna aktualizacja ELO w Organized Play."
+    }
+  }
+}

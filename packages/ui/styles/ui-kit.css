@@ -174,6 +174,7 @@
   background-color: var(--gts-bg-subcard);
   border: 1px solid var(--gts-border-subtle);
   color: var(--gts-text-heading);
+  flex-shrink: 0;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -189,6 +190,7 @@
   background-color: transparent;
   border: 1px solid transparent;
   color: var(--gts-text-secondary);
+  flex-shrink: 0;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 

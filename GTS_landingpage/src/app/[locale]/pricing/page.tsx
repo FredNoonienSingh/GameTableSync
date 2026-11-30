@@ -16,7 +16,6 @@ import {
   ThemeIcon,
   Box,
   Tabs,
-  Select,
   ActionIcon,
   Divider,
   SegmentedControl,
@@ -26,7 +25,7 @@ import {
   IconDatabaseImport,
   IconBuildingStore,
   IconPlus,
-  IconTrash,
+  IconMinus,
   IconSparkles,
 } from '@tabler/icons-react';
 import {
@@ -34,6 +33,7 @@ import {
   LandingNavbar,
   SimpleHeader,
   PriceDetail,
+  usePlatformBaseUrl,
   Footer,
   OutpostGraphic,
   StrongholdGraphic,
@@ -52,15 +52,18 @@ interface BackendTierDto {
   monthly_price_eur: number;
   yearly_monthly_price_eur: number;
   yearly_total_eur: number;
+  included_stores?: number;
+  additional_store_monthly_eur?: number | null;
 }
 
 interface BackendPricingResponse {
   default_tier: string;
   yearly_discount_percent: number;
-  combined_rules: {
-    primary_required_tier: string;
-    allowed_additional_tiers: string[];
-    additional_slot_discount_percent: number;
+  multi_store_rules?: {
+    host_tier: string;
+    included_stores: number;
+    additional_store_monthly_eur: number;
+    additional_store_yearly_monthly_eur: number;
   };
   services?: {
     setup_fee_eur?: number;
@@ -75,13 +78,11 @@ export default function PricingPage() {
   const locale = useLocale();
 
   const tierProgress = useMotionValue(0);
-
-  // Live single-source-of-truth pricing from backend
   const [pricingCatalog, setPricingCatalog] = useState<BackendPricingResponse | null>(null);
 
-  // Combined (Multi-Store) Configurator state
+  // Fortress of Terra Multi-Store Host Configurator state
   const [combinedCycle, setCombinedCycle] = useState<'monthly' | 'yearly'>('yearly');
-  const [additionalSlots, setAdditionalSlots] = useState<string[]>(['tier_2']);
+  const [extraStoreCount, setExtraStoreCount] = useState<number>(0); // 0 = 3 included stores
 
   useEffect(() => {
     const controls = animate(tierProgress, [0, 1, 0], {
@@ -103,14 +104,7 @@ export default function PricingPage() {
       .catch(() => {});
   }, []);
 
-  const appBaseUrl = useMemo(() => {
-    if (typeof window === 'undefined') return 'http://localhost:3001';
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1') {
-      return `http://${host}:3001`;
-    }
-    return 'https://app.gametablesync.com';
-  }, []);
+  const appBaseUrl = usePlatformBaseUrl();
 
   const formatEur = (amount: number | undefined, fallback: string) => {
     if (amount === undefined || Number.isNaN(amount)) return fallback;
@@ -122,57 +116,47 @@ export default function PricingPage() {
   };
 
   const monthlyLabel = t.has('billingToggle.monthly') ? t('billingToggle.monthly') : 'Monthly';
-  const yearlyLabel = t.has('billingToggle.yearly') ? t('billingToggle.yearly') : 'Yearly';
+  const yearlyLabel = t.has('billingToggle.yearly') ? t('billingToggle.yearly') : 'Yearly (-15%)';
 
   const t1 = pricingCatalog?.tiers?.tier_1;
   const t2 = pricingCatalog?.tiers?.tier_2;
   const t3 = pricingCatalog?.tiers?.tier_3;
   const t4 = pricingCatalog?.tiers?.tier_4;
-  const discountPct =
-    pricingCatalog?.combined_rules?.additional_slot_discount_percent ?? 10;
 
-  const getCombinedSlotPrice = (tierKey: string, isAdditional: boolean) => {
-    const cfg = pricingCatalog?.tiers?.[tierKey];
-    const defaultMonthly = tierKey === 'tier_3' ? 35 : 25;
-    const defaultYearlyMonthly = tierKey === 'tier_3' ? 31.5 : 22.5;
-    const base =
-      combinedCycle === 'yearly'
-        ? (cfg?.yearly_monthly_price_eur ?? defaultYearlyMonthly)
-        : (cfg?.monthly_price_eur ?? defaultMonthly);
-    return isAdditional ? Number((base * (1 - discountPct / 100)).toFixed(2)) : base;
-  };
+  const includedStores =
+    t4?.included_stores ?? pricingCatalog?.multi_store_rules?.included_stores ?? 3;
+  const extraStoreMonthlyPrice =
+    t4?.additional_store_monthly_eur ??
+    pricingCatalog?.multi_store_rules?.additional_store_monthly_eur ??
+    25;
 
-  const combinedTotalMonthly = useMemo(() => {
-    const primaryPrice = getCombinedSlotPrice('tier_3', false);
-    const extraSum = additionalSlots.reduce(
-      (sum, k) => sum + getCombinedSlotPrice(k, true),
-      0
-    );
-    return Number((primaryPrice + extraSum).toFixed(2));
-  }, [additionalSlots, combinedCycle, pricingCatalog]);
+  const hostBasePriceMonthly = useMemo(() => {
+    if (combinedCycle === 'yearly') {
+      return t4?.yearly_monthly_price_eur ?? 126.65;
+    }
+    return t4?.monthly_price_eur ?? 149;
+  }, [combinedCycle, t4]);
+
+  const multiStoreTotalMonthly = useMemo(() => {
+    return Number((hostBasePriceMonthly + extraStoreCount * extraStoreMonthlyPrice).toFixed(2));
+  }, [hostBasePriceMonthly, extraStoreCount, extraStoreMonthlyPrice]);
 
   const buildSingleCheckoutHref = (tierKey: string, purchaseMode?: string) => {
-    if (purchaseMode === 'contact_only' || tierKey === 'tier_4') {
+    if (purchaseMode === 'contact_only') {
       return `/${locale}#contact`;
+    }
+    if (tierKey === 'tier_4') {
+      return `${appBaseUrl}/${locale}/license-checkout?mode=multi_host&tier=tier_4&extra_stores=${extraStoreCount}&cycle=yearly`;
     }
     return `${appBaseUrl}/${locale}/license-checkout?mode=single&tier=${tierKey}&cycle=yearly`;
   };
 
-  const combinedCheckoutHref = useMemo(() => {
-    const extraParam = encodeURIComponent(additionalSlots.join(','));
-    return `${appBaseUrl}/${locale}/license-checkout?mode=combined&tier=tier_3&extra=${extraParam}&cycle=${combinedCycle}`;
-  }, [appBaseUrl, locale, additionalSlots, combinedCycle]);
+  const multiStoreCheckoutHref = useMemo(() => {
+    return `${appBaseUrl}/${locale}/license-checkout?mode=multi_host&tier=tier_4&extra_stores=${extraStoreCount}&cycle=${combinedCycle}`;
+  }, [appBaseUrl, locale, extraStoreCount, combinedCycle]);
 
   return (
-    <main
-      style={{
-        position: 'relative',
-        overflowX: 'hidden',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
       <SimpleHeader href={`/${locale}`} />
@@ -180,7 +164,7 @@ export default function PricingPage() {
       <Container
         size="xl"
         py={{ base: 40, md: 70 }}
-        style={{ flex: 1, position: 'relative', zIndex: 2 }}
+        className="gts-landing-content-z"
       >
         {/* Header */}
         <Stack align="center" ta="center" gap="md" mb={{ base: 30, md: 45 }}>
@@ -189,11 +173,7 @@ export default function PricingPage() {
           </Badge>
           <Title
             order={1}
-            className="brand-logo"
-            style={{
-              fontSize: 'clamp(1.6rem, 4vw, 2.75rem)',
-              textShadow: '0 4px 25px rgba(24, 100, 255, 0.35)',
-            }}
+            className="brand-logo gts-army-title"
           >
             {t('title')}
           </Title>
@@ -207,17 +187,13 @@ export default function PricingPage() {
               py="xs"
               radius="xl"
               mt="xs"
-              style={{
-                backgroundColor: 'rgba(41, 212, 255, 0.1)',
-                border: '1px solid rgba(41, 212, 255, 0.4)',
-              }}
+              className="gts-pricing-promo-pill"
             >
               <Text
                 size="sm"
                 c="cyan.3"
                 fw={600}
-                className="brand-logo"
-                style={{ letterSpacing: '0.04em' }}
+                className="brand-logo gts-pricing-promo-text"
               >
                 {t('promoBanner')}
               </Text>
@@ -225,34 +201,23 @@ export default function PricingPage() {
           )}
         </Stack>
 
-        {/* TABBED VIEW: SINGLE LICENSE vs. MULTI-STORE (COMBINED LICENSE) */}
-        <Tabs defaultValue="single" variant="pills" radius="md">
+        {/* TABBED VIEW: ALL TIERS vs. FORTRESS OF TERRA MULTI-STORE CALCULATOR */}
+        <Tabs defaultValue="single" variant="pills" radius="md" className="gts-pill-tabs">
           <Group justify="center" mb="xl">
-            <Tabs.List
-              style={{
-                backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                padding: 6,
-                borderRadius: 12,
-                border: '1px solid rgba(255,255,255,0.1)',
-              }}
-            >
+            <Tabs.List className="gts-pricing-tablist">
               <Tabs.Tab value="single" leftSection={<IconBuildingStore size={16} />}>
-                {locale === 'de'
-                  ? 'Einzellizenz (1 Club / Store)'
-                  : 'Single License (1 Club / Store)'}
+                {t('multiStore.tabSingle')}
               </Tabs.Tab>
               <Tabs.Tab value="combined" leftSection={<IconSparkles size={16} />}>
-                {locale === 'de'
-                  ? `Kombi-Lizenz / Multi-Store (-${discountPct}% je Zusatz-Store)`
-                  : `Combined / Multi-Store License (-${discountPct}% per extra Store)`}
+                {t('multiStore.tabCombined')}
               </Tabs.Tab>
             </Tabs.List>
           </Group>
 
-          {/* TAB 1: SINGLE LICENSE TIERS */}
+          {/* TAB 1: ALL 4 TIERS */}
           <Tabs.Panel value="single">
             <Grid gap="lg" align="stretch">
-              {/* Tier 1: OUTPOST (Non-commercial only) */}
+              {/* Tier 1: OUTPOST */}
               <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                 <PriceDetail
                   graphic={
@@ -268,7 +233,7 @@ export default function PricingPage() {
                   period={t('tier1.period')}
                   yearlyPrice={formatEur(
                     t1?.yearly_monthly_price_eur,
-                    t.has('tier1.yearlyPrice') ? t('tier1.yearlyPrice') : '13,50 €'
+                    t.has('tier1.yearlyPrice') ? t('tier1.yearlyPrice') : '12,75 €'
                   )}
                   yearlyPeriod={t.has('tier1.yearlyPeriod') ? t('tier1.yearlyPeriod') : undefined}
                   monthlyLabel={monthlyLabel}
@@ -284,7 +249,7 @@ export default function PricingPage() {
                 />
               </Grid.Col>
 
-              {/* Tier 2: STRONGHOLD (Direct Checkout) */}
+              {/* Tier 2: STRONGHOLD */}
               <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                 <PriceDetail
                   graphic={
@@ -300,7 +265,7 @@ export default function PricingPage() {
                   period={t('tier2.period')}
                   yearlyPrice={formatEur(
                     t2?.yearly_monthly_price_eur,
-                    t.has('tier2.yearlyPrice') ? t('tier2.yearlyPrice') : '22,50 €'
+                    t.has('tier2.yearlyPrice') ? t('tier2.yearlyPrice') : '41,65 €'
                   )}
                   yearlyPeriod={t.has('tier2.yearlyPeriod') ? t('tier2.yearlyPeriod') : undefined}
                   monthlyLabel={monthlyLabel}
@@ -316,7 +281,7 @@ export default function PricingPage() {
                 />
               </Grid.Col>
 
-              {/* Tier 3: CITADEL (Direct Checkout) */}
+              {/* Tier 3: CITADEL */}
               <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                 <PriceDetail
                   graphic={
@@ -332,7 +297,7 @@ export default function PricingPage() {
                   period={t('tier3.period')}
                   yearlyPrice={formatEur(
                     t3?.yearly_monthly_price_eur,
-                    t.has('tier3.yearlyPrice') ? t('tier3.yearlyPrice') : '31,50 €'
+                    t.has('tier3.yearlyPrice') ? t('tier3.yearlyPrice') : '67,15 €'
                   )}
                   yearlyPeriod={t.has('tier3.yearlyPeriod') ? t('tier3.yearlyPeriod') : undefined}
                   monthlyLabel={monthlyLabel}
@@ -348,7 +313,7 @@ export default function PricingPage() {
                 />
               </Grid.Col>
 
-              {/* Tier 4: FORTRESS OF TERRA (Contact Only via Mail) */}
+              {/* Tier 4: FORTRESS OF TERRA (Multi-Store Host) */}
               <Grid.Col span={{ base: 12, sm: 6, lg: 3 }}>
                 <PriceDetail
                   graphic={
@@ -362,6 +327,11 @@ export default function PricingPage() {
                   title={t4?.name?.toUpperCase() || t('tier4.title')}
                   price={formatEur(t4?.monthly_price_eur, t('tier4.price'))}
                   period={t('tier4.period')}
+                  yearlyPrice={formatEur(
+                    t4?.yearly_monthly_price_eur,
+                    t.has('tier4.yearlyPrice') ? t('tier4.yearlyPrice') : '126,65 €'
+                  )}
+                  yearlyPeriod={t.has('tier4.yearlyPeriod') ? t('tier4.yearlyPeriod') : '/ Monat'}
                   monthlyLabel={monthlyLabel}
                   yearlyLabel={yearlyLabel}
                   billingNote={t.has('tier4.billingNote') ? t('tier4.billingNote') : undefined}
@@ -371,41 +341,35 @@ export default function PricingPage() {
                   features={[t('tier4.f1'), t('tier4.f2'), t('tier4.f3'), t('tier4.f4')]}
                   borderColor="#f59f00"
                   ctaLabel={t('tier4.cta')}
-                  ctaHref={`/${locale}#contact`}
+                  ctaHref={buildSingleCheckoutHref('tier_4', t4?.purchase_mode)}
                 />
               </Grid.Col>
             </Grid>
           </Tabs.Panel>
 
-          {/* TAB 2: COMBINED / MULTI-STORE LICENSE CONFIGURATOR */}
+          {/* TAB 2: FORTRESS OF TERRA MULTI-STORE HOST CONFIGURATOR */}
           <Tabs.Panel value="combined">
             <Paper
               p={{ base: 'lg', md: 'xl' }}
               radius="md"
               maw={860}
               mx="auto"
-              style={{
-                backgroundColor: 'rgba(15, 16, 12, 0.92)',
-                border: '1px solid rgba(168, 85, 247, 0.45)',
-                borderTop: '4px solid #a855f7',
-                backdropFilter: 'blur(12px)',
-              }}
+              className="gts-multistore-card"
             >
               <Stack gap="lg">
                 <Group justify="space-between" align="flex-start" wrap="wrap">
                   <div>
-                    <Badge color="violet" variant="light" mb={6}>
-                      MULTI-STORE KOMBI-KONFIGURATOR (1 OWNER • MEHRERE STORES)
+                    <Badge color="yellow.6" variant="light" mb={6}>
+                      {t('multiStore.badge')}
                     </Badge>
                     <Title order={3} className="brand-logo">
-                      {locale === 'de'
-                        ? 'KOMBINIERTE MULTI-STORE LIZENZ'
-                        : 'COMBINED MULTI-STORE LICENSE'}
+                      {t('multiStore.title')}
                     </Title>
                     <Text size="sm" c="gray.4" maw={560} mt={4}>
-                      {locale === 'de'
-                        ? `Deine erste Lizenz im Multi-Store-Verbund ist immer Citadel. Jede weitere Lizenz kann frei als Stronghold oder Citadel gewählt werden und erhält ${discountPct}% Rabatt (Outpost ist nur für nicht-kommerzielle Einzel-Clubs).`
-                        : `Your first license in a multi-store bundle is always Citadel. Each additional store license can be Stronghold or Citadel and receives a ${discountPct}% discount (Outpost is for non-commercial single clubs only).`}
+                      {t('multiStore.description', {
+                        included: includedStores,
+                        price: formatEur(extraStoreMonthlyPrice, locale === 'de' ? '25 €' : '€25'),
+                      })}
                     </Text>
                   </div>
 
@@ -422,138 +386,107 @@ export default function PricingPage() {
 
                 <Divider color="rgba(255,255,255,0.1)" />
 
-                {/* 1. Primary Store (Locked to Citadel) */}
+                {/* 1. Base Host Package (Includes 3 Stores) */}
                 <Paper
                   p="md"
                   radius="md"
-                  style={{
-                    backgroundColor: 'rgba(124, 58, 237, 0.12)',
-                    border: '1px solid rgba(168, 85, 247, 0.35)',
-                  }}
+                  className="gts-subcard-accent"
                 >
                   <Group justify="space-between" wrap="wrap">
                     <Group gap="sm">
-                      <Badge color="violet" variant="filled">
-                        STORE #1 (HAUPTLIZENZ)
+                      <Badge color="yellow.6" variant="filled">
+                        {t('multiStore.hostBaseBadge')}
                       </Badge>
                       <Text fw={700} className="brand-logo">
-                        CITADEL (PFLICHT FÜR MULTI-STORE)
+                        {t('multiStore.hostBaseTitle', { included: includedStores })}
                       </Text>
                     </Group>
-                    <Text fw={800} size="lg" className="brand-logo" c="violet.3">
-                      {formatEur(getCombinedSlotPrice('tier_3', false), '31,50 €')}{' '}
+                    <Text fw={800} size="lg" className="brand-logo" c="yellow.4">
+                      {formatEur(hostBasePriceMonthly, '126,65 €')}{' '}
                       <Text span size="xs" c="dimmed">
-                        {t('tier3.period')}
+                        {t('tier4.period')}
                       </Text>
                     </Text>
                   </Group>
                 </Paper>
 
-                {/* 2. Additional Store Slots (Stronghold or Citadel at -10%) */}
-                <Stack gap="sm">
-                  {additionalSlots.map((slotTier, idx) => (
-                    <Paper
-                      key={idx}
-                      p="md"
-                      radius="md"
-                      style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.03)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                      }}
-                    >
-                      <Group justify="space-between" align="center" wrap="wrap" gap="md">
-                        <Group gap="sm">
-                          <Badge color="teal" variant="light">
-                            STORE #{idx + 2} (-{discountPct}%)
-                          </Badge>
-                          <Select
-                            size="xs"
-                            value={slotTier}
-                            onChange={(val) => {
-                              if (!val) return;
-                              setAdditionalSlots((prev) =>
-                                prev.map((item, i) => (i === idx ? val : item))
-                              );
-                            }}
-                            data={[
-                              {
-                                value: 'tier_2',
-                                label: `Stronghold (-${discountPct}%)`,
-                              },
-                              {
-                                value: 'tier_3',
-                                label: `Citadel (-${discountPct}%)`,
-                              },
-                            ]}
-                          />
-                        </Group>
+                {/* 2. Extra Stores Stepper (+25 EUR / store) */}
+                <Paper
+                  p="md"
+                  radius="md"
+                  className="gts-subcard-accent"
+                >
+                  <Group justify="space-between" align="center" wrap="wrap" gap="md">
+                    <div>
+                      <Text fw={700} className="brand-logo">
+                        {t('multiStore.extraTitle', { included: includedStores })}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        {t('multiStore.extraSubtitle', {
+                          price: formatEur(extraStoreMonthlyPrice, locale === 'de' ? '25 €' : '€25'),
+                          period: t('tier4.period'),
+                        })}
+                      </Text>
+                    </div>
 
-                        <Group gap="sm">
-                          <Text fw={700} className="brand-logo">
-                            {formatEur(getCombinedSlotPrice(slotTier, true), '20,25 €')}{' '}
-                            <Text span size="xs" c="dimmed">
-                              {t('tier2.period')}
-                            </Text>
-                          </Text>
-                          {additionalSlots.length > 1 && (
-                            <ActionIcon
-                              color="red"
-                              variant="subtle"
-                              onClick={() =>
-                                setAdditionalSlots((prev) => prev.filter((_, i) => i !== idx))
-                              }
-                            >
-                              <IconTrash size={16} />
-                            </ActionIcon>
-                          )}
-                        </Group>
-                      </Group>
-                    </Paper>
-                  ))}
+                    <Group gap="md">
+                      <ActionIcon
+                        size="lg"
+                        variant="light"
+                        color="gray"
+                        disabled={extraStoreCount <= 0}
+                        onClick={() => setExtraStoreCount((c) => Math.max(0, c - 1))}
+                      >
+                        <IconMinus size={16} />
+                      </ActionIcon>
 
-                  <Group justify="flex-start">
-                    <Button
-                      size="xs"
-                      variant="light"
-                      color="violet"
-                      leftSection={<IconPlus size={14} />}
-                      onClick={() => setAdditionalSlots((prev) => [...prev, 'tier_2'])}
-                    >
-                      {locale === 'de'
-                        ? `Weiteren Store hinzufügen (-${discountPct}%)`
-                        : `Add Another Store (-${discountPct}%)`}
-                    </Button>
+                      <Badge size="xl" color="yellow.6" variant="outline">
+                        {t('multiStore.extraCountBadge', {
+                          extra: extraStoreCount,
+                          total: includedStores + extraStoreCount,
+                        })}
+                      </Badge>
+
+                      <ActionIcon
+                        size="lg"
+                        variant="light"
+                        color="yellow"
+                        onClick={() => setExtraStoreCount((c) => c + 1)}
+                      >
+                        <IconPlus size={16} />
+                      </ActionIcon>
+                    </Group>
                   </Group>
-                </Stack>
+                </Paper>
 
                 <Divider color="rgba(255,255,255,0.1)" />
 
                 <Group justify="space-between" align="center" wrap="wrap">
                   <div>
                     <Text size="xs" c="dimmed">
-                      {1 + additionalSlots.length} Stores insgesamt •{' '}
-                      {combinedCycle === 'yearly' ? yearlyLabel : monthlyLabel}
+                      {t('multiStore.summaryLine', {
+                        total: includedStores + extraStoreCount,
+                        cycle: combinedCycle === 'yearly' ? yearlyLabel : monthlyLabel,
+                      })}
                     </Text>
                     <Title order={2} className="brand-logo" c="white">
-                      {formatEur(combinedTotalMonthly, `${combinedTotalMonthly} €`)}{' '}
+                      {formatEur(multiStoreTotalMonthly, `${multiStoreTotalMonthly} €`)}{' '}
                       <Text span size="sm" c="dimmed">
-                        {t('tier3.period')}
+                        {t('tier4.period')}
                       </Text>
                     </Title>
                   </div>
 
                   <Button
                     component="a"
-                    href={combinedCheckoutHref}
+                    href={multiStoreCheckoutHref}
                     size="lg"
-                    color="violet"
+                    color="yellow.6"
                     radius="md"
                     className="brand-logo"
                     leftSection={<IconSparkles size={18} />}
                   >
-                    {locale === 'de'
-                      ? 'KOMBI-LIZENZ JETZT STARTEN'
-                      : 'START COMBINED LICENSE'}
+                    {t('multiStore.cta')}
                   </Button>
                 </Group>
               </Stack>
@@ -567,8 +500,7 @@ export default function PricingPage() {
             order={2}
             ta="center"
             mb="xl"
-            className="brand-logo"
-            style={{ fontSize: 'clamp(1.3rem, 3vw, 2rem)' }}
+            className="brand-logo gts-service-section-title"
           >
             {t('services.sectionTitle')}
           </Title>
@@ -579,12 +511,7 @@ export default function PricingPage() {
                 p={{ base: 'lg', sm: 'xl' }}
                 radius="md"
                 h="100%"
-                style={{
-                  backgroundColor: 'rgba(15, 16, 12, 0.88)',
-                  border: '1px solid rgba(24, 100, 255, 0.3)',
-                  borderLeft: '4px solid #1864ff',
-                  backdropFilter: 'blur(8px)',
-                }}
+                className="gts-service-card-setup"
               >
                 <Stack gap="sm">
                   <Group justify="space-between" align="center">
@@ -594,13 +521,13 @@ export default function PricingPage() {
                     <ThemeIcon
                       size="lg"
                       radius="md"
-                      style={{ backgroundColor: 'rgba(24, 100, 255, 0.15)', color: '#1864ff' }}
+                      className="gts-service-icon-setup"
                     >
                       <IconSettingsAutomation size={20} />
                     </ThemeIcon>
                   </Group>
 
-                  <Title order={3} className="brand-logo" style={{ fontSize: '1.25rem' }}>
+                  <Title order={3} className="brand-logo gts-service-card-title">
                     {t('services.setup.title')}
                   </Title>
 
@@ -608,8 +535,7 @@ export default function PricingPage() {
                     <Text
                       component="span"
                       fw={700}
-                      className="brand-logo"
-                      style={{ fontSize: '1.75rem' }}
+                      className="brand-logo gts-service-price-value"
                     >
                       {formatEur(pricingCatalog?.services?.setup_fee_eur, t('services.setup.price'))}
                     </Text>
@@ -630,12 +556,7 @@ export default function PricingPage() {
                 p={{ base: 'lg', sm: 'xl' }}
                 radius="md"
                 h="100%"
-                style={{
-                  backgroundColor: 'rgba(15, 16, 12, 0.88)',
-                  border: '1px solid rgba(245, 159, 0, 0.3)',
-                  borderLeft: '4px solid #f59f00',
-                  backdropFilter: 'blur(8px)',
-                }}
+                className="gts-service-card-migration"
               >
                 <Stack gap="sm">
                   <Group justify="space-between" align="center">
@@ -645,13 +566,13 @@ export default function PricingPage() {
                     <ThemeIcon
                       size="lg"
                       radius="md"
-                      style={{ backgroundColor: 'rgba(245, 159, 0, 0.15)', color: '#f59f00' }}
+                      className="gts-service-icon-migration"
                     >
                       <IconDatabaseImport size={20} />
                     </ThemeIcon>
                   </Group>
 
-                  <Title order={3} className="brand-logo" style={{ fontSize: '1.25rem' }}>
+                  <Title order={3} className="brand-logo gts-service-card-title">
                     {t('services.migration.title')}
                   </Title>
 
@@ -659,8 +580,7 @@ export default function PricingPage() {
                     <Text
                       component="span"
                       fw={700}
-                      className="brand-logo"
-                      style={{ fontSize: '1.75rem' }}
+                      className="brand-logo gts-service-price-value"
                     >
                       {t('services.migration.price')}
                     </Text>

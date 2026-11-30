@@ -1,7 +1,7 @@
 import os
 import json
 from datetime import timedelta
-from flask import Flask
+from flask import Flask, jsonify
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
@@ -9,8 +9,9 @@ from flask_jwt_extended import JWTManager
 from sqlalchemy import func
 from flasgger import Swagger
 from services.bsdata_sync import start_catalog_scheduler
+from services.mailer import generate_safe_password, send_admin_credentials_email
 
-from extensions import db
+from extensions import db, limiter
 from models import User, FactionCategory, Faction
 from endpoints import register_blueprints
 from endpoints.auth import _ensure_user_profile_columns
@@ -24,11 +25,25 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "pool_size": 5,
-    "max_overflow": 5,
+    "pool_size": int(os.environ.get("DB_POOL_SIZE", "8")),
+    "max_overflow": int(os.environ.get("DB_MAX_OVERFLOW", "8")),
     "pool_pre_ping": True,
     "pool_recycle": 300,
 }
+
+# Match Nginx client_max_body_size (default 25 MB) so oversized uploads fail fast
+app.config["MAX_CONTENT_LENGTH"] = (
+    int(os.environ.get("MAX_CONTENT_LENGTH_MB", "25")) * 1024 * 1024
+)
+
+# Rate limiting: enabled in prod (backed by Redis when REDIS_URL is set), off by default in dev
+_is_dev_env = os.environ.get("FLASK_ENV") == "development"
+_ratelimit_env = os.environ.get("RATELIMIT_ENABLED")
+app.config["RATELIMIT_ENABLED"] = (
+    (not _is_dev_env)
+    if _ratelimit_env is None
+    else _ratelimit_env.strip().lower() in ("1", "true", "yes", "on")
+)
 
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
 app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY")
@@ -45,9 +60,21 @@ cors_origins = (
 CORS(app, resources={r"/api/*": {"origins": cors_origins}}, supports_credentials=True)
 
 db.init_app(app)
+limiter.init_app(app)
 jwt = JWTManager(app)
 
 register_blueprints(app)
+
+
+@app.errorhandler(413)
+def handle_request_entity_too_large(_err):
+    max_mb = int(os.environ.get("MAX_CONTENT_LENGTH_MB", "25"))
+    return jsonify({"msg": f"Datei ist zu groß (maximal {max_mb} MB erlaubt)."}), 413
+
+
+@app.errorhandler(429)
+def handle_rate_limit_exceeded(_err):
+    return jsonify({"msg": "Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut."}), 429
 
 # ==========================================
 # DEV-ONLY API DOCUMENTATION (SWAGGER)
@@ -112,11 +139,11 @@ def init_db_and_admin():
 
         admin_username = os.environ.get("ADMIN_USERNAME")
         admin_email = os.environ.get("ADMIN_EMAIL")
-        admin_password = os.environ.get("ADMIN_PASSWORD")
+        admin_password = (os.environ.get("ADMIN_PASSWORD") or "").strip()
 
-        if not admin_email or not admin_password or not admin_username:
+        if not admin_email or not admin_username:
             log(
-                "⚠️ ADMIN_USERNAME, ADMIN_EMAIL, or ADMIN_PASSWORD missing in .env; skipping admin seed."
+                "⚠️ ADMIN_USERNAME or ADMIN_EMAIL missing in .env; skipping admin seed."
             )
             return
 
@@ -128,29 +155,66 @@ def init_db_and_admin():
         ).first()
 
         if not existing_admin:
+            auto_generated = not bool(admin_password)
+            effective_password = admin_password or generate_safe_password(20)
             new_admin = User(
                 display_name=admin_username.strip(),
                 email=admin_email_clean,
                 discord_account=f"{admin_username.strip().lower()}_admin",
-                password_hash=generate_password_hash(admin_password),
+                password_hash=generate_password_hash(effective_password),
                 is_app_admin=True,
             )
             db.session.add(new_admin)
             db.session.commit()
-            log(f"✅ Default AppAdmin '{admin_username}' ({admin_email_clean}) created with ID={new_admin.id}.")
+            if auto_generated:
+                frontend_url = (os.environ.get("FRONTEND_URL") or "http://localhost:3001").rstrip("/")
+                ok, err = send_admin_credentials_email(
+                    to_email=admin_email_clean,
+                    display_name=new_admin.display_name,
+                    generated_password=effective_password,
+                    login_url=f"{frontend_url}/de",
+                )
+                if ok:
+                    log(f"✅ Default AppAdmin '{admin_username}' created with auto-generated password emailed to {admin_email_clean}.")
+                else:
+                    log(f"⚠️ Default AppAdmin '{admin_username}' created with auto-generated password, but email failed ({err}). Use password reset once SMTP is configured.")
+            else:
+                log(f"✅ Default AppAdmin '{admin_username}' ({admin_email_clean}) created with ID={new_admin.id}.")
         else:
             existing_admin.email = admin_email_clean
             existing_admin.is_app_admin = True
-            existing_admin.password_hash = generate_password_hash(admin_password)
+            if admin_password:
+                existing_admin.password_hash = generate_password_hash(admin_password)
             db.session.commit()
             log(
                 f"ℹ️ AppAdmin '{existing_admin.display_name}' ({existing_admin.email}) verified & synced (ID={existing_admin.id})."
             )
 
+        seed_flag = os.environ.get("SEED_MOCK_DATA", "true" if _is_dev_env else "false")
+        if seed_flag.strip().lower() in ("1", "true", "yes", "on"):
+            try:
+                from seed_mock import seed_mock_data
+
+                summary = seed_mock_data()
+                log(f"🌱 Dev mock data seeded: {summary}")
+            except Exception as exc:
+                log(f"⚠️ Dev mock seeding failed: {exc}")
+
 
 @app.cli.command("init-db")
 def init_db_command():
     init_db_and_admin()
+
+
+@app.cli.command("seed-mock")
+def seed_mock_command():
+    """Populates realistic, idempotent mock data across all domain tables."""
+    from seed_mock import seed_mock_data
+
+    init_db_and_admin()
+    with app.app_context():
+        summary = seed_mock_data()
+        log(f"✅ Mock data seeded: {summary}")
 
 
 if __name__ == "__main__":

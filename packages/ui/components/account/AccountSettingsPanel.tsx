@@ -189,7 +189,7 @@ export function AccountSettingsPanel({
   const isDiscordLinked = Boolean(user?.discord_id);
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper
         p={{ base: 'lg', md: 'xl' }}
         radius="md"

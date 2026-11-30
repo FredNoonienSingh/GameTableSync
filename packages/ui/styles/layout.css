@@ -95,10 +95,22 @@
 /* ==========================================================================
    5. FOOTER
    ========================================================================== */
+.gts-app-frame {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-app-frame-main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
 .gts-footer {
   background-color: var(--gts-bg-footer);
   border-top: 1px solid var(--gts-border-faint);
-  z-index: 1;
+  z-index: 10;
   position: relative;
 }
 
@@ -212,6 +224,32 @@
   color: var(--gts-accent);
 }
 
+.gts-modal-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+
+.gts-modal-forgot-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: var(--gts-text-secondary);
+  text-decoration: underline;
+  transition: color 0.15s ease;
+}
+
+.gts-modal-forgot-link:hover {
+  color: var(--gts-accent);
+}
+
+.gts-modal-description {
+  color: var(--gts-text-secondary);
+  line-height: 1.5;
+}
+
 /* ==========================================================================
    7. SECTION & SUBSECTION
    ========================================================================== */
@@ -322,8 +360,19 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 70px;
+  height: var(--gts-navbar-height, 70px);
   z-index: 1000;
+  background-color: color-mix(in srgb, var(--gts-bg-footer) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gts-border-faint);
+}
+
+.gts-app-navbar {
+  position: relative;
+  width: 100%;
+  height: var(--gts-navbar-height, 70px);
+  flex-shrink: 0;
+  z-index: 100;
   background-color: color-mix(in srgb, var(--gts-bg-footer) 85%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--gts-border-faint);
@@ -337,6 +386,7 @@
   text-decoration: none;
   padding: 8px 12px;
   border-radius: 4px;
+  white-space: nowrap;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
@@ -345,12 +395,23 @@
   background-color: color-mix(in srgb, var(--gts-primary) 12%, transparent);
 }
 
-.gts-drawer-content {
-  background-color: var(--gts-bg-footer);
+.gts-nav-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.gts-drawer-header {
-  background-color: var(--gts-bg-footer);
+.gts-drawer-content,
+.mantine-Drawer-content.gts-drawer-content {
+  background-color: var(--gts-bg-canvas) !important;
+  opacity: 1 !important;
+}
+
+.gts-drawer-header,
+.mantine-Drawer-header.gts-drawer-header {
+  background-color: var(--gts-bg-canvas) !important;
   border-bottom: 1px solid var(--gts-border-faint);
 }
 
@@ -366,13 +427,13 @@
   background-color: var(--gts-bg-glass-subtle);
   border: 1px solid var(--gts-border-subtle);
   color: var(--gts-text-heading);
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .gts-theme-toggle-btn:hover {
   background-color: color-mix(in srgb, var(--gts-primary) 18%, transparent);
   border-color: var(--gts-primary);
-  transform: translateY(-1px);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gts-primary) 25%, transparent);
 }
 
 /* ==========================================================================
@@ -409,6 +470,12 @@
   color: var(--gts-text-heading);
 }
 
+@media (max-width: 48em) {
+  .gts-app-header-title {
+    display: none;
+  }
+}
+
 .gts-app-nav-btn {
   color: var(--gts-text-secondary);
 }
@@ -429,7 +496,9 @@
 
 .gts-app-menu-dropdown {
   background-color: var(--gts-bg-modal);
-  border: 1px solid color-mix(in srgb, var(--gts-primary) 25%, transparent);
+  border: 1px solid var(--gts-border-subtle);
+  box-shadow: var(--gts-shadow-card);
+  color: var(--gts-text-body);
 }
 
 .gts-app-menu-item {
@@ -462,13 +531,13 @@
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .gts-lang-trigger:hover {
   background-color: color-mix(in srgb, var(--gts-primary) 18%, transparent);
   border-color: var(--gts-primary);
-  transform: translateY(-1px);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--gts-primary) 25%, transparent);
 }
 
 .gts-lang-item-active {

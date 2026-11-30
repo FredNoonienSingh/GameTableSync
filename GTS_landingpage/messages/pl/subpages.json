@@ -1,0 +1,32 @@
+{
+  "Contact": {
+    "badge": "WCZESNY DOSTĘP I PARTNER ZAŁOŻYCIELSKI",
+    "title": "ZAPYTANIE O EARLY ACCESS I FOUNDING PARTNER",
+    "subtitle": "Zarezerwuj miejsce w limitowanym programie Founding Store & Founding Club na Q1 2027 (otwartym międzynarodowo w DE, EN, FR i PL) lub zgłoś się na globalny start 01.01.2027.",
+    "discordCta": "Oficjalny Discord Społeczności",
+    "roleLabel": "Jestem...",
+    "rolePlaceholder": "Wybierz swoją rolę",
+    "roleStoreOwner": "Właściciel sklepu (Local Game Store)",
+    "roleClubBoard": "Zarząd klubu / Stowarzyszenie Tabletop",
+    "roleTournamentOrg": "Organizator turniejów (TO) / Sędzia",
+    "rolePlayer": "Gracz",
+    "organizationLabel": "Nazwa sklepu / klubu (opcjonalnie)",
+    "organizationPlaceholder": "np. Iron Bastion Tabletop",
+    "cityCountryLabel": "Miasto i Kraj",
+    "cityCountryPlaceholder": "np. Kraków, Polska",
+    "languageLabel": "Język",
+    "languageDe": "Deutsch (DE)",
+    "languageEn": "English (EN)",
+    "languageFr": "Français (FR)",
+    "languagePl": "Polski (PL)",
+    "emailLabel": "Twój adres e-mail",
+    "emailPlaceholder": "kontakt@twojsklep.pl",
+    "subjectLabel": "Temat",
+    "subjectPlaceholder": "Founding Partner / Early Access / Pytanie",
+    "messageLabel": "Wiadomość",
+    "messagePlaceholder": "Opisz krótko swój sklep, klub lub systemy gier, w które gracie...",
+    "submit": "ZAPYTANIE O EARLY ACCESS / MIEJSCE FOUNDING PARTNER",
+    "success": "Zapytanie wysłane pomyślnie! Skontaktujemy się z Tobą wkrótce.",
+    "error": "Błąd podczas wysyłania. Spróbuj ponownie później."
+  }
+}

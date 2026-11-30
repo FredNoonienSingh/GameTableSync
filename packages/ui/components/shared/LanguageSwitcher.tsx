@@ -27,7 +27,7 @@ export function LanguageSwitcher({ locales: propLocales }: LanguageSwitcherProps
   const router = useRouter();
 
   const [availableLocales, setAvailableLocales] = useState<readonly string[]>(
-    propLocales ?? ['de', 'en']
+    propLocales ?? ['de', 'en', 'fr', 'pl']
   );
 
   useEffect(() => {
@@ -65,8 +65,11 @@ export function LanguageSwitcher({ locales: propLocales }: LanguageSwitcherProps
       shadow="md"
       width={175}
       position="bottom-end"
-      zIndex={1001} /* Forces dropdown above the 1000 z-index navbar */
-      transitionProps={{ transition: 'pop' }}
+      offset={12}
+      zIndex={1100}
+      withinPortal
+      floatingStrategy="fixed"
+      transitionProps={{ transition: 'fade', duration: 120 }}
       classNames={{
         dropdown: 'gts-app-menu-dropdown',
         item: 'gts-app-menu-item',

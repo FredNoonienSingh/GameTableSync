@@ -1,0 +1,153 @@
+{
+  "Navbar": {
+    "organizers": "Clubs, Boutiques & TOs",
+    "players": "Joueurs",
+    "pricing": "Tarifs",
+    "cta": "Accéder à l'App"
+  },
+  "playerFree": {
+    "badge": "PROMESSE JOUEURS",
+    "title": "GRATUIT POUR LES JOUEURS À VIE – DANS TOUT L'UNIVERS",
+    "description": "GameTableSync ne coûte pas un centime aux joueurs individuels — ni aujourd'hui, ni demain, ni au 41e Millénaire. Visionneuse de listes d'armée, fiches de personnage JDR, compagnon TCG et profil ELO global restent gratuits pour toujours.",
+    "cta": "VOIR L'ESPACE JOUEURS"
+  },
+  "OrganizersPage": {
+    "badge": "MOTEUR B2B SALLES & ÉVÉNEMENTS",
+    "title": "TABLES PLEINES. ZÉRO CHAOS EXCEL. PLUS D'HABITUÉS.",
+    "description": "Fini les fils Discord éparpillés, les inscriptions PDF et les doubles réservations — disponible en allemand, anglais, français et polonais.",
+    "back": "RETOUR À L'ACCUEIL",
+    "heroCtaPricing": "Voir les tarifs & licences",
+    "heroCtaFounding": "Devenir Founding Store / Club",
+    "discord": {
+      "badge": "SECTION 1 • FONCTIONNALITÉ PHARE • DISCORD BIDIRECTIONNEL",
+      "title": "DISCORD ↔ GAMETABLESYNC CONNECTÉS EN TEMPS RÉEL",
+      "description": "Synchronisation bidirectionnelle entre votre serveur Discord et GTS — aucune double saisie pour vous ou vos joueurs.",
+      "sub1Title": "SALONS & FILS AUTOMATIQUES POUR PARTIES, ÉVÉNEMENTS & APPARIEMENTS",
+      "sub1Description": "Les nouvelles parties, événements boutique, appariements de tournois et annonces apparaissent automatiquement dans le bon salon ou fil Discord.",
+      "sub2Title": "INSCRIPTION BIDIRECTIONNELLE VIA BOUTON DISCORD OU WEB",
+      "sub2Description": "Les joueurs s'inscrivent depuis un bouton Discord ou l'app web — participants, tables et réponses restent synchronisés en direct des deux côtés.",
+      "sub3Title": "CONNEXION OAUTH & SYNCHRONISATION DES RÔLES",
+      "sub3Description": "Connexion Discord vérifiée et synchronisation automatique des rôles pour vos membres approuvés, Keymasters et participants."
+    },
+    "storefront": {
+      "badge": "SECTION 2 • STOREFRONT BUILDER (/CLUB/PUBLIC-PAGE)",
+      "title": "VOTRE BOUTIQUE SUR VOTRENOM.GAMETABLESYNC.COM",
+      "description": "Présentez votre boutique ou club dans l'annuaire avec sous-domaine dédié, occupation des tables en direct et calendrier d'événements.",
+      "sub1Title": "ÉDITEUR LIVE AVEC APERÇU VISITEUR VS. MEMBRE",
+      "sub1Description": "Modifiez votre vitrine en vue partagée et vérifiez en temps réel ce que voient les visiteurs publics et les membres approuvés.",
+      "sub2Title": "THÈMES COULEURS & JUSQU'À 25 GALERIES PHOTOS",
+      "sub2Description": "Personnalisez votre logo, vos couleurs, vos horaires, vos systèmes de jeu et exposez vos tables dans jusqu'à 25 galeries.",
+      "sub3Title": "MODE PRIVÉ POUR ASSOCIATIONS FERMÉES (OUTPOST)",
+      "sub3Description": "Les clubs non commerciaux peuvent restreindre la visibilité de leur adresse et de leurs tables aux seuls membres vérifiés."
+    },
+    "tables": {
+      "badge": "SECTION 3 • CALENDRIER & INVENTAIRE DES TABLES (/CLUB)",
+      "title": "CHAQUE TABLE DE JEU SOUS CONTRÔLE",
+      "description": "Numérisez toute votre surface de jeu — des tapis WTC 60×44\" aux pods Commander 4 joueurs jusqu'à la salle JDR dédiée.",
+      "sub1Title": "DIMENSIONS EXACTES & CATÉGORIES PAR TABLE",
+      "sub1Description": "Définissez les dimensions (44×60\", 120×120 cm, salle JDR), la capacité maximale et les disciplines supportées (Wargaming, TCG, JDR).",
+      "sub2Title": "VALIDER OU AUTOMATISER LES RÉSERVATIONS",
+      "sub2Description": "Les joueurs consultent les créneaux libres en ligne. Vos Keymasters valident les demandes en un clic depuis le tableau de bord.",
+      "sub3Title": "BLOCAGES EN 1 CLIC POUR SOIRÉES PEINTURE & TOURNOIS",
+      "sub3Description": "Bloquez certaines tables ou toute la salle sur des jours précis pour vos tournois, ateliers peinture ou événements spéciaux."
+    },
+    "tournaments": {
+      "badge": "SECTION 4 • MOTEUR DE TOURNOIS SYNC & ASYNC (/CLUB/TOURNAMENTS)",
+      "title": "DU FRIDAY NIGHT MAGIC À LA LIGUE DE 6 SEMAINES",
+      "description": "Lancez des tournois sur une journée ou des ligues sur plusieurs semaines avec attribution automatique des tables, vérification NewRecruit JSON et ELO officiel.",
+      "sub1Title": "ARBRES SUISSE & K.O. + VÉRIFICATION NEWRECRUIT JSON",
+      "sub1Description": "Appariements suisses dynamiques et arbres K.O. avec contrôle des listes d'armée NewRecruit JSON, decklists TCG et classements en direct.",
+      "sub2Title": "SYNCHRONOUS (HEURES) & ASYNCHRONOUS (JOURS)",
+      "sub2Description": "Choisissez des rondes minutées sur place (Sync) ou des rondes de ligue sur plusieurs jours avec planification libre entre joueurs (Async).",
+      "sub3Title": "DOUBLE VALIDATION DES SCORES & ESPACE ARBITRE (JUDGE DESK)",
+      "sub3Description": "Les deux joueurs saisissent leur score. En cas de litige, votre Head Judge tranche directement depuis le Judge Desk."
+    },
+    "staff": {
+      "badge": "SECTION 5 • PLANNING PERSONNEL & GARDES (/CLUB/EMPLOYEES)",
+      "title": "PLUS QU'UN LOGICIEL DE TOURNOI : VOTRE PLANIFICATEUR D'ÉQUIPE",
+      "description": "Notre exclusivité B2B dès Citadel : planifiez Keymasters, vendeurs et arbitres directement aux côtés de vos événements et tournois.",
+      "sub1Title": "MODÈLES D'HORAIRES MATIN/SOIR & ASSIGNATION EN MASSE",
+      "sub1Description": "Créez des modèles de créneaux réutilisables et déployez vos plannings hebdomadaires sur plusieurs jours en quelques clics.",
+      "sub2Title": "DEMANDES DE CONGÉS & ABSENCES DANS LE PORTAIL STAFF",
+      "sub2Description": "Les employés soumettent leurs demandes d'absence dans leur portail Staff — les responsables les valident directement au calendrier.",
+      "sub3Title": "SUIVI MENSUEL DES HEURES & HEURES SUPPLÉMENTAIRES",
+      "sub3Description": "Comparez en temps réel les heures planifiées aux heures contractuelles de chaque membre de l'équipe, gérant inclus."
+    },
+    "founding": {
+      "badge": "FORTRESS OF TERRA & PROGRAMME FOUNDING PARTNER (T1 2027)",
+      "title": "DEVENEZ FOUNDING STORE OU FOUNDING CLUB",
+      "description": "Pour notre lancement mondial du 01.01.2027 en allemand, anglais, français et polonais, nous ouvrons des places limitées Founding Partner pour le T1 2027 — ainsi que Fortress of Terra comme licence Multi-Store Host pour les chaînes, fédérations et conventions.",
+      "bullet1": "Programme limité Founding Store & Founding Club (ouvert à l'international en DE, EN, FR & PL) avec accompagnement dédié",
+      "bullet2": "Mise en route accompagnée de vos tables, connexion bidirectionnelle Discord, rôles d'équipe et première ligue",
+      "bullet3": "Fortress of Terra (Multi-Store Host) : jusqu'à 3 boutiques incluses, emplacements supplémentaires à +25 € / mois",
+      "ctaContact": "Devenir Founding Store / Club",
+      "ctaPricing": "Voir les licences & le calculateur Multi-Store"
+    }
+  },
+  "PlayersPage": {
+    "badge": "COMPAGNON JOUEUR",
+    "title": "POUR LES JOUEURS & CAMPAGNES",
+    "description": "Découvrez le hub joueur : visionneuse de listes d'armée, fiches de personnage JDR, compagnon TCG et profils ELO globaux.",
+    "back": "RETOUR À L'ACCUEIL"
+  },
+  "DemoPage": {
+    "badge": "SYSTÈME EN CONSTRUCTION",
+    "title": "TERMINAL DE DÉMO EN CALIBRATION",
+    "description": "Notre bac à sable interactif est en cours de calibration. Bientôt, vous pourrez tester les arbres de tournois, réservations de tables et listes d'armée directement dans votre navigateur.",
+    "status": "CALIBRATION DES MODULES...",
+    "back": "RETOUR À L'ACCUEIL"
+  },
+  "footer": {
+    "copyright": "© 2027 GameTableSync. Tous droits réservés.",
+    "imprint": "Mentions légales",
+    "privacy": "Politique de confidentialité",
+    "terms": "CGU",
+    "contact": "Contact"
+  },
+  "Auth": {
+    "loginTitle": "CONNEXION",
+    "registerTitle": "CRÉER UN COMPTE",
+    "forgotTitle": "RÉINITIALISER LE MOT DE PASSE",
+    "resetTitle": "NOUVEAU MOT DE PASSE",
+    "usernameLabel": "Nom d'utilisateur",
+    "usernamePlaceholder": "GeneralTabletop",
+    "discordLabel": "Compte Discord / ID utilisateur (Optionnel)",
+    "discordPlaceholder": "ex. @votrenom ou 123456789012345678",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "votre@email.fr",
+    "passwordLabel": "Mot de passe",
+    "passwordPlaceholder": "********",
+    "passwordConfirmLabel": "Confirmer le mot de passe",
+    "newPasswordLabel": "Nouveau mot de passe",
+    "newPasswordConfirmLabel": "Confirmer le nouveau mot de passe",
+    "resetTokenLabel": "Jeton de réinitialisation",
+    "resetTokenPlaceholder": "Collez le jeton reçu par e-mail",
+    "forgotPasswordLink": "Mot de passe oublié ?",
+    "forgotDescription": "Entrez votre adresse e-mail. Nous vous enverrons un lien sécurisé pour réinitialiser votre mot de passe.",
+    "resetDescription": "Choisissez un nouveau mot de passe d'au moins 8 caractères.",
+    "loginSubmit": "SE CONNECTER",
+    "registerSubmit": "S'INSCRIRE",
+    "forgotSubmit": "ENVOYER LE LIEN",
+    "resetSubmit": "ENREGISTRER",
+    "orDivider": "OU",
+    "discordLogin": "Se connecter avec Discord",
+    "hasAccountLogin": "Déjà un compte ? Connectez-vous ici.",
+    "noAccountRegister": "Pas encore de compte ? Inscrivez-vous ici.",
+    "haveResetToken": "Vous avez déjà un jeton ? Entrez-le ici.",
+    "backToLogin": "Retour à la connexion",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "passwordTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
+    "resetTokenRequired": "Veuillez entrer votre jeton de réinitialisation."
+  },
+  "NotFound": {
+    "eyebrow": "ERREUR 404 • ÉCHEC CRITIQUE",
+    "title": "1 NATUREL — PAGE INTROUVABLE",
+    "subtitle": "Ce secteur, cette table ou ce lien a roulé hors du plateau. Relancez le dé ou retournez à la base.",
+    "homeBtn": "Retour à l’accueil",
+    "secondaryBtn": "Découvrir pour joueurs",
+    "rerollBtn": "Relancer le D20",
+    "critFailMsg": "1 Naturel — Échec critique !",
+    "critSuccessMsg": "20 Naturel ! Toujours une 404 — mais quel lancer !",
+    "normalRollPrefix": "Résultat"
+  }
+}

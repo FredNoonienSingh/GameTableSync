@@ -44,6 +44,9 @@ services:
       S3_ENDPOINT: http://seaweedfs:8333
       FLASK_ENV: development
       FLASK_DEBUG: "1"
+      SEED_MOCK_DATA: "true"
+      DISCORD_BOT_URL: http://discord-bot:8080
+      DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-dev-bot-service-token}
     ports:
       - "5001:5000" # Accessible at http://localhost:5001
     volumes:
@@ -106,6 +109,8 @@ services:
 #    environment:
 #      DATABASE_URL: postgresql://${POSTGRES_USER:-gts}:${POSTGRES_PASSWORD:-gts_dev_pass}@db:5432/${POSTGRES_DB:-gts_dev}
 #      BACKEND_API_URL: http://app-backend:5000
+#      BOT_HTTP_PORT: "8080"
+#      DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-dev-bot-service-token}
 #    volumes:
 #      - ./GTS_discord:/app
 #    depends_on:

@@ -30,12 +30,17 @@ class User(db.Model):
     # Discord OAuth2 & Identity
     discord_id = db.Column(db.String(64), unique=True, nullable=True, index=True)  # Immutable Discord Snowflake ID
     discord_account = db.Column(db.String(64), unique=True, nullable=True)         # Discord username / handle
-    avatar_url = db.Column(db.String(256), nullable=True)
+    discord_global_name = db.Column(db.String(80), nullable=True)
+    avatar_url = db.Column(db.String(512), nullable=True)
+    banner_url = db.Column(db.String(512), nullable=True)
+    accent_color = db.Column(db.String(16), nullable=True)
+    locale = db.Column(db.String(16), default='en', nullable=True)
 
     # Nullable so users who sign up via Discord OAuth don't require a local password initially
     password_hash = db.Column(db.String(256), nullable=True)
     
     is_app_admin = db.Column(db.Boolean, default=False, nullable=False)
+    is_salesman = db.Column(db.Boolean, default=False, nullable=False)
     stripe_customer_id = db.Column(db.String(128), unique=True, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 

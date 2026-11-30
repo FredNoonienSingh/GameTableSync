@@ -1,0 +1,112 @@
+{
+  "badge": "LICENCES DE COMMANDEMENT POUR CLUBS, BOUTIQUES & RÉSEAUX",
+  "title": "CHOISISSEZ VOTRE NIVEAU DE FORTERESSE",
+  "subtitle": "De l'association de figurines déclarée à votre boutique locale jusqu'à la chaîne multi-boutiques — toutes vos tables, tournois et plannings au même endroit.",
+  "promoBanner": "OFFRE EARLY-BIRD JUSQU'AU 01.06. : configuration système offerte (au lieu de 49,95 €) + 15 % de réduction en facturation annuelle !",
+  "billingToggle": {
+    "monthly": "Mensuel",
+    "yearly": "Annuel (-15%)"
+  },
+  "tier1": {
+    "badge": "ASSOCIATIONS UNIQUEMENT (NON LUCRATIF)",
+    "title": "OUTPOST",
+    "price": "15 €",
+    "period": "/ mois",
+    "yearlyPrice": "12,75 €",
+    "yearlyPeriod": "/ mois",
+    "billingNote": "(facturé annuellement • justificatif requis)",
+    "promo": "12,75 € / mois + 0 € de configuration en abonnement annuel",
+    "description": "La base idéale pour les associations de jeu de figurines, clubs étudiants et rencontres non commerciales.",
+    "f1": "Jusqu'à 6 tables de jeu & 2 tournois actifs simultanément",
+    "f2": "Référencement annuaire, parties libres & réservation de tables",
+    "f3": "Bot Discord natif pour les rappels d'événements",
+    "f4": "Classements ELO internes au club & gestion des membres",
+    "cta": "DÉMARRER OUTPOST"
+  },
+  "tier2": {
+    "badge": "POUR LOCAL GAME STORES",
+    "title": "STRONGHOLD",
+    "price": "49 €",
+    "period": "/ mois",
+    "yearlyPrice": "41,65 €",
+    "yearlyPeriod": "/ mois",
+    "billingNote": "(facturé annuellement)",
+    "promo": "41,65 € / mois + 0 € de configuration en abonnement annuel",
+    "description": "Le moteur complet de tournois et de tables pour boutiques spécialisées, cafés ludiques et organisateurs actifs.",
+    "f1": "Jusqu'à 16 tables de jeu & 5 tournois actifs simultanément",
+    "f2": "Synchronisation Discord complète (appariements, rôles & résultats)",
+    "f3": "Éditeur de campagne Croisade & vérification listes d'armée / decks",
+    "f4": "Page boutique commerciale dans l'annuaire des lieux",
+    "cta": "DÉMARRER STRONGHOLD"
+  },
+  "tier3": {
+    "badge": "BOUTIQUES PHARES & GRANDS TOs",
+    "title": "CITADEL",
+    "price": "79 €",
+    "period": "/ mois",
+    "yearlyPrice": "67,15 €",
+    "yearlyPeriod": "/ mois",
+    "billingNote": "(facturé annuellement)",
+    "promo": "67,15 € / mois + 0 € de configuration en abonnement annuel",
+    "description": "Puissance maximale avec planification des gardes, keymasters et arbitres pour grandes boutiques et circuits de tournois.",
+    "f1": "Tables, tournois & drafts TCG multi-pods illimités",
+    "f2": "Calendrier de planification pour keymasters, employés & arbitres",
+    "f3": "Sous-domaine dédié & image de marque personnalisée complète",
+    "f4": "Support prioritaire & accompagnement à la mise en place",
+    "cta": "DÉMARRER CITADEL"
+  },
+  "tier4": {
+    "badge": "CHAÎNES DE MAGASINS, SALONS & FÉDÉRATIONS",
+    "title": "FORTRESS OF TERRA",
+    "price": "149 €",
+    "period": "/ mois",
+    "yearlyPrice": "126,65 €",
+    "yearlyPeriod": "/ mois",
+    "billingNote": "(3 boutiques incluses • +25 € / mois par boutique supplémentaire)",
+    "promo": "Inclut 3 pages boutique complètes sous un seul compte hôte",
+    "subNote": "Pilotage centralisé multi-boutiques sans aucune installation IT",
+    "description": "La licence hôte centrale pour enseignes multi-sites, grandes conventions et fédérations nationales.",
+    "f1": "Jusqu'à 3 pages boutique complètes incluses (+25 € par boutique en plus)",
+    "f2": "Planification centralisée des keymasters, équipes & arbitres sur tous les sites",
+    "f3": "Sous-domaines dédiés & tables/tournois illimités par boutique",
+    "f4": "Support ingénierie prioritaire & déploiement accompagné",
+    "cta": "DÉMARRER MULTI-STORE"
+  },
+  "playerFree": {
+    "badge": "PROMESSE AUX JOUEURS",
+    "title": "GRATUIT POUR LES JOUEURS À JAMAIS – DANS TOUT L'UNIVERS",
+    "description": "GameTableSync ne coûte pas un centime aux joueurs individuels – ni aujourd'hui, ni demain, ni même au 41e millénaire. Visionneuse de listes d'armée, fiches de personnage RPG numériques, Battle Companion TCG en direct et votre profil ELO mondial restent gratuits à vie.",
+    "cta": "VERS LA PAGE JOUEURS"
+  },
+  "services": {
+    "sectionTitle": "ACCOMPAGNEMENT & MIGRATION DES DONNÉES",
+    "setup": {
+      "badge": "DÉPLOIEMENT CLÉ EN MAIN",
+      "title": "INSTALLATION & CONFIGURATION SYSTÈME",
+      "price": "49,95 €",
+      "priceSub": "paiement unique (0,00 € en abonnement annuel jusqu'au 01.06.)",
+      "description": "Nous configurons votre club ou boutique clé en main : tables, systèmes de jeu, structure des rôles et intégration complète de notre bot Discord sur votre serveur."
+    },
+    "migration": {
+      "badge": "IMPORT HÉRITÉ",
+      "title": "MIGRATION DE DONNÉES DEPUIS ANCIENS SYSTÈMES",
+      "price": "à partir de 99,95 €",
+      "priceSub": "paiement unique selon le volume de données",
+      "description": "Vous quittez d'anciens tableurs, forums ou outils existants ? Nous prenons en charge le transfert complet de vos membres, classements ELO historiques, classements de ligue et chroniques de campagne."
+    }
+  },
+  "multiStore": {
+    "tabSingle": "Toutes les licences (Clubs, Boutiques & Chaînes)",
+    "tabCombined": "Calculateur Multi-Store Fortress of Terra (3+ Boutiques)",
+    "badge": "FORTRESS OF TERRA • LICENCE HÔTE MULTI-STORE",
+    "title": "CONFIGURATEUR MULTI-STORE & FÉDÉRATION",
+    "description": "Fortress of Terra inclut déjà jusqu'à {included} pages boutique complètes avec toutes les fonctionnalités Citadel. Ajoutez chaque site supplémentaire pour +{price} / mois.",
+    "hostBaseBadge": "LICENCE HÔTE DE BASE",
+    "hostBaseTitle": "FORTRESS OF TERRA (JUSQU'À {included} BOUTIQUES INCLUSES)",
+    "extraTitle": "Pages boutique supplémentaires (au-delà des {included} incluses)",
+    "extraSubtitle": "+{price} {period} par site supplémentaire",
+    "extraCountBadge": "+{extra} boutiques supp. ({total} au total)",
+    "summaryLine": "Jusqu'à {total} pages boutique au total • {cycle}",
+    "cta": "LANCER FORTRESS OF TERRA"
+  }
+}

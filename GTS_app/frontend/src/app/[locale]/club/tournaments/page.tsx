@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -120,6 +121,8 @@ const TCG_SYSTEM_PRESETS = [
 ];
 
 export default function ClubTournamentsPage() {
+  const locale = useLocale();
+  const t = useTranslations('ClubManager');
   const { selectedClubId, clubDetail, canManageTournaments } = useClubManagement();
 
   const [tournaments, setTournaments] = useState<ClubTournamentDto[]>([]);
@@ -228,7 +231,7 @@ export default function ClubTournamentsPage() {
       setName('');
       await loadTournaments();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Erstellen.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('common.createError') });
     }
   };
 
@@ -375,12 +378,12 @@ export default function ClubTournamentsPage() {
     activeCategoryTab === 'tcg' ? TCG_SYSTEM_PRESETS : TABLETOP_SYSTEM_PRESETS;
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
             <Title order={2} className="brand-logo gts-army-title">
-              TURNIERE
+              {t('tournaments.pageTitle')}
             </Title>
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
               {tierLimits?.display_label || clubDetail?.tier}
@@ -392,7 +395,10 @@ export default function ClubTournamentsPage() {
             className="gts-status-badge"
             data-tone={isAtTournamentLimit ? 'danger' : 'success'}
           >
-            {activeSignupCount} / {maxSignupTournaments} ANMELDEPHASEN OFFEN
+            {t('tournaments.openSignupsBadge', {
+              current: activeSignupCount,
+              max: maxSignupTournaments,
+            })}
           </Badge>
         </Group>
       </Paper>
@@ -425,10 +431,10 @@ export default function ClubTournamentsPage() {
       >
         <Tabs.List mb="md">
           <Tabs.Tab value="tabletop" leftSection={<IconSwords size={16} />}>
-            Tabletop ({tournaments.filter((t) => (t.category || 'tabletop') === 'tabletop').length})
+            Wargaming ({tournaments.filter((tr) => (tr.category || 'tabletop') === 'tabletop').length})
           </Tabs.Tab>
           <Tabs.Tab value="tcg" leftSection={<IconCards size={16} />}>
-            TCG ({tournaments.filter((t) => t.category === 'tcg').length})
+            TCG ({tournaments.filter((tr) => tr.category === 'tcg').length})
           </Tabs.Tab>
         </Tabs.List>
       </Tabs>
@@ -451,13 +457,18 @@ export default function ClubTournamentsPage() {
                   <IconSwords size={18} className="gts-section-icon" />
                 )}
                 <Text className="gts-section-heading">
-                  NEUES {activeCategoryTab === 'tcg' ? 'TCG-' : 'TABLETOP-'}TURNIER
+                  {activeCategoryTab === 'tcg'
+                    ? t('tournaments.newTcgTitle')
+                    : t('tournaments.newWargamingTitle')}
                 </Text>
               </Group>
 
               {isAtTournamentLimit && (
                 <Badge variant="outline" className="gts-status-badge" data-tone="danger">
-                  Limit erreicht ({activeSignupCount}/{maxSignupTournaments})
+                  {t('tournaments.limitReachedBadge', {
+                    current: activeSignupCount,
+                    max: maxSignupTournaments,
+                  })}
                 </Badge>
               )}
             </Group>
@@ -466,7 +477,7 @@ export default function ClubTournamentsPage() {
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
               <Box>
                 <Text className="gts-eyebrow" mb={4}>
-                  Paarung
+                  {t('tournaments.pairingLabel')}
                 </Text>
                 <SegmentedControl
                   fullWidth
@@ -477,14 +488,14 @@ export default function ClubTournamentsPage() {
                   onChange={(v) => setPairingSystem(v as 'swiss' | 'ko')}
                   data={[
                     { label: 'Swiss', value: 'swiss' },
-                    { label: 'KO-System', value: 'ko' },
+                    { label: t('tournaments.pairingKo'), value: 'ko' },
                   ]}
                 />
               </Box>
 
               <Box>
                 <Text className="gts-eyebrow" mb={4}>
-                  Zeit-Modus
+                  {t('tournaments.scheduleModeLabel')}
                 </Text>
                 <SegmentedControl
                   fullWidth
@@ -494,8 +505,8 @@ export default function ClubTournamentsPage() {
                   value={scheduleMode}
                   onChange={(v) => setScheduleMode(v as 'sync' | 'async')}
                   data={[
-                    { label: 'Synchron (Stunden)', value: 'sync' },
-                    { label: 'Asynchron (Tage)', value: 'async' },
+                    { label: t('tournaments.modeSync'), value: 'sync' },
+                    { label: t('tournaments.modeAsync'), value: 'async' },
                   ]}
                 />
               </Box>
@@ -504,7 +515,7 @@ export default function ClubTournamentsPage() {
             {/* Row 2: Name, System, Format */}
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md" className="gts-align-end">
               <TextInput
-                label="Turniername"
+                label={t('tournaments.nameLabel')}
                 placeholder={
                   activeCategoryTab === 'tcg' ? 'FNM Commander Cup' : 'Citadel 40k Grand Melee'
                 }
@@ -514,7 +525,7 @@ export default function ClubTournamentsPage() {
                 onChange={(e) => setName(e.currentTarget.value)}
               />
               <Select
-                label="Spielsystem"
+                label={t('tournaments.systemLabel')}
                 searchable
                 disabled={isAtTournamentLimit}
                 value={system}
@@ -522,7 +533,7 @@ export default function ClubTournamentsPage() {
                 data={systemPresets}
               />
               <TextInput
-                label="Format"
+                label={t('tournaments.formatLabel')}
                 placeholder={
                   activeCategoryTab === 'tcg' ? 'Commander / Bo3' : '2000 Pkt. Strike Force'
                 }
@@ -535,7 +546,7 @@ export default function ClubTournamentsPage() {
             {/* Row 3: Max Players, Round Duration, Start Date (All aligned without sub-descriptions) */}
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md" className="gts-align-end">
               <NumberInput
-                label="Max. Teilnehmer"
+                label={t('tournaments.maxPlayersLabel')}
                 min={4}
                 max={128}
                 disabled={isAtTournamentLimit}
@@ -545,7 +556,7 @@ export default function ClubTournamentsPage() {
 
               {scheduleMode === 'sync' ? (
                 <NumberInput
-                  label="Rundendauer (Stunden)"
+                  label={t('tournaments.roundHoursLabel')}
                   min={0.5}
                   max={12}
                   step={0.5}
@@ -556,7 +567,7 @@ export default function ClubTournamentsPage() {
                 />
               ) : (
                 <NumberInput
-                  label="Rundendauer (Tage)"
+                  label={t('tournaments.roundDaysLabel')}
                   min={1}
                   max={60}
                   disabled={isAtTournamentLimit}
@@ -566,7 +577,7 @@ export default function ClubTournamentsPage() {
               )}
 
               <TextInput
-                label="Turnierstart"
+                label={t('tournaments.startDateLabel')}
                 type="datetime-local"
                 required
                 disabled={isAtTournamentLimit}
@@ -580,7 +591,7 @@ export default function ClubTournamentsPage() {
               <Group gap="sm">
                 <Switch
                   size="xs"
-                  label="Online-Turnier"
+                  label={t('tournaments.onlineSwitch')}
                   disabled={isAtTournamentLimit}
                   checked={isVirtual}
                   onChange={(e) => setIsVirtual(e.currentTarget.checked)}
@@ -591,7 +602,7 @@ export default function ClubTournamentsPage() {
                   className="gts-status-badge"
                   data-tone={isVirtual ? 'accent' : 'success'}
                 >
-                  {isVirtual ? 'ONLINE' : 'VOR ORT'}
+                  {isVirtual ? t('tournaments.venueOnline') : t('tournaments.venueInPerson')}
                 </Badge>
               </Group>
 
@@ -603,7 +614,7 @@ export default function ClubTournamentsPage() {
                 disabled={isAtTournamentLimit}
                 leftSection={<IconPlus size={14} />}
               >
-                {isAtTournamentLimit ? 'Limit erreicht' : 'Turnier erstellen'}
+                {isAtTournamentLimit ? t('tournaments.limitReachedBtn') : t('tournaments.createBtn')}
               </Button>
             </Group>
           </Stack>
@@ -613,52 +624,55 @@ export default function ClubTournamentsPage() {
       {/* TOURNAMENTS TABLE */}
       <Paper p="lg" radius="md" className="gts-panel-card">
         <Text className="gts-section-heading" mb="md">
-          {activeCategoryTab === 'tcg' ? 'TCG-TURNIERE' : 'TABLETOP-TURNIERE'} (
-          {filteredTournaments.length})
+          {activeCategoryTab === 'tcg'
+            ? t('tournaments.listTcgTitle', { count: filteredTournaments.length })
+            : t('tournaments.listWargamingTitle', { count: filteredTournaments.length })}
         </Text>
 
         {filteredTournaments.length === 0 ? (
-          <div className="gts-empty-state">Keine Turniere vorhanden.</div>
+          <div className="gts-empty-state">{t('tournaments.empty')}</div>
         ) : (
           <Table striped highlightOnHover className="gts-data-table">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Turnier</Table.Th>
-                <Table.Th>System</Table.Th>
-                <Table.Th>Modus</Table.Th>
+                <Table.Th>{t('tournaments.colTournament')}</Table.Th>
+                <Table.Th>{t('common.system')}</Table.Th>
+                <Table.Th>{t('tournaments.colMode')}</Table.Th>
                 <Table.Th>Judges</Table.Th>
-                <Table.Th>Spieler</Table.Th>
-                <Table.Th>Status</Table.Th>
-                <Table.Th>Steuerung</Table.Th>
+                <Table.Th>{t('common.player')}</Table.Th>
+                <Table.Th>{t('common.status')}</Table.Th>
+                <Table.Th>{t('tournaments.colControls')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {filteredTournaments.map((t) => (
-                <Table.Tr key={t.id}>
+              {filteredTournaments.map((tourney) => (
+                <Table.Tr key={tourney.id}>
                   <Table.Td>
                     <Text size="sm" fw={700} className="gts-text-heading">
-                      {t.name}
+                      {tourney.name}
                     </Text>
                     <Group gap={4} mt={2}>
                       <Badge
                         size="xs"
                         variant="outline"
                         className="gts-status-badge"
-                        data-tone={t.is_virtual ? 'accent' : 'success'}
+                        data-tone={tourney.is_virtual ? 'accent' : 'success'}
                       >
-                        {t.is_virtual ? 'Online' : 'Vor Ort'}
+                        {tourney.is_virtual
+                          ? t('tournaments.venueOnlineLabel')
+                          : t('tournaments.venueInPersonLabel')}
                       </Badge>
                       <Text size="xs" className="gts-text-muted">
-                        {new Date(t.start_date).toLocaleDateString('de-DE')}
+                        {new Date(tourney.start_date).toLocaleDateString(locale)}
                       </Text>
                     </Group>
                   </Table.Td>
                   <Table.Td>
                     <Text size="xs" fw={600} className="gts-text-body">
-                      {t.system}
+                      {tourney.system}
                     </Text>
                     <Text size="xs" className="gts-text-muted">
-                      {t.format_type}
+                      {tourney.format_type}
                     </Text>
                   </Table.Td>
                   <Table.Td>
@@ -667,29 +681,29 @@ export default function ClubTournamentsPage() {
                         size="xs"
                         variant="outline"
                         className="gts-status-badge"
-                        data-tone={t.pairing_system === 'ko' ? 'danger' : undefined}
+                        data-tone={tourney.pairing_system === 'ko' ? 'danger' : undefined}
                       >
-                        {t.pairing_system === 'ko' ? 'KO' : 'SWISS'}
+                        {tourney.pairing_system === 'ko' ? 'KO' : 'SWISS'}
                       </Badge>
                       <Badge
                         size="xs"
                         variant="outline"
                         className="gts-game-meta-tag"
                       >
-                        {t.schedule_mode === 'async'
-                          ? `${t.round_duration_days}d Async`
-                          : `${t.round_duration_hours}h Sync`}
+                        {tourney.schedule_mode === 'async'
+                          ? `${tourney.round_duration_days}d Async`
+                          : `${tourney.round_duration_hours}h Sync`}
                       </Badge>
                     </Group>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4}>
-                      {(t.judges || []).length === 0 ? (
+                      {(tourney.judges || []).length === 0 ? (
                         <Text size="xs" className="gts-text-muted">
                           —
                         </Text>
                       ) : (
-                        (t.judges || []).map((j) => (
+                        (tourney.judges || []).map((j) => (
                           <Badge
                             key={j.id}
                             size="xs"
@@ -704,15 +718,15 @@ export default function ClubTournamentsPage() {
                     </Group>
                   </Table.Td>
                   <Table.Td>
-                    {t.participants_count} / {t.max_players}
+                    {tourney.participants_count} / {tourney.max_players}
                   </Table.Td>
                   <Table.Td>
                     <Badge
                       variant="outline"
                       className="gts-status-badge"
-                      data-tone={t.status === 'Registration' ? 'success' : undefined}
+                      data-tone={tourney.status === 'Registration' ? 'success' : undefined}
                     >
-                      {t.status}
+                      {tourney.status}
                     </Badge>
                   </Table.Td>
                   <Table.Td>
@@ -722,26 +736,26 @@ export default function ClubTournamentsPage() {
                         variant="default"
                         className="gts-btn-ghost"
                         leftSection={<IconEye size={14} />}
-                        onClick={() => setInspectedTournamentId(t.id)}
+                        onClick={() => setInspectedTournamentId(tourney.id)}
                       >
-                        Verwalten
+                        {t('tournaments.manageBtn')}
                       </Button>
-                      {canManageTournaments && t.status !== 'Completed' && (
+                      {canManageTournaments && tourney.status !== 'Completed' && (
                         <Button
                           size="xs"
                           variant="default"
                           className="gts-btn-primary"
                           leftSection={<IconTrophy size={14} />}
-                          onClick={() => handleGenerateNextRound(t.id)}
+                          onClick={() => handleGenerateNextRound(tourney.id)}
                         >
-                          Nächste Runde
+                          {t('tournaments.nextRoundBtn')}
                         </Button>
                       )}
                       {canManageTournaments && (
                         <ActionIcon
                           variant="default"
                           className="gts-icon-btn-danger"
-                          onClick={() => handleDeleteTournament(t.id)}
+                          onClick={() => handleDeleteTournament(tourney.id)}
                         >
                           <IconTrash size={16} />
                         </ActionIcon>
@@ -788,7 +802,9 @@ export default function ClubTournamentsPage() {
               <Group gap="xs" mb="sm">
                 <IconScale size={18} className="gts-section-icon" />
                 <Text className="gts-section-heading">
-                  TURNIER-JUDGES ({inspectedTournament.judges?.length || 0})
+                  {t('tournaments.judgesTitle', {
+                    count: inspectedTournament.judges?.length || 0,
+                  })}
                 </Text>
               </Group>
 
@@ -800,8 +816,8 @@ export default function ClubTournamentsPage() {
                   className="gts-align-end"
                 >
                   <Select
-                    label="Aus Club-Mitarbeitern wählen"
-                    placeholder="Mitarbeiter..."
+                    label={t('tournaments.selectEmployeeLabel')}
+                    placeholder={t('tournaments.selectEmployeePlaceholder')}
                     size="xs"
                     clearable
                     value={judgeEmployeeId}
@@ -815,8 +831,8 @@ export default function ClubTournamentsPage() {
                     }))}
                   />
                   <TextInput
-                    label="Oder Spieler (Name / E-Mail)"
-                    placeholder="Benutzername..."
+                    label={t('tournaments.orPlayerLabel')}
+                    placeholder={t('tournaments.orPlayerPlaceholder')}
                     size="xs"
                     value={judgeUserIdentifier}
                     onChange={(e) => {
@@ -826,7 +842,7 @@ export default function ClubTournamentsPage() {
                   />
                   <Group gap="xs" wrap="nowrap">
                     <TextInput
-                      label="Rolle"
+                      label={t('tournaments.roleLabel')}
                       size="xs"
                       className="gts-grow"
                       value={judgeRoleLabel}
@@ -884,30 +900,30 @@ export default function ClubTournamentsPage() {
               visualBracketRounds.length > 0 ? (
                 <TournamentBracketGraphic rounds={visualBracketRounds} />
               ) : (
-                <div className="gts-empty-state">Noch keine KO-Runden gestartet.</div>
+                <div className="gts-empty-state">{t('tournaments.noKoRounds')}</div>
               )
             ) : visualSwissRounds.length > 0 ? (
               <SwissTournamentGraphic rounds={visualSwissRounds} />
             ) : (
-              <div className="gts-empty-state">Noch keine Swiss-Runden gestartet.</div>
+              <div className="gts-empty-state">{t('tournaments.noSwissRounds')}</div>
             )}
 
             {/* 3. MATCHES & JUDGE / TO SCORE OVERRIDE */}
             {(inspectedTournament.matches || []).length > 0 && (
               <>
                 <Divider
-                  label="Matches & Ergebnis-Entscheid"
+                  label={t('tournaments.matchesDivider')}
                   labelPosition="left"
                   className="gts-divider"
                 />
                 <Table striped className="gts-data-table">
                   <Table.Thead>
                     <Table.Tr>
-                      <Table.Th>Runde</Table.Th>
-                      <Table.Th>Paarung</Table.Th>
-                      <Table.Th>Termin / Frist</Table.Th>
-                      <Table.Th>Status</Table.Th>
-                      <Table.Th>Judge / TO Wertung</Table.Th>
+                      <Table.Th>{t('tournaments.colRound')}</Table.Th>
+                      <Table.Th>{t('tournaments.colPairing')}</Table.Th>
+                      <Table.Th>{t('tournaments.colScheduleDeadline')}</Table.Th>
+                      <Table.Th>{t('common.status')}</Table.Th>
+                      <Table.Th>{t('tournaments.colJudgeScore')}</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -932,7 +948,7 @@ export default function ClubTournamentsPage() {
                                 display="block"
                                 mb={2}
                               >
-                                {new Date(m.scheduled_at).toLocaleString('de-DE', {
+                                {new Date(m.scheduled_at).toLocaleString(locale, {
                                   dateStyle: 'short',
                                   timeStyle: 'short',
                                 })}
@@ -940,7 +956,7 @@ export default function ClubTournamentsPage() {
                             )}
                             <Text size="xs" className="gts-text-muted">
                               {m.hand_in_by
-                                ? new Date(m.hand_in_by).toLocaleString('de-DE', {
+                                ? new Date(m.hand_in_by).toLocaleString(locale, {
                                     dateStyle: 'short',
                                     timeStyle: 'short',
                                   })
@@ -1009,7 +1025,11 @@ export default function ClubTournamentsPage() {
 
             {(inspectedTournament.standings || []).length > 0 && (
               <>
-                <Divider label="Tabelle" labelPosition="left" className="gts-divider" />
+                <Divider
+                  label={t('tournaments.standingsLabel')}
+                  labelPosition="left"
+                  className="gts-divider"
+                />
                 <TournamentStandingsTable standings={inspectedTournament.standings} />
               </>
             )}

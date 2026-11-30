@@ -1,0 +1,80 @@
+{
+  "intro": {
+    "badge": "GLOBALNY START 01.01.2027 • DE / EN / FR / PL",
+    "title": "SYSTEM OPERACYJNY DLA SPOŁECZNOŚCI TABLETOP, TCG I RPG.",
+    "subtitle": "Łączy sklepy z grami i kluby z graczami — rezerwacja stołów, turnieje, ligi, dwukierunkowa integracja Discord, deckbuilder i Live Companions pod jednym dachem.",
+    "cta": "WYPRÓBUJ ZA DARMO",
+    "ctaOrganizers": "Dla Sklepów, Klubów i TO",
+    "ctaPlayers": "Dla Graczy (Na zawsze 0 €)",
+    "ctaDemo": "Zobacz demo na żywo",
+    "countdown": {
+      "label": "START SYSTEMU ZA",
+      "days": "DNI",
+      "hours": "GODZ",
+      "minutes": "MIN",
+      "seconds": "SEK"
+    }
+  },
+  "split": {
+    "badge": "DWIE STRONY • JEDEN EKOSYSTEM",
+    "title": "JAK ZYSKUJĄ OBIE STRONY",
+    "subtitle": "GameTableSync łączy sklepy hobbystyczne, kluby i organizatorów turniejów bezpośrednio z graczami — w 4 językach.",
+    "b2b": {
+      "badge": "B2B • SKLEPY, KLUBY I TO",
+      "title": "DLA SKLEPÓW I KLUBÓW",
+      "subtitle": "Wszystkie narzędzia dla Twojego lokalu, stołów do gry, serwera Discord i zespołu w jednym miejscu.",
+      "bullet1": "Własna witryna (twojsklep.gametablesync.com) z podglądem na żywo i trybem prywatnym dla klubów",
+      "bullet2": "Kalendarz stołów z dokładnymi wymiarami (44×60\", 120×120 cm, pokój RPG), akceptacją i blokadami 1 kliknięciem",
+      "bullet3": "Silnik turniejowy Sync & Async (Swiss i KO) + dwukierunkowa integracja Discord w czasie rzeczywistym",
+      "bullet4": "Grafik pracowników i zmian z szablonami, wnioskami urlopowymi i miesięczną kontrolą nadgodzin",
+      "benefitLabel": "Twoja korzyść",
+      "benefitText": "Mniej chaosu na Discordzie i w Excelu, pełniejsze stoły i więcej stałych klientów.",
+      "cta": "Poznaj funkcje dla Sklepów i Klubów"
+    },
+    "b2c": {
+      "badge": "B2C • HUB GRACZA",
+      "freeTag": "NA ZAWSZE 0,00 €",
+      "title": "DLA GRACZY I DRUŻYN",
+      "subtitle": "Od budowy rozpiski przez rezerwację stołu po mecz na żywo — wszystko w jednej aplikacji.",
+      "bullet1": "Wyszukuj sklepy i kluby w okolicy oraz rezerwuj wolne stoły do gry bezpośrednio online",
+      "bullet2": "Graj w gry Pickup 1v1 i 2v2 (stacjonarnie i online) oraz wielotygodniowe ligi Async",
+      "bullet3": "Deckbuilder TCG, import rozpisek NewRecruit JSON i Live Game Companions przy stole",
+      "bullet4": "Dwukierunkowa synchronizacja Discord, wielosystemowe ELO, 8 odznak i kampanie narracyjne",
+      "benefitLabel": "Twoja korzyść",
+      "benefitText": "Od budowy rozpiski przez rezerwację stołu aż po mecz na żywo w jednej aplikacji — na zawsze 0,00 €.",
+      "cta": "Zobacz wszystkie narzędzia dla Graczy"
+    }
+  },
+  "pillars": {
+    "badge": "PLATFORMA 3 FILARÓW",
+    "title": "WSZYSTKO DLA TWOJEJ SPOŁECZNOŚCI POD JEDNYM DACHEM",
+    "subtitle": "Zaprojektowane do codziennego użytku w sklepie, klubie, na Discordzie i przy stole do gry.",
+    "p1": {
+      "badge": "WARGAMING • TCG • RPG",
+      "title": "WSZYSTKIE 3 ŚWIATY POD JEDNYM DACHEM",
+      "description": "Wargaming (40k, AoS, Kill Team, Old World), TCG (MTG, Pokémon, One Piece, Lorcana) oraz Pen & Paper RPG (D&D, DSA, Pathfinder) razem."
+    },
+    "p2": {
+      "badge": "DISCORD ↔ GTS",
+      "title": "DWUKIERUNKOWA SYNCHRONIZACJA DISCORD",
+      "description": "To, co dzieje się w sieci, trafia na żywo na Discord klubu — a zapisy, mecze i odpowiedzi z Discorda wracają bezpośrednio do GTS."
+    },
+    "p3": {
+      "badge": "DECKBUILDER I COMPANIONS",
+      "title": "DECKBUILDER I GAME COMPANIONS",
+      "description": "Deckbuilder TCG, przeglądarka rozpisek NewRecruit JSON oraz Live Match Companions (w tym 40K Tactical HUD i TCG Life Counter).",
+      "demo40kCta": "Demo HUD 40K",
+      "demoTcgCta": "Demo Licznik TCG"
+    }
+  },
+  "mobileApps": {
+    "badge": "APLIKACJE MOBILNE",
+    "comingSoonTag": "WKRÓTCE",
+    "title": "NATYWNE APLIKACJE IOS I ANDROID JUŻ WKRÓTCE",
+    "description": "GameTableSync pojawi się wkrótce jako natywna aplikacja w Apple App Store i Google Play — z powiadomieniami push o parowaniach turniejowych, rezerwacjach stołów oraz Live Battle Companions przy stole.",
+    "iosStoreLabel": "App Store",
+    "iosPlatformLabel": "iOS (iPhone i iPad)",
+    "androidStoreLabel": "Google Play",
+    "androidPlatformLabel": "Smartfony i Tablety Android"
+  }
+}

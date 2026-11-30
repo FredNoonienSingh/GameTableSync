@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -12,6 +13,7 @@ import {
   Table,
   TextInput,
   Select,
+  NumberInput,
   SimpleGrid,
   Alert,
 } from '@mantine/core';
@@ -28,7 +30,32 @@ import {
   type ClubLicenseDto,
 } from '../../../../context/ClubManagementContext';
 
+function getLicenseSlotStats(lic: ClubLicenseDto) {
+  const included = lic.included_stores ?? (lic.tier === 'tier_4' ? 3 : 1);
+  const extra = lic.extra_stores ?? 0;
+  const maxAllowed = lic.max_allowed_stores ?? included + extra;
+  const attachedClubs = Array.isArray(lic.clubs)
+    ? lic.clubs
+    : lic.club_id && lic.club_name
+      ? [{ id: lic.club_id, name: lic.club_name, slug: '' }]
+      : [];
+  const activeCount = lic.active_stores_count ?? attachedClubs.length;
+  const remaining = lic.remaining_store_slots ?? Math.max(0, maxAllowed - activeCount);
+  const canCreate = lic.can_create_additional_store ?? remaining > 0;
+
+  return {
+    included,
+    extra,
+    maxAllowed,
+    attachedClubs,
+    activeCount,
+    remaining,
+    canCreate,
+  };
+}
+
 export default function ClubLicensesPage() {
+  const t = useTranslations('Billing');
   const {
     licenses,
     tiersMap,
@@ -41,22 +68,39 @@ export default function ClubLicensesPage() {
     msg: string;
   } | null>(null);
 
-  const [extraSlotTier, setExtraSlotTier] = useState<string>('tier_2');
+  // Fortress of Terra (tier_4) extra store slot state
+  const [slotLicenseId, setSlotLicenseId] = useState<string | null>(null);
+  const [extraSlotCount, setExtraSlotCount] = useState<number>(1);
   const [addingSlot, setAddingSlot] = useState(false);
 
+  // Create store from any license with remaining slots
   const [assignLicenseId, setAssignLicenseId] = useState<string | null>(null);
   const [newStoreName, setNewStoreName] = useState('');
   const [newStoreCity, setNewStoreCity] = useState('');
   const [creatingStore, setCreatingStore] = useState(false);
 
-  const hasCitadelPrimary = useMemo(
-    () => licenses.some((l) => l.tier === 'tier_3' && l.status === 'active'),
+  const activeTier4Licenses = useMemo(
+    () => licenses.filter((l) => l.tier === 'tier_4' && l.status === 'active'),
     [licenses]
   );
 
-  const unassignedLicenses = useMemo(
-    () => licenses.filter((l) => !l.club_id && l.status === 'active'),
+  const hasFortressHost = activeTier4Licenses.length > 0;
+
+  const availableSlotLicenses = useMemo(
+    () =>
+      licenses.filter(
+        (l) => l.status === 'active' && getLicenseSlotStats(l).canCreate
+      ),
     [licenses]
+  );
+
+  const totalRemainingSlots = useMemo(
+    () =>
+      availableSlotLicenses.reduce(
+        (sum, lic) => sum + getLicenseSlotStats(lic).remaining,
+        0
+      ),
+    [availableSlotLicenses]
   );
 
   const handleUpgradeLicense = async (lic: ClubLicenseDto, targetTier: string) => {
@@ -71,26 +115,39 @@ export default function ClubLicensesPage() {
       setStatusBanner({ type: 'success', msg: data.msg });
       await refreshSession();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Upgrade fehlgeschlagen.' });
+      setStatusBanner({
+        type: 'error',
+        msg: data.msg || t('licenses.errorUpgrade'),
+      });
     }
   };
 
-  const handleAddCombinedSlot = async (e: React.FormEvent) => {
+  const handleAddExtraStoreSlot = async (e: React.FormEvent) => {
     e.preventDefault();
+    const targetLicenseId = slotLicenseId || activeTier4Licenses[0]?.id;
+    if (!targetLicenseId) return;
+
     setAddingSlot(true);
     setStatusBanner(null);
     try {
       const res = await fetch('/api/billing/licenses/add-slot', {
         method: 'POST',
         headers: getClubAuthHeaders(),
-        body: JSON.stringify({ tier: extraSlotTier }),
+        body: JSON.stringify({
+          license_id: targetLicenseId,
+          count: Math.max(1, extraSlotCount),
+        }),
       });
       const data = await res.json();
       if (res.ok) {
         setStatusBanner({ type: 'success', msg: data.msg });
+        setExtraSlotCount(1);
         await refreshSession();
       } else {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Buchen.' });
+        setStatusBanner({
+          type: 'error',
+          msg: data.msg || t('licenses.errorAddSlot'),
+        });
       }
     } finally {
       setAddingSlot(false);
@@ -99,7 +156,7 @@ export default function ClubLicensesPage() {
 
   const handleCreateStoreFromSlot = async (e: React.FormEvent) => {
     e.preventDefault();
-    const targetLicId = assignLicenseId || unassignedLicenses[0]?.id;
+    const targetLicId = assignLicenseId || availableSlotLicenses[0]?.id;
     if (!targetLicId || !newStoreName.trim()) return;
     setCreatingStore(true);
     setStatusBanner(null);
@@ -124,7 +181,10 @@ export default function ClubLicensesPage() {
           setSelectedClubId(data.club.id);
         }
       } else {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Anlegen.' });
+        setStatusBanner({
+          type: 'error',
+          msg: data.msg || t('licenses.errorCreateStore'),
+        });
       }
     } finally {
       setCreatingStore(false);
@@ -145,20 +205,23 @@ export default function ClubLicensesPage() {
         window.location.href = data.portal_url;
       }
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg });
+      setStatusBanner({
+        type: 'error',
+        msg: data.msg || t('licenses.errorPortal'),
+      });
     }
   };
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
             <Title order={2} className="brand-logo gts-army-title">
-              LIZENZEN
+              {t('licenses.title')}
             </Title>
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
-              {licenses.length} AKTIV
+              {t('licenses.activeCount', { count: licenses.length })}
             </Badge>
           </Group>
 
@@ -169,7 +232,7 @@ export default function ClubLicensesPage() {
             rightSection={<IconExternalLink size={14} />}
             onClick={handleOpenStripePortal}
           >
-            Stripe Portal
+            {t('licenses.stripePortal')}
           </Button>
         </Group>
       </Paper>
@@ -194,24 +257,44 @@ export default function ClubLicensesPage() {
 
       {/* 1. Active Licenses Table */}
       <Paper p="lg" radius="md" className="gts-panel-card">
+        <Table.ScrollContainer minWidth={720}>
         <Table striped highlightOnHover className="gts-data-table">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Typ</Table.Th>
-              <Table.Th>Tier</Table.Th>
-              <Table.Th>Store / Club</Table.Th>
-              <Table.Th>Preis</Table.Th>
-              <Table.Th>Upgrade</Table.Th>
+              <Table.Th>{t('licenses.colType')}</Table.Th>
+              <Table.Th>{t('licenses.colTier')}</Table.Th>
+              <Table.Th>{t('licenses.colStores')}</Table.Th>
+              <Table.Th>{t('licenses.colPrice')}</Table.Th>
+              <Table.Th>{t('licenses.colUpgrade')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {licenses.map((lic) => {
-              const currentRank = lic.tier_rank || 1;
-              const availableUpgrades = (['tier_2', 'tier_3'] as const).filter((tKey) => {
-                const cfg = tiersMap[tKey];
-                const targetRank = cfg?.rank || (tKey === 'tier_2' ? 2 : 3);
-                return targetRank > currentRank && cfg?.purchase_mode !== 'contact_only';
-              });
+              const stats = getLicenseSlotStats(lic);
+              const isMulti =
+                lic.tier === 'tier_4' ||
+                lic.license_type === 'multi_store_host' ||
+                lic.license_type === 'combined';
+              const isNonProfit =
+                lic.tier === 'tier_1' || lic.license_type === 'non_profit';
+              const currentRank =
+                lic.tier_rank ||
+                (lic.tier === 'tier_4'
+                  ? 4
+                  : lic.tier === 'tier_3'
+                    ? 3
+                    : lic.tier === 'tier_2'
+                      ? 2
+                      : 1);
+
+              const availableUpgrades = (['tier_2', 'tier_3', 'tier_4'] as const).filter(
+                (tKey) => {
+                  const cfg = tiersMap[tKey];
+                  const fallbackRank = tKey === 'tier_4' ? 4 : tKey === 'tier_3' ? 3 : 2;
+                  const targetRank = cfg?.rank || fallbackRank;
+                  return targetRank > currentRank && cfg?.purchase_mode !== 'contact_only';
+                }
+              );
 
               return (
                 <Table.Tr key={lic.id}>
@@ -221,12 +304,21 @@ export default function ClubLicensesPage() {
                         size="xs"
                         variant="outline"
                         className="gts-status-badge"
-                        data-tone={lic.license_type === 'combined' ? 'gold' : undefined}
+                        data-tone={isMulti ? 'gold' : undefined}
                       >
-                        {lic.license_type === 'combined' ? 'MULTI-STORE' : 'EINZEL'}
+                        {isMulti
+                          ? t('licenses.typeMultiHost')
+                          : isNonProfit
+                            ? t('licenses.typeNonProfit')
+                            : t('licenses.typeSingle')}
                       </Badge>
                       {lic.discount_percent > 0 && (
-                        <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="success">
+                        <Badge
+                          size="xs"
+                          variant="outline"
+                          className="gts-status-badge"
+                          data-tone="success"
+                        >
                           -{lic.discount_percent}%
                         </Badge>
                       )}
@@ -238,25 +330,65 @@ export default function ClubLicensesPage() {
                     </Badge>
                   </Table.Td>
                   <Table.Td>
-                    {lic.club_name ? (
-                      <Badge variant="outline" className="gts-status-badge" data-tone="success">
-                        {lic.club_name}
+                    <Group gap={6} wrap="wrap">
+                      <Badge
+                        size="xs"
+                        variant="outline"
+                        className="gts-game-meta-tag"
+                      >
+                        {t('licenses.slotCounter', {
+                          used: stats.activeCount,
+                          max: stats.maxAllowed,
+                        })}
                       </Badge>
-                    ) : (
-                      <Badge variant="outline" className="gts-status-badge" data-tone="warning">
-                        Frei
-                      </Badge>
-                    )}
+                      {stats.attachedClubs.length > 0 ? (
+                        stats.attachedClubs.map((c) => (
+                          <Badge
+                            key={c.id}
+                            variant="outline"
+                            className="gts-status-badge"
+                            data-tone="success"
+                          >
+                            {c.name}
+                          </Badge>
+                        ))
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className="gts-status-badge"
+                          data-tone="warning"
+                        >
+                          {t('licenses.slotFree')}
+                        </Badge>
+                      )}
+                      {stats.remaining > 0 && stats.attachedClubs.length > 0 && (
+                        <Badge
+                          size="xs"
+                          variant="outline"
+                          className="gts-status-badge"
+                          data-tone="warning"
+                        >
+                          {t('licenses.slotsRemaining', { count: stats.remaining })}
+                        </Badge>
+                      )}
+                    </Group>
                   </Table.Td>
                   <Table.Td>
                     <Text size="xs" fw={700} className="gts-text-heading">
-                      {lic.price_eur?.toFixed(2)} € / Mo.
+                      {t('checkout.pricePerMonth', {
+                        price: (lic.price_eur ?? 0).toFixed(2),
+                      })}
                     </Text>
                   </Table.Td>
                   <Table.Td>
                     {availableUpgrades.length === 0 ? (
-                      <Badge variant="outline" size="xs" className="gts-status-badge" data-tone="muted">
-                        Max. Tier
+                      <Badge
+                        variant="outline"
+                        size="xs"
+                        className="gts-status-badge"
+                        data-tone="muted"
+                      >
+                        {t('licenses.maxTier')}
                       </Badge>
                     ) : (
                       <Group gap="xs">
@@ -283,10 +415,11 @@ export default function ClubLicensesPage() {
             })}
           </Table.Tbody>
         </Table>
+        </Table.ScrollContainer>
       </Paper>
 
-      {/* 2. Unassigned License Slots -> Create Store */}
-      {unassignedLicenses.length > 0 && (
+      {/* 2. Available Store Slots -> Create Store */}
+      {availableSlotLicenses.length > 0 && (
         <Paper
           component="form"
           onSubmit={handleCreateStoreFromSlot}
@@ -295,31 +428,36 @@ export default function ClubLicensesPage() {
           className="gts-panel-card gts-form"
         >
           <Text className="gts-section-heading" mb="md">
-            FREIEN LIZENZ-SLOT ZUWEISEN ({unassignedLicenses.length})
+            {t('licenses.assignSectionTitle', { count: totalRemainingSlots })}
           </Text>
 
           <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="sm" className="gts-align-end">
             <Select
-              label="Lizenz"
+              label={t('licenses.licenseLabel')}
               size="xs"
-              value={assignLicenseId || unassignedLicenses[0]?.id}
+              value={assignLicenseId || availableSlotLicenses[0]?.id}
               onChange={setAssignLicenseId}
-              data={unassignedLicenses.map((l) => ({
-                value: l.id,
-                label: `${l.tier_details?.name || l.tier} (${l.price_eur?.toFixed(2)} €/Mo)`,
-              }))}
+              data={availableSlotLicenses.map((l) => {
+                const st = getLicenseSlotStats(l);
+                return {
+                  value: l.id,
+                  label: `${l.tier_details?.name || l.tier} (${t('licenses.slotsRemaining', {
+                    count: st.remaining,
+                  })})`,
+                };
+              })}
             />
             <TextInput
-              label="Store-Name"
-              placeholder="z.B. Citadel Store München"
+              label={t('licenses.storeNameLabel')}
+              placeholder={t('licenses.storeNamePlaceholder')}
               size="xs"
               required
               value={newStoreName}
               onChange={(e) => setNewStoreName(e.currentTarget.value)}
             />
             <TextInput
-              label="Stadt"
-              placeholder="München"
+              label={t('licenses.cityLabel')}
+              placeholder={t('licenses.cityPlaceholder')}
               size="xs"
               value={newStoreCity}
               onChange={(e) => setNewStoreCity(e.currentTarget.value)}
@@ -332,46 +470,66 @@ export default function ClubLicensesPage() {
               loading={creatingStore}
               leftSection={<IconPlus size={14} />}
             >
-              Store anlegen
+              {t('licenses.createStoreCta')}
             </Button>
           </SimpleGrid>
         </Paper>
       )}
 
-      {/* 3. Multi-Store Expansion (-10%) */}
+      {/* 3. Multi-Store Expansion (Fortress of Terra / tier_4) */}
       <Paper
         p="lg"
         radius="md"
         className="gts-panel-card gts-form gts-license-plan"
-        data-active={hasCitadelPrimary ? 'true' : undefined}
+        data-active={hasFortressHost ? 'true' : undefined}
       >
         <Group justify="space-between" mb="sm" wrap="wrap">
           <Text className="gts-section-heading">
-            ZUSÄTZLICHE STORE-LIZENZ (-10% MULTI-STORE)
+            {t('licenses.addSlotTitle')}
           </Text>
           <Badge
             variant="outline"
             className="gts-status-badge"
-            data-tone={hasCitadelPrimary ? 'gold' : 'muted'}
+            data-tone={hasFortressHost ? 'gold' : 'muted'}
           >
-            {hasCitadelPrimary ? 'CITADEL AKTIV' : 'ERFORDERT CITADEL'}
+            {hasFortressHost
+              ? t('licenses.fortressActive')
+              : t('licenses.fortressRequired')}
           </Badge>
         </Group>
 
-        {hasCitadelPrimary && (
-          <form onSubmit={handleAddCombinedSlot}>
+        {hasFortressHost && (
+          <form onSubmit={handleAddExtraStoreSlot}>
             <Group align="flex-end" gap="md" wrap="wrap">
-              <Select
-                label="Tier (-10%)"
+              {activeTier4Licenses.length > 1 && (
+                <Select
+                  label={t('licenses.hostLicenseLabel')}
+                  size="xs"
+                  className="gts-grow-240"
+                  value={slotLicenseId || activeTier4Licenses[0]?.id}
+                  onChange={setSlotLicenseId}
+                  data={activeTier4Licenses.map((l) => {
+                    const st = getLicenseSlotStats(l);
+                    return {
+                      value: l.id,
+                      label: `${l.tier_details?.name || l.tier} (${t('licenses.slotCounter', {
+                        used: st.activeCount,
+                        max: st.maxAllowed,
+                      })})`,
+                    };
+                  })}
+                />
+              )}
+
+              <NumberInput
+                label={t('licenses.slotCountLabel')}
                 size="xs"
-                className="gts-grow-240"
-                value={extraSlotTier}
-                onChange={(v) => setExtraSlotTier(v || 'tier_2')}
-                data={[
-                  { value: 'tier_2', label: 'Stronghold (-10%)' },
-                  { value: 'tier_3', label: 'Citadel (-10%)' },
-                ]}
+                min={1}
+                max={20}
+                value={extraSlotCount}
+                onChange={(v) => setExtraSlotCount(Math.max(1, Number(v) || 1))}
               />
+
               <Button
                 type="submit"
                 size="xs"
@@ -380,7 +538,7 @@ export default function ClubLicensesPage() {
                 loading={addingSlot}
                 leftSection={<IconPlus size={14} />}
               >
-                Zusatz-Lizenz buchen
+                {t('licenses.addSlotCta')}
               </Button>
             </Group>
           </form>

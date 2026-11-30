@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { useParams } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { useParams, useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Container,
   Paper,
@@ -45,11 +45,14 @@ import {
   IconUserCheck,
   IconSwords,
   IconCards,
+  IconBook,
+  IconCompass,
   IconLayoutGrid,
 } from '@tabler/icons-react';
 import {
   AnimatedBackground,
   AppHeader,
+  CampaignCard,
   GalleryShowcase,
   TacticalTableGrid,
   TournamentCard,
@@ -59,6 +62,7 @@ import {
   type TacticalTableProps,
   type BracketRound,
   type SwissRound,
+  type UICampaign,
 } from '@gts/ui';
 import { useAuth } from '../../../../context/AuthContext';
 
@@ -70,21 +74,15 @@ const resolveThemePreset = (value: unknown): ThemePresetKey =>
     ? (value as ThemePresetKey)
     : 'gts';
 
-const WEEKDAY_NAMES: Record<string, string> = {
-  '0': 'Mo',
-  '1': 'Di',
-  '2': 'Mi',
-  '3': 'Do',
-  '4': 'Fr',
-  '5': 'Sa',
-  '6': 'So',
-};
-
 export default function PublicClubStorePage() {
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const slug = typeof params?.slug === 'string' ? params.slug : '';
   const locale = useLocale();
-  const { token, openLogin } = useAuth();
+  const t = useTranslations('Storefront');
+  const tCamp = useTranslations('Campaigns');
+  const tTour = useTranslations('Tournaments');
+  const { token, user, openLogin } = useAuth();
 
   const [club, setClub] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -94,6 +92,7 @@ export default function PublicClubStorePage() {
 
   // Tournament Bracket / Swiss Animation Modal
   const [activeTourneyCategory, setActiveTourneyCategory] = useState<'tabletop' | 'tcg'>('tabletop');
+  const [activeCampaignCategory, setActiveCampaignCategory] = useState<'wargaming' | 'rpg'>('wargaming');
   const [inspectedTourney, setInspectedTourney] = useState<any | null>(null);
 
   // Table Status & Reservation State
@@ -118,16 +117,16 @@ export default function PublicClubStorePage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.msg || 'Seite nicht gefunden.');
+        setError(data.msg || t('errors.notFound'));
         return;
       }
       setClub(data);
     } catch {
-      setError('Server nicht erreichbar.');
+      setError(t('errors.serverUnreachable'));
     } finally {
       setLoading(false);
     }
-  }, [slug]);
+  }, [slug, t]);
 
   useEffect(() => {
     loadPublicPage();
@@ -151,7 +150,7 @@ export default function PublicClubStorePage() {
         setActionMsg(data.msg);
         await loadPublicPage();
       } else {
-        setActionMsg(data.msg || 'Aktion fehlgeschlagen.');
+        setActionMsg(data.msg || t('errors.actionFailed'));
       }
     } finally {
       setJoining(false);
@@ -215,6 +214,27 @@ export default function PublicClubStorePage() {
     }
   };
 
+  const handleToggleCampaign = async (campaignId: string, join: boolean) => {
+    const activeToken = token || localStorage.getItem('token');
+    if (!activeToken) {
+      openLogin();
+      return;
+    }
+    const res = await fetch(`/api/campaigns/${campaignId}/join`, {
+      method: join ? 'POST' : 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${activeToken}`,
+      },
+      body: join ? JSON.stringify({}) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    setActionMsg(data.msg || (res.ok ? tCamp('actionSuccess') : tCamp('actionError')));
+    if (res.ok) {
+      await loadPublicPage();
+    }
+  };
+
   const handleRequestTableReservation = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const activeToken = token || localStorage.getItem('token');
@@ -252,13 +272,13 @@ export default function PublicClubStorePage() {
       if (res.ok) {
         setActionMsg(
           data.status === 'Approved'
-            ? 'Tisch-Reservierung bestätigt!'
-            : 'Reservierungsanfrage gesendet (wartet auf Freigabe durch Keymaster).'
+            ? t('reservation.confirmed')
+            : t('reservation.pendingApproval')
         );
         setResNote('');
         await loadPublicPage();
       } else {
-        setActionMsg(data.msg || 'Reservierung fehlgeschlagen.');
+        setActionMsg(data.msg || t('errors.reservationFailed'));
       }
     } finally {
       setResSubmitting(false);
@@ -276,7 +296,7 @@ export default function PublicClubStorePage() {
     }
     return Array.from(byRound.entries()).map(([rNum, rMatches]) => ({
       id: `round-${rNum}`,
-      title: `RUNDE ${rNum}`,
+      title: t('tournaments.roundTitle', { num: rNum }),
       status: rMatches.every((m) => m.status === 'Completed') ? 'completed' : 'active',
       matches: rMatches.map((m, idx) => ({
         id: `${rNum}.${idx + 1}`,
@@ -295,7 +315,7 @@ export default function PublicClubStorePage() {
         },
       })),
     }));
-  }, [inspectedTourney]);
+  }, [inspectedTourney, t]);
 
   const inspectedBracketRounds: BracketRound[] = useMemo(() => {
     if (!inspectedTourney) return [];
@@ -307,7 +327,7 @@ export default function PublicClubStorePage() {
     }
     return Array.from(byRound.entries()).map(([rNum, rMatches]) => ({
       id: `ko-${rNum}`,
-      title: `KO RUNDE ${rNum}`,
+      title: t('tournaments.koRoundTitle', { num: rNum }),
       matches: rMatches.map((m, idx) => ({
         id: `${rNum}.${idx + 1}`,
         status: m.status === 'Completed' ? 'finished' : 'open',
@@ -325,7 +345,7 @@ export default function PublicClubStorePage() {
         },
       })),
     }));
-  }, [inspectedTourney]);
+  }, [inspectedTourney, t]);
 
   if (loading) {
     return (
@@ -343,7 +363,7 @@ export default function PublicClubStorePage() {
         <Container size="sm" py={80} className="gts-relative-layer">
           <Paper p="xl" radius="md" className="gts-panel-header">
             <Title order={3} className="brand-logo" mb="xs">
-              CLUB / STORE NICHT GEFUNDEN
+              {t('errors.notFoundTitle')}
             </Title>
             <Text size="sm" className="gts-text-muted">
               {error}
@@ -368,7 +388,7 @@ export default function PublicClubStorePage() {
       map.set(gName, []);
     }
     for (const p of club.pictures || []) {
-      const gName = p.gallery_name || 'IMPRESSIONEN // GALERIE';
+      const gName = p.gallery_name || t('defaultGalleryName');
       const list = map.get(gName) || [];
       list.push({ src: p.url, alt: p.title || club.name });
       map.set(gName, list);
@@ -382,6 +402,12 @@ export default function PublicClubStorePage() {
   const filteredTournaments = tournamentsList.filter(
     (t: any) => (t.category || 'tabletop').toLowerCase() === activeTourneyCategory
   );
+
+  const campaignsList: UICampaign[] = Array.isArray(club.campaigns) ? club.campaigns : [];
+  const filteredCampaigns = campaignsList.filter(
+    (c) => (c.category || 'wargaming').toLowerCase() === activeCampaignCategory
+  );
+  const currentUserId = user?.id ? String(user.id) : null;
 
   // Compute animated TacticalTableProps for either "Live Now" or the selected Date & Time window
   const tacticalTables: TacticalTableProps[] = (() => {
@@ -437,7 +463,8 @@ export default function PublicClubStorePage() {
         }
       }
 
-      const category = t.supports_tabletop ? 'wargaming' : 'card_board';
+      const supportsWargaming = Boolean(t.supports_wargaming ?? t.supports_tabletop);
+      const category = supportsWargaming ? 'wargaming' : 'card_board';
       const isSelected = resTableId === t.id;
       return {
         id: t.id,
@@ -491,7 +518,7 @@ export default function PublicClubStorePage() {
                       data-tone="muted"
                       leftSection={<IconLock size={12} />}
                     >
-                      PRIVAT
+                      {t('hero.privateBadge')}
                     </Badge>
                   )}
                   <Badge
@@ -499,7 +526,7 @@ export default function PublicClubStorePage() {
                     className="gts-game-meta-tag"
                     leftSection={<IconUsers size={12} />}
                   >
-                    {club.members_count || 1} Mitglieder
+                    {t('hero.membersCount', { count: club.members_count || 1 })}
                   </Badge>
                 </Group>
 
@@ -526,7 +553,7 @@ export default function PublicClubStorePage() {
                     data-tone="success"
                     leftSection={<IconUserCheck size={16} />}
                   >
-                    {isOutpost ? 'Mitglied' : 'Verbundener Store'}
+                    {isOutpost ? t('hero.memberBadge') : t('hero.connectedStoreBadge')}
                   </Badge>
                   {!club.is_owner_or_staff && (
                     <Button
@@ -536,13 +563,13 @@ export default function PublicClubStorePage() {
                       loading={joining}
                       onClick={handleLeaveClub}
                     >
-                      Verlassen
+                      {t('hero.leaveBtn')}
                     </Button>
                   )}
                 </Group>
               ) : membershipStatus === 'Pending' ? (
                 <Badge size="lg" variant="outline" className="gts-status-badge" data-tone="warning">
-                  Beitrittsanfrage wartet auf Freigabe
+                  {t('hero.pendingApprovalBadge')}
                 </Badge>
               ) : (
                 <Button
@@ -553,7 +580,7 @@ export default function PublicClubStorePage() {
                   className="brand-logo gts-btn-primary"
                   onClick={handleJoinOrAssociate}
                 >
-                  {isOutpost ? 'Beitritt anfragen' : 'Mit Store verbinden'}
+                  {isOutpost ? t('hero.requestJoinBtn') : t('hero.connectStoreBtn')}
                 </Button>
               )}
             </Stack>
@@ -582,13 +609,13 @@ export default function PublicClubStorePage() {
               <IconLock size={36} className="gts-restricted-icon" />
               <Title order={3} className="gts-section-heading-lg">
                 {club.restriction_reason === 'private'
-                  ? 'DIESE SEITE IST PRIVAT'
-                  : 'INTERNER VEREINSBEREICH'}
+                  ? t('restricted.privateTitle')
+                  : t('restricted.clubOnlyTitle')}
               </Title>
               <Text size="sm" className="gts-text-muted" maw={520}>
                 {club.restriction_reason === 'private'
-                  ? 'Termine, Turniere und Standortdaten sind nur für freigeschaltete Mitglieder sichtbar.'
-                  : 'Events und Turniere dieses Clubs sind nur für bestätigte Vereinsmitglieder sichtbar. Sende eine Beitrittsanfrage oben rechts.'}
+                  ? t('restricted.privateDesc')
+                  : t('restricted.clubOnlyDesc')}
               </Text>
             </Stack>
           </Paper>
@@ -599,7 +626,7 @@ export default function PublicClubStorePage() {
               <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
                 <Paper p="lg" radius="md" className="gts-panel-card">
                   <Stack gap="sm">
-                    <Text className="gts-section-heading">STANDORT & KONTAKT</Text>
+                    <Text className="gts-section-heading">{t('contact.sectionTitle')}</Text>
 
                     {club.address &&
                       (club.address.street || club.address.city || club.address.postal_code) && (
@@ -653,7 +680,7 @@ export default function PublicClubStorePage() {
                           rel="noopener noreferrer"
                           className="gts-link"
                         >
-                          Website öffnen
+                          {t('contact.openWebsite')}
                         </Text>
                       </Group>
                     )}
@@ -670,7 +697,7 @@ export default function PublicClubStorePage() {
                           size="xs"
                           leftSection={<IconShoppingBag size={14} />}
                         >
-                          Zum Online-Shop
+                          {t('contact.onlineShopBtn')}
                         </Button>
                       )}
 
@@ -685,7 +712,7 @@ export default function PublicClubStorePage() {
                           size="xs"
                           leftSection={<IconBrandDiscord size={15} />}
                         >
-                          Discord beitreten
+                          {t('contact.joinDiscordBtn')}
                         </Button>
                       )}
                     </Group>
@@ -696,7 +723,7 @@ export default function PublicClubStorePage() {
                   <Paper p="lg" radius="md" className="gts-panel-card">
                     <Group gap="xs" mb="sm">
                       <IconClock size={16} className="gts-section-icon" />
-                      <Text className="gts-section-heading">ÖFFNUNGSZEITEN</Text>
+                      <Text className="gts-section-heading">{t('hours.sectionTitle')}</Text>
                     </Group>
 
                     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
@@ -706,13 +733,13 @@ export default function PublicClubStorePage() {
                         return (
                           <Group key={dKey} justify="space-between" className="gts-store-hours-row">
                             <Text size="xs" fw={600} className="gts-text-secondary">
-                              {WEEKDAY_NAMES[dKey]}
+                              {t(`weekdays.${dKey}`)}
                             </Text>
                             <Text
                               size="xs"
                               className={cfg.is_open ? 'gts-text-body' : 'gts-text-muted'}
                             >
-                              {cfg.is_open ? `${cfg.open} – ${cfg.close}` : 'Geschlossen'}
+                              {cfg.is_open ? `${cfg.open} – ${cfg.close}` : t('hours.closed')}
                             </Text>
                           </Group>
                         );
@@ -741,7 +768,7 @@ export default function PublicClubStorePage() {
                     <Group gap="xs">
                       <IconLayoutGrid size={20} className="gts-section-icon" />
                       <Title order={3} className="brand-logo gts-army-title">
-                        SPIELTISCHE & RESERVIERUNG ({tacticalTables.length})
+                        {t('reservation.sectionTitle', { count: tacticalTables.length })}
                       </Title>
                     </Group>
 
@@ -751,8 +778,8 @@ export default function PublicClubStorePage() {
                       value={tableTimeMode}
                       onChange={(v) => setTableTimeMode(v as 'live' | 'schedule')}
                       data={[
-                        { label: 'Live-Status (Jetzt)', value: 'live' },
-                        { label: 'Zeitpunkt prüfen & reservieren', value: 'schedule' },
+                        { label: t('reservation.modeLive'), value: 'live' },
+                        { label: t('reservation.modeSchedule'), value: 'schedule' },
                       ]}
                     />
                   </Group>
@@ -772,21 +799,21 @@ export default function PublicClubStorePage() {
                           className="gts-align-end"
                         >
                           <TextInput
-                            label="Datum"
+                            label={t('reservation.dateLabel')}
                             type="date"
                             size="xs"
                             value={resDate}
                             onChange={(e) => setResDate(e.currentTarget.value)}
                           />
                           <TextInput
-                            label="Startzeit"
+                            label={t('reservation.startTimeLabel')}
                             type="time"
                             size="xs"
                             value={resStartTime}
                             onChange={(e) => setResStartTime(e.currentTarget.value)}
                           />
                           <NumberInput
-                            label="Dauer (Std.)"
+                            label={t('reservation.durationLabel')}
                             size="xs"
                             min={1}
                             max={10}
@@ -794,9 +821,9 @@ export default function PublicClubStorePage() {
                             onChange={(v) => setResDurationHours(Number(v) || 3)}
                           />
                           <TextInput
-                            label="Spielsystem"
+                            label={t('reservation.systemLabel')}
                             size="xs"
-                            placeholder="Warhammer 40k / MTG"
+                            placeholder={t('reservation.systemPlaceholder')}
                             value={resSystem}
                             onChange={(e) => setResSystem(e.currentTarget.value)}
                           />
@@ -808,23 +835,25 @@ export default function PublicClubStorePage() {
                           className="gts-align-end"
                         >
                           <Select
-                            label="Tisch auswählen"
+                            label={t('reservation.selectTableLabel')}
                             size="xs"
-                            placeholder="Freien Tisch wählen (oder Karte anklicken)"
+                            placeholder={t('reservation.selectTablePlaceholder')}
                             value={resTableId}
                             onChange={setResTableId}
-                            data={tacticalTables.map((t) => ({
-                              value: t.id,
-                              label: `${t.name} (${
-                                t.status === 'occupied' ? 'Belegt' : 'Frei'
+                            data={tacticalTables.map((tbl) => ({
+                              value: tbl.id,
+                              label: `${tbl.name} (${
+                                tbl.status === 'occupied'
+                                  ? t('reservation.statusOccupied')
+                                  : t('reservation.statusFree')
                               })`,
-                              disabled: t.status === 'occupied',
+                              disabled: tbl.status === 'occupied',
                             }))}
                           />
                           <TextInput
-                            label="Notiz (optional)"
+                            label={t('reservation.noteLabel')}
                             size="xs"
-                            placeholder="z.B. 2000 Pkt. Match"
+                            placeholder={t('reservation.notePlaceholder')}
                             value={resNote}
                             onChange={(e) => setResNote(e.currentTarget.value)}
                           />
@@ -836,7 +865,7 @@ export default function PublicClubStorePage() {
                             disabled={!resTableId}
                             loading={resSubmitting}
                           >
-                            Tisch-Reservierung anfragen
+                            {t('reservation.requestBtn')}
                           </Button>
                         </SimpleGrid>
                       </Stack>
@@ -847,7 +876,7 @@ export default function PublicClubStorePage() {
                     tables={tacticalTables}
                     onSelectTable={(tableId) => {
                       setTableTimeMode('schedule');
-                      const clicked = tacticalTables.find((t) => t.id === tableId);
+                      const clicked = tacticalTables.find((tbl) => tbl.id === tableId);
                       if (clicked && clicked.status === 'free') {
                         setResTableId(tableId);
                       }
@@ -863,14 +892,14 @@ export default function PublicClubStorePage() {
                 <Group gap="xs">
                   <IconCalendarEvent size={20} className="gts-section-icon" />
                   <Title order={3} className="brand-logo gts-army-title">
-                    ANSTEHENDE EVENTS ({club.events?.length || 0})
+                    {t('events.sectionTitle', { count: club.events?.length || 0 })}
                   </Title>
                 </Group>
               </Group>
 
               {(club.events || []).length === 0 ? (
                 <Text size="xs" className="gts-empty-state">
-                  Aktuell keine öffentlichen Events geplant.
+                  {t('events.empty')}
                 </Text>
               ) : (
                 <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
@@ -885,7 +914,7 @@ export default function PublicClubStorePage() {
                             data-tone="accent"
                             mb={4}
                           >
-                            {new Date(ev.start_time).toLocaleString('de-DE', {
+                            {new Date(ev.start_time).toLocaleString(locale, {
                               dateStyle: 'medium',
                               timeStyle: 'short',
                             })}
@@ -902,7 +931,7 @@ export default function PublicClubStorePage() {
 
                         <Group justify="space-between" align="center">
                           <Text size="xs" className="gts-text-muted">
-                            {ev.attendees_count} Teilnehmer
+                            {t('events.attendeesCount', { count: ev.attendees_count })}
                           </Text>
                           <Button
                             size="xs"
@@ -910,7 +939,7 @@ export default function PublicClubStorePage() {
                             className={ev.is_attending ? 'gts-btn-ghost' : 'gts-btn-primary'}
                             onClick={() => handleToggleEventAttendance(ev.id)}
                           >
-                            {ev.is_attending ? 'Abmelden' : 'Teilnehmen'}
+                            {ev.is_attending ? t('events.leaveBtn') : t('events.attendBtn')}
                           </Button>
                         </Group>
                       </Stack>
@@ -926,7 +955,7 @@ export default function PublicClubStorePage() {
                 <Group gap="xs">
                   <IconTrophy size={20} className="gts-section-icon" />
                   <Title order={3} className="brand-logo gts-army-title">
-                    TURNIERE ({tournamentsList.length})
+                    {t('tournaments.sectionTitle', { count: tournamentsList.length })}
                   </Title>
                 </Group>
 
@@ -941,10 +970,10 @@ export default function PublicClubStorePage() {
                 >
                   <Tabs.List>
                     <Tabs.Tab value="tabletop" leftSection={<IconSwords size={14} />}>
-                      Tabletop
+                      {tTour('tabletop')}
                     </Tabs.Tab>
                     <Tabs.Tab value="tcg" leftSection={<IconCards size={14} />}>
-                      TCG
+                      {tTour('tcg')}
                     </Tabs.Tab>
                   </Tabs.List>
                 </Tabs>
@@ -952,8 +981,7 @@ export default function PublicClubStorePage() {
 
               {filteredTournaments.length === 0 ? (
                 <Text size="xs" className="gts-empty-state">
-                  Keine {activeTourneyCategory === 'tcg' ? 'TCG' : 'Tabletop'}-Turniere
-                  ausgeschrieben.
+                  {tTour('empty')}
                 </Text>
               ) : (
                 <Stack gap="lg">
@@ -966,6 +994,78 @@ export default function PublicClubStorePage() {
                       onViewDetails={() => setInspectedTourney(t)}
                     />
                   ))}
+                </Stack>
+              )}
+            </Paper>
+
+            {/* 4. NARRATIVE CAMPAIGNS (WARGAMING & RPG) */}
+            <Paper p="lg" radius="md" className="gts-panel-card">
+              <Group justify="space-between" mb="md" wrap="wrap">
+                <Group gap="xs">
+                  <IconCompass size={20} className="gts-section-icon" />
+                  <Title order={3} className="brand-logo gts-army-title">
+                    {tCamp('storeSectionTitle', { count: campaignsList.length })}
+                  </Title>
+                </Group>
+
+                <Tabs
+                  value={activeCampaignCategory}
+                  onChange={(v) =>
+                    setActiveCampaignCategory((v as 'wargaming' | 'rpg') || 'wargaming')
+                  }
+                  variant="pills"
+                  className="gts-pill-tabs"
+                  radius="md"
+                >
+                  <Tabs.List>
+                    <Tabs.Tab value="wargaming" leftSection={<IconSwords size={14} />}>
+                      {tCamp('wargaming')}
+                    </Tabs.Tab>
+                    <Tabs.Tab value="rpg" leftSection={<IconBook size={14} />}>
+                      {tCamp('rpg')}
+                    </Tabs.Tab>
+                  </Tabs.List>
+                </Tabs>
+              </Group>
+
+              {filteredCampaigns.length === 0 ? (
+                <Text size="xs" className="gts-empty-state">
+                  {tCamp('empty')}
+                </Text>
+              ) : (
+                <Stack gap="lg">
+                  {filteredCampaigns.map((c) => {
+                    const joined = Boolean(
+                      currentUserId &&
+                        (c.participants || []).some((p) => String(p.user_id) === currentUserId)
+                    );
+                    return (
+                      <CampaignCard
+                        key={c.id}
+                        campaign={c}
+                        locale={locale}
+                        isAuthenticated={Boolean(token)}
+                        isParticipant={joined}
+                        onJoinClick={(id) => handleToggleCampaign(id, true)}
+                        onLeaveClick={(id) => handleToggleCampaign(id, false)}
+                        onViewDetails={(id) => router.push(`/${locale}/campaigns/${id}`)}
+                        labels={{
+                          statusRegistration: tCamp('card.statusRegistration'),
+                          statusInProgress: tCamp('card.statusInProgress'),
+                          statusCompleted: tCamp('card.statusCompleted'),
+                          categoryWargaming: tCamp('wargaming'),
+                          categoryRpg: tCamp('rpg'),
+                          venueOnline: tCamp('card.venueOnline'),
+                          venueInPerson: tCamp('card.venueInPerson'),
+                          chapterProgress: String(tCamp.raw('card.chapterProgress')),
+                          viewDetails: tCamp('card.viewDetails'),
+                          joinCta: tCamp('card.joinCta'),
+                          leaveCta: tCamp('card.leaveCta'),
+                          fullCta: tCamp('card.fullCta'),
+                        }}
+                      />
+                    );
+                  })}
                 </Stack>
               )}
             </Paper>
@@ -1002,20 +1102,24 @@ export default function PublicClubStorePage() {
                 <TournamentBracketGraphic rounds={inspectedBracketRounds} />
               ) : (
                 <Text size="xs" className="gts-empty-state">
-                  Die Paarungen für dieses KO-Turnier wurden noch nicht ausgelost.
+                  {t('tournaments.koNotDrawn')}
                 </Text>
               )
             ) : inspectedSwissRounds.length > 0 ? (
               <SwissTournamentGraphic rounds={inspectedSwissRounds} />
             ) : (
               <Text size="xs" className="gts-empty-state">
-                Runde 1 wurde noch nicht gestartet.
+                {t('tournaments.swissNotStarted')}
               </Text>
             )}
 
             {(inspectedTourney.standings || []).length > 0 && (
               <>
-                <Divider label="Tabelle" labelPosition="left" className="gts-divider" />
+                <Divider
+                  label={t('tournaments.standingsLabel')}
+                  labelPosition="left"
+                  className="gts-divider"
+                />
                 <TournamentStandingsTable standings={inspectedTourney.standings} />
               </>
             )}

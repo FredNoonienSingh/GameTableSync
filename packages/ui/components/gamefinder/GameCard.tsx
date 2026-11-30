@@ -1,65 +1,231 @@
 'use client';
 
-import { Paper, Group, Badge, Text, Stack, Button, Box } from '@mantine/core';
+import { useState, type KeyboardEvent, type MouseEvent } from 'react';
+import {
+  Paper,
+  Group,
+  Badge,
+  Text,
+  Stack,
+  Button,
+  Box,
+  Avatar,
+} from '@mantine/core';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   IconClock,
   IconShield,
   IconSwords,
+  IconCards,
   IconTrash,
   IconDoorExit,
   IconDeviceDesktop,
   IconBuilding,
+  IconLock,
+  IconMapPin,
+  IconChevronDown,
 } from '@tabler/icons-react';
 
 export interface UIPlayer {
-  user_id: number;
+  user_id: number | string;
   display_name: string;
-  army?: string;
-  army_list_id?: number;
-  army_list_name?: string;
-  team?: string;
+  army?: string | null;
+  army_list_id?: number | string | null;
+  army_list_name?: string | null;
+  team?: string | null;
+}
+
+export interface UIGameRestriction {
+  restriction_id: string;
+  key: string;
+  label: string;
+  label_en?: string;
+  label_de?: string;
+  field_type: 'boolean' | 'select' | 'number' | 'text' | string;
+  value: string;
+  display_value: string;
+  display_value_en?: string;
+  display_value_de?: string;
 }
 
 export interface UIGame {
-  id: number;
+  id: number | string;
   status: string;
   start_time: string;
-  created_by_id: number;
+  created_at?: string | null;
+  created_by_id: number | string;
   is_virtual: boolean;
   is_approved: boolean;
   format_type: string;
   system: string;
-  points?: number;
+  category?: string;
+  uses_points?: boolean;
+  points?: number | null;
+  restrictions?: UIGameRestriction[];
+  club_id?: string | null;
+  club_name?: string | null;
+  club_slug?: string | null;
+  club_logo_url?: string | null;
+  club_city?: string | null;
+  club_latitude?: number | null;
+  club_longitude?: number | null;
+  is_club_only?: boolean;
+  location_type?: 'virtual' | 'store' | 'club';
   is_open_list?: boolean;
-  description?: string;
+  description?: string | null;
   players: UIPlayer[];
 }
 
 export interface GameCardProps {
   game: UIGame;
-  currentUserId?: number | null;
+  currentUserId?: number | string | null;
   isAuthenticated?: boolean;
-  onJoinClick?: (gameId: number) => void;
-  onLeaveClick?: (gameId: number) => void;
-  onDeleteClick?: (gameId: number) => void;
+  distanceKm?: number | null;
+  variant?: 'card' | 'row';
+  expandable?: boolean;
+  defaultExpanded?: boolean;
+  onJoinClick?: (gameId: number | string) => void;
+  onLeaveClick?: (gameId: number | string) => void;
+  onDeleteClick?: (gameId: number | string) => void;
+}
+
+function formatRelativeAge(isoDate: string | null | undefined, locale: string): string | null {
+  if (!isoDate) return null;
+  const ts = new Date(isoDate).getTime();
+  if (Number.isNaN(ts)) return null;
+  const diffSec = Math.round((ts - Date.now()) / 1000);
+  if (Math.abs(diffSec) > 365 * 86400) return null;
+  try {
+    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+    const abs = Math.abs(diffSec);
+    if (abs < 60) return rtf.format(0, 'minute');
+    if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
+    if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
+    return rtf.format(Math.round(diffSec / 86400), 'day');
+  } catch {
+    return null;
+  }
+}
+
+function resolveCategory(game: UIGame): 'wargaming' | 'tcg' {
+  const c = (game.category || '').toLowerCase();
+  if (c === 'tcg') return 'tcg';
+  if (c === 'wargaming') return 'wargaming';
+  const s = (game.system || '').toLowerCase();
+  if (
+    s.includes('magic') ||
+    s.includes('mtg') ||
+    s.includes('yu-gi-oh') ||
+    s.includes('pokémon') ||
+    s.includes('pokemon') ||
+    s.includes('lorcana') ||
+    s.includes('one piece') ||
+    s.includes('flesh and blood') ||
+    s.includes('star wars: unlimited')
+  ) {
+    return 'tcg';
+  }
+  return 'wargaming';
 }
 
 export function GameCard({
   game,
   currentUserId,
   isAuthenticated,
+  distanceKm,
+  variant = 'card',
+  expandable = true,
+  defaultExpanded = false,
   onJoinClick,
   onLeaveClick,
   onDeleteClick,
 }: GameCardProps) {
-  const isMatched = game.status === 'Matched';
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const intl = useTranslations();
+  const locale = useLocale();
+  const isDe = locale === 'de';
+  const dateLocale =
+    isDe ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'pl' ? 'pl-PL' : 'en-GB';
+
+  const t = (key: string, values?: Record<string, any>) => {
+    const fullKey = `Games.${key}`;
+    if (intl.has(fullKey as any)) {
+      return intl(fullKey as any, values);
+    }
+    const fallbacks: Record<string, string> = {
+      'card.statusPending': isDe ? 'AUSSTEHEND' : 'PENDING',
+      'card.statusMatched': isDe ? 'GEMATCHT' : 'MATCHED',
+      'card.statusChallenge': isDe ? 'HERAUSFORDERUNG' : 'CHALLENGE',
+      'card.team1': 'TEAM 1',
+      'card.team2': 'TEAM 2',
+      'card.vs': 'VS',
+      'card.openSlot': isDe ? 'OFFENER SLOT' : 'OPEN SLOT',
+      'card.acceptChallenge': isDe ? 'HERAUSFORDERUNG ANNEHMEN' : 'ACCEPT CHALLENGE',
+      'card.leaveMatch': isDe ? 'MATCH VERLASSEN' : 'LEAVE MATCH',
+      'card.deleteChallenge': isDe ? 'HERAUSFORDERUNG LÖSCHEN' : 'DELETE CHALLENGE',
+      'card.unknownArmy': isDe ? 'Unbekannt' : 'Unknown',
+      'badges.publicVirtual': isDe ? 'Online' : 'Online',
+      'badges.publicStore': isDe ? 'Store' : 'Store',
+      'badges.membersOnlyClub': isDe ? 'Club' : 'Club',
+      pointsBadge: isDe ? `${values?.points ?? 0} PKT` : `${values?.points ?? 0} PTS`,
+    };
+    return fallbacks[key] || key;
+  };
+
+  const isExpanded = expandable ? expanded : true;
+  const isMatched = game.status === 'Matched' || game.status === 'Locked';
+  const gameCategory = resolveCategory(game);
   const gameDate = new Date(game.start_time);
-  const isCreator = currentUserId === game.created_by_id;
+  const ageLabel = formatRelativeAge(game.created_at, locale);
+  const isCreator =
+    currentUserId !== null &&
+    currentUserId !== undefined &&
+    String(currentUserId) === String(game.created_by_id);
   const userIsInGame = Boolean(
-    currentUserId && game.players.some((p) => p.user_id === currentUserId)
+    currentUserId &&
+      game.players.some((p) => String(p.user_id) === String(currentUserId))
   );
   const isVirtual = game.is_virtual;
   const isApproved = game.is_approved;
+  const isClubOnly = Boolean(game.is_club_only || game.location_type === 'club');
+  const showPoints =
+    game.uses_points !== false && typeof game.points === 'number' && game.points > 0;
+
+  const toggleExpanded = () => {
+    if (!expandable) return;
+    setExpanded((prev) => !prev);
+  };
+
+  const handleSummaryKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggleExpanded();
+    }
+  };
+
+  const stopAnd = (fn: () => void) => (e: MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    fn();
+  };
+
+  // Deduplicate restrictions by normalized key & label
+  const uniqueRestrictions = (() => {
+    const seen = new Set<string>();
+    const out: { id: string; label: string; value: string }[] = [];
+    for (const r of game.restrictions || []) {
+      const rLabel = (isDe ? r.label_de || r.label : r.label_en || r.label).trim();
+      const rVal = (
+        isDe ? r.display_value_de || r.display_value : r.display_value_en || r.display_value
+      ).trim();
+      const normKey = (r.key || rLabel).toLowerCase();
+      const normLabel = rLabel.toLowerCase();
+      if (seen.has(normKey) || seen.has(normLabel)) continue;
+      seen.add(normKey);
+      seen.add(normLabel);
+      out.push({ id: r.restriction_id || r.key || rLabel, label: rLabel, value: rVal });
+    }
+    return out;
+  })();
 
   // --- TEAM SPLIT (1v1 & 2v2) ---
   const is2v2 = game.format_type === '2v2';
@@ -85,11 +251,58 @@ export function GameCard({
 
   const team1EmptyCount = Math.max(0, maxPerSide - team1Players.length);
   const team2EmptyCount = Math.max(0, maxPerSide - team2Players.length);
+  const totalOpenSlots = team1EmptyCount + team2EmptyCount;
+
+  const formattedDate = gameDate.toLocaleDateString(dateLocale, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const formattedTime = gameDate.toLocaleTimeString(dateLocale, {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const distanceLabel =
+    typeof distanceKm === 'number' && Number.isFinite(distanceKm)
+      ? distanceKm < 1
+        ? '< 1 km'
+        : `${distanceKm.toFixed(1)} km`
+      : null;
+
+  const venueName = isVirtual
+    ? t('badges.publicVirtual')
+    : game.club_name ||
+      (isClubOnly ? t('badges.membersOnlyClub') : t('badges.publicStore'));
+
+  const categoryIcon =
+    gameCategory === 'tcg' ? <IconCards size={18} /> : <IconSwords size={18} />;
+
+  const clubLogoAvatar = (
+    <Avatar
+      src={!isVirtual && game.club_logo_url ? game.club_logo_url : null}
+      alt={venueName}
+      size={34}
+      radius="sm"
+      className="gts-game-club-logo"
+    >
+      {isVirtual ? (
+        <IconDeviceDesktop size={16} />
+      ) : isClubOnly ? (
+        <IconLock size={16} />
+      ) : (
+        <IconBuilding size={16} />
+      )}
+    </Avatar>
+  );
 
   const renderPlayerSlot = (p: UIPlayer, alignRight = false) => {
-    const isMe = p.user_id === currentUserId;
+    const isMe =
+      currentUserId !== null &&
+      currentUserId !== undefined &&
+      String(p.user_id) === String(currentUserId);
+    const armyLabel = p.army || t('card.unknownArmy');
     return (
-      <div key={p.user_id} className="gts-game-player-slot">
+      <div key={String(p.user_id)} className="gts-game-player-slot">
         <div className={alignRight ? 'gts-game-player-row-right' : 'gts-game-player-row'}>
           <IconShield
             size={15}
@@ -105,159 +318,421 @@ export function GameCard({
           fw={600}
           ta={alignRight ? 'right' : 'left'}
           className={alignRight ? 'gts-game-army-right' : 'gts-game-army-left'}
-          title={p.army || 'Unbekannt'}
+          title={armyLabel}
         >
-          {p.army || 'Unbekannt'}
+          {armyLabel}
         </Text>
       </div>
     );
   };
 
   const renderEmptySlot = (idx: number, alignRight = false) => (
-    <div
+    <Text
       key={`empty-${idx}`}
+      size="xs"
+      ta={alignRight ? 'right' : 'left'}
       className="gts-game-empty-slot"
-      style={{ textAlign: alignRight ? 'right' : 'left' }}
     >
-      OFFENER SLOT
-    </div>
+      {t('card.openSlot')}
+    </Text>
   );
+
+  // =========================================================================
+  // EXPANDABLE LIST ROW (PRE-EXPANDED: SYMBOL + SYSTEM + LOGO/PLACE + TIME)
+  // =========================================================================
+  if (variant === 'row') {
+    return (
+      <Paper
+        radius="md"
+        className="gts-game-row"
+        data-category={gameCategory}
+        data-expandable={expandable ? 'true' : undefined}
+        data-expanded={isExpanded ? 'true' : undefined}
+        data-matched={isMatched ? 'true' : undefined}
+        data-pending={!isApproved ? 'true' : undefined}
+      >
+        {/* Clickable Collapsed Row Summary */}
+        <div
+          role={expandable ? 'button' : undefined}
+          tabIndex={expandable ? 0 : undefined}
+          aria-expanded={expandable ? isExpanded : undefined}
+          className="gts-game-row-header"
+          onClick={toggleExpanded}
+          onKeyDown={handleSummaryKeyDown}
+        >
+          {/* Col 1: Category Symbol + Game System */}
+          <Group gap="sm" wrap="nowrap" className="gts-game-row-system-col">
+            <span
+              className="gts-game-category-icon"
+              title={gameCategory === 'tcg' ? 'TCG' : 'Wargaming'}
+            >
+              {categoryIcon}
+            </span>
+            <Text className="brand-logo gts-game-row-system" title={game.system}>
+              {game.system}
+            </Text>
+          </Group>
+
+          {/* Col 2: Store/Club Logo + Place + Distance */}
+          <Group gap="xs" wrap="nowrap" className="gts-game-row-venue-col">
+            {clubLogoAvatar}
+            <Stack gap={1} className="gts-grow">
+              <Group gap={6} wrap="nowrap">
+                <span className="gts-game-venue-name" title={venueName}>
+                  {venueName}
+                </span>
+                {distanceLabel && (
+                  <Badge size="xs" variant="outline" className="gts-game-distance-pill">
+                    {distanceLabel}
+                  </Badge>
+                )}
+              </Group>
+              {!isVirtual && game.club_city && (
+                <Group gap={3} wrap="nowrap">
+                  <IconMapPin size={11} className="gts-text-muted" />
+                  <Text size="xs" className="gts-text-muted">
+                    {game.club_city}
+                  </Text>
+                </Group>
+              )}
+            </Stack>
+          </Group>
+
+          {/* Col 3: Date & Time */}
+          <Group gap={5} wrap="nowrap" className="gts-game-time gts-game-row-time-col">
+            <IconClock size={14} />
+            <span>
+              {formattedDate} · {formattedTime}
+            </span>
+          </Group>
+
+          {/* Col 4: Expand Chevron */}
+          {expandable && (
+            <IconChevronDown
+              size={18}
+              className="gts-game-expand-chevron gts-game-row-chevron"
+              data-expanded={isExpanded ? 'true' : undefined}
+            />
+          )}
+        </div>
+
+        {/* Expanded Row Details */}
+        {isExpanded && (
+          <div className="gts-game-row-details">
+            <Stack gap="sm">
+              {/* Format, Points, Posted Age & Deduplicated Rules */}
+              <Group gap={8} wrap="wrap" align="center">
+                <Badge variant="outline" size="xs" className="brand-logo gts-game-badge">
+                  {!isApproved
+                    ? t('card.statusPending')
+                    : isMatched
+                      ? t('card.statusMatched')
+                      : game.format_type || t('card.statusChallenge')}
+                </Badge>
+                {showPoints && (
+                  <Badge size="xs" variant="outline" className="gts-game-meta-tag">
+                    {t('pointsBadge', { points: game.points ?? 0 })}
+                  </Badge>
+                )}
+                {uniqueRestrictions.map((r) => (
+                  <span key={r.id} className="gts-game-rule-chip">
+                    {r.label}: {r.value}
+                  </span>
+                ))}
+                {ageLabel && (
+                  <Text size="xs" className="gts-text-muted">
+                    · {ageLabel}
+                  </Text>
+                )}
+              </Group>
+
+              {game.description && (
+                <Text size="xs" className="gts-text-secondary">
+                  {game.description}
+                </Text>
+              )}
+
+              {/* Matchup Arena + Action CTA side-by-side on desktop */}
+              <div className="gts-game-row-details-grid">
+                <Box p="sm" className="gts-game-arena-box">
+                  <div className="gts-game-team-col">
+                    <Text fw={700} className="brand-logo gts-game-team-header">
+                      {t('card.team1')}
+                    </Text>
+                    {team1Players.map((p) => renderPlayerSlot(p, false))}
+                    {Array.from({ length: team1EmptyCount }).map((_, i) =>
+                      renderEmptySlot(i, false)
+                    )}
+                  </div>
+
+                  <div className="gts-game-vs-col">
+                    <IconSwords size={20} className="gts-game-vs-icon" />
+                    <Text className="brand-logo gts-game-vs-text">{t('card.vs')}</Text>
+                  </div>
+
+                  <div className="gts-game-team-col-right">
+                    <Text fw={700} className="brand-logo gts-game-team-header">
+                      {t('card.team2')}
+                    </Text>
+                    {team2Players.map((p) => renderPlayerSlot(p, true))}
+                    {Array.from({ length: team2EmptyCount }).map((_, i) =>
+                      renderEmptySlot(i, true)
+                    )}
+                  </div>
+                </Box>
+
+                {isAuthenticated && (
+                  <div className="gts-game-row-actions">
+                    {!isMatched && !userIsInGame && onJoinClick && (
+                      <Button
+                        size="sm"
+                        radius="md"
+                        variant="default"
+                        leftSection={<IconSwords size={16} />}
+                        className="brand-logo gts-game-cta-join"
+                        onClick={stopAnd(() => onJoinClick(game.id))}
+                      >
+                        {t('card.acceptChallenge')}
+                      </Button>
+                    )}
+                    {userIsInGame && !isCreator && onLeaveClick && (
+                      <Button
+                        size="sm"
+                        radius="md"
+                        variant="outline"
+                        color="gray"
+                        leftSection={<IconDoorExit size={16} />}
+                        className="brand-logo"
+                        onClick={stopAnd(() => onLeaveClick(game.id))}
+                      >
+                        {t('card.leaveMatch')}
+                      </Button>
+                    )}
+                    {isCreator && onDeleteClick && (
+                      <Button
+                        size="sm"
+                        radius="md"
+                        variant="outline"
+                        color="red"
+                        leftSection={<IconTrash size={16} />}
+                        className="brand-logo"
+                        onClick={stopAnd(() => onDeleteClick(game.id))}
+                      >
+                        {t('card.deleteChallenge')}
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </Stack>
+          </div>
+        )}
+      </Paper>
+    );
+  }
+
+  // =========================================================================
+  // EXPANDABLE CARD VARIANT (CLEAN SUMMARY -> CLICK TO EXPAND)
+  // =========================================================================
 
   return (
     <Paper
-      p="lg"
+      p="md"
       radius="md"
       className="gts-game-card"
+      data-category={gameCategory}
+      data-expandable={expandable ? 'true' : undefined}
+      data-expanded={isExpanded ? 'true' : undefined}
       data-matched={isMatched ? 'true' : undefined}
       data-pending={!isApproved ? 'true' : undefined}
     >
-      <Stack gap="xs">
-        {/* Top bar: Status Badge + Date/Time */}
-        <div className="gts-game-header-bar">
-          <Badge variant="outline" size="sm" className="brand-logo gts-game-badge">
-            {!isApproved
-              ? 'AUSSTEHEND'
-              : isMatched
-                ? 'MATCHED (LOCK)'
-                : 'HERAUSFORDERUNG'}
-          </Badge>
+      {/* PRE-EXPANDED SUMMARY: Category Symbol + Game System + Store/Club Logo & Place + Time */}
+      <div
+        role={expandable ? 'button' : undefined}
+        tabIndex={expandable ? 0 : undefined}
+        aria-expanded={expandable ? isExpanded : undefined}
+        className="gts-game-card-summary"
+        onClick={toggleExpanded}
+        onKeyDown={handleSummaryKeyDown}
+      >
+        {/* Row 1: Category Symbol + Game System Title + Expand Chevron */}
+        <Group justify="space-between" align="center" wrap="nowrap" gap="sm">
+          <Group gap="sm" wrap="nowrap" className="gts-grow">
+            <span
+              className="gts-game-category-icon"
+              title={gameCategory === 'tcg' ? 'TCG' : 'Wargaming'}
+            >
+              {categoryIcon}
+            </span>
+            <Text fw={700} className="brand-logo gts-game-system-title" title={game.system}>
+              {game.system}
+            </Text>
+          </Group>
+
+          {expandable && (
+            <IconChevronDown
+              size={18}
+              className="gts-game-expand-chevron"
+              data-expanded={isExpanded ? 'true' : undefined}
+            />
+          )}
+        </Group>
+
+        {/* Row 2: Store/Club Logo + Place + Time */}
+        <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+          <Group gap="xs" wrap="nowrap" className="gts-grow">
+            {clubLogoAvatar}
+
+            <Stack gap={1} className="gts-grow">
+              <Group gap={6} wrap="nowrap">
+                <span className="gts-game-venue-name" title={venueName}>
+                  {venueName}
+                </span>
+                {distanceLabel && (
+                  <Badge size="xs" variant="outline" className="gts-game-distance-pill">
+                    {distanceLabel}
+                  </Badge>
+                )}
+              </Group>
+              {!isVirtual && game.club_city && (
+                <Group gap={3} wrap="nowrap">
+                  <IconMapPin size={11} className="gts-text-muted" />
+                  <Text size="xs" className="gts-text-muted">
+                    {game.club_city}
+                  </Text>
+                </Group>
+              )}
+            </Stack>
+          </Group>
 
           <Group gap={5} wrap="nowrap" className="gts-game-time">
             <IconClock size={14} />
             <span>
-              {gameDate.toLocaleDateString('de-DE')} •{' '}
-              {gameDate.toLocaleTimeString('de-DE', {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}{' '}
-              Uhr
+              {formattedDate} · {formattedTime}
             </span>
           </Group>
-        </div>
-
-        {/* Game System Title */}
-        <Text fw={700} className="brand-logo gts-game-system-title" title={game.system}>
-          {game.system}
-        </Text>
-
-        {/* Meta Pills Row */}
-        <Group gap={6} wrap="wrap">
-          <Badge
-            size="xs"
-            variant="outline"
-            className="gts-game-meta-tag"
-            leftSection={
-              isVirtual ? <IconDeviceDesktop size={11} /> : <IconBuilding size={11} />
-            }
-          >
-            {isVirtual ? 'REMOTE' : 'VOR ORT'}
-          </Badge>
-          {game.format_type && (
-            <Badge size="xs" variant="outline" className="gts-game-meta-tag">
-              {game.format_type}
-            </Badge>
-          )}
-          {game.points && (
-            <Badge size="xs" variant="outline" className="gts-game-meta-tag">
-              {game.points} PTS
-            </Badge>
-          )}
         </Group>
-      </Stack>
+      </div>
 
-      {/* Matchup Arena Box: 3-Column Strict CSS Grid */}
-      <Box p="sm" my="md" className="gts-game-arena-box">
-        {/* Team 1 Column */}
-        <div className="gts-game-team-col">
-          <Text fw={700} className="brand-logo gts-game-team-header">
-            TEAM 1
-          </Text>
-          {team1Players.map((p) => renderPlayerSlot(p, false))}
-          {Array.from({ length: team1EmptyCount }).map((_, i) =>
-            renderEmptySlot(i, false)
-          )}
+      {/* EXPANDED DETAILS: Format, Points, Rules, Description, Matchup Arena & Action CTA */}
+      {isExpanded && (
+        <div className="gts-game-card-details">
+          <Stack gap="sm">
+            {/* Format + Points + Status + Age */}
+            <Group gap={6} wrap="wrap" align="center">
+              <Badge variant="outline" size="xs" className="brand-logo gts-game-badge">
+                {!isApproved
+                  ? t('card.statusPending')
+                  : isMatched
+                    ? t('card.statusMatched')
+                    : game.format_type || t('card.statusChallenge')}
+              </Badge>
+              {showPoints && (
+                <Badge size="xs" variant="outline" className="gts-game-meta-tag">
+                  {t('pointsBadge', { points: game.points ?? 0 })}
+                </Badge>
+              )}
+              {ageLabel && (
+                <Text size="xs" className="gts-text-muted">
+                  · {ageLabel}
+                </Text>
+              )}
+            </Group>
+
+            {/* Deduplicated Rules / Restrictions */}
+            {uniqueRestrictions.length > 0 && (
+              <div className="gts-game-rules-row">
+                {uniqueRestrictions.map((r) => (
+                  <span key={r.id} className="gts-game-rule-chip">
+                    {r.label}: {r.value}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Optional Note / Description */}
+            {game.description && (
+              <Text size="xs" className="gts-text-secondary">
+                {game.description}
+              </Text>
+            )}
+
+            {/* Matchup Arena Box */}
+            <Box p="sm" className="gts-game-arena-box">
+              {/* Team 1 Column */}
+              <div className="gts-game-team-col">
+                <Text fw={700} className="brand-logo gts-game-team-header">
+                  {t('card.team1')}
+                </Text>
+                {team1Players.map((p) => renderPlayerSlot(p, false))}
+                {Array.from({ length: team1EmptyCount }).map((_, i) =>
+                  renderEmptySlot(i, false)
+                )}
+              </div>
+
+              {/* Center VS Column */}
+              <div className="gts-game-vs-col">
+                <IconSwords size={20} className="gts-game-vs-icon" />
+                <Text className="brand-logo gts-game-vs-text">{t('card.vs')}</Text>
+              </div>
+
+              {/* Team 2 Column */}
+              <div className="gts-game-team-col-right">
+                <Text fw={700} className="brand-logo gts-game-team-header">
+                  {t('card.team2')}
+                </Text>
+                {team2Players.map((p) => renderPlayerSlot(p, true))}
+                {Array.from({ length: team2EmptyCount }).map((_, i) =>
+                  renderEmptySlot(i, true)
+                )}
+              </div>
+            </Box>
+
+            {/* Bottom Action CTA */}
+            {isAuthenticated && (
+              <Stack gap="xs">
+                {!isMatched && !userIsInGame && onJoinClick && (
+                  <Button
+                    fullWidth
+                    radius="md"
+                    variant="default"
+                    leftSection={<IconSwords size={18} />}
+                    className="brand-logo gts-game-cta-join"
+                    onClick={stopAnd(() => onJoinClick(game.id))}
+                  >
+                    {t('card.acceptChallenge')}
+                  </Button>
+                )}
+                {userIsInGame && !isCreator && onLeaveClick && (
+                  <Button
+                    fullWidth
+                    radius="md"
+                    variant="outline"
+                    color="gray"
+                    leftSection={<IconDoorExit size={16} />}
+                    className="brand-logo"
+                    onClick={stopAnd(() => onLeaveClick(game.id))}
+                  >
+                    {t('card.leaveMatch')}
+                  </Button>
+                )}
+                {isCreator && onDeleteClick && (
+                  <Button
+                    fullWidth
+                    radius="md"
+                    variant="outline"
+                    color="red"
+                    leftSection={<IconTrash size={16} />}
+                    className="brand-logo"
+                    onClick={stopAnd(() => onDeleteClick(game.id))}
+                  >
+                    {t('card.deleteChallenge')}
+                  </Button>
+                )}
+              </Stack>
+            )}
+          </Stack>
         </div>
-
-        {/* Center VS Column */}
-        <div className="gts-game-vs-col">
-          <IconSwords size={20} className="gts-game-vs-icon" />
-          <Text className="brand-logo gts-game-vs-text">VS</Text>
-        </div>
-
-        {/* Team 2 Column */}
-        <div className="gts-game-team-col-right">
-          <Text fw={700} className="brand-logo gts-game-team-header">
-            TEAM 2
-          </Text>
-          {team2Players.map((p) => renderPlayerSlot(p, true))}
-          {Array.from({ length: team2EmptyCount }).map((_, i) =>
-            renderEmptySlot(i, true)
-          )}
-        </div>
-      </Box>
-
-      {/* Bottom Action CTA */}
-      {isAuthenticated && (
-        <Stack gap="xs" mt="auto">
-          {!isMatched && !userIsInGame && onJoinClick && (
-            <Button
-              fullWidth
-              radius="md"
-              variant="default"
-              leftSection={<IconSwords size={18} />}
-              className="brand-logo gts-game-cta-join"
-              onClick={() => onJoinClick(game.id)}
-            >
-              HERAUSFORDERUNG ANNEHMEN
-            </Button>
-          )}
-          {userIsInGame && !isCreator && onLeaveClick && (
-            <Button
-              fullWidth
-              radius="md"
-              variant="outline"
-              color="gray"
-              leftSection={<IconDoorExit size={16} />}
-              className="brand-logo"
-              onClick={() => onLeaveClick(game.id)}
-            >
-              MATCH VERLASSEN
-            </Button>
-          )}
-          {isCreator && onDeleteClick && (
-            <Button
-              fullWidth
-              radius="md"
-              variant="outline"
-              color="red"
-              leftSection={<IconTrash size={16} />}
-              className="brand-logo"
-              onClick={() => onDeleteClick(game.id)}
-            >
-              HERAUSFORDERUNG LÖSCHEN
-            </Button>
-          )}
-        </Stack>
       )}
     </Paper>
   );

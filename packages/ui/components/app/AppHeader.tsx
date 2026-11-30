@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
   Group,
   Box,
@@ -11,6 +13,7 @@ import {
   UnstyledButton,
   Text,
   ActionIcon,
+  Avatar,
   Burger,
   Drawer,
   Stack,
@@ -18,14 +21,12 @@ import {
   Divider,
 } from '@mantine/core';
 import {
-  IconChevronDown,
   IconUser,
   IconSwords,
-  IconShield,
-  IconCards,
   IconTrophy,
   IconCompass,
-  IconDeviceMobile,
+  IconChevronDown,
+  IconMapPin,
   IconLogin,
   IconLogout,
   IconLockAccess,
@@ -34,6 +35,8 @@ import {
 } from '@tabler/icons-react';
 import defaultPureLogo from '../../assets/gametablesync_pure.png';
 import { LoginModal } from '@gts/ui';
+import { ThemeToggle } from '@gts/ui';
+import { LanguageSwitcher } from '@gts/ui';
 
 export interface AppHeaderClubRole {
   club_id: string;
@@ -45,21 +48,22 @@ export interface AppHeaderClubRole {
   role_title?: string;
 }
 
+export interface AppHeaderUserSummary {
+  id?: string;
+  username?: string;
+  display_name?: string;
+  email?: string;
+  avatar_url?: string | null;
+  has_active_license?: boolean;
+}
+
 export interface AppHeaderLabels {
   dashboard?: string;
-  tabletop?: string;
-  ttSystems?: string;
-  ttCampaign?: string;
-  ttRoster?: string;
-  rpg?: string;
-  rpgSheets?: string;
-  rpgWorldmap?: string;
-  rpgSessions?: string;
-  tcg?: string;
-  tcgDecks?: string;
-  tcgCompanion?: string;
-  tcgPods?: string;
-  gameFinder?: string;
+  games?: string;
+  tournaments?: string;
+  competitive?: string;
+  narrative?: string;
+  locations?: string;
   account?: string;
   clubManagement?: string;
   login?: string;
@@ -74,30 +78,39 @@ export interface AppHeaderProps {
   /** Optional overrides if controlled via external AuthContext */
   isAuthenticated?: boolean;
   isAdmin?: boolean;
+  user?: AppHeaderUserSummary | null;
   clubRoles?: AppHeaderClubRole[];
   onOpenLogin?: () => void;
   onLogout?: () => void;
 }
 
-const defaultLabels: Required<AppHeaderLabels> = {
+const SUPPORTED_LOCALES = ['en', 'de'] as const;
+
+const defaultLabelsDe: Required<AppHeaderLabels> = {
   dashboard: 'Dashboard',
-  tabletop: 'Tabletop',
-  ttSystems: 'Multi-System Support',
-  ttCampaign: 'Narrative Campaign Editor',
-  ttRoster: 'Army List Viewer',
-  rpg: 'RPG',
-  rpgSheets: 'Charakterbögen',
-  rpgWorldmap: 'Welt- & Hex-Karten',
-  rpgSessions: 'Session Logs & Bastionen',
-  tcg: 'TCG',
-  tcgDecks: 'DeckViewer & Legality',
-  tcgCompanion: 'Live In-Game Companion',
-  tcgPods: 'Draft Pods & Ledger',
-  gameFinder: 'Game Finder',
+  games: 'Pickup Games',
+  tournaments: 'Organized Play',
+  competitive: 'Competitive',
+  narrative: 'Narrative',
+  locations: 'Locations',
   account: 'Benutzerkonto',
   clubManagement: 'Club Management',
   login: 'Login',
   logout: 'Abmelden',
+  admin: 'Sudo Admin',
+};
+
+const defaultLabelsEn: Required<AppHeaderLabels> = {
+  dashboard: 'Dashboard',
+  games: 'Pickup Games',
+  tournaments: 'Organized Play',
+  competitive: 'Competitive',
+  narrative: 'Narrative',
+  locations: 'Locations',
+  account: 'Account',
+  clubManagement: 'Club Management',
+  login: 'Login',
+  logout: 'Logout',
   admin: 'Sudo Admin',
 };
 
@@ -108,20 +121,25 @@ const menuClassNames = {
 
 export function AppHeader({
   logoSrc = defaultPureLogo,
-  locale = 'de',
+  locale = 'en',
   labels,
   isAuthenticated,
   isAdmin,
+  user: externalUser,
   clubRoles,
   onOpenLogin,
   onLogout,
 }: AppHeaderProps) {
   const [imgError, setImgError] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const pathname = usePathname();
 
-  // Self-contained auth & LoginModal state (works out-of-the-box in @gts/ui)
+  const resolvedLocale = SUPPORTED_LOCALES.includes(locale as any) ? locale : 'en';
+  const baseDefaults = resolvedLocale === 'de' ? defaultLabelsDe : defaultLabelsEn;
+
   const [localToken, setLocalToken] = useState<string | null>(null);
   const [localAdmin, setLocalAdmin] = useState(false);
+  const [localUser, setLocalUser] = useState<AppHeaderUserSummary | null>(null);
   const [localClubRoles, setLocalClubRoles] = useState<AppHeaderClubRole[]>([]);
   const [modalOpened, setModalOpened] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
@@ -134,8 +152,21 @@ export function AppHeader({
       setLocalToken(token);
       setLocalAdmin(
         localStorage.getItem('is_admin') === 'true' ||
-          localStorage.getItem('is_app_admin') === 'true'
+          localStorage.getItem('is_app_admin') === 'true' ||
+          localStorage.getItem('is_salesman') === 'true'
       );
+
+      const rawUser = localStorage.getItem('gts_user');
+      if (rawUser) {
+        try {
+          setLocalUser(JSON.parse(rawUser));
+        } catch {
+          setLocalUser(null);
+        }
+      } else {
+        setLocalUser(null);
+      }
+
       const rawRoles = localStorage.getItem('gts_club_roles');
       if (rawRoles) {
         try {
@@ -153,6 +184,14 @@ export function AppHeader({
         })
           .then((res) => (res.ok ? res.json() : null))
           .then((data) => {
+            if (data?.user) {
+              setLocalUser(data.user);
+              localStorage.setItem('gts_user', JSON.stringify(data.user));
+              if (data.user.is_salesman) {
+                localStorage.setItem('is_salesman', 'true');
+                setLocalAdmin(true);
+              }
+            }
             if (data?.club_roles && Array.isArray(data.club_roles)) {
               setLocalClubRoles(data.club_roles);
               localStorage.setItem('gts_club_roles', JSON.stringify(data.club_roles));
@@ -171,11 +210,50 @@ export function AppHeader({
 
   const loggedIn = isAuthenticated !== undefined ? isAuthenticated : Boolean(localToken);
   const adminUser = isAdmin !== undefined ? isAdmin : localAdmin;
+  const activeUser = externalUser !== undefined ? externalUser : localUser;
   const activeClubRoles = clubRoles !== undefined ? clubRoles : localClubRoles;
-  const hasClubManagement = activeClubRoles.length > 0;
+  const hasClubManagement =
+    activeClubRoles.length > 0 || Boolean(activeUser?.has_active_license);
 
-  const t = { ...defaultLabels, ...labels };
-  const p = (path: string) => `/${locale}${path === '/' ? '' : path}`;
+  const userDisplayName = activeUser?.username || activeUser?.display_name || '';
+  const userAvatarUrl = activeUser?.avatar_url || null;
+  const userInitials = userDisplayName ? userDisplayName.slice(0, 2).toUpperCase() : '';
+
+  const intl = useTranslations();
+  const tr = (key: string, fallback: string) => (intl.has(key as any) ? intl(key as any) : fallback);
+  const intlLabels: Required<AppHeaderLabels> = {
+    dashboard: tr('App.nav.dashboard', baseDefaults.dashboard),
+    games: tr('App.nav.pickupGames', tr('App.nav.gameFinder', baseDefaults.games)),
+    tournaments: tr('App.nav.organizedPlay', tr('App.nav.tournaments', baseDefaults.tournaments)),
+    competitive: tr('App.nav.competitive', baseDefaults.competitive),
+    narrative: tr('App.nav.narrative', baseDefaults.narrative),
+    locations: tr('App.nav.locations', baseDefaults.locations),
+    account: tr('App.nav.account', baseDefaults.account),
+    clubManagement: tr('App.nav.clubManagement', baseDefaults.clubManagement),
+    login: tr('App.nav.login', baseDefaults.login),
+    logout: tr('App.nav.logout', baseDefaults.logout),
+    admin: tr('App.nav.admin', baseDefaults.admin),
+  };
+  const t = { ...intlLabels, ...labels };
+  const p = (path: string) => `/${resolvedLocale}${path === '/' ? '' : path}`;
+
+  const currentPath = (pathname || '').replace(/\/$/, '');
+  const isActive = (path: string) => {
+    const target = p(path).replace(/\/$/, '');
+    return path === '/'
+      ? currentPath === target
+      : currentPath === target || currentPath.startsWith(`${target}/`);
+  };
+
+  const tournamentsMenuActive = isActive('/tournaments') || isActive('/campaigns');
+
+  const allNavItems = [
+    { key: 'dashboard', href: p('/'), label: t.dashboard, icon: <IconLayoutDashboard size={16} />, active: isActive('/'), public: true },
+    { key: 'games', href: p('/games'), label: t.games, icon: <IconSwords size={16} />, active: isActive('/games'), public: false },
+    { key: 'tournaments', href: p('/tournaments'), label: t.tournaments, icon: <IconTrophy size={16} />, active: tournamentsMenuActive, public: false, isMenu: true },
+    { key: 'locations', href: p('/locations'), label: t.locations, icon: <IconMapPin size={16} />, active: isActive('/locations'), public: true },
+  ];
+  const navItems = loggedIn ? allNavItems : allNavItems.filter((item) => item.public);
 
   const closeMobile = () => setMobileDrawerOpen(false);
 
@@ -198,10 +276,12 @@ export function AppHeader({
       localStorage.removeItem('token');
       localStorage.removeItem('is_admin');
       localStorage.removeItem('is_app_admin');
+      localStorage.removeItem('is_salesman');
       localStorage.removeItem('gts_user');
       localStorage.removeItem('gts_club_roles');
       setLocalToken(null);
       setLocalAdmin(false);
+      setLocalUser(null);
       setLocalClubRoles([]);
       window.location.reload();
     }
@@ -219,13 +299,14 @@ export function AppHeader({
       });
       const data = await res.json();
       if (!res.ok) {
-        setAuthError(data.msg || 'Anmeldung fehlgeschlagen.');
+        setAuthError(data.msg || tr('Auth.loginFailed', 'loginFailed'));
         return;
       }
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('is_admin', String(Boolean(data.is_app_admin)));
       if (data.user) {
         localStorage.setItem('gts_user', JSON.stringify(data.user));
+        setLocalUser(data.user);
       }
       if (Array.isArray(data.club_roles)) {
         localStorage.setItem('gts_club_roles', JSON.stringify(data.club_roles));
@@ -236,7 +317,7 @@ export function AppHeader({
       setModalOpened(false);
       window.location.reload();
     } catch {
-      setAuthError('Server nicht erreichbar. Bitte versuche es erneut.');
+      setAuthError(tr('Auth.serverUnreachable', 'serverUnreachable'));
     } finally {
       setAuthLoading(false);
     }
@@ -259,13 +340,66 @@ export function AppHeader({
       });
       const data = await res.json();
       if (!res.ok) {
-        setAuthError(data.msg || 'Registrierung fehlgeschlagen.');
+        setAuthError(data.msg || tr('Auth.registerFailed', 'registerFailed'));
         return;
       }
-      setAuthSuccess(data.msg || 'Account erfolgreich erstellt!');
+      setAuthSuccess(data.msg || tr('Auth.registerSuccess', 'registerSuccess'));
       await handleLoginSubmit({ email: payload.email, password: payload.password });
     } catch {
-      setAuthError('Server nicht erreichbar. Bitte versuche es erneut.');
+      setAuthError(tr('Auth.serverUnreachable', 'serverUnreachable'));
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleRequestPasswordReset = async (payload: { email: string; locale: string }) => {
+    setAuthLoading(true);
+    setAuthError(null);
+    setAuthSuccess(null);
+    try {
+      const res = await fetch('/api/auth/password-reset/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.msg || tr('Auth.resetRequestFailed', 'resetRequestFailed'));
+        return false;
+      }
+      setAuthSuccess(data.msg || tr('Auth.resetRequestSuccess', 'resetRequestSuccess'));
+      return true;
+    } catch {
+      setAuthError(tr('Auth.serverUnreachable', 'serverUnreachable'));
+      return false;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleConfirmPasswordReset = async (payload: {
+    token: string;
+    new_password: string;
+  }) => {
+    setAuthLoading(true);
+    setAuthError(null);
+    setAuthSuccess(null);
+    try {
+      const res = await fetch('/api/auth/password-reset/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.msg || tr('Auth.resetConfirmFailed', 'resetConfirmFailed'));
+        return false;
+      }
+      setAuthSuccess(data.msg || tr('Auth.resetConfirmSuccess', 'resetConfirmSuccess'));
+      return true;
+    } catch {
+      setAuthError(tr('Auth.serverUnreachable', 'serverUnreachable'));
+      return false;
     } finally {
       setAuthLoading(false);
     }
@@ -273,173 +407,108 @@ export function AppHeader({
 
   return (
     <>
-      <Box component="header" className="gts-app-header">
-        <Group justify="space-between" w="100%" align="center" wrap="nowrap">
-          {/* LEFT: Logo & Brand */}
-          <Link href={p('/')} className="gts-app-header-brand-link">
-            <Group gap="sm" wrap="nowrap">
-              {logoSrc && !imgError && (
-                <Image
-                  src={logoSrc}
-                  alt="GameTableSync"
-                  width={38}
-                  height={38}
-                  className="gts-app-header-logo"
-                  onError={() => setImgError(true)}
-                  priority
-                />
+      <Box component="header" className="gts-app-navbar">
+        <Group justify="space-between" h="100%" px={{ base: 'md', lg: 'xl' }} wrap="nowrap">
+          {/* LEFT: Brand + Clean Landing-Style Nav Links */}
+          <Group gap="xl" wrap="nowrap">
+            <Link href={p('/')} className="gts-app-header-brand-link">
+              <Group gap="sm" wrap="nowrap">
+                {logoSrc && !imgError && (
+                  <Image
+                    src={logoSrc}
+                    alt="GameTableSync"
+                    width={32}
+                    height={32}
+                    className="gts-app-header-logo"
+                    onError={() => setImgError(true)}
+                    priority
+                  />
+                )}
+                <Text className="brand-logo gts-app-header-title" size="sm">
+                  GameTableSync
+                </Text>
+              </Group>
+            </Link>
+
+            <Group gap="lg" visibleFrom="sm" wrap="nowrap" component="nav">
+              {navItems.map((item) =>
+                item.isMenu ? (
+                  <Menu
+                    key={item.key}
+                    shadow="md"
+                    width={210}
+                    position="bottom-start"
+                    offset={12}
+                    zIndex={1100}
+                    withinPortal
+                    floatingStrategy="fixed"
+                    transitionProps={{ transition: 'fade', duration: 120 }}
+                    classNames={menuClassNames}
+                  >
+                    <Menu.Target>
+                      <UnstyledButton
+                        className="gts-nav-link gts-nav-menu-btn"
+                        data-active={item.active ? 'true' : undefined}
+                        c={item.active ? 'brandBlue.4' : undefined}
+                        fw={item.active ? 700 : undefined}
+                      >
+                        <span>{item.label}</span>
+                        <IconChevronDown size={14} />
+                      </UnstyledButton>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      <Menu.Item
+                        component={Link}
+                        href={p('/tournaments')}
+                        leftSection={<IconTrophy size={16} className="gts-text-accent" />}
+                      >
+                        {t.competitive}
+                      </Menu.Item>
+                      <Menu.Item
+                        component={Link}
+                        href={p('/campaigns')}
+                        leftSection={<IconCompass size={16} className="gts-text-primary" />}
+                      >
+                        {t.narrative}
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                ) : (
+                  <UnstyledButton
+                    key={item.key}
+                    component={Link}
+                    href={item.href}
+                    className="gts-nav-link"
+                    data-active={item.active ? 'true' : undefined}
+                    aria-current={item.active ? 'page' : undefined}
+                    c={item.active ? 'brandBlue.4' : undefined}
+                    fw={item.active ? 700 : undefined}
+                  >
+                    {item.label}
+                  </UnstyledButton>
+                )
               )}
-              <Text className="brand-logo gts-app-header-title" size="md">
-                GameTableSync
-              </Text>
             </Group>
-          </Link>
-
-          {/* CENTER: Desktop Navigation (visibleFrom="sm") */}
-          <Group gap="lg" visibleFrom="sm" wrap="nowrap">
-            <Button
-              component={Link}
-              href={p('/')}
-              variant="default"
-              size="sm"
-              className="gts-btn-ghost gts-app-nav-btn"
-            >
-              {t.dashboard}
-            </Button>
-
-            {/* Tabletop Dropdown */}
-            <Menu
-              shadow="md"
-              width={230}
-              position="bottom-start"
-              transitionProps={{ transition: 'pop' }}
-              classNames={menuClassNames}
-            >
-              <Menu.Target>
-                <UnstyledButton className="gts-app-menu-trigger">
-                  {t.tabletop} <IconChevronDown size={14} />
-                </UnstyledButton>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  component={Link}
-                  href={p('/tabletop/systems')}
-                  leftSection={<IconSwords size={16} className="gts-text-primary" />}
-                >
-                  {t.ttSystems}
-                </Menu.Item>
-                <Menu.Item
-                  component={Link}
-                  href={p('/tabletop/campaign')}
-                  leftSection={<IconTrophy size={16} className="gts-text-primary" />}
-                >
-                  {t.ttCampaign}
-                </Menu.Item>
-                <Menu.Item
-                  component={Link}
-                  href={p('/tabletop/roster')}
-                  leftSection={<IconShield size={16} className="gts-text-primary" />}
-                >
-                  {t.ttRoster}
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-
-            {/* RPG Dropdown */}
-            <Menu
-              shadow="md"
-              width={230}
-              position="bottom-start"
-              transitionProps={{ transition: 'pop' }}
-              classNames={menuClassNames}
-            >
-              <Menu.Target>
-                <UnstyledButton className="gts-app-menu-trigger">
-                  {t.rpg} <IconChevronDown size={14} />
-                </UnstyledButton>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  component={Link}
-                  href={p('/rpg/sheets')}
-                  leftSection={<IconShield size={16} className="gts-text-accent" />}
-                >
-                  {t.rpgSheets}
-                </Menu.Item>
-                <Menu.Item
-                  component={Link}
-                  href={p('/rpg/worldmap')}
-                  leftSection={<IconCompass size={16} className="gts-text-accent" />}
-                >
-                  {t.rpgWorldmap}
-                </Menu.Item>
-                <Menu.Item
-                  component={Link}
-                  href={p('/rpg/sessions')}
-                  leftSection={<IconSwords size={16} className="gts-text-accent" />}
-                >
-                  {t.rpgSessions}
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-
-            {/* TCG Dropdown */}
-            <Menu
-              shadow="md"
-              width={230}
-              position="bottom-start"
-              transitionProps={{ transition: 'pop' }}
-              classNames={menuClassNames}
-            >
-              <Menu.Target>
-                <UnstyledButton className="gts-app-menu-trigger">
-                  {t.tcg} <IconChevronDown size={14} />
-                </UnstyledButton>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  component={Link}
-                  href={p('/tcg/decks')}
-                  leftSection={<IconCards size={16} className="gts-text-primary" />}
-                >
-                  {t.tcgDecks}
-                </Menu.Item>
-                <Menu.Item
-                  component={Link}
-                  href={p('/tcg/companion')}
-                  leftSection={<IconDeviceMobile size={16} className="gts-text-primary" />}
-                >
-                  {t.tcgCompanion}
-                </Menu.Item>
-                <Menu.Item
-                  component={Link}
-                  href={p('/tcg/pods')}
-                  leftSection={<IconTrophy size={16} className="gts-text-primary" />}
-                >
-                  {t.tcgPods}
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-
-            <Button
-              component={Link}
-              href={p('/game-finder')}
-              variant="default"
-              size="sm"
-              className="gts-btn-ghost gts-app-nav-btn"
-            >
-              {t.gameFinder}
-            </Button>
           </Group>
 
-          {/* RIGHT: Auth Button / Account Menu + Mobile Burger */}
-          <Group gap="xs" wrap="nowrap">
+          {/* RIGHT: Shared LanguageSwitcher + ThemeToggle + Auth Button / Avatar Menu + Mobile Burger */}
+          <Group gap="sm" wrap="nowrap">
+            <Suspense fallback={null}>
+              <LanguageSwitcher />
+            </Suspense>
+
+            <ThemeToggle />
+
             {loggedIn ? (
               <Menu
                 shadow="md"
-                width={220}
+                width={230}
                 position="bottom-end"
-                transitionProps={{ transition: 'pop' }}
+                offset={12}
+                zIndex={1100}
+                withinPortal
+                floatingStrategy="fixed"
+                transitionProps={{ transition: 'fade', duration: 120 }}
                 classNames={menuClassNames}
               >
                 <Menu.Target>
@@ -447,13 +516,56 @@ export function AppHeader({
                     variant="default"
                     size="lg"
                     radius="md"
-                    className="gts-icon-btn"
-                    title={t.account}
+                    p={0}
+                    className="gts-theme-toggle-btn"
+                    title={userDisplayName ? `${userDisplayName} (${t.account})` : t.account}
+                    aria-label={t.account}
                   >
-                    <IconUser size={20} />
+                    {userAvatarUrl ? (
+                      <Avatar
+                        src={userAvatarUrl}
+                        alt={userDisplayName || t.account}
+                        size={32}
+                        radius="md"
+                      />
+                    ) : userInitials ? (
+                      <Avatar size={32} radius="md" className="gts-logo-fallback">
+                        {userInitials}
+                      </Avatar>
+                    ) : (
+                      <IconUser size={18} />
+                    )}
                   </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
+                  {userDisplayName && (
+                    <>
+                      <Menu.Label>
+                        <Group gap="xs" wrap="nowrap">
+                          <Avatar
+                            src={userAvatarUrl}
+                            alt={userDisplayName}
+                            size={26}
+                            radius="sm"
+                            className={userAvatarUrl ? 'gts-logo-frame' : 'gts-logo-fallback'}
+                          >
+                            {userInitials}
+                          </Avatar>
+                          <Box className="gts-grow">
+                            <Text size="xs" fw={700} className="gts-text-heading" truncate="end">
+                              {userDisplayName}
+                            </Text>
+                            {activeUser?.email && (
+                              <Text size="xs" className="gts-text-muted" truncate="end">
+                                {activeUser.email}
+                              </Text>
+                            )}
+                          </Box>
+                        </Group>
+                      </Menu.Label>
+                      <Menu.Divider />
+                    </>
+                  )}
                   <Menu.Item
                     component={Link}
                     href={p('/account')}
@@ -491,25 +603,22 @@ export function AppHeader({
               </Menu>
             ) : (
               <Button
-                variant="default"
-                size="sm"
+                variant="outline"
+                color="brandBlue.5"
                 radius="md"
-                leftSection={<IconLogin size={16} />}
                 onClick={handleTriggerLogin}
-                className="brand-logo gts-btn-primary"
               >
                 {t.login}
               </Button>
             )}
 
-            {/* Mobile Burger Trigger (hiddenFrom="sm") */}
             <Burger
               opened={mobileDrawerOpen}
               onClick={() => setMobileDrawerOpen((o) => !o)}
               hiddenFrom="sm"
               size="sm"
-              className="gts-shell-burger"
-              aria-label="Navigation öffnen"
+              color="var(--gts-text-secondary)"
+              aria-label="Navigation"
             />
           </Group>
         </Group>
@@ -528,7 +637,7 @@ export function AppHeader({
           </Text>
         }
         hiddenFrom="sm"
-        zIndex={1000}
+        zIndex={1150}
         classNames={{
           content: 'gts-modal-content',
           header: 'gts-modal-header',
@@ -537,97 +646,84 @@ export function AppHeader({
         }}
       >
         <Stack gap="xs">
-          <NavLink
-            component={Link}
-            href={p('/')}
-            label={t.dashboard}
-            leftSection={<IconLayoutDashboard size={18} className="gts-text-primary" />}
-            onClick={closeMobile}
-          />
+          {loggedIn && userDisplayName && (
+            <>
+              <Group gap="sm" px="xs" py={4} wrap="nowrap">
+                <Avatar
+                  src={userAvatarUrl}
+                  alt={userDisplayName}
+                  size={36}
+                  radius="md"
+                  className={userAvatarUrl ? 'gts-logo-frame' : 'gts-logo-fallback'}
+                >
+                  {userInitials}
+                </Avatar>
+                <Box className="gts-grow">
+                  <Text size="sm" fw={700} className="gts-text-heading" truncate="end">
+                    {userDisplayName}
+                  </Text>
+                  {activeUser?.email && (
+                    <Text size="xs" className="gts-text-muted" truncate="end">
+                      {activeUser.email}
+                    </Text>
+                  )}
+                </Box>
+              </Group>
+              <Divider my="xs" className="gts-divider" />
+            </>
+          )}
 
-          <NavLink
-            label={t.tabletop}
-            leftSection={<IconSwords size={18} className="gts-text-primary" />}
-            childrenOffset={24}
-            defaultOpened
-          >
-            <NavLink
-              component={Link}
-              href={p('/tabletop/systems')}
-              label={t.ttSystems}
-              onClick={closeMobile}
-            />
-            <NavLink
-              component={Link}
-              href={p('/tabletop/campaign')}
-              label={t.ttCampaign}
-              onClick={closeMobile}
-            />
-            <NavLink
-              component={Link}
-              href={p('/tabletop/roster')}
-              label={t.ttRoster}
-              onClick={closeMobile}
-            />
-          </NavLink>
-
-          <NavLink
-            label={t.rpg}
-            leftSection={<IconCompass size={18} className="gts-text-accent" />}
-            childrenOffset={24}
-          >
-            <NavLink
-              component={Link}
-              href={p('/rpg/sheets')}
-              label={t.rpgSheets}
-              onClick={closeMobile}
-            />
-            <NavLink
-              component={Link}
-              href={p('/rpg/worldmap')}
-              label={t.rpgWorldmap}
-              onClick={closeMobile}
-            />
-            <NavLink
-              component={Link}
-              href={p('/rpg/sessions')}
-              label={t.rpgSessions}
-              onClick={closeMobile}
-            />
-          </NavLink>
-
-          <NavLink
-            label={t.tcg}
-            leftSection={<IconCards size={18} className="gts-text-primary" />}
-            childrenOffset={24}
-          >
-            <NavLink
-              component={Link}
-              href={p('/tcg/decks')}
-              label={t.tcgDecks}
-              onClick={closeMobile}
-            />
-            <NavLink
-              component={Link}
-              href={p('/tcg/companion')}
-              label={t.tcgCompanion}
-              onClick={closeMobile}
-            />
-            <NavLink
-              component={Link}
-              href={p('/tcg/pods')}
-              label={t.tcgPods}
-              onClick={closeMobile}
-            />
-          </NavLink>
-
-          <NavLink
-            component={Link}
-            href={p('/game-finder')}
-            label={t.gameFinder}
-            leftSection={<IconTrophy size={18} className="gts-text-primary" />}
-            onClick={closeMobile}
-          />
+          {navItems.map((item) =>
+            item.isMenu ? (
+              <NavLink
+                key={item.key}
+                label={item.label}
+                leftSection={item.icon}
+                defaultOpened
+                variant="light"
+                className="gts-shell-navlink"
+              >
+                <Stack gap="xs" py={4}>
+                  <Button
+                    component={Link}
+                    href={p('/tournaments')}
+                    variant="default"
+                    size="xs"
+                    fullWidth
+                    className={isActive('/tournaments') ? 'gts-btn-primary' : 'gts-btn-secondary'}
+                    leftSection={<IconTrophy size={14} />}
+                    onClick={closeMobile}
+                  >
+                    {t.competitive}
+                  </Button>
+                  <Button
+                    component={Link}
+                    href={p('/campaigns')}
+                    variant="default"
+                    size="xs"
+                    fullWidth
+                    className={isActive('/campaigns') ? 'gts-btn-primary' : 'gts-btn-secondary'}
+                    leftSection={<IconCompass size={14} />}
+                    onClick={closeMobile}
+                  >
+                    {t.narrative}
+                  </Button>
+                </Stack>
+              </NavLink>
+            ) : (
+              <NavLink
+                key={item.key}
+                component={Link}
+                href={item.href}
+                label={item.label}
+                leftSection={item.icon}
+                active={item.active}
+                onClick={closeMobile}
+                variant="light"
+                className="gts-shell-navlink"
+              />
+            )
+          )}
 
           <Divider my="sm" className="gts-divider" />
 
@@ -671,11 +767,12 @@ export function AppHeader({
             </>
           ) : (
             <Button
-              variant="default"
+              variant="outline"
+              color="brandBlue.5"
               fullWidth
+              radius="md"
               leftSection={<IconLogin size={16} />}
               onClick={handleTriggerLogin}
-              className="brand-logo gts-modal-submit-btn"
             >
               {t.login}
             </Button>
@@ -683,17 +780,23 @@ export function AppHeader({
         </Stack>
       </Drawer>
 
-      {/* EMBEDDED LOGIN MODAL (When triggered directly from AppHeader) */}
+      {/* EMBEDDED LOGIN MODAL */}
       <LoginModal
         opened={modalOpened}
         onClose={() => setModalOpened(false)}
         onLogin={handleLoginSubmit}
         onRegister={handleRegisterSubmit}
-        locale={locale}
+        onRequestPasswordReset={handleRequestPasswordReset}
+        onConfirmPasswordReset={handleConfirmPasswordReset}
+        onClearFeedback={() => {
+          setAuthError(null);
+          setAuthSuccess(null);
+        }}
+        locale={resolvedLocale}
         isLoading={authLoading}
         errorMsg={authError}
         successMsg={authSuccess}
       />
     </>
   );
-}
+} 

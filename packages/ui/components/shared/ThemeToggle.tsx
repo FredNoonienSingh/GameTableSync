@@ -16,17 +16,29 @@ export function ThemeToggle() {
   };
 
   useEffect(() => {
-    const saved =
-      (localStorage.getItem('mantine-color-scheme-value') as 'dark' | 'light' | null) || 'dark';
-    setScheme(saved);
-    applyDomTheme(saved);
+    const syncScheme = () => {
+      const saved =
+        (localStorage.getItem('mantine-color-scheme-value') as 'dark' | 'light' | null) ||
+        (document.documentElement.getAttribute('data-mantine-color-scheme') as 'dark' | 'light' | null) ||
+        'dark';
+      setScheme(saved);
+      applyDomTheme(saved);
+    };
+
+    syncScheme();
+    window.addEventListener('gts-theme-changed', syncScheme);
+    return () => window.removeEventListener('gts-theme-changed', syncScheme);
   }, []);
 
   const handleToggle = () => {
-    const next = scheme === 'dark' ? 'light' : 'dark';
+    const current =
+      (document.documentElement.getAttribute('data-mantine-color-scheme') as 'dark' | 'light' | null) ||
+      scheme;
+    const next = current === 'dark' ? 'light' : 'dark';
     setScheme(next);
     applyDomTheme(next);
     localStorage.setItem('mantine-color-scheme-value', next);
+    window.dispatchEvent(new Event('gts-theme-changed'));
 
     try {
       setColorScheme(next);

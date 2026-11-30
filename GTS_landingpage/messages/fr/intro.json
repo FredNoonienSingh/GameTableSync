@@ -1,0 +1,80 @@
+{
+  "intro": {
+    "badge": "LANCEMENT MONDIAL 01.01.2027 • DE / EN / FR / PL",
+    "title": "LE SYSTÈME D'EXPLOITATION DES COMMUNAUTÉS TABLETOP, TCG & JDR.",
+    "subtitle": "Connecte boutiques et clubs à leurs joueurs — réservation de tables, tournois, ligues, synchronisation Discord bidirectionnelle, deckbuilder et compagnons live sous un même toit.",
+    "cta": "ESSAYER GRATUITEMENT",
+    "ctaOrganizers": "Pour Boutiques, Clubs & TOs",
+    "ctaPlayers": "Pour Joueurs (0 € à vie)",
+    "ctaDemo": "Voir la démo live",
+    "countdown": {
+      "label": "SYSTÈME EN LIGNE DANS",
+      "days": "JOURS",
+      "hours": "HRS",
+      "minutes": "MIN",
+      "seconds": "SEC"
+    }
+  },
+  "split": {
+    "badge": "DEUX FACES • UN ÉCOSYSTÈME",
+    "title": "COMMENT LES DEUX CÔTÉS Y GAGNENT",
+    "subtitle": "GameTableSync connecte directement les boutiques, clubs et organisateurs de tournois avec leurs joueurs — en 4 langues.",
+    "b2b": {
+      "badge": "B2B • BOUTIQUES, CLUBS & TOS",
+      "title": "POUR BOUTIQUES & ASSOCIATIONS",
+      "subtitle": "Tous les outils pour gérer votre salle, vos tables, votre serveur Discord et votre équipe au même endroit.",
+      "bullet1": "Vitrine dédiée (votreboutique.gametablesync.com) avec aperçu visiteur/membre et mode privé pour clubs",
+      "bullet2": "Calendrier des tables avec dimensions exactes (44×60\", 120×120 cm, salle JDR), validations et blocages en 1 clic",
+      "bullet3": "Moteur de tournois Sync & Async (Suisse & KO) + intégration Discord bidirectionnelle en temps réel",
+      "bullet4": "Planning du personnel et des gardes avec modèles d'horaires, congés et suivi mensuel des heures",
+      "benefitLabel": "Votre avantage",
+      "benefitText": "Moins de chaos sur Discord et Excel, des tables plus remplies et davantage de clients fidèles.",
+      "cta": "Découvrir l'offre Boutiques & Clubs"
+    },
+    "b2c": {
+      "badge": "B2C • HUB JOUEURS",
+      "freeTag": "0,00 € À VIE",
+      "title": "POUR JOUEURS & GROUPES",
+      "subtitle": "De la création de liste à la réservation de table jusqu'à la partie en direct — tout dans une seule app.",
+      "bullet1": "Trouver les boutiques et clubs à proximité et réserver directement une table de jeu libre",
+      "bullet2": "Jouer des Pickup Games 1v1 & 2v2 (sur place ou en ligne) et des ligues asynchrones",
+      "bullet3": "Deckbuilder TCG, import NewRecruit JSON & Live Game Companions directement à la table",
+      "bullet4": "Synchronisation Discord bidirectionnelle, ELO multi-systèmes, 8 badges & campagnes narratives",
+      "benefitLabel": "Votre avantage",
+      "benefitText": "De la liste d'armée à la réservation de table jusqu'au match en direct dans une seule app — 0,00 € à vie.",
+      "cta": "Découvrir tous les outils Joueurs"
+    }
+  },
+  "pillars": {
+    "badge": "PLATEFORME À 3 PILIERS",
+    "title": "TOUT POUR VOTRE COMMUNAUTÉ SOUS UN MÊME TOIT",
+    "subtitle": "Conçu pour un usage quotidien en boutique, en club, sur Discord et directement autour de la table.",
+    "p1": {
+      "badge": "WARGAMING • TCG • JDR",
+      "title": "LES 3 UNIVERS SOUS UN MÊME TOIT",
+      "description": "Wargaming (40k, AoS, Kill Team, Old World), TCG (MTG, Pokémon, One Piece, Lorcana) et JDR (D&D, L'Œil Noir, Pathfinder) réunis."
+    },
+    "p2": {
+      "badge": "DISCORD ↔ GTS",
+      "title": "SYNCHRONISATION DISCORD BIDIRECTIONNELLE",
+      "description": "Tout ce qui se passe sur le web apparaît en direct sur le Discord du club — et les inscriptions ou matchs depuis Discord remontent dans GTS."
+    },
+    "p3": {
+      "badge": "DECKBUILDER & COMPANIONS",
+      "title": "DECKBUILDER & GAME COMPANIONS",
+      "description": "Deckbuilder TCG, visionneuse de listes NewRecruit JSON et compagnons de match live (HUD tactique 40K & compteur de vie TCG).",
+      "demo40kCta": "Démo HUD 40K",
+      "demoTcgCta": "Démo Compteur TCG"
+    }
+  },
+  "mobileApps": {
+    "badge": "APPLICATIONS MOBILES",
+    "comingSoonTag": "BIENTÔT DISPONIBLE",
+    "title": "APPLICATIONS NATIVES IOS & ANDROID BIENTÔT DISPONIBLES",
+    "description": "GameTableSync arrive bientôt en application native sur l'Apple App Store et Google Play — avec notifications push pour vos appariements de tournois, réservations de tables et Live Battle Companions autour de la table.",
+    "iosStoreLabel": "App Store",
+    "iosPlatformLabel": "iOS (iPhone & iPad)",
+    "androidStoreLabel": "Google Play",
+    "androidPlatformLabel": "Smartphones & Tablettes Android"
+  }
+}

@@ -1,13 +1,32 @@
 {
-
   "Contact": {
-    "title": "CONTACT US",
-    "subtitle": "Questions about the platform or early access? Drop us a line.",
+    "badge": "EARLY ACCESS & FOUNDING PARTNER",
+    "title": "EARLY ACCESS & FOUNDING PARTNER INQUIRY",
+    "subtitle": "Claim a slot in our limited Q1 2027 Founding Store & Founding Club program (open internationally in DE, EN, FR & PL) or register for the 01.01.2027 global launch.",
+    "discordCta": "Official Community Discord",
+    "roleLabel": "I am a...",
+    "rolePlaceholder": "Select your role",
+    "roleStoreOwner": "Store Owner (Local Game Store)",
+    "roleClubBoard": "Club Board / Tabletop Association",
+    "roleTournamentOrg": "Tournament Organizer (TO) / Judge",
+    "rolePlayer": "Player",
+    "organizationLabel": "Store / Club Name (optional)",
+    "organizationPlaceholder": "e.g. Iron Bastion Tabletop",
+    "cityCountryLabel": "City & Country",
+    "cityCountryPlaceholder": "e.g. Manchester, UK",
+    "languageLabel": "Language",
+    "languageDe": "Deutsch (DE)",
+    "languageEn": "English (EN)",
+    "languageFr": "Français (FR)",
+    "languagePl": "Polski (PL)",
     "emailLabel": "Your Email Address",
+    "emailPlaceholder": "contact@yourstore.com",
     "subjectLabel": "Subject",
+    "subjectPlaceholder": "Founding Partner / Early Access / Question",
     "messageLabel": "Message",
-    "submit": "SEND MESSAGE",
-    "success": "Transmission successful. We will get back to you shortly.",
-    "error": "Error sending message. Please try again later."
+    "messagePlaceholder": "Tell us briefly about your store, club, or the game systems you play...",
+    "submit": "REQUEST EARLY ACCESS / FOUNDING SLOT",
+    "success": "Request sent successfully! We will get back to you shortly.",
+    "error": "Failed to send message. Please try again later."
   }
 }

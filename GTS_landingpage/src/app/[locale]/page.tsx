@@ -2,18 +2,6 @@
 
 import { useTranslations, useLocale } from 'next-intl';
 import {
-  Paper,
-  ThemeIcon,
-  Grid,
-  Group,
-  Stack,
-  Title,
-  Text,
-  Badge,
-  Button,
-  Container
-} from '@mantine/core';
-import {
   IconCalendarEvent,
   IconBrandDiscord,
   IconTrophy,
@@ -26,8 +14,6 @@ import {
   IconDeviceMobile,
   IconAward,
   IconFeather,
-  IconSparkles,
-  IconArrowRight
 } from '@tabler/icons-react';
 import {
   AnimatedBackground,
@@ -35,6 +21,9 @@ import {
   SubSection,
   BrandHeader,
   LaunchCountdown,
+  HeroDualCtas,
+  AudienceSplitSection,
+  MobileAppsTeaserBanner,
   ContactForm,
   Footer,
   LandingNavbar,
@@ -49,12 +38,56 @@ export default function HomePage() {
   const tCommon = useTranslations('Common');
   const locale = useLocale();
 
+  const splitLabels = {
+    ctaOrganizers: t('intro.ctaOrganizers'),
+    ctaPlayers: t('intro.ctaPlayers'),
+    ctaDemo: t('intro.ctaDemo'),
+    splitBadge: t('split.badge'),
+    splitTitle: t('split.title'),
+    splitSubtitle: t('split.subtitle'),
+    b2bBadge: t('split.b2b.badge'),
+    b2bTitle: t('split.b2b.title'),
+    b2bSubtitle: t('split.b2b.subtitle'),
+    b2bBullet1: t('split.b2b.bullet1'),
+    b2bBullet2: t('split.b2b.bullet2'),
+    b2bBullet3: t('split.b2b.bullet3'),
+    b2bBullet4: t('split.b2b.bullet4'),
+    b2bBenefitLabel: t('split.b2b.benefitLabel'),
+    b2bBenefitText: t('split.b2b.benefitText'),
+    b2bCta: t('split.b2b.cta'),
+    b2cBadge: t('split.b2c.badge'),
+    b2cFreeTag: t('split.b2c.freeTag'),
+    b2cTitle: t('split.b2c.title'),
+    b2cSubtitle: t('split.b2c.subtitle'),
+    b2cBullet1: t('split.b2c.bullet1'),
+    b2cBullet2: t('split.b2c.bullet2'),
+    b2cBullet3: t('split.b2c.bullet3'),
+    b2cBullet4: t('split.b2c.bullet4'),
+    b2cBenefitLabel: t('split.b2c.benefitLabel'),
+    b2cBenefitText: t('split.b2c.benefitText'),
+    b2cCta: t('split.b2c.cta'),
+    pillarsBadge: t('pillars.badge'),
+    pillarsTitle: t('pillars.title'),
+    pillarsSubtitle: t('pillars.subtitle'),
+    pillar1Badge: t('pillars.p1.badge'),
+    pillar1Title: t('pillars.p1.title'),
+    pillar1Description: t('pillars.p1.description'),
+    pillar2Badge: t('pillars.p2.badge'),
+    pillar2Title: t('pillars.p2.title'),
+    pillar2Description: t('pillars.p2.description'),
+    pillar3Badge: t('pillars.p3.badge'),
+    pillar3Title: t('pillars.p3.title'),
+    pillar3Description: t('pillars.p3.description'),
+    pillar3Demo40kCta: t('pillars.p3.demo40kCta'),
+    pillar3DemoTcgCta: t('pillars.p3.demoTcgCta'),
+  };
+
   return (
-    <main style={{ position: 'relative', overflowX: 'hidden' }}>
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
 
-      {/* 1. Intro Section with Shimmering Logo & Countdown */}
+      {/* 1. Hero Section with Shimmering Logo, 01.01.2027 Countdown & Dual B2B/B2C CTAs */}
       <Section
         badge={t('intro.badge')}
         title={t('intro.title')}
@@ -70,82 +103,24 @@ export default function HomePage() {
             seconds: t('intro.countdown.seconds'),
           }}
         />
+        <HeroDualCtas
+          organizersHref={`/${locale}/organizers`}
+          playersHref={`/${locale}/players`}
+          demoHref={`/${locale}/demo-40k`}
+          labels={splitLabels}
+        />
       </Section>
-      {/* 
-      <Container size="xl" py={{ base: 40, md: 70 }} style={{ flex: 1, position: 'relative', zIndex: 2 }}>
 
+      {/* 2. Dual-Audience Split Section (Stores & Clubs vs. Players 0 €) + 4-Pillar Feature Preview */}
+      <AudienceSplitSection
+        organizersHref={`/${locale}/organizers`}
+        playersHref={`/${locale}/players`}
+        demoHref={`/${locale}/demo-40k`}
+        demoMtgHref={`/${locale}/demo-mtg`}
+        labels={splitLabels}
+      />
 
-        <Paper
-          p={{ base: 'lg', sm: 'xl' }}
-          radius="md"
-          mb={{ base: 40, md: 60 }}
-          style={{
-            backgroundColor: 'rgba(15, 16, 12, 0.9)',
-            border: '1px solid rgba(41, 212, 255, 0.35)',
-            borderLeft: '4px solid #29d4ff',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(41, 212, 255, 0.1)',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
-          <Grid align="center" gap="xl">
-            <Grid>
-              <Stack gap="xs">
-                <Group gap="xs">
-                  <ThemeIcon
-                    size="md"
-                    radius="sm"
-                    style={{ backgroundColor: 'rgba(41, 212, 255, 0.15)', color: '#29d4ff' }}
-                  >
-                    <IconSparkles size={16} />
-                  </ThemeIcon>
-                  <Badge color="cyan" variant="outline" size="sm">
-                    {tCommon('playerFree.badge')}
-                  </Badge>
-                </Group>
-                <Title
-                  order={3}
-
-                  className="brand-logo"
-                  style={{ fontSize: 'clamp(1.15rem, 2.5vw, 1.5rem)' }}
-                >
-                  {tCommon('playerFree.title')}
-                </Title>
-                <Text size="sm" c="gray.3" lh={1.6}>
-                  {tCommon('playerFree.description')}
-                </Text>
-              </Stack>
-            </Grid>
-            <Grid>
-              <Button
-                component="a"
-                href={`/${locale}/players`}
-                size="lg"
-                radius="md"
-                fullWidth
-                rightSection={<IconArrowRight size={18} />}
-                className="brand-logo"
-                styles={{
-                  root: {
-                    backgroundColor: 'rgba(41, 212, 255, 0.15)',
-                    border: '1px solid #29d4ff',
-                    color: '#fff',
-                    height: 'auto',
-                    minHeight: '3rem',
-                    padding: '0.6rem 1rem',
-                  },
-                  label: {
-                    whiteSpace: 'normal',
-                    textAlign: 'center',
-                  },
-                }}
-              >
-                {tCommon('playerFree.cta')}
-              </Button>
-            </Grid>
-          </Grid>
-        </Paper>
-      </Container>
-
+      {/* 3. Core Platform Modules */}
       <Section
         id="general"
         badge={t('general.badge')}
@@ -244,19 +219,55 @@ export default function HomePage() {
         />
       </Section>
 
-      */}
-      <ContactForm
+      {/* 4. Native iOS & Android Apps Coming Soon Teaser */}
+      <MobileAppsTeaserBanner
         labels={{
+          badge: t('mobileApps.badge'),
+          comingSoonTag: t('mobileApps.comingSoonTag'),
+          title: t('mobileApps.title'),
+          description: t('mobileApps.description'),
+          iosStoreLabel: t('mobileApps.iosStoreLabel'),
+          iosPlatformLabel: t('mobileApps.iosPlatformLabel'),
+          androidStoreLabel: t('mobileApps.androidStoreLabel'),
+          androidPlatformLabel: t('mobileApps.androidPlatformLabel'),
+        }}
+      />
+
+      {/* 5. Early Access / Founding Partner Qualification Form */}
+      <ContactForm
+        defaultLanguage={locale}
+        labels={{
+          badge: t('Contact.badge'),
           title: t('Contact.title'),
           subtitle: t('Contact.subtitle'),
+          discordCta: t('Contact.discordCta'),
+          roleLabel: t('Contact.roleLabel'),
+          rolePlaceholder: t('Contact.rolePlaceholder'),
+          roleStoreOwner: t('Contact.roleStoreOwner'),
+          roleClubBoard: t('Contact.roleClubBoard'),
+          roleTournamentOrg: t('Contact.roleTournamentOrg'),
+          rolePlayer: t('Contact.rolePlayer'),
+          organizationLabel: t('Contact.organizationLabel'),
+          organizationPlaceholder: t('Contact.organizationPlaceholder'),
+          cityCountryLabel: t('Contact.cityCountryLabel'),
+          cityCountryPlaceholder: t('Contact.cityCountryPlaceholder'),
+          languageLabel: t('Contact.languageLabel'),
+          languageDe: t('Contact.languageDe'),
+          languageEn: t('Contact.languageEn'),
+          languageFr: t('Contact.languageFr'),
+          languagePl: t('Contact.languagePl'),
           emailLabel: t('Contact.emailLabel'),
+          emailPlaceholder: t('Contact.emailPlaceholder'),
           subjectLabel: t('Contact.subjectLabel'),
+          subjectPlaceholder: t('Contact.subjectPlaceholder'),
           messageLabel: t('Contact.messageLabel'),
+          messagePlaceholder: t('Contact.messagePlaceholder'),
           success: t('Contact.success'),
           error: t('Contact.error'),
           submit: t('Contact.submit'),
         }}
       />
+
       <Footer
         imprintHref={`/${locale}/imprint`}
         privacyHref={`/${locale}/privacy`}

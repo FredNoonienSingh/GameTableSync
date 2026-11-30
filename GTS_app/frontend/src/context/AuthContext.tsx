@@ -1,7 +1,31 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { LoginModal } from '@gts/ui'; // Or adjust import path if LoginModal is local
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { LoginModal, type AuthModalMode } from '@gts/ui';
+
+function stripLocalePrefix(pathname: string): string {
+  const cleaned = (pathname || '/').replace(/^\/(de|en|fr|pl)(?=\/|$)/, '');
+  return cleaned || '/';
+}
+
+function isProtectedAppPath(pathname: string): boolean {
+  const path = stripLocalePrefix(pathname);
+  const protectedPrefixes = [
+    '/account',
+    '/games',
+    '/tournaments',
+    '/campaigns',
+    '/deckbuilder',
+    '/rpg-builder',
+    '/necromunda',
+    '/catalog',
+    '/dashboard',
+    '/staff',
+  ];
+  return protectedPrefixes.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
 
 export interface AuthUser {
   id: string;
@@ -18,6 +42,7 @@ interface AuthContextType {
   isAdmin: boolean;
   loginOpened: boolean;
   openLogin: () => void;
+  openResetPassword: (token?: string) => void;
   closeLogin: () => void;
   login: (token: string, isAdmin: boolean, user?: AuthUser | null) => void;
   logout: () => void;
@@ -26,10 +51,18 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const locale = useLocale();
+  const pathname = usePathname() || `/${locale}`;
+  const router = useRouter();
+  const tAuth = useTranslations('Auth');
+
+  const [authReady, setAuthReady] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loginOpened, setLoginOpened] = useState(false);
+  const [modalMode, setModalMode] = useState<AuthModalMode>('login');
+  const [resetToken, setResetToken] = useState('');
 
   // Modal request state
   const [isLoading, setIsLoading] = useState(false);
@@ -50,6 +83,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(null);
         }
       }
+      setAuthReady(true);
     };
 
     syncAuth();
@@ -59,17 +93,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  const openLogin = () => {
+  const routeAllowedWhenLoggedOut = !isProtectedAppPath(pathname);
+
+  useEffect(() => {
+    if (!authReady) return;
+    if (!token && !routeAllowedWhenLoggedOut) {
+      router.replace(`/${locale}`);
+      setModalMode('login');
+      setLoginOpened(true);
+    }
+  }, [authReady, token, routeAllowedWhenLoggedOut, router, locale]);
+
+  const clearFeedback = useCallback(() => {
     setErrorMsg(null);
     setSuccessMsg(null);
-    setLoginOpened(true);
-  };
+  }, []);
 
-  const closeLogin = () => {
+  const openLogin = useCallback(() => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setModalMode('login');
+    setResetToken('');
+    setLoginOpened(true);
+  }, []);
+
+  const openResetPassword = useCallback((initialToken?: string) => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setModalMode('reset');
+    setResetToken(initialToken || '');
+    setLoginOpened(true);
+  }, []);
+
+  const closeLogin = useCallback(() => {
     setLoginOpened(false);
     setErrorMsg(null);
     setSuccessMsg(null);
-  };
+    setModalMode('login');
+    setResetToken('');
+  }, []);
 
   const login = (
     newToken: string,
@@ -116,7 +178,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.msg || 'Anmeldung fehlgeschlagen.');
+        setErrorMsg(data.msg || tAuth('loginFailed'));
         return;
       }
       login(
@@ -126,7 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         data.club_roles
       );
     } catch {
-      setErrorMsg('Server nicht erreichbar. Bitte versuche es erneut.');
+      setErrorMsg(tAuth('serverUnreachable'));
     } finally {
       setIsLoading(false);
     }
@@ -149,14 +211,66 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.msg || 'Registrierung fehlgeschlagen.');
+        setErrorMsg(data.msg || tAuth('registerFailed'));
         return;
       }
-      setSuccessMsg(data.msg || 'Account erstellt! Logge dich jetzt automatisch ein...');
-      // Immediately log the new user in after registration
+      setSuccessMsg(data.msg || tAuth('registerSuccess'));
       await handleApiLogin({ email: payload.email, password: payload.password });
     } catch {
-      setErrorMsg('Server nicht erreichbar. Bitte versuche es erneut.');
+      setErrorMsg(tAuth('serverUnreachable'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleRequestPasswordReset = async (payload: { email: string; locale: string }) => {
+    setIsLoading(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/auth/password-reset/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.msg || tAuth('resetRequestFailed'));
+        return false;
+      }
+      setSuccessMsg(data.msg || tAuth('resetRequestSuccess'));
+      return true;
+    } catch {
+      setErrorMsg(tAuth('serverUnreachable'));
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleConfirmPasswordReset = async (payload: {
+    token: string;
+    new_password: string;
+  }) => {
+    setIsLoading(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/auth/password-reset/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.msg || tAuth('resetConfirmFailed'));
+        return false;
+      }
+      setSuccessMsg(data.msg || tAuth('resetConfirmSuccess'));
+      return true;
+    } catch {
+      setErrorMsg(tAuth('serverUnreachable'));
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -164,14 +278,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <AuthContext.Provider
-      value={{ token, user, isAdmin, loginOpened, openLogin, closeLogin, login, logout }}
+      value={{
+        token,
+        user,
+        isAdmin,
+        loginOpened,
+        openLogin,
+        openResetPassword,
+        closeLogin,
+        login,
+        logout,
+      }}
     >
-      {children}
+      {routeAllowedWhenLoggedOut || (authReady && Boolean(token)) ? children : null}
       <LoginModal
         opened={loginOpened}
         onClose={closeLogin}
         onLogin={handleApiLogin}
         onRegister={handleApiRegister}
+        onRequestPasswordReset={handleRequestPasswordReset}
+        onConfirmPasswordReset={handleConfirmPasswordReset}
+        onClearFeedback={clearFeedback}
+        initialMode={modalMode}
+        initialResetToken={resetToken}
+        locale={locale}
         isLoading={isLoading}
         errorMsg={errorMsg}
         successMsg={successMsg}

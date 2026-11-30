@@ -35,7 +35,7 @@ export function TournamentStandingsTable({ standings }: TournamentStandingsTable
         >
           <Table.Thead>
             <Table.Tr>
-              <Table.Th style={{ width: 70 }} ta="center">
+              <Table.Th w={70} ta="center">
                 {tr('Tournament.rank', 'RANG')}
               </Table.Th>
               <Table.Th>{tr('Tournament.player', 'SPIELER')}</Table.Th>
@@ -50,7 +50,7 @@ export function TournamentStandingsTable({ standings }: TournamentStandingsTable
             {standings.map((st, idx) => (
               <Table.Tr
                 key={st.userId ?? `${st.name}-${idx}`}
-                style={{ opacity: st.isDisqualified ? 0.55 : 1 }}
+                opacity={st.isDisqualified ? 0.55 : 1}
               >
                 <Table.Td fw={700} ta="center" className="brand-logo">
                   #{idx + 1}

@@ -1,0 +1,33 @@
+{
+  "title": "CONDITIONS GÉNÉRALES D'UTILISATION ET DE VENTE (CGU/CGV)",
+  "lastUpdated": "Mise à jour : novembre 2026",
+  "intro": "Les présentes conditions générales régissent l'utilisation de la plateforme GameTableSync, des applications web associées ainsi que de notre bot Discord officiel et serveur communautaire par les associations, boutiques spécialisées (Local Game Stores), organisateurs de tournois et joueurs individuels.",
+  "scope": {
+    "title": "§ 1 CHAMP D'APPLICATION & CATÉGORIES D'UTILISATEURS",
+    "text": "(1) L'éditeur de la plateforme GameTableSync est Frederic Baumeister (entreprise individuelle, adresse voir mentions légales).\n\n(2) Notre offre se divise en deux volets :\na) Licences Software-as-a-Service (SaaS) payantes (« Outpost », « Stronghold », « Citadel ») ainsi que services d'accompagnement et de migration pour clubs de figurines, boutiques commerciales (LGS) et organisateurs de tournois.\nb) Fonctions de base gratuites de façon permanente pour les joueurs individuels (par ex. visionneuse de listes d'armée, profils ELO globaux, inscriptions aux tournois et notifications Discord).\n\n(3) D'éventuelles conditions divergentes du client ne s'appliquent que si nous les avons acceptées expressément par écrit."
+  },
+  "services": {
+    "title": "§ 2 ÉTENDUE DES SERVICES, PRÉ-VERSION & INTÉGRATION DISCORD",
+    "text": "(1) GameTableSync fournit une infrastructure cloud de gestion, de tournois et de communication étroitement intégrée à la plateforme tierce Discord.\n\n(2) Dans la mesure où certaines fonctionnalités sont fournies gratuitement dans le cadre d'une phase préliminaire, alpha ou bêta (y compris la liste d'attente « Keep Me Posted » et les démos), elles le sont sans garantie de disponibilité permanente ou d'absence d'erreurs.\n\n(3) Le bon fonctionnement de la synchronisation Discord dépend de la disponibilité de l'API de Discord Inc., sur laquelle nous n'avons aucune influence directe."
+  },
+  "conduct": {
+    "title": "§ 3 RÈGLES DE CONDUITE & USAGES INTERDITS (ACCEPTABLE USE POLICY)",
+    "text": "Afin de garantir un environnement équitable, sûr et respectueux pour toutes les communautés tabletop, clubs et joueurs, chaque utilisateur s'engage strictement à s'abstenir des actes suivants :\n\n1. Insultes, harcèlement & discours haineux : toute forme de diffamation, menace, discrimination, harcèlement ou propos illicites envers d'autres joueurs, membres de club, organisateurs ou notre équipe — tant sur la plateforme web que sur les serveurs Discord associés.\n2. Manipulation des compétitions : falsification volontaire de résultats, ELO-boosting, win-trading, soumission de listes d'armée ou decks manipulés, et sabotage d'appariements de tournois ou réservations de tables.\n3. Contenus illicites & atteintes aux droits d'auteur : mise en ligne ou diffusion de contenus illégaux, extrémistes, violents ou protégés par le droit d'auteur tiers (par ex. copies pirates de livres de règles commerciaux) sans autorisation.\n4. Abus techniques : exécution de requêtes automatisées (scraping, bots), contournement des mesures de sécurité, exploitation de failles (exploits) ou surcharge intentionnelle de nos serveurs et de notre bot."
+  },
+  "suspension": {
+    "title": "§ 4 DROIT DE CONTRÔLE VIRTUEL, SUSPENSION & RÉSILIATION EXTRAORDINAIRE",
+    "text": "(1) Nous exerçons le droit d'administration virtuelle sur la plateforme GameTableSync ainsi que sur notre serveur Discord officiel.\n\n(2) En cas de violation des règles du § 3 ou de tout autre manquement grave, nous sommes en droit de prendre, selon la gravité des faits, les mesures suivantes :\na) Émission d'un avertissement et suppression sans préavis des contenus illicites ou inappropriés,\nb) Mise en sourdine temporaire (mute/timeout) ou retrait de rôles sur le serveur Discord,\nc) Suspension temporaire ou définitive du compte utilisateur ou club,\nd) Résiliation sans préavis des contrats en cours pour motif grave selon le § 314 BGB.\n\n(3) En cas de résiliation justifiée ou de suspension résultant d'une violation fautive du § 3 par l'utilisateur, aucun remboursement des frais de licence ou d'installation déjà versés pour la période en cours n'est exigible."
+  },
+  "pricing": {
+    "title": "§ 5 TARIFS, ABONNEMENTS & MODALITÉS DE PAIEMENT",
+    "text": "(1) Pour les joueurs individuels, l'utilisation des fonctionnalités dédiées aux joueurs est gratuite de manière permanente.\n\n(2) Pour les clubs, boutiques et organisateurs s'appliquent les tarifs affichés lors de la conclusion du contrat (facturation mensuelle ou annuelle) ainsi que les éventuels frais uniques d'installation ou de migration.\n\n(3) Sauf mention contraire, tous les prix s'entendent TVA légale incluse (ou selon l'affichage fiscal applicable lors du paiement)."
+  },
+  "liability": {
+    "title": "§ 6 LIMITATION DE RESPONSABILITÉ",
+    "text": "(1) Pour les services fournis gratuitement (notamment comptes joueurs gratuits et accès bêta), notre responsabilité se limite conformément à la loi aux cas d'intention dolosive et de négligence grave (§ 599 BGB par analogie).\n\n(2) Pour le reste, nous sommes responsables sans limitation en cas d'intention, de négligence grave et d'atteinte à la vie, à l'intégrité physique ou à la santé. En cas de violation par négligence légère d'une obligation contractuelle essentielle (obligation cardinale), notre responsabilité est limitée au dommage typique et prévisible lors de la conclusion du contrat. Toute responsabilité supplémentaire — notamment pour manque à gagner ou dommages indirects liés à l'annulation de tournois — est exclue."
+  },
+  "final": {
+    "title": "§ 7 DISPOSITIONS FINALES, DROIT APPLICABLE & JURIDICTION",
+    "text": "(1) Le droit de la République fédérale d'Allemagne s'applique, à l'exclusion de la Convention des Nations Unies sur les contrats de vente internationale de marchandises (CVIM).\n\n(2) Si le client est un commerçant, une personne morale de droit public, un fonds spécial de droit public ou une association déclarée agissant à titre professionnel, le tribunal compétent exclusif pour tout litige est Stuttgart.\n\n(3) Si certaines dispositions des présentes CGU devaient être ou devenir invalides, la validité des autres dispositions n'en serait pas affectée."
+  }
+}

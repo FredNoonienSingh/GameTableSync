@@ -1,160 +1,57 @@
-import os
-import json
 import uuid
-from datetime import datetime
+from datetime import datetime, time as dt_time
+from enum import Enum
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from extensions import db
 
-_TIERS_CACHE = None
-_TIERS_MTIME = None
+from .licence import (
+    ClubLicense,
+    LicenseTier,
+    LicenseStatus,
+    load_club_tiers,
+    get_all_tiers,
+    get_tier_limits,
+)
 
 
-def load_club_tiers() -> dict:
-    """Loads and caches tier definitions from tiers.json, auto-reloading if the file changes."""
-    global _TIERS_CACHE, _TIERS_MTIME
-    json_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "tiers.json")
-
-    if os.path.exists(json_path):
-        mtime = os.path.getmtime(json_path)
-        if _TIERS_CACHE is None or _TIERS_MTIME != mtime:
-            with open(json_path, "r", encoding="utf-8") as f:
-                _TIERS_CACHE = json.load(f)
-                _TIERS_MTIME = mtime
-        return _TIERS_CACHE
-
-    # Safe fallback if tiers.json is missing
-    return {
-        "default_tier": "tier_1",
-        "tiers": {
-            "tier_1": {
-                "name": "Outpost",
-                "display_label": "Outpost (Tier 1)",
-                "monthly_price_eur": 19,
-                "stripe_price_id": "price_replace_me_tier_1",
-                "max_active_signup_tournaments": 1,
-                "max_tables": 4,
-                "can_schedule_employees": False,
-                "discord_bot_access_level": "basic",
-                "custom_theming": True,
-            },
-            "tier_2": {
-                "name": "Stronghold",
-                "display_label": "Stronghold (Tier 2)",
-                "monthly_price_eur": 49,
-                "stripe_price_id": "price_replace_me_tier_2",
-                "max_active_signup_tournaments": 3,
-                "max_tables": 12,
-                "can_schedule_employees": True,
-                "discord_bot_access_level": "standard",
-                "custom_theming": True,
-            },
-            "tier_3": {
-                "name": "Fortress",
-                "display_label": "Fortress (Tier 3)",
-                "monthly_price_eur": 99,
-                "stripe_price_id": "price_replace_me_tier_3",
-                "max_active_signup_tournaments": 999,
-                "max_tables": 999,
-                "can_schedule_employees": True,
-                "discord_bot_access_level": "full",
-                "custom_theming": True,
-            },
-        },
-    }
+class ClubCategory(str, Enum):
+    WARGAMING = "wargaming"
+    TCG = "tcg"
+    RPG = "rpg"
 
 
-def get_all_tiers() -> dict:
-    return load_club_tiers().get("tiers", {})
+class ReservationStatus(str, Enum):
+    PENDING = "Pending"
+    APPROVED = "Approved"
+    REJECTED = "Rejected"
 
 
-def get_tier_limits(tier_key: str) -> dict:
-    data = load_club_tiers()
-    tiers = data.get("tiers", {})
-    default_key = data.get("default_tier", "tier_1")
-    return tiers.get(tier_key) or tiers.get(default_key) or {}
-
-
-def infer_table_category(system_name: str) -> str:
-    """Maps a game system string to its required table capability ('tabletop', 'tcg', or 'rpg')."""
-    s = (system_name or "").lower().strip()
-    tcg_keywords = (
-        "magic",
-        "mtg",
-        "pokémon",
-        "pokemon",
-        "yu-gi-oh",
-        "yugioh",
-        "one piece",
-        "lorcana",
-        "flesh and blood",
-        "star wars: unlimited",
-        "tcg",
-    )
-    rpg_keywords = (
-        "d&d",
-        "dungeons",
-        "pathfinder",
-        "call of cthulhu",
-        "shadowrun",
-        "warhammer fantasy roleplay",
-        "pen & paper",
-        "rpg",
-    )
-    if any(k in s for k in tcg_keywords):
-        return "tcg"
-    if any(k in s for k in rpg_keywords):
-        return "rpg"
-    return "tabletop"
-
-
-class ClubLicense(db.Model):
-    __tablename__ = 'club_licenses'
-
-    id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    owner_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="CASCADE"), nullable=False, index=True)
-    tier = db.Column(db.String(32), default="tier_1", nullable=False)
-    status = db.Column(db.String(32), default="active", nullable=False)
-
-    # Single vs. Combined (Multi-Store) License metadata
-    license_type = db.Column(db.String(32), default="single", nullable=False)  # 'single' | 'combined'
-    bundle_id = db.Column(db.String(64), nullable=True, index=True)
-    is_primary_slot = db.Column(db.Boolean, default=True, nullable=False)
-    billing_cycle = db.Column(db.String(32), default="yearly", nullable=False)  # 'monthly' | 'yearly'
-    discount_percent = db.Column(db.Integer, default=0, nullable=False)
-    price_eur = db.Column(db.Float, nullable=True)
-
-    stripe_subscription_id = db.Column(db.String(128), unique=True, nullable=True)
-    stripe_checkout_session_id = db.Column(db.String(128), nullable=True)
-    is_mock = db.Column(db.Boolean, default=False, nullable=False)
-
-    valid_until = db.Column(db.DateTime, nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
-    owner = db.relationship('User', backref=db.backref('club_licenses', lazy='dynamic'))
-    club = db.relationship('Club', back_populates='license', uselist=False)
+class MembershipStatus(str, Enum):
+    PENDING = "Pending"
+    APPROVED = "Approved"
 
 
 class ClubPicture(db.Model):
-    __tablename__ = 'club_pictures'
+    __tablename__ = "club_pictures"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
-    uploaded_by_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="SET NULL"), nullable=True)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    uploaded_by_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     gallery_name = db.Column(db.String(128), default="IMPRESSIONEN // GALERIE", nullable=False)
     title = db.Column(db.String(128), nullable=True)
     s3_key = db.Column(db.String(256), nullable=False)
     url = db.Column(db.String(512), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-    club = db.relationship('Club', back_populates='pictures')
+    club = db.relationship("Club", back_populates="pictures")
 
 
 class Club(db.Model):
-    __tablename__ = 'clubs'
+    __tablename__ = "clubs"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    owner_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="RESTRICT"), nullable=False, index=True)
-    license_id = db.Column(UUID(as_uuid=False), db.ForeignKey('club_licenses.id', ondelete="SET NULL"), unique=True, nullable=True)
+    owner_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True)
+    license_id = db.Column(UUID(as_uuid=False), db.ForeignKey("club_licenses.id", ondelete="SET NULL"), nullable=True, index=True)
 
     name = db.Column(db.String(120), unique=True, nullable=False)
     slug = db.Column(db.String(120), unique=True, nullable=False, index=True)
@@ -167,6 +64,13 @@ class Club(db.Model):
     address_city = db.Column(db.String(128), nullable=True)
     address_postal_code = db.Column(db.String(32), nullable=True)
     address_country = db.Column(db.String(64), default="DE", nullable=True)
+    latitude = db.Column(db.Float, nullable=True)
+    longitude = db.Column(db.Float, nullable=True)
+    geocoded_at = db.Column(db.DateTime, nullable=True)
+
+    # Supported systems & ClubCategory values ('wargaming', 'tcg', 'rpg')
+    game_systems = db.Column(JSONB, default=list, nullable=False)
+    categories = db.Column(JSONB, default=list, nullable=False)
 
     # Contact & Store Links
     contact_email = db.Column(db.String(120), nullable=True)
@@ -193,7 +97,7 @@ class Club(db.Model):
         nullable=False,
     )
 
-    # Global Store Weekly Opening Hours (0=Mon .. 6=Sun)
+    # Weekly Opening Hours (0=Mon .. 6=Sun)
     opening_hours = db.Column(
         JSONB,
         default=lambda: {
@@ -208,23 +112,24 @@ class Club(db.Model):
         nullable=True,
     )
 
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-    owner = db.relationship('User', backref=db.backref('owned_clubs', lazy='dynamic'))
-    license = db.relationship('ClubLicense', back_populates='club')
-    tables = db.relationship('ClubTable', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
-    employees = db.relationship('ClubEmployee', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
-    employee_shifts = db.relationship('ClubEmployeeShift', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
-    bans = db.relationship('ClubBan', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
-    pictures = db.relationship('ClubPicture', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
-    table_reservations = db.relationship('ClubTableReservation', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
-    members = db.relationship('ClubMember', back_populates='club', lazy='dynamic', cascade='all, delete-orphan')
+    owner = db.relationship("User", backref=db.backref("owned_clubs", lazy="dynamic"))
+    license = db.relationship("ClubLicense", back_populates="clubs")
+    tables = db.relationship("ClubTable", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    employees = db.relationship("ClubEmployee", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    employee_shifts = db.relationship("ClubEmployeeShift", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    time_off_requests = db.relationship("ClubEmployeeTimeOffRequest", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    bans = db.relationship("ClubBan", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    pictures = db.relationship("ClubPicture", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    table_reservations = db.relationship("ClubTableReservation", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
+    members = db.relationship("ClubMember", back_populates="club", lazy="dynamic", cascade="all, delete-orphan")
 
     @property
     def tier(self) -> str:
-        if self.license and self.license.status == "active":
+        if self.license and self.license.status == LicenseStatus.ACTIVE.value:
             return self.license.tier
-        return load_club_tiers().get("default_tier", "tier_1")
+        return load_club_tiers().get("default_tier", LicenseTier.OUTPOST.value)
 
     @property
     def tier_limits(self) -> dict:
@@ -232,102 +137,122 @@ class Club(db.Model):
 
 
 class ClubBan(db.Model):
-    """
-    Store Ban: Blocks a specific User from viewing or participating in a Club's
-    games, events, tables, and tournaments without deleting their platform account.
-    """
-    __tablename__ = 'club_bans'
+    __tablename__ = "club_bans"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
-    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="CASCADE"), nullable=False, index=True)
-    banned_by_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="SET NULL"), nullable=True)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    banned_by_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     reason = db.Column(db.String(256), nullable=True)
-    expires_at = db.Column(db.DateTime, nullable=True)  # None = permanent store ban
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    expires_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     __table_args__ = (
-        db.UniqueConstraint('club_id', 'user_id', name='uq_club_ban_user'),
+        db.UniqueConstraint("club_id", "user_id", name="uq_club_ban_user"),
     )
 
-    club = db.relationship('Club', back_populates='bans')
+    club = db.relationship("Club", back_populates="bans")
     user = db.relationship(
-        'User',
+        "User",
         foreign_keys=[user_id],
-        backref=db.backref('store_bans', lazy='dynamic', cascade='all, delete-orphan'),
+        backref=db.backref("store_bans", lazy="dynamic", cascade="all, delete-orphan"),
     )
-    banned_by = db.relationship('User', foreign_keys=[banned_by_id])
+    banned_by = db.relationship("User", foreign_keys=[banned_by_id])
 
     @property
     def is_currently_active(self) -> bool:
-        if self.expires_at and datetime.utcnow() > self.expires_at:
-            return False
-        return True
+        return not (self.expires_at and datetime.utcnow() > self.expires_at)
 
 
 class ClubEmployee(db.Model):
-    __tablename__ = 'club_employees'
+    __tablename__ = "club_employees"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
-    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="CASCADE"), nullable=False, index=True)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     role_title = db.Column(db.String(64), default="Staff", nullable=False)
     weekly_hours = db.Column(db.Float, default=20.0, nullable=False)
     is_keymaster = db.Column(db.Boolean, default=False, nullable=False)
     can_manage_tournaments = db.Column(db.Boolean, default=False, nullable=False)
     can_manage_events = db.Column(db.Boolean, default=False, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     __table_args__ = (
-        db.UniqueConstraint('club_id', 'user_id', name='uq_club_employee_user'),
+        db.UniqueConstraint("club_id", "user_id", name="uq_club_employee_user"),
     )
 
-    club = db.relationship('Club', back_populates='employees')
-    user = db.relationship('User', backref=db.backref('club_employments', lazy='dynamic'))
-    shifts = db.relationship('ClubEmployeeShift', back_populates='employee', lazy='dynamic', cascade='all, delete-orphan')
+    club = db.relationship("Club", back_populates="employees")
+    user = db.relationship("User", backref=db.backref("club_employments", lazy="dynamic"))
+    shifts = db.relationship("ClubEmployeeShift", back_populates="employee", lazy="dynamic", cascade="all, delete-orphan")
+    time_off_requests = db.relationship("ClubEmployeeTimeOffRequest", back_populates="employee", lazy="dynamic", cascade="all, delete-orphan")
 
 
 class ClubEmployeeShift(db.Model):
-    __tablename__ = 'club_employee_shifts'
+    __tablename__ = "club_employee_shifts"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
-    employee_id = db.Column(UUID(as_uuid=False), db.ForeignKey('club_employees.id', ondelete="CASCADE"), nullable=False, index=True)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    employee_id = db.Column(UUID(as_uuid=False), db.ForeignKey("club_employees.id", ondelete="CASCADE"), nullable=False, index=True)
 
     start_time = db.Column(db.DateTime, nullable=False, index=True)
     end_time = db.Column(db.DateTime, nullable=False, index=True)
     note = db.Column(db.String(256), nullable=True)
 
-    club = db.relationship('Club', back_populates='employee_shifts')
-    employee = db.relationship('ClubEmployee', back_populates='shifts')
+    club = db.relationship("Club", back_populates="employee_shifts")
+    employee = db.relationship("ClubEmployee", back_populates="shifts")
+
+
+class ClubEmployeeTimeOffRequest(db.Model):
+    __tablename__ = "club_employee_time_off_requests"
+
+    id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    employee_id = db.Column(UUID(as_uuid=False), db.ForeignKey("club_employees.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    start_date = db.Column(db.Date, nullable=False, index=True)
+    end_date = db.Column(db.Date, nullable=False, index=True)
+    request_type = db.Column(db.String(32), default="vacation", nullable=False)  # vacation | sick | personal | other
+    reason = db.Column(db.String(500), nullable=True)
+    status = db.Column(db.String(24), default="pending", nullable=False, index=True)  # pending | approved | rejected | cancelled
+
+    reviewer_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    reviewer_note = db.Column(db.String(300), nullable=True)
+
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    club = db.relationship("Club", back_populates="time_off_requests")
+    employee = db.relationship("ClubEmployee", back_populates="time_off_requests")
+    reviewer = db.relationship("User", foreign_keys=[reviewer_id])
 
 
 class ClubTable(db.Model):
-    __tablename__ = 'club_tables'
+    __tablename__ = "club_tables"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
     name = db.Column(db.String(64), nullable=False)
-    
-    supports_tabletop = db.Column(db.Boolean, default=True, nullable=False)
+
+    supports_wargaming = db.Column(db.Boolean, default=True, nullable=False)
     supports_tcg = db.Column(db.Boolean, default=False, nullable=False)
     supports_rpg = db.Column(db.Boolean, default=False, nullable=False)
-    
+
     dimensions = db.Column(db.String(64), nullable=True)
     max_players = db.Column(db.Integer, default=4, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
 
-    club = db.relationship('Club', back_populates='tables')
-    schedules = db.relationship('ClubTableSchedule', back_populates='table', lazy='dynamic', cascade='all, delete-orphan')
+    club = db.relationship("Club", back_populates="tables")
+    schedules = db.relationship("ClubTableSchedule", back_populates="table", lazy="dynamic", cascade="all, delete-orphan")
 
-    def supports_category(self, category: str) -> bool:
-        if category == "tabletop":
-            return self.supports_tabletop
-        if category == "tcg":
+    def supports_category(self, category: ClubCategory | str) -> bool:
+        cat_val = category.value if isinstance(category, ClubCategory) else category
+        if cat_val == ClubCategory.WARGAMING.value:
+            return self.supports_wargaming
+        if cat_val == ClubCategory.TCG.value:
             return self.supports_tcg
-        if category == "rpg":
+        if cat_val == ClubCategory.RPG.value:
             return self.supports_rpg
         return False
 
@@ -338,8 +263,7 @@ class ClubTable(db.Model):
         target_date = start_time.date()
         weekday_str = str(start_time.weekday())
 
-        # 1. Check Global Store Opening Hours first (if configured on the Club)
-        store_hours = getattr(self.club, "opening_hours", None) if self.club else None
+        store_hours = self.club.opening_hours if self.club else None
         if isinstance(store_hours, dict) and weekday_str in store_hours:
             day_cfg = store_hours[weekday_str] or {}
             if not day_cfg.get("is_open", True):
@@ -347,88 +271,74 @@ class ClubTable(db.Model):
             open_str = day_cfg.get("open")
             close_str = day_cfg.get("close")
             if open_str and close_str:
-                try:
-                    from datetime import time as dt_time
-                    s_open = datetime.combine(target_date, dt_time.fromisoformat(open_str))
-                    s_close = datetime.combine(target_date, dt_time.fromisoformat(close_str))
-                    if start_time < s_open or end_time > s_close:
-                        return False
-                except ValueError:
-                    pass
+                s_open = datetime.combine(target_date, dt_time.fromisoformat(open_str))
+                s_close = datetime.combine(target_date, dt_time.fromisoformat(close_str))
+                if start_time < s_open or end_time > s_close:
+                    return False
 
-        # 2. Check Date-Specific Table Blockers
-        all_schedules = self.schedules.all()
-        date_overrides = [s for s in all_schedules if s.specific_date == target_date]
+        date_overrides = self.schedules.filter_by(specific_date=target_date, is_blocked=True).all()
         for s in date_overrides:
-            if s.is_blocked:
-                if not s.open_time or not s.close_time:
-                    return False
-                block_start = datetime.combine(target_date, s.open_time)
-                block_end = datetime.combine(target_date, s.close_time)
-                if start_time < block_end and end_time > block_start:
-                    return False
+            if not s.open_time or not s.close_time:
+                return False
+            block_start = datetime.combine(target_date, s.open_time)
+            block_end = datetime.combine(target_date, s.close_time)
+            if start_time < block_end and end_time > block_start:
+                return False
 
         return True
 
 
 class ClubTableSchedule(db.Model):
-    __tablename__ = 'club_table_schedules'
+    __tablename__ = "club_table_schedules"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    table_id = db.Column(UUID(as_uuid=False), db.ForeignKey('club_tables.id', ondelete="CASCADE"), nullable=False, index=True)
-    
+    table_id = db.Column(UUID(as_uuid=False), db.ForeignKey("club_tables.id", ondelete="CASCADE"), nullable=False, index=True)
+
     day_of_week = db.Column(db.Integer, nullable=True)
     specific_date = db.Column(db.Date, nullable=True)
-    
+
     open_time = db.Column(db.Time, nullable=True)
     close_time = db.Column(db.Time, nullable=True)
-    
+
     is_blocked = db.Column(db.Boolean, default=False, nullable=False)
     note = db.Column(db.String(128), nullable=True)
 
-    table = db.relationship('ClubTable', back_populates='schedules')
+    table = db.relationship("ClubTable", back_populates="schedules")
 
 
 class ClubTableReservation(db.Model):
-    __tablename__ = 'club_table_reservations'
+    __tablename__ = "club_table_reservations"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
-    table_id = db.Column(UUID(as_uuid=False), db.ForeignKey('club_tables.id', ondelete="CASCADE"), nullable=False, index=True)
-    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="CASCADE"), nullable=False, index=True)
-    game_id = db.Column(UUID(as_uuid=False), db.ForeignKey('games.id', ondelete="SET NULL"), nullable=True)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    table_id = db.Column(UUID(as_uuid=False), db.ForeignKey("club_tables.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    game_id = db.Column(UUID(as_uuid=False), db.ForeignKey("games.id", ondelete="SET NULL"), nullable=True)
 
     system = db.Column(db.String(64), nullable=True)
     start_time = db.Column(db.DateTime, nullable=False, index=True)
     end_time = db.Column(db.DateTime, nullable=False, index=True)
-    # 'Pending', 'Approved', 'Rejected'
-    status = db.Column(db.String(32), default='Pending', nullable=False)
+    status = db.Column(db.String(32), default=ReservationStatus.PENDING.value, nullable=False)
     note = db.Column(db.String(256), nullable=True)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-    club = db.relationship('Club', back_populates='table_reservations')
-    table = db.relationship('ClubTable', backref=db.backref('reservations', lazy='dynamic', cascade='all, delete-orphan'))
-    user = db.relationship('User', backref=db.backref('table_reservations', lazy='dynamic'))
+    club = db.relationship("Club", back_populates="table_reservations")
+    table = db.relationship("ClubTable", backref=db.backref("reservations", lazy="dynamic", cascade="all, delete-orphan"))
+    user = db.relationship("User", backref=db.backref("table_reservations", lazy="dynamic"))
 
 
 class ClubMember(db.Model):
-    """
-    Represents a Player's association/membership with a Club or Store.
-    - For Outpost (tier_1): Join requests start as 'Pending' and must be approved by Owner/Keymaster.
-    - For Commercial Stores (Stronghold/Citadel/Fortress): Players can associate ('Approved' or 'Pending').
-    """
-    __tablename__ = 'club_members'
+    __tablename__ = "club_members"
 
     id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey('clubs.id', ondelete="CASCADE"), nullable=False, index=True)
-    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey('users.id', ondelete="CASCADE"), nullable=False, index=True)
-    # 'Pending', 'Approved'
-    status = db.Column(db.String(32), default="Pending", nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    club_id = db.Column(UUID(as_uuid=False), db.ForeignKey("clubs.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = db.Column(UUID(as_uuid=False), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    status = db.Column(db.String(32), default=MembershipStatus.PENDING.value, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     __table_args__ = (
-        db.UniqueConstraint('club_id', 'user_id', name='uq_club_member_user'),
+        db.UniqueConstraint("club_id", "user_id", name="uq_club_member_user"),
     )
 
-    club = db.relationship('Club', back_populates='members')
-    user = db.relationship('User', backref=db.backref('club_memberships', lazy='dynamic', cascade='all, delete-orphan'))
+    club = db.relationship("Club", back_populates="members")
+    user = db.relationship("User", backref=db.backref("club_memberships", lazy="dynamic", cascade="all, delete-orphan"))

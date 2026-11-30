@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 COPY packages/ui/package.json ./packages/ui/
 COPY GTS_landingpage/package.json ./GTS_landingpage/
 COPY GTS_app/frontend/package.json ./GTS_app/frontend/
-RUN npm install --no-audit --no-fund && npm install nodemailer @types/nodemailer --no-save
+RUN npm install --no-audit --no-fund
 
 FROM base AS builder
 WORKDIR /app

@@ -5,5 +5,5 @@ export default createMiddleware(routing);
  
 export const config = {
   // Matched alle Routen außer statische Dateien (_next, Bilder, etc.)
-  matcher: ['/', '/(de|en)/:path*']
+  matcher: ['/', '/(de|en|fr|pl)/:path*']
 };

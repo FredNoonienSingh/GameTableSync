@@ -30,6 +30,9 @@
   position: static;
   letter-spacing: 0.05em;
   color: var(--gts-text-heading);
+  font-size: clamp(1rem, 4.4vw, 1.55rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .gts-army-faction {
@@ -203,9 +206,10 @@
 /* --- Portrait Orientation Lock Overlay (Phones in Portrait) --- */
 .gts-landscape-guard {
   display: none;
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 9999;
+  z-index: 40;
+  color: var(--gts-text-heading);
   background-color: var(--gts-bg-canvas);
   background-image: radial-gradient(
     circle at 50% 40%,
@@ -213,6 +217,8 @@
     transparent 70%
   );
   padding: 24px;
+  max-width: 100%;
+  overflow: hidden;
   flex-direction: column;
   align-items: center;
   justify-content: center;

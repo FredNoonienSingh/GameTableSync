@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Center,
   Container,
@@ -36,6 +36,10 @@ import {
 
 function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
+  const tAnn = useTranslations('Announcements');
+  const tCamp = useTranslations('Campaigns');
+  const tClubNav = useTranslations('ClubNav');
+  const tMgr = useTranslations('ClubManager');
   const pathname = usePathname() || `/${locale}/club`;
 
   const {
@@ -85,9 +89,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
       const userLicenses = licRes.ok ? await licRes.json() : [];
 
       if (roles.length === 0 && !appAdmin && userLicenses.length === 0) {
-        setLoginError(
-          'Zugriff verweigert: Dieser Account besitzt keine Club-Owner-, Keymaster- oder Mitarbeiter-Berechtigung.'
-        );
+        setLoginError(tMgr('layout.accessDenied'));
         return;
       }
 
@@ -103,7 +105,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
       setLoginPassword('');
       await refreshSession();
     } catch {
-      setLoginError('Backend nicht erreichbar.');
+      setLoginError(tMgr('layout.backendUnreachable'));
     } finally {
       setLoginLoading(false);
     }
@@ -141,13 +143,13 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
                   <IconBuildingStore size={32} className="gts-section-icon" />
                 </div>
                 <Badge variant="outline" className="gts-tier-badge">
-                  STORE & CLUB PORTAL
+                  {tMgr('layout.portalBadge')}
                 </Badge>
                 <Title order={2} className="brand-logo gts-army-title" ta="center">
-                  CLUB MANAGEMENT LOGIN
+                  {tMgr('layout.loginTitle')}
                 </Title>
                 <Text size="xs" ta="center" className="gts-text-muted">
-                  Zugang für Club-Besitzer (Store Owners), Keymaster und Mitarbeiter
+                  {tMgr('layout.loginSubtitle')}
                 </Text>
               </Stack>
 
@@ -167,7 +169,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
               <form onSubmit={handleClubLogin}>
                 <Stack gap="sm">
                   <TextInput
-                    label="Club-Owner / Staff E-Mail"
+                    label={tMgr('layout.emailLabel')}
                     placeholder="store@gametablesync.com"
                     leftSection={<IconMail size={16} />}
                     required
@@ -175,7 +177,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
                     onChange={(e) => setLoginEmail(e.currentTarget.value)}
                   />
                   <PasswordInput
-                    label="Passwort"
+                    label={tMgr('layout.passwordLabel')}
                     placeholder="••••••••"
                     leftSection={<IconLock size={16} />}
                     required
@@ -190,7 +192,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
                     mt="sm"
                     loading={loginLoading}
                   >
-                    Club-Kommandozentrale öffnen
+                    {tMgr('layout.openCommandCenterBtn')}
                   </Button>
                 </Stack>
               </form>
@@ -232,18 +234,20 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
         onSelectClub={setSelectedClubId}
         onLogout={handleLogout}
         labels={{
-          title: 'CLUB MANAGEMENT',
-          overview: 'Übersicht & Tische',
-          publicPage: 'Store- & Club-Seite',
-          events: 'Events',
-          tournaments: 'Turniere',
-          pictures: 'Bilder & Galerie',
-          banlist: 'Hausverbote (Banlist)',
-          employees: 'Mitarbeiter & Schichten',
-          licenses: 'Lizenz-Management',
-          logout: 'Abmelden',
-          mobileMenuButton: 'Club-Menü',
-          switchClubPlaceholder: 'Store / Club wechseln',
+          title: tClubNav('title'),
+          overview: tClubNav('overview'),
+          publicPage: tClubNav('publicPage'),
+          announcements: tAnn('navLabel'),
+          events: tClubNav('events'),
+          tournaments: tClubNav('tournaments'),
+          campaigns: tCamp('navLabel'),
+          pictures: tClubNav('pictures'),
+          banlist: tClubNav('banlist'),
+          employees: tClubNav('employees'),
+          licenses: tClubNav('licenses'),
+          logout: tClubNav('logout'),
+          mobileMenuButton: tClubNav('mobileMenuButton'),
+          switchClubPlaceholder: tClubNav('switchClubPlaceholder'),
         }}
       >
         {children}

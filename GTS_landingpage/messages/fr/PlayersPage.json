@@ -1,0 +1,182 @@
+{
+  "hero": {
+    "badge": "HUB JOUEUR & CENTRE DE COMMANDE (0,00 € À VIE)",
+    "title": "VOTRE HOBBY. VOS ARMÉES. VOTRE CHRONIQUE.",
+    "subtitle": "Du Deckbuilder et de l'import NewRecruit JSON aux tables libres, à la synchro Discord bidirectionnelle et aux Live Game Companions — gratuit pour toujours."
+  },
+  "highlights": {
+    "badge": "LIVE GAME COMPANIONS, DECKBUILDER & OUTILS",
+    "title": "VOS OUTILS JOUEUR DIRECTEMENT À LA TABLE",
+    "subtitle": "Testez nos Live Game Companions dans votre navigateur et profitez gratuitement du Deckbuilder, de la visionneuse NewRecruit JSON, de la synchro Discord et des ligues.",
+    "companion40k": {
+      "badge": "LIVE GAME COMPANION • WARGAMING",
+      "title": "WARGAMING / 40K BATTLE COMPANION",
+      "description": "HUD tactique live, scoreboard WTC 20-0, suivi des tours et rondes ainsi que fiches d'unités NewRecruit JSON directement sur table.",
+      "cta": "Tester la démo 40K Battle Companion"
+    },
+    "companionTcg": {
+      "badge": "LIVE GAME COMPANION • TCG",
+      "title": "TCG MATCH COMPANION",
+      "description": "Compteur de vie 4 joueurs, matrice Commander Damage, chrono de ronde et minuteur de tournoi pour vos pods et Store Championships.",
+      "cta": "Tester la démo TCG Match Companion"
+    },
+    "deckbuilderAndRoster": {
+      "badge": "DECKBUILDER & NEWRECRUIT JSON",
+      "title": "DECKBUILDER & OUTILS DE LISTES D'ARMÉE",
+      "description": "Créez et vérifiez la légalité de vos decks TCG, et importez vos listes NewRecruit JSON pour un affichage mobile clair et le partage open-list."
+    },
+    "discordSync": {
+      "badge": "DISCORD ↔ GTS",
+      "title": "SYNCHRONISATION DISCORD BIDIRECTIONNELLE",
+      "description": "Associez votre compte Discord, recevez appariements et rappels, et rejoignez vos parties via Discord ou le web sans double saisie."
+    },
+    "eloAndLeagues": {
+      "badge": "LIGUES ASYNC & ELO",
+      "title": "LIGUES ASYNC, ELO MULTI-SYSTÈMES & 8 BADGES",
+      "description": "Ligues suisses multi-semaines à planification souple, ELO actuel / pic ELO / Δ ELO par système et badges comme Veteran Commander & Arbiter of Law."
+    },
+    "narrativeCampaigns": {
+      "badge": "CRUSADE & JDR",
+      "title": "CAMPAGNES NARRATIVES & CHRONIQUES",
+      "description": "Campagnes Crusade, Path to Glory et JDR papier avec progression par chapitre, calendrier des sessions, listes de factions et éditeur MJ."
+    }
+  },
+  "promise": {
+    "badge": "PROMESSE JOUEURS",
+    "freeForeverTag": "0,00 € À VIE",
+    "title": "GRATUIT POUR LES JOUEURS À VIE – DANS TOUT L'UNIVERS",
+    "description": "GameTableSync ne coûte pas un centime aux joueurs individuels — ni aujourd'hui, ni demain, ni au 41e Millénaire. Réservation de tables, Pickup Games, tournois, Deckbuilder, visionneuse NewRecruit JSON, Live Companions et profil ELO global restent gratuits pour toujours.",
+    "cta": "LANCER LA DÉMO LIVE"
+  },
+  "switcher": {
+    "badge": "CHOIX DU SYSTÈME",
+    "title": "CHOISISSEZ VOTRE DISCIPLINE",
+    "subtitle": "Découvrez les outils spécialisés pour le Wargaming, les Trading Card Games et les Jeux de Rôle papier."
+  },
+  "tabs": {
+    "wargaming": "WARGAMING & TABLETOP",
+    "tcg": "TRADING CARD GAMES",
+    "rpg": "JDR & NARRATIF"
+  },
+  "wargaming": {
+    "arsenal": {
+      "badge": "WARGAMING & TABLETOP",
+      "title": "VOTRE ARSENAL NUMÉRIQUE DE COMMANDANT",
+      "description": "Fini les impressions PDF illisibles et les groupes de discussion interminables pour trouver une table libre.",
+      "subListViewer": {
+        "title": "VISIONNEUSE DE LISTES NEWRECRUIT JSON",
+        "description": "Importez vos listes exportées depuis NewRecruit en JSON, consultez-les proprement sur mobile et partagez-les pour vos matchs open-list."
+      },
+      "subMatchmaking": {
+        "title": "PICKUP GAMES & RÉSERVATION DE TABLES EN BOUTIQUE",
+        "description": "Créez des défis 1v1 ou 2v2 (sur place ou en ligne) avec option liste ouverte et réservez directement la table 60×44\" adaptée dans votre boutique ou club."
+      },
+      "subCrusade": {
+        "title": "CRUSADE & CAMPAGNES NARRATIVES",
+        "description": "Rejoignez des campagnes Crusade et Path to Glory multi-chapitres, suivez l'avancée des chapitres et planifiez la prochaine session avec votre MJ."
+      }
+    },
+    "companion": {
+      "badge": "LIVE GAME COMPANION",
+      "title": "BATTLE COMPANIONS SPÉCIFIQUES À CHAQUE SYSTÈME",
+      "description": "HUD tactique live, scoreboard WTC 20-0 et suivi des tours directement sur table pour Warhammer 40k, Age of Sigmar, Horus Heresy et les jeux d'escarmouche.",
+      "inlineLink": "Tester la démo 40K Battle Companion →",
+      "cta": "LANCER LE HUD DÉMO 40K",
+      "imageAlt": "Aperçu du HUD tactique Warhammer 40,000 Battle Companion",
+      "imageTag": "LIVE TACTICAL HUD",
+      "subHud": {
+        "title": "INSPECTEUR D'UNITÉS & SCOREBOARD WTC",
+        "description": "Parcourez les fiches techniques de votre roster NewRecruit JSON, suivez les points de vie et l'ébranlement en temps réel et calculez le score WTC 20-0."
+      }
+    },
+    "competitive": {
+      "badge": "ORGANIZED PLAY & ELO",
+      "title": "DE LA PARTIE DU SOIR AU GRAND TOURNAMENT",
+      "description": "Affrontez vos adversaires dans des ligues asynchrones sur plusieurs semaines ou lors de grands tournois suisses et K.O.",
+      "subElo": {
+        "title": "COURBE ELO ORGANIZED PLAY & 8 BADGES",
+        "description": "Seuls les matchs officiels de tournoi comptent pour votre ELO — avec ELO actuel, pic ELO, Δ ELO par match et badges de progression."
+      },
+      "subTournaments": {
+        "title": "TOURNOIS SYNC & ASYNC AVEC CONSULTATION DES LISTES",
+        "description": "Consultez votre numéro de table, votre adversaire, le minuteur de ronde et les listes NewRecruit JSON directement sur votre smartphone."
+      },
+      "subDiscord": {
+        "title": "SYNCHRONISATION DISCORD BIDIRECTIONNELLE",
+        "description": "Associez votre compte Discord, recevez appariements et rappels et rejoignez vos matchs directement via Discord ou le web."
+      }
+    }
+  },
+  "tcg": {
+    "companion": {
+      "badge": "TRADING CARD GAMES",
+      "title": "DECKBUILDER & LIVE MATCH COMPANION",
+      "description": "Conçu pour les pods hebdomadaires, soirées Commander, ligues asynchrones et Store Championships sur MTG, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana et SWU.",
+      "subDeckViewer": {
+        "title": "DECKBUILDER TCG & VÉRIFICATION DE LÉGALITÉ",
+        "description": "Construisez et gérez vos propres decks, vérifiez leur légalité par format et joignez-les directement à vos tournois et défis."
+      },
+      "subIngame": {
+        "title": "LIVE TCG MATCH COMPANION",
+        "description": "Compteur de points de vie Commander 4 joueurs avec matrice Commander Damage, chrono de ronde et minuteur de tournoi pour MTG, Yu-Gi-Oh!, Pokémon et Leader TCG."
+      },
+      "subDraft": {
+        "title": "RÉSERVATION DE PODS & PARTIES PICKUP",
+        "description": "Réservez des pods Commander 4 places ou des tables TCG 1v1 dans votre boutique locale et trouvez des partenaires pour votre format."
+      }
+    },
+    "leagues": {
+      "badge": "ORGANIZED PLAY & ÉVÉNEMENTS BOUTIQUE",
+      "title": "PLUS DE FILE D'ATTENTE AU BUREAU DE L'ARBITRE",
+      "description": "Tous les appariements suisses et K.O., numéros de table et saisies de scores en direct sur votre téléphone.",
+      "subPodTimer": {
+        "title": "APPARIEMENTS MOBILES & DOUBLE SAISIE DES SCORES",
+        "description": "Consultez votre table et votre adversaire dès le lancement de la ronde et validez le score numériquement des deux côtés."
+      },
+      "subStandings": {
+        "title": "LIGUES SAISONNIÈRES & ELO ORGANIZED PLAY",
+        "description": "Participez à des tournois d'un jour ou à des ligues sur plusieurs semaines et suivez votre courbe ELO par jeu de cartes."
+      },
+      "subCube": {
+        "title": "SYNCHRO DISCORD BIDIRECTIONNELLE POUR PODS & TOURNOIS",
+        "description": "Recevez vos appariements et rappels directement sur le Discord de la boutique et inscrivez-vous via Discord ou le web."
+      }
+    }
+  },
+  "rpg": {
+    "chronicles": {
+      "badge": "JEUX DE RÔLE PAPIER",
+      "title": "CHRONIQUES DE CAMPAGNE VIVANTES",
+      "description": "Organisez vos campagnes, chapitres, dates de session et fiches de personnage pour D&D 5e, L'Œil Noir, Pathfinder 2e, L'Appel de Cthulhu et Cyberpunk.",
+      "subSheets": {
+        "title": "FICHES DE PERSONNAGE NUMÉRIQUES & GAME COMPANIONS",
+        "description": "Modèles de fiches interactives pour D&D 5e, PF2e, CoC, DSA et Cyberpunk avec lanceur de dés et suivi des ressources."
+      },
+      "subWorldMap": {
+        "title": "CHAPITRES DE CAMPAGNE & PROGRESSION",
+        "description": "Suivez les chapitres, factions, personnages et notes de votre groupe d'aventuriers tout au long de votre chronique."
+      },
+      "subSession": {
+        "title": "TABLEAU DE CAMPAGNE LIVE & TIMELINE DES SESSIONS",
+        "description": "Retrouvez les prochaines dates de session, les résumés des soirées précédentes et les rappels Discord dans le hub Campagnes."
+      }
+    },
+    "westMarches": {
+      "badge": "TABLES EN BOUTIQUE & HUB MJ",
+      "title": "TROUVEZ TOUJOURS UNE TABLE OUVERTE",
+      "description": "Idéal pour les clubs, associations de JDR et boutiques disposant d'une salle de jeu de rôle dédiée.",
+      "subDropIn": {
+        "title": "RECHERCHE DE CAMPAGNES & PLACES DISPONIBLES",
+        "description": "Filtrez les campagnes par système, boutique locale ou VTT en ligne et rejoignez un groupe d'aventuriers ouvert."
+      },
+      "subCodex": {
+        "title": "ÉDITEUR MJ & MISSIONS DE MAÎTRE DU JEU DANS LE COMPTE",
+        "description": "En tant que MJ, gérez chapitres, dates et participants dans l'éditeur MJ et visualisez vos prochaines sessions sur votre aperçu de compte."
+      },
+      "subLoot": {
+        "title": "RÉSERVATION DE SALLES & TABLES JDR DÉDIÉES",
+        "description": "Réservez la salle JDR privée ou une grande table de groupe dans votre boutique partenaire pour votre prochaine soirée de campagne."
+      }
+    }
+  }
+}

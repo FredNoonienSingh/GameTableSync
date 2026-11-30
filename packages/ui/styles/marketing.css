@@ -33,16 +33,31 @@
 }
 
 .gts-price-badge-slot {
-  min-height: 26px;
+  min-height: 40px;
   display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .gts-price-badge {
-  border-color: var(--card-color);
+  border-color: color-mix(in srgb, var(--card-color) 75%, transparent);
+  background-color: color-mix(in srgb, var(--card-color) 8%, transparent);
   color: var(--card-color);
   letter-spacing: 0.05em;
-  font-size: clamp(0.6rem, 3.2cqi, 0.72rem);
+  font-size: clamp(0.6rem, 3cqi, 0.7rem);
+  height: auto;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 4px 10px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.gts-price-badge .mantine-Badge-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.3;
 }
 
 .gts-price-title-slot {
@@ -63,26 +78,49 @@
 }
 
 .gts-price-toggle-slot {
-  min-height: 34px;
+  min-height: 38px;
+  width: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .gts-price-segmented-root {
-  background-color: var(--gts-bg-glass-subtle);
-  border: 1px solid color-mix(in srgb, var(--card-color) 25%, transparent);
+  width: 100%;
+  padding: 3px;
+  border-radius: 8px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid color-mix(in srgb, var(--card-color) 28%, transparent);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.gts-price-segmented-control::before {
+  background-color: color-mix(in srgb, var(--card-color) 18%, transparent);
 }
 
 .gts-price-segmented-indicator {
-  background-color: color-mix(in srgb, var(--card-color) 24%, transparent);
+  background-color: color-mix(in srgb, var(--card-color) 22%, transparent);
   border: 1px solid var(--card-color);
+  border-radius: 6px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--card-color) 28%, transparent);
 }
 
 .gts-price-segmented-label {
-  color: var(--gts-text-body);
-  font-weight: 600;
-  font-size: clamp(0.62rem, 3.1cqi, 0.72rem);
-  padding: 4px 4px;
+  color: var(--gts-text-secondary);
+  font-family: var(--gts-font-brand);
+  font-weight: 700;
+  font-size: clamp(0.58rem, 2.9cqi, 0.68rem);
+  letter-spacing: 0.04em;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: color 0.15s ease;
+}
+
+.gts-price-segmented-label:hover {
+  color: var(--gts-text-heading);
 }
 
 .gts-price-segmented-label[data-active] {
@@ -262,11 +300,39 @@
 }
 
 .gts-brand-title {
-  font-size: clamp(2.4rem, 8.5vw, 5.75rem);
+  font-size: clamp(1.75rem, 7.2vw, 5.75rem);
   font-weight: 800;
   line-height: 1.05;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   display: block;
+  max-width: 100%;
+}
+
+.gts-pricing-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 12px;
+  background-color: var(--gts-bg-surface);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-pricing-tablist .mantine-Tabs-tab {
+  white-space: normal;
+  word-break: break-word;
+  text-align: center;
+  height: auto;
+  max-width: 100%;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.gts-pricing-tablist .mantine-Tabs-tabLabel {
+  white-space: normal;
 }
 
 /* ==========================================================================
@@ -330,28 +396,35 @@
   background-color: var(--gts-bg-input);
   border-color: color-mix(in srgb, var(--gts-primary) 20%, transparent);
   color: var(--gts-text-heading);
-  padding: 1.25rem 1rem;
+  min-height: 2.75rem;
+  height: auto;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  padding-inline-start: 0.95rem;
+  padding-inline-end: 2.25rem;
 }
 
 .gts-contact-label {
   color: var(--gts-text-secondary);
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.35rem;
   font-family: var(--gts-font-brand);
-  letter-spacing: 0.05em;
-  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  font-size: 0.8rem;
+  line-height: 1.3;
 }
 
 .gts-contact-submit-root {
   height: auto;
-  min-height: 3.5rem;
-  padding: 0.75rem 1rem;
+  min-height: 3.15rem;
+  padding: 0.65rem 1.25rem;
 }
 
 .gts-contact-submit-label {
   white-space: normal;
   text-align: center;
-  line-height: 1.2;
-  font-size: clamp(0.9rem, 4vw, 1.125rem);
+  line-height: 1.25;
+  font-size: clamp(0.76rem, 1.3vw, 0.92rem);
+  letter-spacing: 0.04em;
 }
 
 /* ==========================================================================
@@ -442,3 +515,255 @@
   color: var(--gts-accent);
   backdrop-filter: blur(8px);
 }
+
+/* ==========================================================================
+   18. LANDING DUAL-AUDIENCE, PILLARS, ORGANIZERS & PLAYERS SECTIONS
+   ========================================================================== */
+.gts-landing-main {
+  position: relative;
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-landing-content-z {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.gts-hero-cta-wrap {
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
+.gts-b2b-cta-btn,
+.gts-b2b-cta-btn[data-variant] {
+  background-color: color-mix(in srgb, var(--gts-primary) 24%, transparent);
+  border: 1px solid var(--gts-primary);
+  color: var(--gts-text-heading);
+  height: auto;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.35rem;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--gts-primary) 28%, transparent);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.gts-b2b-cta-btn:hover,
+.gts-b2b-cta-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-primary) 38%, transparent);
+  border-color: var(--gts-accent);
+  color: var(--gts-text-heading);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--gts-primary) 45%, transparent);
+  transform: translateY(-1px);
+}
+
+.gts-b2c-cta-btn,
+.gts-b2c-cta-btn[data-variant] {
+  background-color: color-mix(in srgb, var(--gts-accent) 16%, transparent);
+  border: 1px solid var(--gts-accent);
+  color: var(--gts-text-heading);
+  height: auto;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.35rem;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--gts-accent) 20%, transparent);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.gts-b2c-cta-btn:hover,
+.gts-b2c-cta-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-accent) 30%, transparent);
+  border-color: var(--gts-accent);
+  color: var(--gts-text-heading);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--gts-accent) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.gts-demo-cta-btn,
+.gts-demo-cta-btn[data-variant] {
+  background-color: var(--gts-bg-glass-subtle);
+  border: 1px solid var(--gts-border-subtle);
+  color: var(--gts-text-secondary);
+  height: auto;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.25rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.gts-demo-cta-btn:hover,
+.gts-demo-cta-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-primary) 16%, transparent);
+  border-color: var(--gts-primary);
+  color: var(--gts-text-heading);
+}
+
+.gts-b2b-cta-btn .mantine-Button-label,
+.gts-b2c-cta-btn .mantine-Button-label,
+.gts-demo-cta-btn .mantine-Button-label {
+  white-space: normal;
+  overflow: visible;
+  text-align: center;
+  line-height: 1.28;
+  font-size: clamp(0.76rem, 1.2vw, 0.9rem);
+}
+
+.gts-split-card-b2b {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 35%, transparent);
+  border-top: 4px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card), 0 0 24px color-mix(in srgb, var(--gts-primary) 12%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-split-card-b2c {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 38%, transparent);
+  border-top: 4px solid var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 24px color-mix(in srgb, var(--gts-accent) 12%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-split-benefit-callout {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+  border-left: 3px solid var(--gts-accent);
+  border-radius: 8px;
+}
+
+.gts-pillar-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--gts-bg-card);
+  border: 1px solid var(--gts-border-subtle);
+  border-top: 3px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gts-pillar-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 22px color-mix(in srgb, var(--gts-accent) 20%, transparent);
+}
+
+.gts-founding-banner {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, #f59f00 45%, transparent);
+  border-left: 4px solid #f59f00;
+  box-shadow: var(--gts-shadow-card), 0 0 26px color-mix(in srgb, #f59f00 15%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-player-promise-banner {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 42%, transparent);
+  border-left: 4px solid var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 26px color-mix(in srgb, var(--gts-accent) 15%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-pricing-promo-pill {
+  background-color: color-mix(in srgb, var(--gts-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 42%, transparent);
+}
+
+.gts-pricing-promo-text {
+  letter-spacing: 0.04em;
+}
+
+.gts-multistore-card {
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, #f59f00 45%, transparent);
+  border-top: 4px solid #f59f00;
+  box-shadow: var(--gts-shadow-card);
+  backdrop-filter: blur(12px);
+}
+
+.gts-service-card-setup {
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 32%, transparent);
+  border-left: 4px solid var(--gts-primary);
+  backdrop-filter: blur(8px);
+}
+
+.gts-service-card-migration {
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, #f59f00 32%, transparent);
+  border-left: 4px solid #f59f00;
+  backdrop-filter: blur(8px);
+}
+
+.gts-service-icon-setup {
+  background-color: color-mix(in srgb, var(--gts-primary) 16%, transparent);
+  color: var(--gts-primary);
+}
+
+.gts-service-icon-migration {
+  background-color: color-mix(in srgb, #f59f00 16%, transparent);
+  color: #f59f00;
+}
+
+.gts-service-price-value {
+  font-size: 1.75rem;
+  color: var(--gts-text-heading);
+}
+
+.gts-service-card-title {
+  font-size: 1.25rem;
+  color: var(--gts-text-heading);
+}
+
+.gts-service-section-title {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: var(--gts-text-heading);
+}
+
+.gts-players-hero-section {
+  position: relative;
+  z-index: 2;
+}
+
+.gts-players-hero-subtitle {
+  color: var(--gts-text-secondary);
+}
+
+.gts-roadmap-tag-badge {
+  background-color: color-mix(in srgb, #f59f00 14%, transparent);
+  border: 1px solid color-mix(in srgb, #f59f00 55%, transparent);
+  color: #fbbf24;
+  letter-spacing: 0.05em;
+}
+
+.gts-mobile-apps-banner {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 35%, transparent);
+  border-left: 4px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card), 0 0 26px color-mix(in srgb, var(--gts-primary) 14%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-store-pill-card {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-subtle);
+  border-radius: 10px;
+  min-width: 210px;
+}
+

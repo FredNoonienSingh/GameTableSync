@@ -146,7 +146,7 @@ export function SystemCatalogTab({
   }
 
   return (
-    <Grid gutter="xl">
+    <Grid gap="xl">
       {/* Left Sidebar: Faction Selector */}
       <Grid.Col span={{ base: 12, md: 3 }}>
         <Paper p="md" radius="md" className="gts-army-panel" style={{ position: 'sticky', top: 90 }}>

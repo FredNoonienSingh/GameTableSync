@@ -14,12 +14,15 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname, '..'),
   },
   async rewrites() {
+    const backendUrl = process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:5001';
     return [
       {
         source: '/api/billing/:path*',
-        destination: process.env.BACKEND_INTERNAL_URL
-          ? `${process.env.BACKEND_INTERNAL_URL}/api/billing/:path*`
-          : 'http://127.0.0.1:5001/api/billing/:path*',
+        destination: `${backendUrl}/api/billing/:path*`,
+      },
+      {
+        source: '/api/contact',
+        destination: `${backendUrl}/api/contact`,
       },
     ];
   },

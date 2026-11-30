@@ -1,0 +1,58 @@
+/* Isolated preview frames for fixed/sticky/full-height layout components on /dev */
+
+.gts-dev-fixed-frame {
+  transform: translateZ(0);
+  position: relative;
+  overflow: hidden;
+  min-height: 76px;
+  border-radius: 8px;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+}
+
+.gts-dev-fixed-frame .gts-landing-navbar {
+  position: relative;
+}
+
+.gts-dev-header-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+}
+
+.gts-dev-header-frame .gts-app-header {
+  position: relative;
+}
+
+.gts-dev-header-frame .gts-simple-header {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.gts-dev-shell-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-canvas);
+}
+
+.gts-dev-shell-frame .gts-account-shell {
+  min-height: 460px;
+}
+
+.gts-dev-container-bg-box {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  border-radius: 10px;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-panel);
+}
+
+.gts-dev-container-bg-content {
+  position: relative;
+  z-index: 2;
+}

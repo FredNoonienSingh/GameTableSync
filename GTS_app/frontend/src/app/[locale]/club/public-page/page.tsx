@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
   ActionIcon,
   Alert,
@@ -68,6 +69,8 @@ import {
   getClubAuthHeaders,
   type OpeningHoursMap,
 } from '../../../../context/ClubManagementContext';
+import { ClubOfferingFields } from '../../../../components/club/ClubOfferingFields';
+import type { GameCategory } from '../../../../lib/gameCategory';
 
 const DEFAULT_GALLERY_NAME = 'IMPRESSIONEN // GALERIE';
 
@@ -109,6 +112,8 @@ const DEFAULT_OPENING_HOURS: OpeningHoursMap = {
 export default function ClubPublicPageSetup() {
   const params = useParams();
   const locale = (params?.locale as string) || 'de';
+  const tMgr = useTranslations('ClubManager');
+  const tSf = useTranslations('Storefront');
 
   const { selectedClubId, clubDetail, isOwner, isKeymaster, refreshClubData } =
     useClubManagement();
@@ -121,6 +126,8 @@ export default function ClubPublicPageSetup() {
   // Form Draft State (feeds live into the preview)
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
+  const [editSystems, setEditSystems] = useState<string[]>([]);
+  const [editCategories, setEditCategories] = useState<GameCategory[]>([]);
   const [editIsPrivate, setEditIsPrivate] = useState(false);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [editStreet, setEditStreet] = useState('');
@@ -158,6 +165,8 @@ export default function ClubPublicPageSetup() {
     if (!clubDetail) return;
     setEditName(clubDetail.name || '');
     setEditDesc(clubDetail.description || '');
+    setEditSystems(clubDetail.game_systems || []);
+    setEditCategories((clubDetail.categories as GameCategory[]) || []);
     setEditIsPrivate(Boolean(clubDetail.is_private));
     setLogoPreviewUrl(clubDetail.logo_url || null);
     setEditStreet(clubDetail.address?.street || '');
@@ -235,7 +244,7 @@ export default function ClubPublicPageSetup() {
     return (
       <Paper p="xl" radius="md" className="gts-panel-card">
         <Text size="sm" className="gts-text-muted">
-          Bitte zuerst in der Übersicht einen Club oder Store auswählen.
+          {tMgr('publicPage.selectClubFirst')}
         </Text>
       </Paper>
     );
@@ -263,7 +272,7 @@ export default function ClubPublicPageSetup() {
     if (customGalleries.length >= maxGalleries) {
       setStatusBanner({
         type: 'error',
-        msg: `Dein Tier erlaubt maximal ${maxGalleries} Galerie(n). Mehrere Galerien sind ab Citadel verfügbar.`,
+        msg: tMgr('publicPage.galleryLimitError', { max: maxGalleries }),
       });
       return;
     }
@@ -297,10 +306,10 @@ export default function ClubPublicPageSetup() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Upload fehlgeschlagen.' });
+        setStatusBanner({ type: 'error', msg: data.msg || tMgr('common.uploadError') });
       } else {
         setPicTitle('');
-        setStatusBanner({ type: 'success', msg: 'Bild zur Galerie hinzugefügt!' });
+        setStatusBanner({ type: 'success', msg: tMgr('publicPage.imageAddedSuccess') });
         await loadPublicPreviewData();
       }
     } finally {
@@ -331,6 +340,8 @@ export default function ClubPublicPageSetup() {
         body: JSON.stringify({
           name: editName,
           description: editDesc,
+          game_systems: editSystems,
+          categories: editCategories,
           is_private: editIsPrivate,
           address_street: editStreet,
           address_city: editCity,
@@ -350,9 +361,9 @@ export default function ClubPublicPageSetup() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Speichern.' });
+        setStatusBanner({ type: 'error', msg: data.msg || tMgr('common.saveError') });
       } else {
-        setStatusBanner({ type: 'success', msg: 'Store-/Club-Seite gespeichert!' });
+        setStatusBanner({ type: 'success', msg: tMgr('publicPage.savedSuccess') });
         await refreshClubData();
         await loadPublicPreviewData();
       }
@@ -379,7 +390,7 @@ export default function ClubPublicPageSetup() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Logo-Upload fehlgeschlagen.' });
+        setStatusBanner({ type: 'error', msg: data.msg || tMgr('publicPage.logoUploadFailed') });
       } else {
         setLogoPreviewUrl(data.logo_url);
         setStatusBanner({ type: 'success', msg: data.msg });
@@ -409,7 +420,8 @@ export default function ClubPublicPageSetup() {
   )
     .filter((t: any) => t.is_active !== false)
     .map((t: any) => {
-      const category = t.supports_tabletop ? 'wargaming' : 'card_board';
+      const supportsWargaming = Boolean(t.supports_wargaming ?? t.supports_tabletop);
+      const category = supportsWargaming ? 'wargaming' : 'card_board';
       return {
         id: t.id,
         name: t.name,
@@ -490,7 +502,7 @@ export default function ClubPublicPageSetup() {
             <Group gap="xs">
               <IconEye size={18} className="gts-section-icon" />
               <Text size="xs" className="gts-section-heading">
-                LIVE-VORSCHAU
+                {tMgr('publicPage.livePreview')}
               </Text>
               <Badge
                 size="xs"
@@ -510,8 +522,8 @@ export default function ClubPublicPageSetup() {
               value={previewAs}
               onChange={(val) => setPreviewAs(val as 'outsider' | 'member')}
               data={[
-                { label: 'Ansicht: Gast / Nicht-Mitglied', value: 'outsider' },
-                { label: 'Ansicht: Mitglied / Verbunden', value: 'member' },
+                { label: tMgr('publicPage.viewGuest'), value: 'outsider' },
+                { label: tMgr('publicPage.viewMember'), value: 'member' },
               ]}
             />
           </Group>
@@ -552,7 +564,7 @@ export default function ClubPublicPageSetup() {
                         data-tone="muted"
                         leftSection={<IconLock size={10} />}
                       >
-                        PRIVAT
+                        {tSf('hero.privateBadge')}
                       </Badge>
                     )}
                     <Badge
@@ -561,7 +573,7 @@ export default function ClubPublicPageSetup() {
                       className="gts-game-meta-tag"
                       leftSection={<IconUsers size={10} />}
                     >
-                      {publicPayload?.members_count || 1} Mitglieder
+                      {tSf('hero.membersCount', { count: publicPayload?.members_count || 1 })}
                     </Badge>
                   </Group>
 
@@ -586,7 +598,7 @@ export default function ClubPublicPageSetup() {
                   data-tone="success"
                   leftSection={<IconUserCheck size={14} />}
                 >
-                  {isOutpost ? 'Mitglied' : 'Verbundener Store'}
+                  {isOutpost ? tSf('hero.memberBadge') : tSf('hero.connectedStoreBadge')}
                 </Badge>
               ) : (
                 <Button
@@ -595,7 +607,9 @@ export default function ClubPublicPageSetup() {
                   leftSection={<IconUserPlus size={16} />}
                   className="brand-logo gts-btn-primary"
                 >
-                  {isOutpost || editIsPrivate ? 'Beitritt anfragen' : 'Mit Store verbinden'}
+                  {isOutpost || editIsPrivate
+                    ? tSf('hero.requestJoinBtn')
+                    : tSf('hero.connectStoreBtn')}
                 </Button>
               )}
             </Group>
@@ -608,13 +622,13 @@ export default function ClubPublicPageSetup() {
                 <IconLock size={32} className="gts-restricted-icon" />
                 <Title order={4} className="gts-section-heading-lg">
                   {simulatedRestrictionReason === 'private'
-                    ? 'DIESE SEITE IST PRIVAT'
-                    : 'INTERNER VEREINSBEREICH'}
+                    ? tSf('restricted.privateTitle')
+                    : tSf('restricted.clubOnlyTitle')}
                 </Title>
                 <Text size="xs" className="gts-text-muted" maw={460}>
                   {simulatedRestrictionReason === 'private'
-                    ? 'Termine, Turniere und Standortdaten sind nur für freigeschaltete Mitglieder sichtbar.'
-                    : 'Für Außenstehende werden bei Outpost-Clubs keine Adresse, keine Events und keine Turniere angezeigt. Erst nach Freigabe der Beitrittsanfrage durch Admin oder Keymaster wird der Bereich sichtbar.'}
+                    ? tSf('restricted.privateDesc')
+                    : tMgr('publicPage.outpostRestrictedPreviewDesc')}
                 </Text>
               </Stack>
             </Paper>
@@ -627,7 +641,7 @@ export default function ClubPublicPageSetup() {
                     <Group gap="xs" mb="xs">
                       <IconMapPin size={16} className="gts-section-icon" />
                       <Text size="xs" className="gts-section-heading">
-                        STANDORT & KONTAKT
+                        {tSf('contact.sectionTitle')}
                       </Text>
                     </Group>
 
@@ -680,7 +694,7 @@ export default function ClubPublicPageSetup() {
                           leftSection={<IconBrandDiscord size={14} />}
                           mt={4}
                         >
-                          Discord beitreten
+                          {tSf('contact.joinDiscordBtn')}
                         </Button>
                       )}
                     </Stack>
@@ -690,17 +704,17 @@ export default function ClubPublicPageSetup() {
                     <Group gap="xs" mb="xs">
                       <IconClock size={16} className="gts-section-icon" />
                       <Text size="xs" className="gts-section-heading">
-                        ÖFFNUNGSZEITEN
+                        {tSf('hours.sectionTitle')}
                       </Text>
                     </Group>
                     <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-                      {WEEKDAY_ROWS.map((d) => {
-                        const cfg = openingHours[d.key];
+                      {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
+                        const cfg = openingHours[dayKey];
                         const isOpen = cfg && cfg.is_open !== false;
                         return (
-                          <Group key={d.key} justify="space-between" className="gts-store-hours-row">
+                          <Group key={dayKey} justify="space-between" className="gts-store-hours-row">
                             <Text size="xs" className="gts-text-secondary" fw={600}>
-                              {d.label}
+                              {tMgr(`weekdaysLong.${dayKey}`)}
                             </Text>
                             {isOpen ? (
                               <Text size="xs" className="gts-text-success" fw={700}>
@@ -708,7 +722,7 @@ export default function ClubPublicPageSetup() {
                               </Text>
                             ) : (
                               <Text size="xs" className="gts-text-muted">
-                                Geschlossen
+                                {tMgr('common.closed')}
                               </Text>
                             )}
                           </Group>
@@ -735,11 +749,11 @@ export default function ClubPublicPageSetup() {
                     <Group gap="xs">
                       <IconLayoutGrid size={16} className="gts-section-icon" />
                       <Text size="xs" className="gts-section-heading">
-                        SPIELTISCHE & RESERVIERUNG ({previewTacticalTables.length})
+                        {tSf('reservation.sectionTitle', { count: previewTacticalTables.length })}
                       </Text>
                     </Group>
                     <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="accent">
-                      LIVE-STATUS & ZEITFENSTER-BUCHUNG
+                      {tMgr('publicPage.liveBookingBadge')}
                     </Badge>
                   </Group>
                   <TacticalTableGrid tables={previewTacticalTables} />
@@ -752,14 +766,14 @@ export default function ClubPublicPageSetup() {
                   <Group gap="xs">
                     <IconCalendarEvent size={16} className="gts-section-icon" />
                     <Text size="xs" className="gts-section-heading">
-                      KOMMENDE EVENTS ({previewEvents.length})
+                      {tSf('events.sectionTitle', { count: previewEvents.length })}
                     </Text>
                   </Group>
                 </Group>
 
                 {previewEvents.length === 0 ? (
                   <Text size="xs" className="gts-empty-state">
-                    Aktuell sind keine kommenden Events eingetragen.
+                    {tSf('events.empty')}
                   </Text>
                 ) : (
                   <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
@@ -770,7 +784,7 @@ export default function ClubPublicPageSetup() {
                         </Text>
                         <Text size="xs" className="gts-text-accent" fw={600}>
                           {ev.start_time
-                            ? new Date(ev.start_time).toLocaleString('de-DE', {
+                            ? new Date(ev.start_time).toLocaleString(locale, {
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric',
@@ -791,7 +805,7 @@ export default function ClubPublicPageSetup() {
                   <Group gap="xs">
                     <IconTrophy size={16} className="gts-section-icon" />
                     <Text size="xs" className="gts-section-heading">
-                      TURNIERE & LIGEN
+                      {tMgr('publicPage.tournamentsAndLeagues')}
                     </Text>
                   </Group>
 
@@ -806,7 +820,7 @@ export default function ClubPublicPageSetup() {
                   >
                     <Tabs.List>
                       <Tabs.Tab value="tabletop" leftSection={<IconSwords size={12} />}>
-                        Tabletop
+                        Wargaming
                       </Tabs.Tab>
                       <Tabs.Tab value="tcg" leftSection={<IconTrophy size={12} />}>
                         TCG
@@ -817,7 +831,7 @@ export default function ClubPublicPageSetup() {
 
                 {previewTournaments.length === 0 ? (
                   <Text size="xs" className="gts-empty-state">
-                    Keine Turniere in dieser Kategorie ausgeschrieben.
+                    {tMgr('publicPage.noTournamentsCategory')}
                   </Text>
                 ) : (
                   <Stack gap="md">
@@ -854,18 +868,22 @@ export default function ClubPublicPageSetup() {
       <Stack gap="md">
         <Group justify="space-between" align="center" wrap="wrap">
           <Text size="sm" className="gts-section-heading">
-            SEITEN-KONFIGURATION
+            {tMgr('publicPage.pageConfigTitle')}
           </Text>
           <Switch
             size="sm"
-            label="Seite auf Privat stellen"
+            label={tMgr('publicPage.setPrivateSwitch')}
             disabled={!isOwner}
             checked={editIsPrivate}
             onChange={(e) => setEditIsPrivate(e.currentTarget.checked)}
           />
         </Group>
 
-        <Divider label="Logo & Darstellung" labelPosition="left" className="gts-divider" />
+        <Divider
+          label={tMgr('publicPage.logoAppearanceDivider')}
+          labelPosition="left"
+          className="gts-divider"
+        />
 
         <Group gap="md" align="center" wrap="wrap">
           <Avatar
@@ -896,7 +914,7 @@ export default function ClubPublicPageSetup() {
                   loading={uploadingLogo}
                   leftSection={<IconUpload size={14} />}
                 >
-                  Store-Logo hochladen
+                  {tMgr('publicPage.uploadLogoBtn')}
                 </Button>
               )}
             </FileButton>
@@ -907,27 +925,27 @@ export default function ClubPublicPageSetup() {
               data-tone="muted"
               leftSection={<IconLock size={12} />}
             >
-              Store-Logo & Subdomain ab Citadel (Tier 3)
+              {tMgr('publicPage.logoLockedBadge')}
             </Badge>
           )}
         </Group>
 
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
           <TextInput
-            label="Store- / Club-Name"
+            label={tMgr('publicPage.storeClubNameLabel')}
             required
             disabled={!isOwner}
             value={editName}
             onChange={(e) => setEditName(e.currentTarget.value)}
           />
-          <TextInput label="Slug / Subdomain" value={clubDetail.slug} disabled />
+          <TextInput label={tMgr('publicPage.slugSubdomainLabel')} value={clubDetail.slug} disabled />
         </SimpleGrid>
 
         <Textarea
           label={
             canEditDescription
-              ? 'Beschreibung'
-              : 'Beschreibung (Bearbeitung ab Citadel Tier 3)'
+              ? tMgr('overview.descriptionLabel')
+              : tMgr('publicPage.descriptionLockedLabel')
           }
           minRows={3}
           disabled={!isOwner || !canEditDescription}
@@ -935,9 +953,17 @@ export default function ClubPublicPageSetup() {
           onChange={(e) => setEditDesc(e.currentTarget.value)}
         />
 
+        <ClubOfferingFields
+          categories={editCategories}
+          onCategoriesChange={setEditCategories}
+          systems={editSystems}
+          onSystemsChange={setEditSystems}
+          disabled={!isOwner}
+        />
+
         {canCustomTheme && (
           <Stack gap={6}>
-            <Text className="gts-eyebrow">Farbschema</Text>
+            <Text className="gts-eyebrow">{tMgr('publicPage.colorSchemeLabel')}</Text>
             <Group gap="sm">
               {THEME_PRESETS.map((preset) => {
                 const isActive = themePreset === preset.key;
@@ -964,12 +990,19 @@ export default function ClubPublicPageSetup() {
         {/* =========================================================
             GALLERY BUILDER (USING GalleryShowcase FROM @gts/ui)
            ========================================================= */}
-        <Divider label="Galerien (GalleryShowcase)" labelPosition="left" className="gts-divider" />
+        <Divider
+          label={tMgr('publicPage.galleriesDivider')}
+          labelPosition="left"
+          className="gts-divider"
+        />
 
         <Stack gap="sm">
           <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
             <Select
-              label={`Aktive Galerie (${customGalleries.length}/${maxGalleries})`}
+              label={tMgr('publicPage.activeGalleryCount', {
+                current: customGalleries.length,
+                max: maxGalleries,
+              })}
               value={selectedGallery}
               onChange={(val) => val && setSelectedGallery(val)}
               data={customGalleries.map((g) => ({ value: g, label: g }))}
@@ -979,8 +1012,8 @@ export default function ClubPublicPageSetup() {
             {maxGalleries > 1 ? (
               <Group gap="xs" align="flex-end">
                 <TextInput
-                  label="Neue Galerie"
-                  placeholder="z.B. Turnier-Impressionen"
+                  label={tMgr('publicPage.newGalleryLabel')}
+                  placeholder={tMgr('pictures.newGalleryPlaceholder')}
                   value={newGalleryInput}
                   onChange={(e) => setNewGalleryInput(e.currentTarget.value)}
                 />
@@ -991,7 +1024,7 @@ export default function ClubPublicPageSetup() {
                   leftSection={<IconPlus size={14} />}
                   onClick={handleAddGallery}
                 >
-                  Galerie hinzufügen
+                  {tMgr('pictures.addGalleryBtn')}
                 </Button>
               </Group>
             ) : (
@@ -1001,7 +1034,7 @@ export default function ClubPublicPageSetup() {
                 data-tone="muted"
                 leftSection={<IconLock size={12} />}
               >
-                1 Galerie inklusive (Mehrere Galerien ab Citadel)
+                {tMgr('pictures.galleryLimitBadge')}
               </Badge>
             )}
           </Group>
@@ -1009,8 +1042,8 @@ export default function ClubPublicPageSetup() {
           {isKeymaster && (
             <Group align="flex-end" gap="sm" wrap="wrap">
               <TextInput
-                label="Bildtitel"
-                placeholder="z.B. Spieltisch 1"
+                label={tMgr('pictures.imageTitleLabel')}
+                placeholder={tMgr('pictures.imageTitlePlaceholder')}
                 className="gts-grow-180"
                 value={picTitle}
                 onChange={(e) => setPicTitle(e.currentTarget.value)}
@@ -1028,7 +1061,7 @@ export default function ClubPublicPageSetup() {
                     loading={uploadingPic}
                     leftSection={<IconUpload size={14} />}
                   >
-                    Bild in „{selectedGallery}“ hochladen
+                    {tMgr('pictures.uploadToGalleryBtn', { gallery: selectedGallery })}
                   </Button>
                 )}
               </FileButton>
@@ -1063,23 +1096,27 @@ export default function ClubPublicPageSetup() {
           )}
         </Stack>
 
-        <Divider label="Standort & Kontakt" labelPosition="left" className="gts-divider" />
+        <Divider
+          label={tSf('contact.sectionTitle')}
+          labelPosition="left"
+          className="gts-divider"
+        />
 
         <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
           <TextInput
-            label="Straße & Hausnr."
+            label={tMgr('publicPage.streetHouseLabel')}
             disabled={!isOwner}
             value={editStreet}
             onChange={(e) => setEditStreet(e.currentTarget.value)}
           />
           <TextInput
-            label="PLZ"
+            label={tMgr('overview.zipLabel')}
             disabled={!isOwner}
             value={editPostal}
             onChange={(e) => setEditPostal(e.currentTarget.value)}
           />
           <TextInput
-            label="Stadt"
+            label={tMgr('overview.cityLabel')}
             disabled={!isOwner}
             value={editCity}
             onChange={(e) => setEditCity(e.currentTarget.value)}
@@ -1088,13 +1125,13 @@ export default function ClubPublicPageSetup() {
 
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
           <TextInput
-            label="Kontakt-E-Mail"
+            label={tMgr('publicPage.contactEmailLabel')}
             disabled={!isOwner}
             value={editEmail}
             onChange={(e) => setEditEmail(e.currentTarget.value)}
           />
           <TextInput
-            label="Telefon"
+            label={tMgr('overview.phoneLabel')}
             disabled={!isOwner}
             value={editPhone}
             onChange={(e) => setEditPhone(e.currentTarget.value)}
@@ -1103,54 +1140,58 @@ export default function ClubPublicPageSetup() {
 
         <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
           <TextInput
-            label="Website-URL"
+            label={tMgr('publicPage.websiteUrlLabel')}
             disabled={!isOwner}
             value={editWebsite}
             onChange={(e) => setEditWebsite(e.currentTarget.value)}
           />
           <TextInput
-            label="Online-Shop-URL"
+            label={tMgr('publicPage.onlineShopUrlLabel')}
             disabled={!isOwner}
             value={editStoreUrl}
             onChange={(e) => setEditStoreUrl(e.currentTarget.value)}
           />
           <TextInput
-            label="Discord-Invite-URL"
+            label={tMgr('publicPage.discordInviteUrlLabel')}
             disabled={!isOwner}
             value={editDiscordInvite}
             onChange={(e) => setEditDiscordInvite(e.currentTarget.value)}
           />
         </SimpleGrid>
 
-        <Divider label="Globale Öffnungszeiten" labelPosition="left" className="gts-divider" />
+        <Divider
+          label={tMgr('publicPage.globalOpeningHoursDivider')}
+          labelPosition="left"
+          className="gts-divider"
+        />
 
         <Stack gap="xs">
-          {WEEKDAY_ROWS.map((day) => {
-            const cfg = openingHours[day.key] || {
+          {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
+            const cfg = openingHours[dayKey] || {
               is_open: true,
               open: '14:00',
               close: '22:00',
             };
             return (
               <SimpleGrid
-                key={day.key}
+                key={dayKey}
                 cols={{ base: 1, sm: 4 }}
                 spacing="xs"
                 className="gts-align-center"
               >
                 <Text size="xs" fw={700} className="gts-text-secondary">
-                  {day.label}
+                  {tMgr(`weekdaysLong.${dayKey}`)}
                 </Text>
                 <Switch
                   size="xs"
                   disabled={!isOwner}
-                  label={cfg.is_open ? 'Geöffnet' : 'Geschlossen'}
+                  label={cfg.is_open ? tMgr('common.open') : tMgr('common.closed')}
                   checked={cfg.is_open}
                   onChange={(e) => {
                     const checked = e.currentTarget.checked;
                     setOpeningHours((prev) => ({
                       ...prev,
-                      [day.key]: { ...cfg, is_open: checked },
+                      [dayKey]: { ...cfg, is_open: checked },
                     }));
                   }}
                 />
@@ -1163,7 +1204,7 @@ export default function ClubPublicPageSetup() {
                     const val = e.currentTarget.value;
                     setOpeningHours((prev) => ({
                       ...prev,
-                      [day.key]: { ...cfg, open: val },
+                      [dayKey]: { ...cfg, open: val },
                     }));
                   }}
                 />
@@ -1176,7 +1217,7 @@ export default function ClubPublicPageSetup() {
                     const val = e.currentTarget.value;
                     setOpeningHours((prev) => ({
                       ...prev,
-                      [day.key]: { ...cfg, close: val },
+                      [dayKey]: { ...cfg, close: val },
                     }));
                   }}
                 />
@@ -1194,7 +1235,7 @@ export default function ClubPublicPageSetup() {
               loading={saving}
               leftSection={<IconDeviceFloppy size={16} />}
             >
-              Änderungen veröffentlichen
+              {tMgr('publicPage.publishChangesBtn')}
             </Button>
           </Group>
         )}
@@ -1203,7 +1244,7 @@ export default function ClubPublicPageSetup() {
   );
 
   return (
-    <Stack gap="lg" maw={1400}>
+    <Stack gap="lg" className="gts-full-width">
       {/* TOP BAR */}
       <Paper p="xl" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap" gap="md">
@@ -1217,11 +1258,11 @@ export default function ClubPublicPageSetup() {
                 className="gts-status-badge"
                 data-tone={editIsPrivate ? 'muted' : 'success'}
               >
-                {editIsPrivate ? 'PRIVAT' : 'ÖFFENTLICH'}
+                {editIsPrivate ? tSf('hero.privateBadge') : tMgr('publicPage.publicBadge')}
               </Badge>
             </Group>
             <Title order={2} className="brand-logo gts-army-title">
-              STORE- & CLUB-SEITE EINRICHTEN
+              {tMgr('publicPage.pageTitle')}
             </Title>
           </Stack>
 
@@ -1232,9 +1273,9 @@ export default function ClubPublicPageSetup() {
               value={viewMode}
               onChange={(v) => setViewMode(v as 'split' | 'editor' | 'preview')}
               data={[
-                { label: 'Split-View', value: 'split' },
-                { label: 'Editor', value: 'editor' },
-                { label: 'Vollbild-Vorschau', value: 'preview' },
+                { label: tMgr('publicPage.viewSplit'), value: 'split' },
+                { label: tMgr('publicPage.viewEditor'), value: 'editor' },
+                { label: tMgr('publicPage.viewFullPreview'), value: 'preview' },
               ]}
             />
 
@@ -1247,7 +1288,7 @@ export default function ClubPublicPageSetup() {
               className="gts-btn-secondary"
               leftSection={<IconExternalLink size={14} />}
             >
-              Live-Seite öffnen
+              {tMgr('publicPage.openLivePageBtn')}
             </Button>
 
             {isOwner && (
@@ -1259,7 +1300,7 @@ export default function ClubPublicPageSetup() {
                 leftSection={<IconDeviceFloppy size={14} />}
                 onClick={() => handleSavePageSetup()}
               >
-                Speichern
+                {tMgr('common.save')}
               </Button>
             )}
           </Group>

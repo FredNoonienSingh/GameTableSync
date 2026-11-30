@@ -51,7 +51,16 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
       fetch('/api/account/me', {
         headers: { Authorization: `Bearer ${token}` },
       })
-        .then((res) => (res.ok ? res.json() : null))
+        .then((res) => {
+          if (res.status === 401 || res.status === 422) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('is_admin');
+            localStorage.removeItem('gts_user');
+            window.dispatchEvent(new Event('gts-user-updated'));
+            return null;
+          }
+          return res.ok ? res.json() : null;
+        })
         .then((data) => {
           if (data?.user) {
             localStorage.setItem('gts_user', JSON.stringify(data.user));
@@ -82,7 +91,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
   };
 
   return (
-    <div style={{ position: 'relative', overflowX: 'clip', minHeight: '100vh' }}>
+    <div className="gts-shell-root">
       <AppHeader locale={locale} />
       <AnimatedBackground />
 

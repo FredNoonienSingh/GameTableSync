@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -35,6 +36,8 @@ interface ClubBanDto {
 }
 
 export default function ClubBanlistPage() {
+  const locale = useLocale();
+  const t = useTranslations('ClubManager');
   const { selectedClubId, clubDetail, isKeymaster } = useClubManagement();
 
   const [bans, setBans] = useState<ClubBanDto[]>([]);
@@ -82,7 +85,7 @@ export default function ClubBanlistPage() {
       setExpiresAt('');
       await loadBans();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Ban fehlgeschlagen.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('banlist.banFailed') });
     }
   };
 
@@ -102,19 +105,19 @@ export default function ClubBanlistPage() {
   };
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
             <Title order={2} className="brand-logo gts-army-title">
-              BANLIST
+              {t('banlist.pageTitle')}
             </Title>
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
               {clubDetail?.name || ''}
             </Badge>
           </Group>
           <Badge variant="outline" className="gts-status-badge" data-tone="danger">
-            {bans.length} AKTIV
+            {t('banlist.activeCountBadge', { count: bans.length })}
           </Badge>
         </Group>
       </Paper>
@@ -147,24 +150,24 @@ export default function ClubBanlistPage() {
         >
           <Group gap="xs" mb="md">
             <IconBan size={18} className="gts-section-icon" />
-            <Text className="gts-section-heading">HAUSVERBOT</Text>
+            <Text className="gts-section-heading">{t('banlist.sectionTitle')}</Text>
           </Group>
           <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="sm" className="gts-align-end">
             <TextInput
-              label="Spieler / E-Mail"
-              placeholder="spieler@beispiel.de"
+              label={t('banlist.playerEmailLabel')}
+              placeholder={t('banlist.playerEmailPlaceholder')}
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.currentTarget.value)}
             />
             <TextInput
-              label="Begründung"
-              placeholder="Optional"
+              label={t('banlist.reasonLabel')}
+              placeholder={t('banlist.reasonPlaceholder')}
               value={reason}
               onChange={(e) => setReason(e.currentTarget.value)}
             />
             <TextInput
-              label="Gültig bis"
+              label={t('banlist.validUntilLabel')}
               type="datetime-local"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.currentTarget.value)}
@@ -175,7 +178,7 @@ export default function ClubBanlistPage() {
               className="gts-btn-danger"
               leftSection={<IconBan size={14} />}
             >
-              Hausverbot erteilen
+              {t('banlist.issueBanBtn')}
             </Button>
           </SimpleGrid>
         </Paper>
@@ -183,16 +186,16 @@ export default function ClubBanlistPage() {
 
       <Paper p="lg" radius="md" className="gts-panel-card">
         {bans.length === 0 ? (
-          <div className="gts-empty-state">Keine aktiven Hausverbote.</div>
+          <div className="gts-empty-state">{t('banlist.empty')}</div>
         ) : (
           <Table striped highlightOnHover className="gts-data-table">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Spieler</Table.Th>
-                <Table.Th>Grund</Table.Th>
-                <Table.Th>Von</Table.Th>
-                <Table.Th>Bis</Table.Th>
-                {isKeymaster && <Table.Th>Aktion</Table.Th>}
+                <Table.Th>{t('common.player')}</Table.Th>
+                <Table.Th>{t('banlist.colReason')}</Table.Th>
+                <Table.Th>{t('banlist.colBy')}</Table.Th>
+                <Table.Th>{t('banlist.colUntil')}</Table.Th>
+                {isKeymaster && <Table.Th>{t('common.action')}</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -203,8 +206,8 @@ export default function ClubBanlistPage() {
                   <Table.Td>{b.banned_by_name || 'System'}</Table.Td>
                   <Table.Td>
                     {b.expires_at
-                      ? new Date(b.expires_at).toLocaleDateString('de-DE')
-                      : 'Permanent'}
+                      ? new Date(b.expires_at).toLocaleDateString(locale)
+                      : t('banlist.permanent')}
                   </Table.Td>
                   {isKeymaster && (
                     <Table.Td>
@@ -214,7 +217,7 @@ export default function ClubBanlistPage() {
                         className="gts-btn-success"
                         onClick={() => handleUnbanUser(b.user_id)}
                       >
-                        Aufheben
+                        {t('banlist.liftBanBtn')}
                       </Button>
                     </Table.Td>
                   )}

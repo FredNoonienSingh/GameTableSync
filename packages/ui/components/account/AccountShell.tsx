@@ -313,7 +313,7 @@ export function AccountShell({
         size="280px"
         padding="md"
         hiddenFrom="md"
-        zIndex={1000}
+        zIndex={1150}
         classNames={{
           content: 'gts-modal-content',
           header: 'gts-modal-header',

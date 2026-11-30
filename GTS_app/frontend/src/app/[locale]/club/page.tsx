@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -50,6 +50,8 @@ import {
   getClubAuthHeaders,
   type ClubTableDto,
 } from '../../../context/ClubManagementContext';
+import { ClubOfferingFields } from '../../../components/club/ClubOfferingFields';
+import type { GameCategory } from '../../../lib/gameCategory';
 
 
 interface TableReservationItem {
@@ -105,6 +107,7 @@ const DEFAULT_OPENING_HOURS: Record<
 
 export default function ClubOverviewPage() {
   const locale = useLocale();
+  const tMgr = useTranslations('ClubManager');
   const {
     clubDetail,
     selectedClubId,
@@ -120,15 +123,19 @@ export default function ClubOverviewPage() {
     msg: string;
   } | null>(null);
 
-  // Create Club Form (when user has an unassigned license)
+  // Create Club Form (when user has an available license slot)
   const [newClubName, setNewClubName] = useState('');
   const [newClubCity, setNewClubCity] = useState('');
+  const [newClubCategories, setNewClubCategories] = useState<GameCategory[]>([]);
+  const [newClubSystems, setNewClubSystems] = useState<string[]>([]);
   const [selectedLicenseId, setSelectedLicenseId] = useState<string | null>(null);
   const [creatingClub, setCreatingClub] = useState(false);
 
   // Settings, Global Opening Hours, Privacy & Theme Form
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
+  const [editCategories, setEditCategories] = useState<GameCategory[]>([]);
+  const [editSystems, setEditSystems] = useState<string[]>([]);
   const [editIsPrivate, setEditIsPrivate] = useState(false);
   const [editStreet, setEditStreet] = useState('');
   const [editCity, setEditCity] = useState('');
@@ -152,7 +159,7 @@ export default function ClubOverviewPage() {
   const [tableName, setTableName] = useState('');
   const [tableDims, setTableDims] = useState('60" x 44"');
   const [tableMaxPlayers, setTableMaxPlayers] = useState<number>(4);
-  const [tableSupportsTT, setTableSupportsTT] = useState(true);
+  const [tableSupportsWargaming, setTableSupportsWargaming] = useState(true);
   const [tableSupportsTCG, setTableSupportsTCG] = useState(false);
   const [tableSupportsRPG, setTableSupportsRPG] = useState(false);
 
@@ -178,6 +185,8 @@ export default function ClubOverviewPage() {
     if (clubDetail) {
       setEditName(clubDetail.name || '');
       setEditDesc(clubDetail.description || '');
+      setEditCategories((clubDetail.categories as GameCategory[]) || []);
+      setEditSystems(clubDetail.game_systems || []);
       setEditIsPrivate(Boolean(clubDetail.is_private));
       setEditStreet(clubDetail.address?.street || '');
       setEditCity(clubDetail.address?.city || '');
@@ -221,8 +230,16 @@ export default function ClubOverviewPage() {
     loadReservationsAndMembers();
   }, [loadReservationsAndMembers]);
 
-  const unassignedLicenses = useMemo(
-    () => licenses.filter((l) => !l.club_id && l.status === 'active'),
+  const availableLicenses = useMemo(
+    () =>
+      licenses.filter(
+        (l) =>
+          l.status === 'active' &&
+          (l.can_create_additional_store ??
+            (typeof l.remaining_store_slots === 'number'
+              ? l.remaining_store_slots > 0
+              : !l.club_id))
+      ),
     [licenses]
   );
 
@@ -238,7 +255,9 @@ export default function ClubOverviewPage() {
         body: JSON.stringify({
           name: newClubName.trim(),
           address_city: newClubCity.trim() || null,
-          license_id: selectedLicenseId || unassignedLicenses[0]?.id || undefined,
+          categories: newClubCategories,
+          game_systems: newClubSystems,
+          license_id: selectedLicenseId || availableLicenses[0]?.id || undefined,
         }),
       });
       const data = await res.json();
@@ -306,6 +325,8 @@ export default function ClubOverviewPage() {
         body: JSON.stringify({
           name: editName.trim(),
           description: editDesc.trim(),
+          categories: editCategories,
+          game_systems: editSystems,
           is_private: editIsPrivate,
           address_street: editStreet.trim(),
           address_city: editCity.trim(),
@@ -328,7 +349,7 @@ export default function ClubOverviewPage() {
         setStatusBanner({ type: 'success', msg: data.msg });
         await refreshClubData();
       } else {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Speichern fehlgeschlagen.' });
+        setStatusBanner({ type: 'error', msg: data.msg || tMgr('common.saveError') });
       }
     } finally {
       setSavingSettings(false);
@@ -347,7 +368,7 @@ export default function ClubOverviewPage() {
         name: tableName.trim(),
         dimensions: tableDims.trim(),
         max_players: tableMaxPlayers,
-        supports_tabletop: tableSupportsTT,
+        supports_wargaming: tableSupportsWargaming,
         supports_tcg: tableSupportsTCG,
         supports_rpg: tableSupportsRPG,
         is_active: true,
@@ -502,13 +523,13 @@ export default function ClubOverviewPage() {
 
   if (!clubDetail) {
     return (
-      <Stack gap="lg" maw={1100}>
+      <Stack gap="lg" className="gts-full-width">
         <Paper p="xl" radius="md" withBorder className="gts-panel-header gts-form">
           <Badge variant="outline" className="gts-tier-badge" mb="xs">
-            STORE ONBOARDING
+            {tMgr('overview.onboardingBadge')}
           </Badge>
           <Title order={2} className="brand-logo gts-army-title" mb="md">
-            CLUB ODER STORE EINRICHTEN
+            {tMgr('overview.onboardingTitle')}
           </Title>
 
           {statusBanner && (
@@ -524,32 +545,51 @@ export default function ClubOverviewPage() {
           <form onSubmit={handleCreateClub}>
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md" mb="md" className="gts-align-end">
               <TextInput
-                label="Name"
-                placeholder="z.B. Citadel Tabletop Store"
+                label={tMgr('overview.nameLabel')}
+                placeholder={tMgr('overview.namePlaceholder')}
                 required
                 value={newClubName}
                 onChange={(e) => setNewClubName(e.currentTarget.value)}
               />
               <TextInput
-                label="Stadt"
-                placeholder="Berlin"
+                label={tMgr('overview.cityLabel')}
+                placeholder={tMgr('overview.cityPlaceholder')}
                 value={newClubCity}
                 onChange={(e) => setNewClubCity(e.currentTarget.value)}
               />
-              {unassignedLicenses.length > 0 && (
+              {availableLicenses.length > 0 && (
                 <Select
-                  label="Lizenz"
-                  value={selectedLicenseId || unassignedLicenses[0]?.id}
+                  label={tMgr('overview.licenseLabel')}
+                  value={selectedLicenseId || availableLicenses[0]?.id}
                   onChange={setSelectedLicenseId}
-                  data={unassignedLicenses.map((l) => ({
-                    value: l.id,
-                    label: `${l.tier_details?.name || l.tier} (${
-                      l.license_type === 'combined' ? 'Multi-Store' : 'Einzel'
-                    })`,
-                  }))}
+                  data={availableLicenses.map((l) => {
+                    const isMulti =
+                      l.license_type === 'multi_store_host' ||
+                      l.license_type === 'combined' ||
+                      l.tier === 'tier_4';
+                    const slotInfo =
+                      typeof l.remaining_store_slots === 'number'
+                        ? tMgr('overview.licenseSlotsFree', { count: l.remaining_store_slots })
+                        : '';
+                    return {
+                      value: l.id,
+                      label: `${l.tier_details?.name || l.tier} (${
+                        isMulti ? tMgr('overview.licenseMulti') : tMgr('overview.licenseSingle')
+                      }${slotInfo})`,
+                    };
+                  })}
                 />
               )}
             </SimpleGrid>
+            <Box mb="md">
+              <ClubOfferingFields
+                compact
+                categories={newClubCategories}
+                onCategoriesChange={setNewClubCategories}
+                systems={newClubSystems}
+                onSystemsChange={setNewClubSystems}
+              />
+            </Box>
             <Button
               type="submit"
               variant="default"
@@ -557,7 +597,7 @@ export default function ClubOverviewPage() {
               loading={creatingClub}
               leftSection={<IconPlus size={16} />}
             >
-              Club erstellen
+              {tMgr('overview.createClubBtn')}
             </Button>
           </form>
         </Paper>
@@ -584,13 +624,14 @@ export default function ClubOverviewPage() {
         new Date(r.start_time) <= now &&
         new Date(r.end_time) >= now
     );
+    const supportsWargaming = Boolean(t.supports_wargaming ?? t.supports_tabletop);
     return {
       id: t.id,
       name: t.name,
-      category: t.supports_tabletop ? 'wargaming' : 'card_board',
+      category: supportsWargaming ? 'wargaming' : 'card_board',
       status: activeRes ? 'occupied' : 'free',
       occupiedUntil: activeRes?.end_time || null,
-      dimensionsLabel: t.dimensions || (t.supports_tabletop ? '60" × 44"' : 'TCG / RPG Pod'),
+      dimensionsLabel: t.dimensions || (supportsWargaming ? '60" × 44"' : 'TCG / RPG Pod'),
     };
   });
 
@@ -605,7 +646,7 @@ export default function ClubOverviewPage() {
   const todayStr = new Date().toISOString().slice(0, 10);
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" withBorder className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
@@ -621,11 +662,14 @@ export default function ClubOverviewPage() {
               className="gts-status-badge"
               data-tone={isAtTableLimit ? 'danger' : 'success'}
             >
-              {currentTablesCount} / {maxTables} TISCHE
+              {tMgr('overview.tablesCountBadge', {
+                current: currentTablesCount,
+                max: maxTables,
+              })}
             </Badge>
             {clubDetail.is_private && (
               <Badge variant="outline" className="gts-status-badge" data-tone="muted">
-                PRIVAT
+                {tMgr('overview.privateBadge')}
               </Badge>
             )}
           </Group>
@@ -633,7 +677,7 @@ export default function ClubOverviewPage() {
           <Group gap="xs">
             {pendingMembersCount > 0 && (
               <Badge variant="outline" className="gts-status-badge" data-tone="warning">
-                {pendingMembersCount} BEITRITTSANFRAGEN
+                {tMgr('overview.pendingMembersBadge', { count: pendingMembersCount })}
               </Badge>
             )}
             <Button
@@ -644,7 +688,7 @@ export default function ClubOverviewPage() {
               className="gts-btn-ghost"
               leftSection={<IconSettings size={14} />}
             >
-              Seite einrichten & Vorschau
+              {tMgr('overview.setupPreviewBtn')}
             </Button>
             <Button
               component={Link}
@@ -654,7 +698,7 @@ export default function ClubOverviewPage() {
               className="gts-btn-secondary"
               rightSection={<IconExternalLink size={14} />}
             >
-              Öffentliche Seite
+              {tMgr('overview.publicPageBtn')}
             </Button>
           </Group>
         </Group>
@@ -681,19 +725,19 @@ export default function ClubOverviewPage() {
       <Tabs defaultValue="planner" variant="pills" className="gts-pill-tabs" radius="md">
         <Tabs.List mb="md">
           <Tabs.Tab value="planner" leftSection={<IconCalendarEvent size={16} />}>
-            Tisch-Planer & Kalender
+            {tMgr('overview.tabPlanner')}
           </Tabs.Tab>
           <Tabs.Tab value="tables" leftSection={<IconLayoutGrid size={16} />}>
-            Tische ({currentTablesCount}/{maxTables})
+            {tMgr('overview.tabTables', { current: currentTablesCount, max: maxTables })}
           </Tabs.Tab>
           {isKeymaster && (
             <Tabs.Tab value="members" leftSection={<IconUsers size={16} />}>
-              Mitglieder & Beitrittsanfragen ({members.length})
+              {tMgr('overview.tabMembers', { count: members.length })}
             </Tabs.Tab>
           )}
           {isOwner && (
             <Tabs.Tab value="settings" leftSection={<IconSettings size={16} />}>
-              Store-Einstellungen & Öffnungszeiten
+              {tMgr('overview.tabSettings')}
             </Tabs.Tab>
           )}
         </Tabs.List>
@@ -707,7 +751,7 @@ export default function ClubOverviewPage() {
               <Group justify="space-between" mb="md" wrap="wrap">
                 <Group gap="xs">
                   <IconCalendarEvent size={18} className="gts-section-icon" />
-                  <Text className="gts-section-heading">TISCH-KALENDER & BLOCKER</Text>
+                  <Text className="gts-section-heading">{tMgr('overview.calendarTitle')}</Text>
                 </Group>
 
                 <Group gap="xs">
@@ -723,7 +767,7 @@ export default function ClubOverviewPage() {
                     <IconChevronLeft size={16} />
                   </ActionIcon>
                   <Badge size="md" variant="outline" className="brand-logo gts-tier-badge">
-                    {plannerMonth.toLocaleDateString('de-DE', {
+                    {plannerMonth.toLocaleDateString(locale, {
                       month: 'long',
                       year: 'numeric',
                     })}
@@ -746,17 +790,17 @@ export default function ClubOverviewPage() {
                 <form onSubmit={handleAddBlocker}>
                   <SimpleGrid cols={{ base: 1, sm: 6 }} spacing="sm" mb="md" className="gts-align-end">
                     <Select
-                      label="Tisch"
+                      label={tMgr('overview.blockerTableLabel')}
                       size="xs"
                       value={blockerTarget}
                       onChange={(v) => setBlockerTarget(v || 'ALL')}
                       data={[
-                        { value: 'ALL', label: 'Alle Tische sperren' },
+                        { value: 'ALL', label: tMgr('overview.blockerAllTables') },
                         ...clubDetail.tables.map((t) => ({ value: t.id, label: t.name })),
                       ]}
                     />
                     <TextInput
-                      label="Datum"
+                      label={tMgr('overview.blockerDateLabel')}
                       type="date"
                       size="xs"
                       required
@@ -764,7 +808,7 @@ export default function ClubOverviewPage() {
                       onChange={(e) => setSelectedDate(e.currentTarget.value)}
                     />
                     <TextInput
-                      label="Von"
+                      label={tMgr('overview.blockerFromLabel')}
                       type="time"
                       size="xs"
                       required
@@ -772,7 +816,7 @@ export default function ClubOverviewPage() {
                       onChange={(e) => setBlockerStart(e.currentTarget.value)}
                     />
                     <TextInput
-                      label="Bis"
+                      label={tMgr('overview.blockerToLabel')}
                       type="time"
                       size="xs"
                       required
@@ -780,8 +824,8 @@ export default function ClubOverviewPage() {
                       onChange={(e) => setBlockerEnd(e.currentTarget.value)}
                     />
                     <TextInput
-                      label="Grund"
-                      placeholder="Turnier / Event"
+                      label={tMgr('overview.blockerReasonLabel')}
+                      placeholder={tMgr('overview.blockerReasonPlaceholder')}
                       size="xs"
                       value={blockerNote}
                       onChange={(e) => setBlockerNote(e.currentTarget.value)}
@@ -794,7 +838,7 @@ export default function ClubOverviewPage() {
                       loading={addingBlocker}
                       leftSection={<IconBan size={14} />}
                     >
-                      Blocker setzen
+                      {tMgr('overview.addBlockerBtn')}
                     </Button>
                   </SimpleGrid>
                 </form>
@@ -802,9 +846,9 @@ export default function ClubOverviewPage() {
 
               <Box>
                 <div className="gts-calendar-grid">
-                  {WEEKDAY_HEADERS.map((w) => (
-                    <div key={w} className="gts-calendar-weekday">
-                      {w}
+                  {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dKey) => (
+                    <div key={dKey} className="gts-calendar-weekday">
+                      {tMgr(`weekdaysShort.${dKey}`)}
                     </div>
                   ))}
                 </div>
@@ -846,7 +890,7 @@ export default function ClubOverviewPage() {
                           <span className="gts-calendar-hours">
                             {dayHourCfg.is_open
                               ? `${dayHourCfg.open}–${dayHourCfg.close}`
-                              : 'Geschl.'}
+                              : tMgr('common.closedShort')}
                           </span>
                         </div>
 
@@ -877,10 +921,15 @@ export default function ClubOverviewPage() {
             <Paper p="lg" radius="md" withBorder className="gts-panel-card">
               <Group justify="space-between" mb="md" wrap="wrap">
                 <Text className="gts-section-heading">
-                  TAGESÜBERSICHT ({new Date(selectedDate).toLocaleDateString('de-DE')})
+                  {tMgr('overview.dailyOverviewTitle', {
+                    date: new Date(selectedDate).toLocaleDateString(locale),
+                  })}
                 </Text>
                 <Badge variant="outline" className="gts-game-meta-tag">
-                  {selectedDayBlockers.length} BLOCKER • {selectedDayReservations.length} SPIELER-RESERVIERUNGEN
+                  {tMgr('overview.dailyOverviewBadge', {
+                    blockers: selectedDayBlockers.length,
+                    reservations: selectedDayReservations.length,
+                  })}
                 </Badge>
               </Group>
 
@@ -896,7 +945,7 @@ export default function ClubOverviewPage() {
                     >
                       <Group gap="sm">
                         <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="danger">
-                          BLOCKER
+                          {tMgr('overview.blockerBadge')}
                         </Badge>
                         <Text size="xs" fw={700} className="gts-text-heading">
                           {b.table_name}
@@ -921,17 +970,17 @@ export default function ClubOverviewPage() {
               )}
 
               {selectedDayReservations.length === 0 ? (
-                <div className="gts-empty-state">Keine Spieler-Reservierungen an diesem Tag.</div>
+                <div className="gts-empty-state">{tMgr('overview.noReservationsDay')}</div>
               ) : (
                 <Table striped highlightOnHover className="gts-data-table">
                   <Table.Thead>
                     <Table.Tr>
-                      <Table.Th>Tisch</Table.Th>
-                      <Table.Th>Uhrzeit</Table.Th>
-                      <Table.Th>Spieler</Table.Th>
-                      <Table.Th>System</Table.Th>
-                      <Table.Th>Status</Table.Th>
-                      {isKeymaster && <Table.Th>Freigabe</Table.Th>}
+                      <Table.Th>{tMgr('overview.colTable')}</Table.Th>
+                      <Table.Th>{tMgr('overview.colTime')}</Table.Th>
+                      <Table.Th>{tMgr('common.player')}</Table.Th>
+                      <Table.Th>{tMgr('common.system')}</Table.Th>
+                      <Table.Th>{tMgr('common.status')}</Table.Th>
+                      {isKeymaster && <Table.Th>{tMgr('overview.colApproval')}</Table.Th>}
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -939,12 +988,12 @@ export default function ClubOverviewPage() {
                       <Table.Tr key={`${r.source}-${r.id}`}>
                         <Table.Td fw={700}>{r.table_name}</Table.Td>
                         <Table.Td>
-                          {new Date(r.start_time).toLocaleTimeString('de-DE', {
+                          {new Date(r.start_time).toLocaleTimeString(locale, {
                             hour: '2-digit',
                             minute: '2-digit',
                           })}{' '}
                           –{' '}
-                          {new Date(r.end_time).toLocaleTimeString('de-DE', {
+                          {new Date(r.end_time).toLocaleTimeString(locale, {
                             hour: '2-digit',
                             minute: '2-digit',
                           })}
@@ -958,7 +1007,9 @@ export default function ClubOverviewPage() {
                             className="gts-status-badge"
                             data-tone={r.is_approved ? 'success' : 'warning'}
                           >
-                            {r.is_approved ? 'Bestätigt' : 'Wartend'}
+                            {r.is_approved
+                              ? tMgr('overview.statusApproved')
+                              : tMgr('overview.statusPending')}
                           </Badge>
                         </Table.Td>
                         {isKeymaster && (
@@ -971,7 +1022,7 @@ export default function ClubOverviewPage() {
                                   className="gts-btn-success"
                                   onClick={() => handleUpdateReservationStatus(r, 'Approved')}
                                 >
-                                  Freigeben
+                                  {tMgr('overview.approveBtn')}
                                 </Button>
                               ) : (
                                 <Button
@@ -980,7 +1031,7 @@ export default function ClubOverviewPage() {
                                   className="gts-btn-ghost"
                                   onClick={() => handleUpdateReservationStatus(r, 'Pending')}
                                 >
-                                  Pausieren
+                                  {tMgr('overview.pauseBtn')}
                                 </Button>
                               )}
                               {r.source === 'reservation' && (
@@ -1014,7 +1065,10 @@ export default function ClubOverviewPage() {
               <Group gap="xs" mb="md">
                 <IconLayoutGrid size={18} className="gts-section-icon" />
                 <Text className="gts-section-heading">
-                  SPIELTISCHE ({currentTablesCount} / {maxTables})
+                  {tMgr('overview.tablesSectionTitle', {
+                    current: currentTablesCount,
+                    max: maxTables,
+                  })}
                 </Text>
               </Group>
 
@@ -1022,22 +1076,22 @@ export default function ClubOverviewPage() {
                 <form onSubmit={handleCreateTable}>
                   <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md" mb="md" className="gts-align-end">
                     <TextInput
-                      label="Tischname"
-                      placeholder="Tisch 1"
+                      label={tMgr('overview.tableNameLabel')}
+                      placeholder={tMgr('overview.tableNamePlaceholder')}
                       required
                       disabled={isAtTableLimit}
                       value={tableName}
                       onChange={(e) => setTableName(e.currentTarget.value)}
                     />
                     <TextInput
-                      label="Maße"
+                      label={tMgr('overview.dimensionsLabel')}
                       placeholder='60" x 44"'
                       disabled={isAtTableLimit}
                       value={tableDims}
                       onChange={(e) => setTableDims(e.currentTarget.value)}
                     />
                     <NumberInput
-                      label="Max. Spieler"
+                      label={tMgr('overview.maxPlayersLabel')}
                       min={2}
                       max={16}
                       disabled={isAtTableLimit}
@@ -1051,17 +1105,19 @@ export default function ClubOverviewPage() {
                       disabled={isAtTableLimit}
                       leftSection={<IconPlus size={14} />}
                     >
-                      {isAtTableLimit ? 'Tier-Limit erreicht' : 'Tisch anlegen'}
+                      {isAtTableLimit
+                        ? tMgr('overview.tierLimitReached')
+                        : tMgr('overview.createTableBtn')}
                     </Button>
                   </SimpleGrid>
 
                   <Group gap="lg" mb="md">
                     <Switch
                       size="xs"
-                      label="Tabletop"
+                      label={tMgr('overview.wargamingTabletopLabel')}
                       disabled={isAtTableLimit}
-                      checked={tableSupportsTT}
-                      onChange={(e) => setTableSupportsTT(e.currentTarget.checked)}
+                      checked={tableSupportsWargaming}
+                      onChange={(e) => setTableSupportsWargaming(e.currentTarget.checked)}
                     />
                     <Switch
                       size="xs"
@@ -1091,71 +1147,80 @@ export default function ClubOverviewPage() {
                 <Table striped highlightOnHover className="gts-data-table">
                   <Table.Thead>
                     <Table.Tr>
-                      <Table.Th>Tisch</Table.Th>
-                      <Table.Th>Kategorien</Table.Th>
-                      <Table.Th>Maße</Table.Th>
-                      <Table.Th>Status</Table.Th>
-                      {isOwner && <Table.Th>Löschen</Table.Th>}
+                      <Table.Th>{tMgr('overview.colTable')}</Table.Th>
+                      <Table.Th>{tMgr('overview.colCategories')}</Table.Th>
+                      <Table.Th>{tMgr('overview.colDimensions')}</Table.Th>
+                      <Table.Th>{tMgr('common.status')}</Table.Th>
+                      {isOwner && <Table.Th>{tMgr('common.delete')}</Table.Th>}
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
-                    {clubDetail.tables.map((t) => (
-                      <Table.Tr key={t.id}>
-                        <Table.Td fw={700}>{t.name}</Table.Td>
-                        <Table.Td>
-                          <Group gap={4}>
-                            {t.supports_tabletop && (
-                              <Badge size="xs" variant="outline" className="gts-status-badge">
-                                Tabletop
-                              </Badge>
-                            )}
-                            {t.supports_tcg && (
-                              <Badge
-                                size="xs"
-                                variant="outline"
-                                className="gts-status-badge"
-                                data-tone="accent"
-                              >
-                                TCG
-                              </Badge>
-                            )}
-                            {t.supports_rpg && (
-                              <Badge
-                                size="xs"
-                                variant="outline"
-                                className="gts-status-badge"
-                                data-tone="gold"
-                              >
-                                RPG
-                              </Badge>
-                            )}
-                          </Group>
-                        </Table.Td>
-                        <Table.Td>
-                          {t.dimensions || 'Standard'} ({t.max_players} Spieler)
-                        </Table.Td>
-                        <Table.Td>
-                          <Switch
-                            size="xs"
-                            checked={t.is_active}
-                            disabled={!isOwner}
-                            onChange={() => handleToggleTableActive(t)}
-                            label={t.is_active ? 'Aktiv' : 'Pausiert'}
-                          />
-                        </Table.Td>
-                        {isOwner && (
+                    {clubDetail.tables.map((t) => {
+                      const supportsWargaming = Boolean(
+                        t.supports_wargaming ?? t.supports_tabletop
+                      );
+                      return (
+                        <Table.Tr key={t.id}>
+                          <Table.Td fw={700}>{t.name}</Table.Td>
                           <Table.Td>
-                            <ActionIcon
-                              variant="default"
-                              className="gts-icon-btn-danger"
-                              onClick={() => handleDeleteTable(t.id)}
-                            >
-                              <IconTrash size={16} />
-                            </ActionIcon>
+                            <Group gap={4}>
+                              {supportsWargaming && (
+                                <Badge size="xs" variant="outline" className="gts-status-badge">
+                                  Wargaming
+                                </Badge>
+                              )}
+                              {t.supports_tcg && (
+                                <Badge
+                                  size="xs"
+                                  variant="outline"
+                                  className="gts-status-badge"
+                                  data-tone="accent"
+                                >
+                                  TCG
+                                </Badge>
+                              )}
+                              {t.supports_rpg && (
+                                <Badge
+                                  size="xs"
+                                  variant="outline"
+                                  className="gts-status-badge"
+                                  data-tone="gold"
+                                >
+                                  RPG
+                                </Badge>
+                              )}
+                            </Group>
                           </Table.Td>
-                        )}
-                      </Table.Tr>
-                    ))}
+                          <Table.Td>
+                            {t.dimensions || 'Standard'} ({tMgr('overview.playersUnit', { count: t.max_players })})
+                          </Table.Td>
+                          <Table.Td>
+                            <Switch
+                              size="xs"
+                              checked={t.is_active}
+                              disabled={!isOwner}
+                              onChange={() => handleToggleTableActive(t)}
+                              label={
+                                t.is_active
+                                  ? tMgr('overview.tableActive')
+                                  : tMgr('overview.tablePaused')
+                              }
+                            />
+                          </Table.Td>
+                          {isOwner && (
+                            <Table.Td>
+                              <ActionIcon
+                                variant="default"
+                                className="gts-icon-btn-danger"
+                                onClick={() => handleDeleteTable(t.id)}
+                              >
+                                <IconTrash size={16} />
+                              </ActionIcon>
+                            </Table.Td>
+                          )}
+                        </Table.Tr>
+                      );
+                    })}
                   </Table.Tbody>
                 </Table>
               )}
@@ -1172,20 +1237,20 @@ export default function ClubOverviewPage() {
               <Group gap="xs" mb="md">
                 <IconUsers size={18} className="gts-section-icon" />
                 <Text className="gts-section-heading">
-                  MITGLIEDER & BEITRITTSANFRAGEN ({members.length})
+                  {tMgr('overview.membersSectionTitle', { count: members.length })}
                 </Text>
               </Group>
 
               {members.length === 0 ? (
-                <div className="gts-empty-state">Noch keine Mitglieder oder Beitrittsanfragen.</div>
+                <div className="gts-empty-state">{tMgr('overview.noMembers')}</div>
               ) : (
                 <Table striped highlightOnHover className="gts-data-table">
                   <Table.Thead>
                     <Table.Tr>
-                      <Table.Th>Spieler</Table.Th>
+                      <Table.Th>{tMgr('common.player')}</Table.Th>
                       <Table.Th>Discord</Table.Th>
-                      <Table.Th>Status</Table.Th>
-                      <Table.Th>Aktion</Table.Th>
+                      <Table.Th>{tMgr('common.status')}</Table.Th>
+                      <Table.Th>{tMgr('common.action')}</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
@@ -1200,7 +1265,9 @@ export default function ClubOverviewPage() {
                             className="gts-status-badge"
                             data-tone={m.status === 'Approved' ? 'success' : 'warning'}
                           >
-                            {m.status === 'Approved' ? 'Mitglied' : 'Anfrage offen'}
+                            {m.status === 'Approved'
+                              ? tMgr('overview.statusMember')
+                              : tMgr('overview.statusRequestOpen')}
                           </Badge>
                         </Table.Td>
                         <Table.Td>
@@ -1212,7 +1279,7 @@ export default function ClubOverviewPage() {
                                 className="gts-btn-success"
                                 onClick={() => handleUpdateMemberStatus(m.id, 'Approved')}
                               >
-                                Bestätigen
+                                {tMgr('overview.confirmBtn')}
                               </Button>
                             )}
                             <ActionIcon
@@ -1253,7 +1320,7 @@ export default function ClubOverviewPage() {
                   <Group gap="md">
                     <Switch
                       size="sm"
-                      label="Seite auf Privat stellen (Nur bestätigte Mitglieder sehen Inhalte)"
+                      label={tMgr('overview.privateSwitchLabel')}
                       checked={editIsPrivate}
                       onChange={(e) => setEditIsPrivate(e.currentTarget.checked)}
                     />
@@ -1269,7 +1336,11 @@ export default function ClubOverviewPage() {
                   </Badge>
                 </Group>
 
-                <Divider className="gts-divider" label="Store-Logo & Beschreibung" labelPosition="left" />
+                <Divider
+                  className="gts-divider"
+                  label={tMgr('overview.logoDescDivider')}
+                  labelPosition="left"
+                />
 
                 {/* Citadel+ Logo Upload & Description */}
                 <Group gap="lg" align="center" wrap="wrap">
@@ -1296,7 +1367,7 @@ export default function ClubOverviewPage() {
                           loading={uploadingLogo}
                           leftSection={<IconUpload size={14} />}
                         >
-                          Store-Logo hochladen (Citadel)
+                          {tMgr('overview.uploadLogoBtn')}
                         </Button>
                       )}
                     </FileButton>
@@ -1307,14 +1378,14 @@ export default function ClubOverviewPage() {
                       data-tone="muted"
                       leftSection={<IconLock size={12} />}
                     >
-                      Eigenes Store-Logo & Subdomain ab Citadel (Tier 3)
+                      {tMgr('overview.logoLockedBadge')}
                     </Badge>
                   )}
                 </Group>
 
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
                   <TextInput
-                    label="Name"
+                    label={tMgr('overview.nameLabel')}
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.currentTarget.value)}
@@ -1323,42 +1394,59 @@ export default function ClubOverviewPage() {
                 </SimpleGrid>
 
                 <Textarea
-                  label="Beschreibung"
+                  label={tMgr('overview.descriptionLabel')}
                   minRows={2}
                   disabled={!isCitadelOrAbove && clubDetail.tier !== 'tier_1'}
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.currentTarget.value)}
                 />
 
-                <Divider className="gts-divider" label="Globale Store-Öffnungszeiten" labelPosition="left" />
+                <Divider
+                  className="gts-divider"
+                  label={tMgr('overview.offeringDivider')}
+                  labelPosition="left"
+                />
+
+                <ClubOfferingFields
+                  categories={editCategories}
+                  onCategoriesChange={setEditCategories}
+                  systems={editSystems}
+                  onSystemsChange={setEditSystems}
+                />
+
+                <Divider
+                  className="gts-divider"
+                  label={tMgr('overview.openingHoursDivider')}
+                  labelPosition="left"
+                />
 
                 <Stack gap="xs">
-                  {WEEKDAY_ROWS.map((day) => {
-                    const cfg = openingHours[day.key] || {
+                  {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
+                    const cfg = openingHours[dayKey] || {
                       is_open: true,
                       open: '14:00',
                       close: '22:00',
                     };
                     return (
                       <SimpleGrid
-                        key={day.key}
+                        key={dayKey}
                         cols={{ base: 1, sm: 4 }}
                         spacing="sm"
                         className="gts-subcard gts-hours-row gts-align-center"
                         data-closed={!cfg.is_open}
                       >
                         <Text size="xs" fw={700} className="gts-text-heading">
-                          {day.label}
+                          {tMgr(`weekdaysLong.${dayKey}`)}
                         </Text>
                         <Switch
                           size="xs"
-                          label={cfg.is_open ? 'Geöffnet' : 'Geschlossen'}
+                          label={cfg.is_open ? tMgr('common.open') : tMgr('common.closed')}
                           checked={cfg.is_open}
                           onChange={(e) => {
                             const checked = e.currentTarget.checked;
                             setOpeningHours((prev) => ({
                               ...prev,
-                              [day.key]: { ...cfg, is_open: checked },
+                              [dayKey]: { ...cfg, is_open: checked },
                             }));
                           }}
                         />
@@ -1371,7 +1459,7 @@ export default function ClubOverviewPage() {
                             const val = e.currentTarget.value;
                             setOpeningHours((prev) => ({
                               ...prev,
-                              [day.key]: { ...cfg, open: val },
+                              [dayKey]: { ...cfg, open: val },
                             }));
                           }}
                         />
@@ -1384,7 +1472,7 @@ export default function ClubOverviewPage() {
                             const val = e.currentTarget.value;
                             setOpeningHours((prev) => ({
                               ...prev,
-                              [day.key]: { ...cfg, close: val },
+                              [dayKey]: { ...cfg, close: val },
                             }));
                           }}
                         />
@@ -1393,26 +1481,30 @@ export default function ClubOverviewPage() {
                   })}
                 </Stack>
 
-                <Divider className="gts-divider" label="Adresse & Kontakt" labelPosition="left" />
+                <Divider
+                  className="gts-divider"
+                  label={tMgr('overview.addressContactDivider')}
+                  labelPosition="left"
+                />
 
                 <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md">
                   <TextInput
-                    label="Straße"
+                    label={tMgr('overview.streetLabel')}
                     value={editStreet}
                     onChange={(e) => setEditStreet(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="PLZ"
+                    label={tMgr('overview.zipLabel')}
                     value={editZip}
                     onChange={(e) => setEditZip(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="Stadt"
+                    label={tMgr('overview.cityLabel')}
                     value={editCity}
                     onChange={(e) => setEditCity(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="Land"
+                    label={tMgr('overview.countryLabel')}
                     value={editCountry}
                     onChange={(e) => setEditCountry(e.currentTarget.value)}
                   />
@@ -1420,22 +1512,22 @@ export default function ClubOverviewPage() {
 
                 <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md">
                   <TextInput
-                    label="E-Mail"
+                    label={tMgr('overview.emailLabel')}
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="Telefon"
+                    label={tMgr('overview.phoneLabel')}
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="Website"
+                    label={tMgr('overview.websiteLabel')}
                     value={editWebsite}
                     onChange={(e) => setEditWebsite(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="Online-Shop"
+                    label={tMgr('overview.onlineShopLabel')}
                     value={editStoreUrl}
                     onChange={(e) => setEditStoreUrl(e.currentTarget.value)}
                   />
@@ -1449,12 +1541,12 @@ export default function ClubOverviewPage() {
 
                 <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
                   <TextInput
-                    label="Server / Guild ID"
+                    label={tMgr('overview.guildIdLabel')}
                     value={editGuildId}
                     onChange={(e) => setEditGuildId(e.currentTarget.value)}
                   />
                   <TextInput
-                    label="Invite-Link"
+                    label={tMgr('overview.inviteLinkLabel')}
                     value={editInviteUrl}
                     onChange={(e) => setEditInviteUrl(e.currentTarget.value)}
                   />
@@ -1462,20 +1554,18 @@ export default function ClubOverviewPage() {
 
                 {botAccessLevel === 'basic' ? (
                   <Alert className="gts-alert" data-tone="warning" icon={<IconLock size={16} />}>
-                    <Text size="xs">
-                      Forum-Threads & Custom Bot-Name ab Stronghold (Tier 2).
-                    </Text>
+                    <Text size="xs">{tMgr('overview.discordUpgradeNotice')}</Text>
                   </Alert>
                 ) : (
                   <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
                     <TextInput
-                      label="Turnier-Forum Channel ID"
+                      label={tMgr('overview.forumChannelLabel')}
                       leftSection={<IconBrandDiscord size={16} />}
                       value={editForumChannelId}
                       onChange={(e) => setEditForumChannelId(e.currentTarget.value)}
                     />
                     <TextInput
-                      label="Custom Bot-Name"
+                      label={tMgr('overview.customBotNameLabel')}
                       value={editCustomBotName}
                       onChange={(e) => setEditCustomBotName(e.currentTarget.value)}
                     />
@@ -1490,7 +1580,7 @@ export default function ClubOverviewPage() {
                     loading={savingSettings}
                     leftSection={<IconDeviceFloppy size={18} />}
                   >
-                    Speichern
+                    {tMgr('common.save')}
                   </Button>
                 </Group>
               </Stack>

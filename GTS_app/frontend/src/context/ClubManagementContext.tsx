@@ -16,6 +16,8 @@ export interface TierConfig {
   display_label: string;
   is_commercial?: boolean;
   allow_in_combined?: boolean;
+  included_stores?: number;
+  extra_store_monthly_price_eur?: number;
   purchase_mode?: 'checkout' | 'contact_only';
   monthly_price_eur: number;
   yearly_monthly_price_eur?: number;
@@ -58,7 +60,8 @@ export interface ClubScheduleDto {
 export interface ClubTableDto {
   id: string;
   name: string;
-  supports_tabletop: boolean;
+  supports_wargaming: boolean;
+  supports_tabletop?: boolean;
   supports_tcg: boolean;
   supports_rpg: boolean;
   dimensions: string | null;
@@ -127,6 +130,11 @@ export interface ClubManageDetailDto {
     string,
     { is_open: boolean; open: string; close: string }
   >;
+  game_systems?: string[];
+  categories?: Array<'wargaming' | 'tcg' | 'rpg'>;
+  categories_explicit?: Array<'wargaming' | 'tcg' | 'rpg'>;
+  latitude?: number | null;
+  longitude?: number | null;
   tables: ClubTableDto[];
   employees?: ClubEmployeeDto[];
 }
@@ -137,9 +145,16 @@ export interface ClubLicenseDto {
   tier_rank: number;
   tier_details?: TierConfig;
   status: string;
-  license_type: 'single' | 'combined';
-  bundle_id: string | null;
-  is_primary_slot: boolean;
+  license_type: 'non_profit' | 'single_commercial' | 'multi_store_host' | 'single' | 'combined';
+  bundle_id?: string | null;
+  is_primary_slot?: boolean;
+  included_stores?: number;
+  extra_stores?: number;
+  max_allowed_stores?: number;
+  active_stores_count?: number;
+  remaining_store_slots?: number;
+  can_create_additional_store?: boolean;
+  clubs?: Array<{ id: string; name: string; slug: string }>;
   billing_cycle: 'monthly' | 'yearly';
   discount_percent: number;
   price_eur: number;
@@ -147,6 +162,7 @@ export interface ClubLicenseDto {
   stripe_subscription_id: string | null;
   club_id: string | null;
   club_name: string | null;
+  issued_at?: string | null;
   valid_until: string | null;
   created_at: string | null;
 }
@@ -242,7 +258,11 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
       const userLicenses: ClubLicenseDto[] = licRes.ok ? await licRes.json() : [];
       setLicenses(userLicenses);
 
-      if (roles.length === 0 && !appAdmin && userLicenses.length === 0) {
+      const hasActiveLicense = userLicenses.some(
+        (l: any) => l.status === 'active' && !l.is_expired
+      );
+
+      if (roles.length === 0 && !appAdmin && !hasActiveLicense) {
         setAuthorized(false);
         return;
       }

@@ -84,7 +84,7 @@ export default function AccountClubsPage() {
   });
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="xl" radius="md" withBorder className="gts-panel-header gts-form">
         <Group justify="space-between" align="center" wrap="wrap">
           <Stack gap={4}>
@@ -120,7 +120,7 @@ export default function AccountClubsPage() {
                       <Avatar src={club.logo_url || null} radius="md" size={44} className="gts-logo-fallback">
                         <IconBuildingStore size={20} />
                       </Avatar>
-                      <Stack gap={2}>
+                      <Stack gap={2} className="gts-grow">
                         <Group gap={6}>
                           <Text fw={700} size="sm" className="gts-text-heading">
                             {club.name}
@@ -154,7 +154,7 @@ export default function AccountClubsPage() {
                       href={`/${locale}/s/${club.slug}`}
                       size="xs"
                       variant="default"
-                      className="gts-btn-secondary"
+                      className="gts-btn-secondary gts-shrink-0"
                       rightSection={<IconExternalLink size={14} />}
                     >
                       Zur Seite
@@ -190,7 +190,7 @@ export default function AccountClubsPage() {
                         <Avatar src={club.logo_url || null} radius="md" size={44} className="gts-logo-fallback">
                           <IconBuildingStore size={20} />
                         </Avatar>
-                        <Stack gap={2}>
+                        <Stack gap={2} className="gts-grow">
                           <Group gap={6}>
                             <Text fw={700} size="sm" className="gts-text-heading">
                               {club.name}

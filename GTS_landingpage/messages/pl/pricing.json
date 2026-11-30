@@ -1,0 +1,112 @@
+{
+  "badge": "LICENCJE DOWODZENIA DLA KLUBÓW, SKLEPÓW I SIECI",
+  "title": "WYBIERZ SWÓJ POZIOM TWIERDZY",
+  "subtitle": "Od lokalnego stowarzyszenia hobbystycznego przez Twój Local Game Store aż po sieci wielosklepowe — wszystkie stoły, turnieje i zmiany w jednym miejscu.",
+  "promoBanner": "OFERTA EARLY-BIRD DO 01.06.: darmowa konfiguracja systemu (zamiast 49,95 €) + 15% rabatu przy rozliczeniu rocznym!",
+  "billingToggle": {
+    "monthly": "Miesięcznie",
+    "yearly": "Rocznie (-15%)"
+  },
+  "tier1": {
+    "badge": "TYLKO DLA STOWARZYSZEŃ (NON-PROFIT)",
+    "title": "OUTPOST",
+    "price": "15 €",
+    "period": "/ miesiąc",
+    "yearlyPrice": "12,75 €",
+    "yearlyPeriod": "/ miesiąc",
+    "billingNote": "(rozliczane rocznie • wymagane potwierdzenie)",
+    "promo": "12,75 € / miesiąc + 0 € konfiguracji przy planie rocznym",
+    "description": "Fundament dla zarejestrowanych klubów bitewnych, kół akademickich oraz niekomercyjnych spotkań graczy.",
+    "f1": "Do 6 stołów do gry i 2 aktywnych turniejów jednocześnie",
+    "f2": "Wpis w wyszukiwarce miejsc, gry otwarte i rezerwacja stołów",
+    "f3": "Natywny bot Discord do przypomnień o wydarzeniach",
+    "f4": "Wewnętrzne rankingi ELO klubu i zarządzanie członkami",
+    "cta": "URUCHOM OUTPOST"
+  },
+  "tier2": {
+    "badge": "DLA LOKALNYCH SKLEPÓW Z GRAMI",
+    "title": "STRONGHOLD",
+    "price": "49 €",
+    "period": "/ miesiąc",
+    "yearlyPrice": "41,65 €",
+    "yearlyPeriod": "/ miesiąc",
+    "billingNote": "(rozliczane rocznie)",
+    "promo": "41,65 € / miesiąc + 0 € konfiguracji przy planie rocznym",
+    "description": "Kompletny silnik turniejów i stołów dla sklepów hobbystycznych, kawiarni z grami i aktywnych organizatorów.",
+    "f1": "Do 16 stołów do gry i 5 aktywnych turniejów jednocześnie",
+    "f2": "Pełna synchronizacja Discord (parowania, role i wyniki)",
+    "f3": "Edytor kampanii Krucjatowych oraz weryfikacja rozpisek i talii",
+    "f4": "Komercyjna strona sklepu w wyszukiwarce lokalizacji",
+    "cta": "URUCHOM STRONGHOLD"
+  },
+  "tier3": {
+    "badge": "FLAGOWE SKLEPY I DUZI ORGANIZATORZY",
+    "title": "CITADEL",
+    "price": "79 €",
+    "period": "/ miesiąc",
+    "yearlyPrice": "67,15 €",
+    "yearlyPeriod": "/ miesiąc",
+    "billingNote": "(rozliczane rocznie)",
+    "promo": "67,15 € / miesiąc + 0 € konfiguracji przy planie rocznym",
+    "description": "Maksymalna siła ognia z planowaniem zmian, kluczowników i sędziów dla dużych sklepów i cykli turniejowych.",
+    "f1": "Nielimitowane stoły, turnieje i wielopodowe drafty TCG",
+    "f2": "Kalendarz zmian kluczowników, pracowników i sędziów",
+    "f3": "Własna subdomena sklepu i pełna personalizacja marki",
+    "f4": "Priorytetowe wsparcie i pomoc przy wdrożeniu",
+    "cta": "URUCHOM CITADEL"
+  },
+  "tier4": {
+    "badge": "SIECI SKLEPÓW, KONWENTY I FEDERACJE",
+    "title": "FORTRESS OF TERRA",
+    "price": "149 €",
+    "period": "/ miesiąc",
+    "yearlyPrice": "126,65 €",
+    "yearlyPeriod": "/ miesiąc",
+    "billingNote": "(zawiera 3 sklepy • +25 € / miesiąc za każdy kolejny sklep)",
+    "promo": "Zawiera 3 pełne strony sklepów w ramach jednego konta hosta",
+    "subNote": "Centralne zarządzanie wieloma sklepami bez własnego działu IT",
+    "description": "Centralna licencja hosta dla sieci sklepów z wieloma oddziałami, dużych konwentów i ogólnokrajowych federacji.",
+    "f1": "Do 3 pełnych stron sklepów w cenie (+25 € za każdy dodatkowy sklep)",
+    "f2": "Centralny grafik kluczowników, personelu i sędziów we wszystkich lokalizacjach",
+    "f3": "Własne subdomeny oraz nielimitowane stoły i turnieje na oddział",
+    "f4": "Priorytetowe wsparcie inżynieryjne i nadzorowane wdrożenie",
+    "cta": "URUCHOM MULTI-STORE"
+  },
+  "playerFree": {
+    "badge": "OBIETNICA DLA GRACZY",
+    "title": "DLA GRACZY ZA DARMO NA ZAWSZE – W CAŁYM WSZECHŚWIECIE",
+    "description": "GameTableSync nie kosztuje indywidualnych graczy ani grosza – ani dziś, ani jutro, ani w 41. tysiącleciu. Przeglądarka rozpisek, cyfrowe karty postaci RPG, Live TCG Companion oraz Twój globalny profil ELO pozostają darmowe na zawsze.",
+    "cta": "PRZEJDŹ DO STRONY GRACZA"
+  },
+  "services": {
+    "sectionTitle": "WDROŻENIE I MIGRACJA DANYCH",
+    "setup": {
+      "badge": "URUCHOMIENIE POD KLUCZ",
+      "title": "KONFIGURACJA SYSTEMU I START",
+      "price": "49,95 €",
+      "priceSub": "jednorazowo (0,00 € przy planie rocznym do 01.06.)",
+      "description": "Konfigurujemy Twój klub lub sklep całkowicie pod klucz: stoły, systemy gier, strukturę ról oraz pełne podłączenie naszego bota Discord na Twoim serwerze."
+    },
+    "migration": {
+      "badge": "IMPORT ZE STARYCH SYSTEMÓW",
+      "title": "MIGRACJA DANYCH ZE STARSZYCH NARZĘDZI",
+      "price": "od 99,95 €",
+      "priceSub": "jednorazowo zależnie od ilości danych",
+      "description": "Przechodzisz ze starych arkuszy, forów lub obecnych narzędzi? Przejmujemy pełny transfer danych członków, historycznych rankingów ELO, tabel ligowych i kronik kampanii."
+    }
+  },
+  "multiStore": {
+    "tabSingle": "Wszystkie poziomy licencji (Kluby, Sklepy i Sieci)",
+    "tabCombined": "Kalkulator Multi-Store Fortress of Terra (3+ Sklepy)",
+    "badge": "FORTRESS OF TERRA • LICENCJA HOST MULTI-STORE",
+    "title": "KONFIGURATOR MULTI-STORE I FEDERACJI",
+    "description": "Fortress of Terra obejmuje już do {included} pełnych stron sklepów ze wszystkimi funkcjami Citadel. Każdą kolejną lokalizację dodasz elastycznie za +{price} / miesiąc.",
+    "hostBaseBadge": "LICENCJA BAZOWA HOST",
+    "hostBaseTitle": "FORTRESS OF TERRA (W TYM DO {included} SKLEPÓW)",
+    "extraTitle": "Dodatkowe strony sklepów (powyżej {included} w pakiecie)",
+    "extraSubtitle": "+{price} {period} za każdą dodatkową lokalizację",
+    "extraCountBadge": "+{extra} dod. sklepów ({total} łącznie)",
+    "summaryLine": "Do {total} stron sklepów łącznie • {cycle}",
+    "cta": "URUCHOM FORTRESS OF TERRA"
+  }
+}

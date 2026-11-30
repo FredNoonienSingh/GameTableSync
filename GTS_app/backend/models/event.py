@@ -11,6 +11,8 @@ class Event(db.Model):
     title = db.Column(db.String(128), nullable=False)
     start_time = db.Column(db.DateTime, nullable=False)
     description = db.Column(db.Text)
+    discord_channel_id = db.Column(db.String(100), nullable=True)
+    discord_thread_id = db.Column(db.String(100), nullable=True, index=True)
     discord_message_id = db.Column(db.String(100), nullable=True)
 
     club = db.relationship('Club', backref=db.backref('events', lazy='dynamic', cascade='all, delete-orphan'))

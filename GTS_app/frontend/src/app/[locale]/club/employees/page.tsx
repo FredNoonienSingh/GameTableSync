@@ -1,41 +1,24 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
-  Paper,
-  Title,
-  Text,
-  Group,
-  Stack,
-  Badge,
-  Button,
-  Table,
-  TextInput,
-  NumberInput,
-  Select,
-  Switch,
-  SimpleGrid,
-  Alert,
-  ActionIcon,
-  Progress,
-  Box,
+  Paper, Title, Text, Group, Stack, Badge, Button,
+  SimpleGrid, Alert, ActionIcon, Progress, Box, Tabs,
 } from '@mantine/core';
 import {
-  IconPlus,
-  IconTrash,
-  IconCalendarTime,
-  IconLock,
-  IconCheck,
-  IconAlertTriangle,
-  IconChevronLeft,
-  IconChevronRight,
-  IconUsers,
+  IconPlus, IconTrash, IconCalendarTime, IconCalendarOff, IconLock, IconCheck,
+  IconAlertTriangle, IconChevronLeft, IconChevronRight, IconUsers, IconSettings,
 } from '@tabler/icons-react';
 import {
-  useClubManagement,
-  getClubAuthHeaders,
-  type ClubEmployeeDto,
+  ShiftPlannerControls, type BulkShiftPayload, type ShiftTemplateItem, type StaffTimeOffRequest,
+} from '@gts/ui';
+import {
+  useClubManagement, getClubAuthHeaders, type ClubEmployeeDto,
 } from '../../../../context/ClubManagementContext';
+import { buildShiftPlannerLabels, EmployeeSetupTab } from './EmployeeSetupTab';
+import { EmployeeTeamTab, type AddEmployeePayload } from './EmployeeTeamTab';
+import { EmployeeTimeOffTab } from './EmployeeTimeOffTab';
 
 interface ClubShiftDto {
   id: string;
@@ -47,8 +30,6 @@ interface ClubShiftDto {
   end_time: string;
   note: string | null;
 }
-
-const WEEKDAY_HEADERS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 function getIsoWeekKey(d: Date): string {
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
@@ -67,29 +48,62 @@ function getShiftDurationHours(startIso: string, endIso: string): number {
 }
 
 export default function ClubEmployeesPage() {
+  const locale = useLocale();
+  const tShift = useTranslations('ShiftPlanner');
+  const t = useTranslations('ClubManager');
+  const tStaff = useTranslations('Staff');
   const { selectedClubId, clubDetail, isOwner, refreshClubData } = useClubManagement();
 
+  const defaultRoles = useMemo(
+    () => [
+      tShift('defaultRoleKeymaster'),
+      tShift('defaultRoleRegister1'),
+      tShift('defaultRoleInventory'),
+      tShift('defaultRoleTournamentOrg'),
+    ],
+    [tShift]
+  );
+
+  const defaultTemplates: ShiftTemplateItem[] = useMemo(
+    () => [
+      { id: 'tpl_early', name: tShift('defaultEarlyShift'), start_time: '09:00', end_time: '14:00' },
+      { id: 'tpl_late', name: tShift('defaultLateShift'), start_time: '14:00', end_time: '20:00' },
+    ],
+    [tShift]
+  );
+
+  const savedThemeConfig = (clubDetail as unknown as { theme_config?: Record<string, unknown> })?.theme_config || {};
+  const staffRoles: string[] = useMemo(() => {
+    const raw = savedThemeConfig.staff_roles;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw.map((r: unknown) => String(r)).filter(Boolean);
+    }
+    return defaultRoles;
+  }, [savedThemeConfig.staff_roles, defaultRoles]);
+
+  const shiftTemplates: ShiftTemplateItem[] = useMemo(() => {
+    const raw = savedThemeConfig.shift_templates;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw as ShiftTemplateItem[];
+    }
+    return defaultTemplates;
+  }, [savedThemeConfig.shift_templates, defaultTemplates]);
+
   const [shifts, setShifts] = useState<ClubShiftDto[]>([]);
-  const [empIdentifier, setEmpIdentifier] = useState('');
-  const [empRoleTitle, setEmpRoleTitle] = useState('Keymaster');
-  const [empWeeklyHours, setEmpWeeklyHours] = useState<number>(20);
-  const [empIsKeymaster, setEmpIsKeymaster] = useState(true);
-  const [empCanTournaments, setEmpCanTournaments] = useState(true);
-  const [empCanEvents, setEmpCanEvents] = useState(true);
+  const [timeOffRequests, setTimeOffRequests] = useState<StaffTimeOffRequest[]>([]);
+  const [reviewingTimeOffId, setReviewingTimeOffId] = useState<string | null>(null);
+  const [addingSelf, setAddingSelf] = useState(false);
+  const [bulkSubmitting, setBulkSubmitting] = useState(false);
 
   // Monthly Planner State
   const [plannerMonth, setPlannerMonth] = useState<Date>(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
-  const [shiftEmployeeId, setShiftEmployeeId] = useState<string | null>(null);
   const [shiftDate, setShiftDate] = useState<string>(() => {
     const now = new Date();
     return now.toISOString().slice(0, 10);
   });
-  const [shiftStartTime, setShiftStartTime] = useState('14:00');
-  const [shiftEndTime, setShiftEndTime] = useState('20:00');
-  const [shiftNote, setShiftNote] = useState('');
 
   const [statusBanner, setStatusBanner] = useState<{
     type: 'success' | 'error';
@@ -111,38 +125,99 @@ export default function ClubEmployeesPage() {
     }
   }, [selectedClubId, canScheduleEmployees]);
 
+  const loadTimeOffRequests = useCallback(async () => {
+    if (!selectedClubId) {
+      setTimeOffRequests([]);
+      return;
+    }
+    const res = await fetch(`/api/clubs/${selectedClubId}/time-off`, {
+      headers: getClubAuthHeaders(),
+    });
+    if (res.ok) {
+      setTimeOffRequests(await res.json());
+    }
+  }, [selectedClubId]);
+
   useEffect(() => {
     loadShifts();
-    if (clubDetail?.employees?.length) {
-      setShiftEmployeeId((prev) => prev || clubDetail.employees![0].id);
-    }
-  }, [loadShifts, clubDetail?.employees]);
+    loadTimeOffRequests();
+  }, [loadShifts, loadTimeOffRequests]);
 
-  const handleAddEmployee = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedClubId || !empIdentifier.trim()) return;
+  const handleReviewTimeOff = async (requestId: string, status: 'approved' | 'rejected') => {
+    if (!selectedClubId) return;
+    setReviewingTimeOffId(requestId);
+    setStatusBanner(null);
+    try {
+      const res = await fetch(`/api/clubs/${selectedClubId}/time-off/${requestId}`, {
+        method: 'PATCH',
+        headers: getClubAuthHeaders(),
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        const updated: StaffTimeOffRequest = await res.json();
+        setTimeOffRequests((prev) => prev.map((r) => (r.id === requestId ? updated : r)));
+        setStatusBanner({ type: 'success', msg: tStaff('reviewedSuccess') });
+      }
+    } finally {
+      setReviewingTimeOffId(null);
+    }
+  };
+
+  const ownerIsEmployee = useMemo(
+    () =>
+      Boolean(
+        clubDetail?.owner_id &&
+          clubDetail?.employees?.some((e) => e.user_id === clubDetail.owner_id)
+      ),
+    [clubDetail?.owner_id, clubDetail?.employees]
+  );
+
+  const handleAddSelfAsEmployee = async () => {
+    if (!selectedClubId) return;
+    setAddingSelf(true);
+    setStatusBanner(null);
+    try {
+      const res = await fetch(`/api/clubs/${selectedClubId}/employees`, {
+        method: 'POST',
+        headers: getClubAuthHeaders(),
+        body: JSON.stringify({
+          self: true,
+          role_title: 'Owner',
+          weekly_hours: 40,
+          is_keymaster: true,
+          can_manage_tournaments: true,
+          can_manage_events: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStatusBanner({ type: 'success', msg: data.msg || tStaff('addSelfAsEmployee') });
+        await refreshClubData();
+      } else {
+        setStatusBanner({ type: 'error', msg: data.msg || t('common.addError') });
+      }
+    } finally {
+      setAddingSelf(false);
+    }
+  };
+
+  const handleAddEmployee = async (payload: AddEmployeePayload) => {
+    if (!selectedClubId) return false;
     setStatusBanner(null);
 
     const res = await fetch(`/api/clubs/${selectedClubId}/employees`, {
       method: 'POST',
       headers: getClubAuthHeaders(),
-      body: JSON.stringify({
-        user_identifier: empIdentifier.trim(),
-        role_title: empRoleTitle.trim() || 'Staff',
-        weekly_hours: empWeeklyHours,
-        is_keymaster: empIsKeymaster,
-        can_manage_tournaments: empCanTournaments,
-        can_manage_events: empCanEvents,
-      }),
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
     if (res.ok) {
       setStatusBanner({ type: 'success', msg: data.msg });
-      setEmpIdentifier('');
       await refreshClubData();
-    } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Hinzufügen.' });
+      return true;
     }
+    setStatusBanner({ type: 'error', msg: data.msg || t('common.addError') });
+    return false;
   };
 
   const handleUpdateEmployee = async (
@@ -175,33 +250,61 @@ export default function ClubEmployeesPage() {
     }
   };
 
-  const handleAddShift = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedClubId || !shiftEmployeeId || !shiftDate || !shiftStartTime || !shiftEndTime) {
-      return;
-    }
+  const handleSaveStaffRoles = async (nextRoles: string[]) => {
+    if (!selectedClubId) return;
     setStatusBanner(null);
-
-    const startIso = `${shiftDate}T${shiftStartTime}:00`;
-    const endIso = `${shiftDate}T${shiftEndTime}:00`;
-
-    const res = await fetch(`/api/clubs/${selectedClubId}/shifts`, {
-      method: 'POST',
+    const res = await fetch(`/api/clubs/${selectedClubId}`, {
+      method: 'PUT',
       headers: getClubAuthHeaders(),
-      body: JSON.stringify({
-        employee_id: shiftEmployeeId,
-        start_time: startIso,
-        end_time: endIso,
-        note: shiftNote.trim() || null,
-      }),
+      body: JSON.stringify({ theme_config: { staff_roles: nextRoles } }),
     });
-    const data = await res.json();
     if (res.ok) {
-      setStatusBanner({ type: 'success', msg: data.msg });
-      setShiftNote('');
-      await loadShifts();
+      setStatusBanner({ type: 'success', msg: tShift('rolesSaved') });
+      await refreshClubData();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Schicht-Fehler.' });
+      setStatusBanner({ type: 'error', msg: tShift('saveError') });
+    }
+  };
+
+  const handleSaveShiftTemplates = async (nextTemplates: ShiftTemplateItem[]) => {
+    if (!selectedClubId) return;
+    setStatusBanner(null);
+    const res = await fetch(`/api/clubs/${selectedClubId}`, {
+      method: 'PUT',
+      headers: getClubAuthHeaders(),
+      body: JSON.stringify({ theme_config: { shift_templates: nextTemplates } }),
+    });
+    if (res.ok) {
+      setStatusBanner({ type: 'success', msg: tShift('templatesSaved') });
+      await refreshClubData();
+    } else {
+      setStatusBanner({ type: 'error', msg: tShift('saveError') });
+    }
+  };
+
+  const handleBulkCreateShifts = async (payload: BulkShiftPayload) => {
+    if (!selectedClubId) return false;
+    setBulkSubmitting(true);
+    setStatusBanner(null);
+    try {
+      const res = await fetch(`/api/clubs/${selectedClubId}/shifts/bulk`, {
+        method: 'POST',
+        headers: getClubAuthHeaders(),
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStatusBanner({ type: 'success', msg: data.msg || tShift('shiftsCreated') });
+        await loadShifts();
+        return true;
+      }
+      setStatusBanner({ type: 'error', msg: data.msg || tShift('saveError') });
+      return false;
+    } catch {
+      setStatusBanner({ type: 'error', msg: tShift('saveError') });
+      return false;
+    } finally {
+      setBulkSubmitting(false);
     }
   };
 
@@ -289,40 +392,8 @@ export default function ClubEmployeesPage() {
     return result;
   }, [clubDetail?.employees, shifts, plannerMonth]);
 
-  // Live preview warning if the shift currently being typed causes weekly overtime
-  const draftOvertimeWarning = useMemo(() => {
-    if (!shiftEmployeeId || !shiftDate || !shiftStartTime || !shiftEndTime) return null;
-    const emp = (clubDetail?.employees || []).find((e) => e.id === shiftEmployeeId);
-    if (!emp) return null;
-
-    const draftStart = `${shiftDate}T${shiftStartTime}:00`;
-    const draftEnd = `${shiftDate}T${shiftEndTime}:00`;
-    const newHrs = getShiftDurationHours(draftStart, draftEnd);
-    if (newHrs <= 0) return null;
-
-    const targetWeek = getIsoWeekKey(new Date(draftStart));
-    const existingWeekHrs = shifts
-      .filter(
-        (s) =>
-          s.employee_id === shiftEmployeeId &&
-          getIsoWeekKey(new Date(s.start_time)) === targetWeek
-      )
-      .reduce((acc, s) => acc + getShiftDurationHours(s.start_time, s.end_time), 0);
-
-    const totalAfter = Number((existingWeekHrs + newHrs).toFixed(1));
-    const limit = Number(emp.weekly_hours ?? 20);
-
-    if (totalAfter > limit) {
-      return `Überstunden-Warnung: ${emp.display_name} hat in Woche ${targetWeek} bereits ${existingWeekHrs.toFixed(
-        1
-      )}h geplant. Mit dieser Schicht (${newHrs}h) werden ${totalAfter}h von ${limit}h Wochensoll erreicht (+${(
-        totalAfter - limit
-      ).toFixed(1)}h Überstunden).`;
-    }
-    return null;
-  }, [shiftEmployeeId, shiftDate, shiftStartTime, shiftEndTime, clubDetail?.employees, shifts]);
-
   const tierLimits = clubDetail?.tier_limits;
+  const employees = clubDetail?.employees || [];
 
   const todayStr = useMemo(() => {
     const now = new Date();
@@ -332,24 +403,39 @@ export default function ClubEmployeesPage() {
   }, []);
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
             <Title order={2} className="brand-logo gts-army-title">
-              MITARBEITER & MONATSPLANER
+              {t('employees.pageTitle')}
             </Title>
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
               {tierLimits?.display_label || clubDetail?.tier}
             </Badge>
           </Group>
-          <Badge
-            variant="outline"
-            className="gts-status-badge"
-            data-tone={canScheduleEmployees ? 'success' : 'muted'}
-          >
-            {canScheduleEmployees ? 'SCHICHTPLANER AKTIV' : 'SCHICHTPLANER AB TIER 2'}
-          </Badge>
+          <Group gap="sm" wrap="wrap">
+            {isOwner && !ownerIsEmployee && (
+              <Button
+                size="xs"
+                variant="light"
+                loading={addingSelf}
+                leftSection={<IconPlus size={14} />}
+                onClick={handleAddSelfAsEmployee}
+              >
+                {tStaff('addSelfAsEmployee')}
+              </Button>
+            )}
+            <Badge
+              variant="outline"
+              className="gts-status-badge"
+              data-tone={canScheduleEmployees ? 'success' : 'muted'}
+            >
+              {canScheduleEmployees
+                ? t('employees.plannerActiveBadge')
+                : t('employees.plannerLockedBadge')}
+            </Badge>
+          </Group>
         </Group>
       </Paper>
 
@@ -371,412 +457,283 @@ export default function ClubEmployeesPage() {
         </Alert>
       )}
 
-      {/* 1. EMPLOYEE ROSTER & WEEKLY HOURS CONTRACT */}
-      <Paper p="lg" radius="md" className="gts-panel-card gts-form">
-        <Group gap="xs" mb="md">
-          <IconUsers size={18} className="gts-section-icon" />
-          <Text className="gts-section-heading">
-            TEAM & WOCHENSTUNDEN ({clubDetail?.employees?.length || 0})
-          </Text>
-        </Group>
+      <Tabs defaultValue="planner" variant="pills" className="gts-pill-tabs">
+        <Tabs.List mb="md">
+          <Tabs.Tab value="planner" leftSection={<IconCalendarTime size={15} />}>
+            {tShift('tabPlanner')}
+          </Tabs.Tab>
+          <Tabs.Tab value="team" leftSection={<IconUsers size={15} />}>
+            {tShift('tabTeam')} ({employees.length})
+          </Tabs.Tab>
+          <Tabs.Tab value="time-off" leftSection={<IconCalendarOff size={15} />}>
+            {tStaff('managerTimeOffTitle')} (
+            {timeOffRequests.filter((r) => r.status === 'pending').length})
+          </Tabs.Tab>
+          {isOwner && (
+            <Tabs.Tab value="setup" leftSection={<IconSettings size={15} />}>
+              {tShift('tabSetup')}
+            </Tabs.Tab>
+          )}
+        </Tabs.List>
 
-        {isOwner && (
-          <form onSubmit={handleAddEmployee}>
-            <SimpleGrid
-              cols={{ base: 1, sm: 4 }}
-              spacing="md"
-              mb="sm"
-              className="gts-align-end"
-            >
-              <TextInput
-                label="Benutzer / E-Mail"
-                placeholder="staff@store.de"
-                required
-                value={empIdentifier}
-                onChange={(e) => setEmpIdentifier(e.currentTarget.value)}
-              />
-              <TextInput
-                label="Rolle"
-                placeholder="Keymaster"
-                value={empRoleTitle}
-                onChange={(e) => setEmpRoleTitle(e.currentTarget.value)}
-              />
-              <NumberInput
-                label="Wochenstunden (Soll)"
-                min={1}
-                max={60}
-                step={1}
-                value={empWeeklyHours}
-                onChange={(v) => setEmpWeeklyHours(Number(v) || 20)}
-              />
-              <Button
-                type="submit"
-                variant="default"
-                className="gts-btn-primary"
-                leftSection={<IconPlus size={14} />}
-              >
-                Hinzufügen
-              </Button>
-            </SimpleGrid>
+        <Tabs.Panel value="team">
+          <EmployeeTeamTab
+            employees={employees}
+            staffRoles={staffRoles}
+            isOwner={isOwner}
+            onAddEmployee={handleAddEmployee}
+            onUpdateEmployee={handleUpdateEmployee}
+            onDeleteEmployee={handleDeleteEmployee}
+          />
+        </Tabs.Panel>
 
-            <Group gap="lg" mb="md">
-              <Switch
-                size="xs"
-                label="Keymaster"
-                checked={empIsKeymaster}
-                onChange={(e) => setEmpIsKeymaster(e.currentTarget.checked)}
-              />
-              <Switch
-                size="xs"
-                label="Turnier-Orga"
-                checked={empCanTournaments}
-                onChange={(e) => setEmpCanTournaments(e.currentTarget.checked)}
-              />
-              <Switch
-                size="xs"
-                label="Event-Orga"
-                checked={empCanEvents}
-                onChange={(e) => setEmpCanEvents(e.currentTarget.checked)}
-              />
-            </Group>
-          </form>
-        )}
+        <Tabs.Panel value="setup">
+          <EmployeeSetupTab
+            isOwner={isOwner}
+            canScheduleEmployees={canScheduleEmployees}
+            staffRoles={staffRoles}
+            shiftTemplates={shiftTemplates}
+            employees={employees}
+            bulkSubmitting={bulkSubmitting}
+            onSaveRoles={handleSaveStaffRoles}
+            onSaveTemplates={handleSaveShiftTemplates}
+            onBulkCreateShifts={handleBulkCreateShifts}
+          />
+        </Tabs.Panel>
 
-        <Table striped highlightOnHover className="gts-data-table">
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Mitarbeiter</Table.Th>
-              <Table.Th>Rolle</Table.Th>
-              <Table.Th>Wochenstunden</Table.Th>
-              <Table.Th>Keymaster</Table.Th>
-              <Table.Th>Turniere</Table.Th>
-              <Table.Th>Events</Table.Th>
-              {isOwner && <Table.Th>Löschen</Table.Th>}
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {(clubDetail?.employees || []).map((emp) => (
-              <Table.Tr key={emp.id}>
-                <Table.Td fw={700} className="gts-text-heading">{emp.display_name}</Table.Td>
-                <Table.Td className="gts-text-secondary">{emp.role_title}</Table.Td>
-                <Table.Td>
-                  <NumberInput
-                    size="xs"
-                    w={90}
-                    min={1}
-                    max={60}
-                    disabled={!isOwner}
-                    value={emp.weekly_hours ?? 20}
-                    onChange={(v) =>
-                      handleUpdateEmployee(emp, { weekly_hours: Number(v) || 20 })
-                    }
-                    suffix=" h/Wo"
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Switch
-                    size="xs"
-                    checked={emp.is_keymaster}
-                    disabled={!isOwner}
-                    onChange={(e) =>
-                      handleUpdateEmployee(emp, { is_keymaster: e.currentTarget.checked })
-                    }
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Switch
-                    size="xs"
-                    checked={emp.can_manage_tournaments}
-                    disabled={!isOwner}
-                    onChange={(e) =>
-                      handleUpdateEmployee(emp, {
-                        can_manage_tournaments: e.currentTarget.checked,
-                      })
-                    }
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Switch
-                    size="xs"
-                    checked={emp.can_manage_events}
-                    disabled={!isOwner}
-                    onChange={(e) =>
-                      handleUpdateEmployee(emp, {
-                        can_manage_events: e.currentTarget.checked,
-                      })
-                    }
-                  />
-                </Table.Td>
-                {isOwner && (
-                  <Table.Td>
+        <Tabs.Panel value="planner">
+          <Stack gap="lg">
+            {isOwner && canScheduleEmployees && (
+              <ShiftPlannerControls
+                section="scheduler"
+                staffRoles={staffRoles}
+                shiftTemplates={shiftTemplates}
+                employeeOptions={employees.map((e) => ({
+                  value: e.id,
+                  label: `${e.display_name} (${e.role_title})`,
+                }))}
+                canManageRoles={false}
+                canScheduleShifts={isOwner && canScheduleEmployees}
+                submitting={bulkSubmitting}
+                onSaveRoles={handleSaveStaffRoles}
+                onSaveTemplates={handleSaveShiftTemplates}
+                onBulkCreateShifts={handleBulkCreateShifts}
+                labels={buildShiftPlannerLabels(tShift)}
+              />
+            )}
+
+            <Paper p="lg" radius="md" className="gts-panel-card gts-form">
+              <Group justify="space-between" mb="md" wrap="wrap">
+                <Group gap="xs">
+                  <IconCalendarTime size={20} className="gts-section-icon" />
+                  <Text className="gts-section-heading">
+                    {t('employees.monthlyPlannerTitle')}
+                  </Text>
+                </Group>
+
+                {canScheduleEmployees && (
+                  <Group gap="xs">
                     <ActionIcon
                       variant="default"
-                      className="gts-icon-btn-danger"
-                      onClick={() => handleDeleteEmployee(emp.id)}
+                      className="gts-icon-btn"
+                      onClick={() =>
+                        setPlannerMonth(
+                          (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                        )
+                      }
                     >
-                      <IconTrash size={16} />
+                      <IconChevronLeft size={16} />
                     </ActionIcon>
-                  </Table.Td>
-                )}
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Paper>
-
-      {/* 2. MONTHLY WORK PLANNER & OVERTIME DETECTOR */}
-      <Paper p="lg" radius="md" className="gts-panel-card gts-form">
-        <Group justify="space-between" mb="md" wrap="wrap">
-          <Group gap="xs">
-            <IconCalendarTime size={20} className="gts-section-icon" />
-            <Text className="gts-section-heading">
-              MONATSPLANER & ARBEITSZEIT-KONTROLLE
-            </Text>
-          </Group>
-
-          {canScheduleEmployees && (
-            <Group gap="xs">
-              <ActionIcon
-                variant="default"
-                className="gts-icon-btn"
-                onClick={() =>
-                  setPlannerMonth(
-                    (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
-                  )
-                }
-              >
-                <IconChevronLeft size={16} />
-              </ActionIcon>
-              <Badge size="md" variant="outline" className="brand-logo gts-tier-badge">
-                {plannerMonth.toLocaleDateString('de-DE', {
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </Badge>
-              <ActionIcon
-                variant="default"
-                className="gts-icon-btn"
-                onClick={() =>
-                  setPlannerMonth(
-                    (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-                  )
-                }
-              >
-                <IconChevronRight size={16} />
-              </ActionIcon>
-            </Group>
-          )}
-        </Group>
-
-        {!canScheduleEmployees ? (
-          <Alert className="gts-alert" data-tone="warning" icon={<IconLock size={18} />}>
-            <Text size="xs" fw={700}>
-              Monatsplaner & Schichtplanung ab Stronghold (Tier 2) verfügbar.
-            </Text>
-          </Alert>
-        ) : (
-          <Stack gap="lg">
-            {/* Employee Monthly Summary & Overtime Alerts */}
-            {employeeStats.length > 0 && (
-              <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm">
-                {employeeStats.map((st) => {
-                  const pct = Math.min(
-                    100,
-                    Math.round((st.monthlyScheduled / (st.monthlyTarget || 1)) * 100)
-                  );
-                  return (
-                    <Box
-                      key={st.emp.id}
-                      p="sm"
-                      className="gts-subcard gts-hours-card"
-                      data-overtime={st.hasOvertime ? 'true' : undefined}
+                    <Badge size="md" variant="outline" className="brand-logo gts-tier-badge">
+                      {plannerMonth.toLocaleDateString(locale, {
+                        month: 'long',
+                        year: 'numeric',
+                      })}
+                    </Badge>
+                    <ActionIcon
+                      variant="default"
+                      className="gts-icon-btn"
+                      onClick={() =>
+                        setPlannerMonth(
+                          (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                        )
+                      }
                     >
-                      <Group justify="space-between" mb={4}>
-                        <Text size="xs" fw={700} className="gts-text-heading">
-                          {st.emp.display_name}
+                      <IconChevronRight size={16} />
+                    </ActionIcon>
+                  </Group>
+                )}
+              </Group>
+
+              {!canScheduleEmployees ? (
+                <Alert className="gts-alert" data-tone="warning" icon={<IconLock size={18} />}>
+                  <Text size="xs" fw={700}>
+                    {t('employees.lockedNotice')}
+                  </Text>
+                </Alert>
+              ) : (
+                <Stack gap="lg">
+                  {employeeStats.length > 0 && (
+                    <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="sm">
+                      {employeeStats.map((st) => {
+                        const pct = Math.min(
+                          100,
+                          Math.round((st.monthlyScheduled / (st.monthlyTarget || 1)) * 100)
+                        );
+                        return (
+                          <Box
+                            key={st.emp.id}
+                            p="sm"
+                            className="gts-subcard gts-hours-card"
+                            data-overtime={st.hasOvertime ? 'true' : undefined}
+                          >
+                            <Group justify="space-between" mb={4}>
+                              <Text size="xs" fw={700} className="gts-text-heading">
+                                {st.emp.display_name}
+                              </Text>
+                              <Badge
+                                size="xs"
+                                variant="outline"
+                                className="gts-status-badge"
+                                data-tone={st.hasOvertime ? 'danger' : 'success'}
+                              >
+                                {t('employees.hoursPerWeekBadge', {
+                                  hours: st.emp.weekly_hours ?? 20,
+                                })}
+                              </Badge>
+                            </Group>
+                            <Text size="xs" className="gts-text-muted" mb={4}>
+                              {t('employees.monthSummary', {
+                                scheduled: st.monthlyScheduled,
+                                target: st.monthlyTarget,
+                              })}
+                            </Text>
+                            <Progress
+                              value={pct}
+                              size="sm"
+                              radius="xl"
+                              className="gts-hours-progress"
+                              data-overtime={st.hasOvertime ? 'true' : undefined}
+                            />
+                            {st.overtimeWeeks.map((ow) => (
+                              <Group key={ow.weekKey} gap={4} mt={6} wrap="nowrap">
+                                <IconAlertTriangle
+                                  size={13}
+                                  className="gts-text-danger gts-shrink-0"
+                                />
+                                <Text size="xs" className="gts-text-danger" fw={700}>
+                                  {t('employees.overtimeLine', {
+                                    weekKey: ow.weekKey,
+                                    scheduled: ow.scheduled,
+                                    limit: ow.limit,
+                                    over: (ow.scheduled - ow.limit).toFixed(1),
+                                  })}
+                                </Text>
+                              </Group>
+                            ))}
+                          </Box>
+                        );
+                      })}
+                    </SimpleGrid>
+                  )}
+
+                  <Box>
+                    <Box className="gts-shift-grid gts-shift-grid-head">
+                      {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dKey) => (
+                        <Text key={dKey} ta="center" className="gts-eyebrow">
+                          {t(`weekdaysShort.${dKey}`)}
                         </Text>
-                        <Badge
-                          size="xs"
-                          variant="outline"
-                          className="gts-status-badge"
-                          data-tone={st.hasOvertime ? 'danger' : 'success'}
-                        >
-                          {st.emp.weekly_hours ?? 20}h / Woche
-                        </Badge>
-                      </Group>
-                      <Text size="xs" className="gts-text-muted" mb={4}>
-                        Monat: {st.monthlyScheduled}h / ~{st.monthlyTarget}h
-                      </Text>
-                      <Progress
-                        value={pct}
-                        size="sm"
-                        radius="xl"
-                        className="gts-hours-progress"
-                        data-overtime={st.hasOvertime ? 'true' : undefined}
-                      />
-                      {st.overtimeWeeks.map((ow) => (
-                        <Group key={ow.weekKey} gap={4} mt={6} wrap="nowrap">
-                          <IconAlertTriangle size={13} className="gts-text-danger gts-shrink-0" />
-                          <Text size="xs" className="gts-text-danger" fw={700}>
-                            {ow.weekKey}: {ow.scheduled}h / {ow.limit}h (+
-                            {(ow.scheduled - ow.limit).toFixed(1)}h Überstunden)
-                          </Text>
-                        </Group>
                       ))}
                     </Box>
-                  );
-                })}
-              </SimpleGrid>
-            )}
 
-            {/* Add Shift Form */}
-            {isOwner && (clubDetail?.employees?.length || 0) > 0 && (
-              <form onSubmit={handleAddShift}>
-                <SimpleGrid
-                  cols={{ base: 1, sm: 5 }}
-                  spacing="sm"
-                  className="gts-align-end"
-                >
-                  <Select
-                    label="Mitarbeiter"
-                    size="xs"
-                    value={shiftEmployeeId}
-                    onChange={setShiftEmployeeId}
-                    data={(clubDetail?.employees || []).map((e) => ({
-                      value: e.id,
-                      label: `${e.display_name} (${e.weekly_hours ?? 20}h/Wo)`,
-                    }))}
-                  />
-                  <TextInput
-                    label="Datum"
-                    type="date"
-                    size="xs"
-                    required
-                    value={shiftDate}
-                    onChange={(e) => setShiftDate(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label="Von"
-                    type="time"
-                    size="xs"
-                    required
-                    value={shiftStartTime}
-                    onChange={(e) => setShiftStartTime(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label="Bis"
-                    type="time"
-                    size="xs"
-                    required
-                    value={shiftEndTime}
-                    onChange={(e) => setShiftEndTime(e.currentTarget.value)}
-                  />
-                  <Button
-                    type="submit"
-                    size="xs"
-                    variant="default"
-                    className="gts-btn-primary"
-                    leftSection={<IconPlus size={14} />}
-                  >
-                    Schicht planen
-                  </Button>
-                </SimpleGrid>
-
-                {draftOvertimeWarning && (
-                  <Alert
-                    className="gts-alert"
-                    data-tone="danger"
-                    mt="sm"
-                    py="xs"
-                    icon={<IconAlertTriangle size={16} />}
-                  >
-                    <Text size="xs" fw={700}>
-                      {draftOvertimeWarning}
-                    </Text>
-                  </Alert>
-                )}
-              </form>
-            )}
-
-            {/* Monthly Calendar Grid */}
-            <Box>
-              <Box className="gts-shift-grid gts-shift-grid-head">
-                {WEEKDAY_HEADERS.map((w) => (
-                  <Text key={w} ta="center" className="gts-eyebrow">
-                    {w}
-                  </Text>
-                ))}
-              </Box>
-
-              <Box className="gts-shift-grid">
-                {calendarDays.map((cell, idx) => {
-                  if (!cell.dateStr) {
-                    return <Box key={`empty-${idx}`} className="gts-shift-cell" data-empty="true" />;
-                  }
-                  const dayShifts = shifts.filter((s) =>
-                    s.start_time.startsWith(cell.dateStr)
-                  );
-                  const isSelected = shiftDate === cell.dateStr;
-
-                  return (
-                    <Box
-                      key={cell.dateStr}
-                      p={6}
-                      className="gts-shift-cell"
-                      data-selected={isSelected ? 'true' : undefined}
-                      data-today={cell.dateStr === todayStr ? 'true' : undefined}
-                      onClick={() => setShiftDate(cell.dateStr)}
-                    >
-                      <Text size="xs" fw={700} mb={4} className="gts-shift-daynum">
-                        {cell.dayNum}
-                      </Text>
-                      <Stack gap={4}>
-                        {dayShifts.map((s) => {
-                          const hrs = getShiftDurationHours(s.start_time, s.end_time);
+                    <Box className="gts-shift-grid">
+                      {calendarDays.map((cell, idx) => {
+                        if (!cell.dateStr) {
                           return (
-                            <Group
-                              key={s.id}
-                              justify="space-between"
-                              wrap="nowrap"
-                              px={4}
-                              py={2}
-                              className="gts-shift-chip"
-                              data-overtime={
-                                employeeStats.some(
-                                  (st) => st.emp.id === s.employee_id && st.hasOvertime
-                                )
-                                  ? 'true'
-                                  : undefined
-                              }
-                            >
-                              <Text size="10px" fw={600} truncate="end">
-                                {s.display_name} ({hrs}h)
-                              </Text>
-                              {isOwner && (
-                                <ActionIcon
-                                  size={14}
-                                  variant="default"
-                                  className="gts-icon-btn-danger"
-                                  onClick={(ev) => {
-                                    ev.stopPropagation();
-                                    handleDeleteShift(s.id);
-                                  }}
-                                >
-                                  <IconTrash size={10} />
-                                </ActionIcon>
-                              )}
-                            </Group>
+                            <Box
+                              key={`empty-${idx}`}
+                              className="gts-shift-cell"
+                              data-empty="true"
+                            />
                           );
-                        })}
-                      </Stack>
+                        }
+                        const dayShifts = shifts.filter((s) =>
+                          s.start_time.startsWith(cell.dateStr)
+                        );
+                        const isSelected = shiftDate === cell.dateStr;
+
+                        return (
+                          <Box
+                            key={cell.dateStr}
+                            p={6}
+                            className="gts-shift-cell"
+                            data-selected={isSelected ? 'true' : undefined}
+                            data-today={cell.dateStr === todayStr ? 'true' : undefined}
+                            onClick={() => setShiftDate(cell.dateStr)}
+                          >
+                            <Text size="xs" fw={700} mb={4} className="gts-shift-daynum">
+                              {cell.dayNum}
+                            </Text>
+                            <Stack gap={4}>
+                              {dayShifts.map((s) => {
+                                const hrs = getShiftDurationHours(s.start_time, s.end_time);
+                                return (
+                                  <Group
+                                    key={s.id}
+                                    justify="space-between"
+                                    wrap="nowrap"
+                                    px={4}
+                                    py={2}
+                                    className="gts-shift-chip"
+                                    data-overtime={
+                                      employeeStats.some(
+                                        (st) =>
+                                          st.emp.id === s.employee_id && st.hasOvertime
+                                      )
+                                        ? 'true'
+                                        : undefined
+                                    }
+                                  >
+                                    <Text size="10px" fw={600} truncate="end">
+                                      {s.display_name} ({hrs}h)
+                                    </Text>
+                                    {isOwner && (
+                                      <ActionIcon
+                                        size={14}
+                                        variant="default"
+                                        className="gts-icon-btn-danger"
+                                        onClick={(ev) => {
+                                          ev.stopPropagation();
+                                          handleDeleteShift(s.id);
+                                        }}
+                                      >
+                                        <IconTrash size={10} />
+                                      </ActionIcon>
+                                    )}
+                                  </Group>
+                                );
+                              })}
+                            </Stack>
+                          </Box>
+                        );
+                      })}
                     </Box>
-                  );
-                })}
-              </Box>
-            </Box>
+                  </Box>
+                </Stack>
+              )}
+            </Paper>
           </Stack>
-        )}
-      </Paper>
+        </Tabs.Panel>
+
+        <Tabs.Panel value="time-off">
+          <EmployeeTimeOffTab
+            timeOffRequests={timeOffRequests}
+            isOwner={isOwner}
+            reviewingTimeOffId={reviewingTimeOffId}
+            onReviewTimeOff={handleReviewTimeOff}
+          />
+        </Tabs.Panel>
+      </Tabs>
     </Stack>
   );
 }

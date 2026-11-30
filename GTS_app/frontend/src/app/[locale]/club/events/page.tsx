@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -39,6 +40,8 @@ interface ClubEventDto {
 }
 
 export default function ClubEventsPage() {
+  const locale = useLocale();
+  const t = useTranslations('ClubManager');
   const { selectedClubId, clubDetail, canManageEvents } = useClubManagement();
 
   const [events, setEvents] = useState<ClubEventDto[]>([]);
@@ -86,7 +89,7 @@ export default function ClubEventsPage() {
       setDescription('');
       await loadEvents();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Erstellen.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('common.createError') });
     }
   };
 
@@ -106,19 +109,19 @@ export default function ClubEventsPage() {
   };
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
             <Title order={2} className="brand-logo gts-army-title">
-              EVENTS
+              {t('events.pageTitle')}
             </Title>
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
               {clubDetail?.name || ''}
             </Badge>
           </Group>
           <Badge variant="outline" className="gts-status-badge" data-tone="accent">
-            {events.length} GEPLANT
+            {t('events.plannedCountBadge', { count: events.length })}
           </Badge>
         </Group>
       </Paper>
@@ -152,19 +155,19 @@ export default function ClubEventsPage() {
           <Stack gap="md">
             <Group gap="xs">
               <IconCalendarEvent size={18} className="gts-section-icon" />
-              <Text className="gts-section-heading">NEUES EVENT</Text>
+              <Text className="gts-section-heading">{t('events.newEventTitle')}</Text>
             </Group>
 
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" className="gts-align-end">
               <TextInput
-                label="Titel"
+                label={t('events.titleLabel')}
                 placeholder="Friday Night Tabletop"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.currentTarget.value)}
               />
               <TextInput
-                label="Datum & Uhrzeit"
+                label={t('events.dateTimeLabel')}
                 type="datetime-local"
                 required
                 value={startTime}
@@ -173,7 +176,7 @@ export default function ClubEventsPage() {
             </SimpleGrid>
 
             <Textarea
-              label="Beschreibung"
+              label={t('events.descriptionLabel')}
               minRows={2}
               value={description}
               onChange={(e) => setDescription(e.currentTarget.value)}
@@ -187,7 +190,7 @@ export default function ClubEventsPage() {
                 className="gts-btn-primary"
                 leftSection={<IconPlus size={14} />}
               >
-                Event erstellen
+                {t('events.createEventBtn')}
               </Button>
             </Group>
           </Stack>
@@ -196,27 +199,27 @@ export default function ClubEventsPage() {
 
       <Paper p="lg" radius="md" className="gts-panel-card">
         <Text className="gts-section-heading" mb="md">
-          TERMINE ({events.length})
+          {t('events.scheduleTitle', { count: events.length })}
         </Text>
 
         {events.length === 0 ? (
-          <div className="gts-empty-state">Keine Events eingetragen.</div>
+          <div className="gts-empty-state">{t('events.empty')}</div>
         ) : (
           <Table striped highlightOnHover className="gts-data-table">
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>Titel</Table.Th>
-                <Table.Th>Startzeit</Table.Th>
-                <Table.Th>Beschreibung</Table.Th>
-                <Table.Th>Zusagen</Table.Th>
-                {canManageEvents && <Table.Th>Löschen</Table.Th>}
+                <Table.Th>{t('events.titleLabel')}</Table.Th>
+                <Table.Th>{t('events.colStartTime')}</Table.Th>
+                <Table.Th>{t('events.descriptionLabel')}</Table.Th>
+                <Table.Th>{t('events.colAttendees')}</Table.Th>
+                {canManageEvents && <Table.Th>{t('common.delete')}</Table.Th>}
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
               {events.map((ev) => (
                 <Table.Tr key={ev.id}>
                   <Table.Td fw={700} className="gts-text-heading">{ev.title}</Table.Td>
-                  <Table.Td>{new Date(ev.start_time).toLocaleString('de-DE')}</Table.Td>
+                  <Table.Td>{new Date(ev.start_time).toLocaleString(locale)}</Table.Td>
                   <Table.Td className="gts-text-secondary">{ev.description || '—'}</Table.Td>
                   <Table.Td>
                     <Badge variant="outline" className="gts-status-badge" data-tone="accent">

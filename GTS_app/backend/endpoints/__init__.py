@@ -8,7 +8,11 @@ from .tournaments import tournaments_bp
 from .club import clubs_bp
 from .sanity import sanity_bp
 from .catalog import catalog_bp
-
+from .bot import bot_bp
+from .contact import contact_bp
+from .announcements import announcements_bp
+from .campaigns import campaigns_bp
+from .comments import comments_bp
 
 
 def register_blueprints(app):
@@ -22,3 +26,8 @@ def register_blueprints(app):
     app.register_blueprint(clubs_bp)
     app.register_blueprint(sanity_bp)
     app.register_blueprint(catalog_bp)
+    app.register_blueprint(bot_bp)
+    app.register_blueprint(contact_bp)
+    app.register_blueprint(announcements_bp)
+    app.register_blueprint(campaigns_bp)
+    app.register_blueprint(comments_bp)

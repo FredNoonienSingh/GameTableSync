@@ -1,19 +1,57 @@
 {
   "hero": {
-    "badge": "PLAYER HUB & COMMAND CENTER",
+    "badge": "PLAYER HUB & COMMAND CENTER (FOREVER €0.00)",
     "title": "YOUR HOBBY. YOUR ARMIES. YOUR CHRONICLE.",
-    "subtitle": "Whether it's a 2000-point GT, Friday Night Draft, or an epic West Marches campaign: manage your rosters, challengers, and match schedules in one place."
+    "subtitle": "From Deckbuilders and NewRecruit JSON Roster Import to open gaming tables, bidirectional Discord sync, and Live Game Companions at the table — free forever."
+  },
+  "highlights": {
+    "badge": "LIVE GAME COMPANIONS, DECKBUILDER & TOOLS",
+    "title": "YOUR PLAYER TOOLS RIGHT AT THE TABLE",
+    "subtitle": "Try our Live Game Companions directly in your browser and use our Deckbuilder, NewRecruit JSON viewer, Discord sync, Async Leagues, and Campaigns for free.",
+    "companion40k": {
+      "badge": "LIVE GAME COMPANION • WARGAMING",
+      "title": "WARGAMING / 40K BATTLE COMPANION",
+      "description": "Live Tactical HUD, WTC 20-0 scoreboard, turn & round tracker, and NewRecruit JSON datasheets right at the gaming table.",
+      "cta": "Try 40K Battle Companion Demo"
+    },
+    "companionTcg": {
+      "badge": "LIVE GAME COMPANION • TCG",
+      "title": "TCG MATCH COMPANION",
+      "description": "4-player Life Counter, Commander Damage matrix, round timer, and tournament clock for Commander pods, weeklies, and Store Championships.",
+      "cta": "Try TCG Match Companion Demo"
+    },
+    "deckbuilderAndRoster": {
+      "badge": "DECKBUILDER & NEWRECRUIT JSON",
+      "title": "DECKBUILDER & ARMY ROSTER TOOLS",
+      "description": "Build and check TCG decks for format legality, plus upload NewRecruit JSON army lists for clean mobile datasheets and open-list sharing."
+    },
+    "discordSync": {
+      "badge": "DISCORD ↔ GTS",
+      "title": "BIDIRECTIONAL DISCORD SYNC",
+      "description": "Link your Discord account, receive pairings & match reminders, and join games via Discord or web — zero duplicate tracking."
+    },
+    "eloAndLeagues": {
+      "badge": "ASYNC LEAGUES & ELO",
+      "title": "ASYNC LEAGUES, MULTI-SYSTEM ELO & 8 BADGES",
+      "description": "Multi-week Swiss leagues with flexible self-scheduling, Current ELO / Peak ELO / Δ ELO per system, and milestone badges like Veteran Commander & Arbiter of Law."
+    },
+    "narrativeCampaigns": {
+      "badge": "CRUSADE & RPG",
+      "title": "NARRATIVE CAMPAIGNS & CHRONICLES",
+      "description": "Wargaming Crusades, Path to Glory, and Pen & Paper RPG campaigns with chapter progress, session timelines, faction rosters, and a dedicated DM Editor."
+    }
   },
   "promise": {
     "badge": "PLAYER PROMISE",
+    "freeForeverTag": "FOREVER €0.00",
     "title": "FREE FOR PLAYERS FOREVER – ACROSS THE ENTIRE UNIVERSE",
-    "description": "GameTableSync costs individual players nothing—not today, not tomorrow, and not in the 41st Millennium. The army list viewer, digital RPG character sheets, live TCG companion, and your global ELO profile stay free forever.",
+    "description": "GameTableSync costs individual players nothing—not today, not tomorrow, and not even in the 41st Millennium. Table booking, Pickup Games, tournaments, Deckbuilder, NewRecruit JSON viewer, Live Companions, and your global ELO profile remain free forever.",
     "cta": "LAUNCH LIVE DEMO"
   },
   "switcher": {
-    "badge": "SYSTEM SELECTOR",
+    "badge": "SYSTEM SELECTION",
     "title": "CHOOSE YOUR DISCIPLINE",
-    "subtitle": "Explore dedicated player tools built for Wargaming, Trading Card Games, and Tabletop RPGs."
+    "subtitle": "Explore specialized player tools for Wargaming, Trading Card Games, and Pen & Paper Roleplaying Games."
   },
   "tabs": {
     "wargaming": "WARGAMING & TABLETOP",
@@ -23,121 +61,121 @@
   "wargaming": {
     "arsenal": {
       "badge": "WARGAMING & TABLETOP",
-      "title": "YOUR DIGITAL WARLORD ARSENAL",
-      "description": "No more unreadable PDF printouts or endless group chats just to find an open gaming table.",
+      "title": "YOUR DIGITAL COMMANDER ARSENAL",
+      "description": "Say goodbye to unreadable PDF printouts and endless group chats just to find an open gaming table.",
       "subListViewer": {
-        "title": "INTERACTIVE ARMY LIST VIEWER",
-        "description": "Import your rosters from NewRecruit or BattleScribe. Every weapon profile, special rule, and keyword is one tap away."
+        "title": "NEWRECRUIT JSON ARMY LIST VIEWER",
+        "description": "Upload exported lists from NewRecruit via JSON, browse cleanly formatted unit profiles on your phone, and share rosters for open-list matches."
       },
       "subMatchmaking": {
-        "title": "LFG MATCHMAKING & TABLE BOOKING",
-        "description": "Post open challenges for 40k, Horus Heresy, AoS, or Old World and reserve the right table at your local club or store."
+        "title": "PICKUP GAMES & STORE TABLE BOOKING",
+        "description": "Create 1v1 or 2v2 challenges (In-Person & Online) with open-list rules and reserve a matching 60×44\" table at your local store or club."
       },
       "subCrusade": {
         "title": "CRUSADE & NARRATIVE CAMPAIGNS",
-        "description": "Track XP, battle scars, relics, and conquered planetary sectors across months of narrative warfare."
+        "description": "Join multi-chapter Crusade and Path to Glory campaigns, track chapter progress, and schedule your next session with your Campaign Master."
       }
     },
     "companion": {
-      "badge": "LIVE TACTICAL HUD",
-      "title": "40K BATTLE COMPANION",
-      "description": "Track primary and tactical secondary missions, command points, chess clocks, and live unit casualties in a zero-shift 100dvh cockpit built for the tabletop.",
-      "inlineLink": "Try the interactive demo →",
+      "badge": "LIVE GAME COMPANION",
+      "title": "SYSTEM-SPECIFIC BATTLE COMPANIONS",
+      "description": "Live Tactical HUD, WTC 20-0 scoreboard, and turn & round tracker right at the table for Warhammer 40k, Age of Sigmar, Horus Heresy, and skirmish systems.",
+      "inlineLink": "Try the 40K Battle Companion Demo now →",
       "cta": "LAUNCH 40K DEMO HUD",
-      "imageAlt": "Warhammer 40,000 Battle Companion Tactical HUD Mockup",
-      "imageTag": "11TH ED READY",
+      "imageAlt": "Warhammer 40,000 Battle Companion Tactical HUD Preview",
+      "imageTag": "LIVE TACTICAL HUD",
       "subHud": {
         "title": "INTERACTIVE UNIT INSPECTOR & WTC SCOREBOARD",
-        "description": "Swipe through full unit datasheets, track wounds and battle-shock in real time, and auto-calculate WTC 20-0 differentials."
+        "description": "Swipe through full datasheets from your NewRecruit JSON roster, update wounds and battle-shock in real time, and calculate WTC 20-0 differentials automatically."
       }
     },
     "competitive": {
-      "badge": "TOURNAMENTS & RANKINGS",
-      "title": "FROM GARAGE HAMMER TO GRAND TOURNAMENT",
-      "description": "Compete in your local club league or major WTC and Swiss events with instant score submission.",
+      "badge": "ORGANIZED PLAY & ELO",
+      "title": "FROM AFTER-WORK MATCHES TO GRAND TOURNAMENTS",
+      "description": "Compete in multi-week async club leagues or major Swiss and knockout tournaments with dual score confirmation.",
       "subElo": {
-        "title": "GLOBAL & CLUB ELO PROFILE",
-        "description": "Collect trophies, track win rates by faction, and climb your club's seasonal leaderboard."
+        "title": "ORGANIZED PLAY ELO CHART & 8 BADGES",
+        "description": "Only official tournament matches count toward your ELO rating — complete with Current ELO, Peak ELO, Δ ELO per match, and milestone badges."
       },
       "subTournaments": {
-        "title": "LIVE PAIRINGS & ROUND TIMERS",
-        "description": "See your table number, opponent, and their army list right on your phone the second the next round goes live."
+        "title": "SYNC & ASYNC TOURNAMENTS WITH LIST INSPECTION",
+        "description": "View your table number, opponent, round timer, and submitted NewRecruit JSON army lists immediately on your phone."
       },
       "subDiscord": {
-        "title": "DIRECT DISCORD SYNC",
-        "description": "Receive challenge pings, round alerts, and match reminders straight inside your club's Discord server."
+        "title": "BIDIRECTIONAL DISCORD SYNCHRONIZATION",
+        "description": "Link your Discord account, receive pairings & match reminders, and join matches directly via Discord or web."
       }
     }
   },
   "tcg": {
     "companion": {
       "badge": "TRADING CARD GAMES",
-      "title": "HIGH-SPEED COMPANION FOR EVERY MATCH",
-      "description": "Engineered for fast weekly pods, Commander nights, and major store championships without paper slips.",
+      "title": "DECKBUILDER & LIVE MATCH COMPANION",
+      "description": "Built for weekly pods, Commander nights, async leagues, and Store Championships across MTG, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, and SWU.",
       "subDeckViewer": {
-        "title": "VISUAL DECK VIEWER & LEGALITY CHECK",
-        "description": "Submit decklists digitally, inspect mana curves, and auto-verify format banlists before round one."
+        "title": "TCG DECKBUILDER & LEGALITY CHECK",
+        "description": "Build and manage your decks, check format legality, and attach verified decklists directly to tournaments and challenges."
       },
       "subIngame": {
-        "title": "LIVE IN-GAME COMPANION APP",
-        "description": "Synced life counters, Commander damage trackers, round timers, and instant 2-player result confirmation."
+        "title": "LIVE TCG MATCH COMPANION",
+        "description": "4-player Commander life counter with Commander damage matrix, round timer, and tournament clock, plus companions for Yu-Gi-Oh!, Pokémon, and Leader TCGs."
       },
       "subDraft": {
-        "title": "DRAFT PODS & CUBE TRACKING",
-        "description": "Automated draft seating, cross-pod protection, and digital tracking for your drafted card pool."
+        "title": "POD TABLE RESERVATIONS & PICKUP MATCHES",
+        "description": "Book open 4-seat Commander pods or 1v1 TCG tables at your local game store and find players for your format."
       }
     },
     "leagues": {
-      "badge": "FRIDAY NIGHTS & STORE CREDIT",
-      "title": "SKIP THE LINE AT THE JUDGE DESK",
-      "description": "All pairings, round clocks, and store credit balances live on your phone.",
+      "badge": "ORGANIZED PLAY & STORE EVENTS",
+      "title": "NO MORE LINES AT THE JUDGE DESK",
+      "description": "All Swiss and knockout pairings, table numbers, and score submissions live on your smartphone.",
       "subPodTimer": {
-        "title": "MOBILE PAIRING ALERTS",
-        "description": "No crowding around paper printouts: your phone buzzes with your table and opponent as soon as the round starts."
+        "title": "MOBILE PAIRINGS & DUAL SCORE REPORTING",
+        "description": "See your table number and opponent as soon as the round starts and confirm match results digitally from both sides."
       },
       "subStandings": {
-        "title": "SEASON LEAGUES & TIEBREAKERS",
-        "description": "Live OMW% tiebreakers, seasonal league standings, and qualification trackers."
+        "title": "SEASONAL LEAGUES & ORGANIZED PLAY ELO",
+        "description": "Compete in single-day tournaments or multi-week store leagues and track your ELO progression per card game in your Account Hub."
       },
       "subCube": {
-        "title": "STORE CREDIT & PRIZE LEDGER",
-        "description": "Keep track of your earned store credit and promo packs transparently in your personal player wallet."
+        "title": "BIDIRECTIONAL DISCORD SYNC FOR PODS & TOURNAMENTS",
+        "description": "Receive round pairings and event updates right in your store Discord and sign up via Discord or web with zero double entry."
       }
     }
   },
   "rpg": {
     "chronicles": {
-      "badge": "PEN & PAPER RPGS",
+      "badge": "PEN & PAPER ROLEPLAYING GAMES",
       "title": "LIVING CAMPAIGN CHRONICLES",
-      "description": "All your party's character sheets, handouts, and world maps in one permanent, atmospheric hub.",
+      "description": "Organize campaigns, chapters, session dates, and character sheets for D&D 5e, The Dark Eye (DSA), Pathfinder 2e, Call of Cthulhu, and Cyberpunk.",
       "subSheets": {
-        "title": "DIGITAL CHARACTER SHEETS",
-        "description": "Manage stats, inventory, spell slots, and notes right in the browser—synced live with your Game Master."
+        "title": "DIGITAL CHARACTER SHEETS & GAME COMPANIONS",
+        "description": "Interactive character sheet templates for D&D 5e, PF2e, CoC, DSA, and Cyberpunk with built-in dice rollers and resource trackers."
       },
       "subWorldMap": {
-        "title": "INTERACTIVE HEX & WORLD MAPS",
-        "description": "Explore revealed regions together, pin dungeons, and trace your party's journey across the realm."
+        "title": "CAMPAIGN CHAPTERS & PROGRESS",
+        "description": "Track chapter milestones, factions, character rosters, and party notes across every session of your campaign."
       },
       "subSession": {
-        "title": "AUTOMATED SESSION LOGS",
-        "description": "Catch up on past session recaps, discovered NPCs, and active quests anytime before the next game night."
+        "title": "LIVE CAMPAIGN BOARD & SESSION TIMELINE",
+        "description": "Review upcoming session dates, recaps of previous adventures, and Discord reminders anytime in the Campaigns Hub."
       }
     },
     "westMarches": {
-      "badge": "WEST MARCHES & OPEN TABLES",
+      "badge": "STORE TABLES & GM HUB",
       "title": "ALWAYS FIND AN OPEN PARTY",
-      "description": "Built for large clubs and multi-GM worlds where rotating parties shape a shared persistent setting.",
+      "description": "Ideal for clubs, roleplaying communities, and Local Game Stores with dedicated RPG rooms.",
       "subDropIn": {
-        "title": "DROP-IN EXPEDITION SCHEDULING",
-        "description": "Sign up for posted GM expeditions in one click and see which party roles are still open."
+        "title": "CAMPAIGN DISCOVERY & OPEN PLAYER SLOTS",
+        "description": "Filter campaigns by ruleset, local store, or online VTT and join open adventuring parties with your character."
       },
       "subCodex": {
-        "title": "SHARED LORE CODEX",
-        "description": "Browse unlocked factions, tavern rumors, and handouts discovered by other groups in the same world."
+        "title": "DM EDITOR & GM DUTIES IN YOUR ACCOUNT",
+        "description": "As a Game Master, manage chapters, dates, and rosters directly in the DM Editor and see upcoming sessions on your Account Overview."
       },
       "subLoot": {
-        "title": "GUILD TREASURY & RENOWN",
-        "description": "Track gold, stronghold upgrades, and character reputation across multiple GM tables."
+        "title": "BOOK DEDICATED RPG ROOMS & TABLES",
+        "description": "Reserve private Pen & Paper rooms or large group tables at partner stores directly for your next campaign night."
       }
     }
   }

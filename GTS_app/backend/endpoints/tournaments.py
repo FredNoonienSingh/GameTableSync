@@ -14,7 +14,6 @@ from models import (
     Club,
     ClubEmployee,
     ClubTable,
-    infer_table_category,
 )
 from services.discord import (
     ensure_tournament_forum_thread,
@@ -32,6 +31,19 @@ from .utils import (
 )
 
 tournaments_bp = Blueprint("tournaments", __name__)
+
+_TCG_KEYWORDS = (
+    "magic", "mtg", "pokémon", "pokemon", "yu-gi-oh", "yugioh",
+    "lorcana", "one piece", "flesh and blood", "star wars: unlimited", "tcg",
+)
+
+
+def _infer_tournament_category(system: str | None) -> str:
+    """Infers whether a tournament belongs to 'tcg' or 'tabletop' based on the system name."""
+    s = (system or "").strip().lower()
+    if any(k in s for k in _TCG_KEYWORDS):
+        return "tcg"
+    return "tabletop"
 
 
 def compute_swiss_standings(tournament: Tournament, active_participants: list[TournamentParticipant]):
@@ -230,22 +242,26 @@ def serialize_tournament(t: Tournament):
             "discord_account": u.discord_account,
         }
 
-    participants = [
-        {
-            "id": p.id,
-            "user_id": p.user_id,
-            "display_name": p.user.display_name if p.user else "Unbekannt",
-            "avatar_url": p.user.avatar_url if p.user else None,
-            "city_or_zip": p.user.city_or_zip if p.user else None,
-            "bio": p.user.bio if p.user else None,
-            "discord_account": p.user.discord_account if p.user else None,
-            "profile": _mini_profile(p.user),
-            "army_list_id": p.army_list_id,
-            "army_list_name": p.army_list.name if p.army_list else None,
-            "is_disqualified": p.is_disqualified,
-        }
-        for p in all_participants
-    ]
+    participants = sorted(
+        [
+            {
+                "id": p.id,
+                "user_id": p.user_id,
+                "display_name": p.user.display_name if p.user else "Unbekannt",
+                "avatar_url": p.user.avatar_url if p.user else None,
+                "city_or_zip": p.user.city_or_zip if p.user else None,
+                "bio": p.user.bio if p.user else None,
+                "discord_account": p.user.discord_account if p.user else None,
+                "profile": _mini_profile(p.user),
+                "elo": p.user.get_elo_for_system(t.system) if p.user else 1500,
+                "army_list_id": p.army_list_id,
+                "army_list_name": p.army_list.name if p.army_list else None,
+                "is_disqualified": p.is_disqualified,
+            }
+            for p in all_participants
+        ],
+        key=lambda item: (-int(item["elo"]), (item["display_name"] or "").lower()),
+    )
 
     matches = [
         {
@@ -276,8 +292,8 @@ def serialize_tournament(t: Tournament):
         for m in t.matches.order_by(TournamentMatch.round_number.asc()).all()
     ]
 
-    cat = getattr(t, "category", None) or infer_table_category(t.system or "tabletop")
-    if cat == "rpg":
+    cat = getattr(t, "category", None) or _infer_tournament_category(t.system)
+    if cat not in ("tabletop", "tcg"):
         cat = "tabletop"
 
     judges_list = [
@@ -295,6 +311,19 @@ def serialize_tournament(t: Tournament):
         "id": t.id,
         "name": t.name,
         "club_id": t.club_id,
+        "club": (
+            {
+                "id": t.club.id,
+                "name": t.club.name,
+                "slug": t.club.slug,
+                "logo_url": t.club.logo_url,
+                "city": t.club.address_city,
+                "latitude": t.club.latitude,
+                "longitude": t.club.longitude,
+            }
+            if t.club
+            else None
+        ),
         "system": t.system,
         "category": cat,
         "format_type": t.format_type,
@@ -307,6 +336,9 @@ def serialize_tournament(t: Tournament):
         "discord_thread_id": t.discord_thread_id,
         "status": t.status,
         "start_date": t.start_date.isoformat(),
+        "created_at": getattr(t, "created_at", None).isoformat()
+        if getattr(t, "created_at", None)
+        else t.start_date.isoformat(),
         "participants_count": len(all_participants),
         "active_participants_count": len(active_parts),
         "participants": participants,
@@ -817,8 +849,7 @@ def create_tournament():
     format_type = (data.get("format_type") or "").strip()
     raw_category = (data.get("category") or "").strip().lower()
     if raw_category not in ("tabletop", "tcg"):
-        inferred = infer_table_category(system)
-        raw_category = "tcg" if inferred == "tcg" else "tabletop"
+        raw_category = _infer_tournament_category(system)
 
     pairing_system = (data.get("pairing_system") or "swiss").strip().lower()
     if pairing_system not in ("swiss", "ko"):
@@ -1020,8 +1051,8 @@ def get_account_tournaments():
                 "winner_id": m.winner_id
             })
 
-        cat = getattr(t, "category", None) or infer_table_category(t.system or "tabletop")
-        if cat == "rpg":
+        cat = getattr(t, "category", None) or _infer_tournament_category(t.system)
+        if cat not in ("tabletop", "tcg"):
             cat = "tabletop"
 
         result.append({

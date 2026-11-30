@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -45,6 +46,7 @@ interface ClubPictureDto {
 }
 
 export default function ClubPicturesPage() {
+  const t = useTranslations('ClubManager');
   const { selectedClubId, clubDetail, isKeymaster } = useClubManagement();
 
   const [pictures, setPictures] = useState<ClubPictureDto[]>([]);
@@ -102,7 +104,7 @@ export default function ClubPicturesPage() {
     if (galleries.length >= maxGalleries) {
       setStatusBanner({
         type: 'error',
-        msg: `Maximal ${maxGalleries} Galerie(n) in diesem Tier verfügbar.`,
+        msg: t('pictures.galleryLimitError', { max: maxGalleries }),
       });
       return;
     }
@@ -140,7 +142,7 @@ export default function ClubPicturesPage() {
         setTitle('');
         await loadPictures();
       } else {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Upload fehlgeschlagen.' });
+        setStatusBanner({ type: 'error', msg: data.msg || t('common.uploadError') });
       }
     } finally {
       setUploading(false);
@@ -174,18 +176,18 @@ export default function ClubPicturesPage() {
     () =>
       currentGalleryPictures.map((p) => ({
         src: p.url,
-        alt: p.title || clubDetail?.name || 'Club Bild',
+        alt: p.title || clubDetail?.name || t('pictures.defaultAlt'),
       })),
-    [currentGalleryPictures, clubDetail?.name]
+    [currentGalleryPictures, clubDetail?.name, t]
   );
 
   return (
-    <Stack gap="lg" maw={1100}>
+    <Stack gap="lg" className="gts-full-width">
       <Paper p="lg" radius="md" className="gts-panel-header">
         <Group justify="space-between" align="center" wrap="wrap">
           <Group gap="sm">
             <Title order={2} className="brand-logo gts-army-title">
-              BILDER & GALERIEN
+              {t('pictures.pageTitle')}
             </Title>
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
               {clubDetail?.name || ''}
@@ -193,10 +195,13 @@ export default function ClubPicturesPage() {
           </Group>
           <Group gap="xs">
             <Badge variant="outline" className="gts-status-badge">
-              {galleries.length} / {maxGalleries} GALERIEN
+              {t('pictures.galleriesCountBadge', {
+                current: galleries.length,
+                max: maxGalleries,
+              })}
             </Badge>
             <Badge variant="outline" className="gts-status-badge" data-tone="accent">
-              {pictures.length} BILDER GESAMT
+              {t('pictures.totalImagesBadge', { count: pictures.length })}
             </Badge>
           </Group>
         </Group>
@@ -225,11 +230,11 @@ export default function ClubPicturesPage() {
           <Stack gap="md">
             <Group gap="xs">
               <IconUpload size={18} className="gts-section-icon" />
-              <Text className="gts-section-heading">GALERIE VERWALTEN</Text>
+              <Text className="gts-section-heading">{t('pictures.manageGalleryTitle')}</Text>
             </Group>
             <Group justify="space-between" align="flex-end" wrap="wrap" gap="md">
               <Select
-                label="Aktive Galerie auswählen"
+                label={t('pictures.selectGalleryLabel')}
                 value={selectedGallery}
                 onChange={(val) => val && setSelectedGallery(val)}
                 data={galleries.map((g) => ({ value: g, label: g }))}
@@ -239,8 +244,8 @@ export default function ClubPicturesPage() {
               {maxGalleries > 1 ? (
                 <Group gap="xs" align="flex-end">
                   <TextInput
-                    label="Neue Galerie anlegen"
-                    placeholder="z.B. Turnier-Impressionen"
+                    label={t('pictures.newGalleryLabel')}
+                    placeholder={t('pictures.newGalleryPlaceholder')}
                     value={newGalleryName}
                     onChange={(e) => setNewGalleryName(e.currentTarget.value)}
                   />
@@ -250,7 +255,7 @@ export default function ClubPicturesPage() {
                     leftSection={<IconPlus size={16} />}
                     onClick={handleAddGallery}
                   >
-                    Galerie hinzufügen
+                    {t('pictures.addGalleryBtn')}
                   </Button>
                 </Group>
               ) : (
@@ -260,15 +265,15 @@ export default function ClubPicturesPage() {
                   data-tone="muted"
                   leftSection={<IconLock size={12} />}
                 >
-                  1 Galerie inklusive (Mehrere Galerien ab Citadel)
+                  {t('pictures.galleryLimitBadge')}
                 </Badge>
               )}
             </Group>
 
             <Group align="flex-end" gap="md" wrap="wrap">
               <TextInput
-                label="Bildtitel"
-                placeholder="z.B. Turniertisch 1"
+                label={t('pictures.imageTitleLabel')}
+                placeholder={t('pictures.imageTitlePlaceholder')}
                 className="gts-grow-240"
                 value={title}
                 onChange={(e) => setTitle(e.currentTarget.value)}
@@ -285,7 +290,7 @@ export default function ClubPicturesPage() {
                     loading={uploading}
                     leftSection={<IconUpload size={16} />}
                   >
-                    Bild in „{selectedGallery}“ hochladen
+                    {t('pictures.uploadToGalleryBtn', { gallery: selectedGallery })}
                   </Button>
                 )}
               </FileButton>
@@ -305,7 +310,10 @@ export default function ClubPicturesPage() {
       {currentGalleryPictures.length > 0 && (
         <Paper p="lg" radius="md" className="gts-panel-card">
           <Text className="gts-eyebrow" mb="sm">
-            BILDER IN „{selectedGallery}“ VERWALTEN ({currentGalleryPictures.length})
+            {t('pictures.manageImagesHeading', {
+              gallery: selectedGallery,
+              count: currentGalleryPictures.length,
+            })}
           </Text>
           <SimpleGrid cols={{ base: 1, sm: 2, md: 4 }} spacing="md">
             {currentGalleryPictures.map((pic) => (
@@ -318,13 +326,13 @@ export default function ClubPicturesPage() {
                 <Box className="gts-thumb-frame gts-thumb-frame-md">
                   <MantineImage
                     src={pic.url}
-                    alt={pic.title || 'Club Bild'}
+                    alt={pic.title || t('pictures.defaultAlt')}
                     className="gts-thumb-img"
                   />
                 </Box>
                 <Group justify="space-between" mt="xs" wrap="nowrap">
                   <Text size="xs" fw={600} truncate="end" className="gts-text-heading">
-                    {pic.title || 'Unbenannt'}
+                    {pic.title || t('pictures.untitled')}
                   </Text>
                   {isKeymaster && (
                     <ActionIcon

@@ -103,13 +103,14 @@ export function PriceDetail({
               onChange={(val) => setBillingCycle(val as 'monthly' | 'yearly')}
               fullWidth
               size="xs"
-              radius="sm"
+              radius="md"
               data={[
                 { label: monthlyLabel, value: 'monthly' },
                 { label: yearlyLabel, value: 'yearly' },
               ]}
               classNames={{
                 root: 'gts-price-segmented-root',
+                control: 'gts-price-segmented-control',
                 indicator: 'gts-price-segmented-indicator',
                 label: 'gts-price-segmented-label',
               }}

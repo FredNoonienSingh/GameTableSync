@@ -122,15 +122,15 @@
 .gts-table-card {
   --gfx-primary: var(--gts-primary, #10b981);
   --gfx-accent: var(--gts-accent, #f59e0b);
-  --gfx-surface: var(--gts-surface, #0d1117);
-  --gfx-text: var(--gts-text, #f8fafc);
+  --gfx-surface: var(--gts-bg-subcard);
+  --gfx-text: var(--gts-text-heading);
 
   position: relative;
   overflow: hidden;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--gfx-surface) 92%, black);
+  background: var(--gts-bg-card);
   border: 1px solid color-mix(in srgb, var(--table-active-color) 32%, transparent);
-  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.6),
+  box-shadow: var(--gts-shadow-card),
               inset 0 0 24px color-mix(in srgb, var(--table-active-color) 6%, transparent);
   padding: 16px;
   cursor: pointer;
@@ -326,8 +326,8 @@
 .gts-bracket-viewport {
   --gfx-primary: var(--gts-primary, #1864ff);
   --gfx-accent: var(--gts-accent, #29d4ff);
-  --gfx-surface: var(--gts-surface, #0d1117);
-  --gfx-text: var(--gts-text, #f8fafc);
+  --gfx-surface: var(--gts-bg-subcard);
+  --gfx-text: var(--gts-text-heading);
   
   width: 100%;
   overflow-x: auto;
@@ -435,11 +435,11 @@
 .gts-bracket-match-card {
   position: relative;
   z-index: 1;
-  background: color-mix(in srgb, var(--gfx-surface) 95%, black);
+  background: var(--gts-bg-card);
   border: 1px solid color-mix(in srgb, var(--gfx-primary) 30%, transparent);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--gts-shadow-card);
   transition: all 0.2s ease;
 }
 
@@ -538,8 +538,8 @@
 .gts-swiss-viewport {
   --gfx-primary: var(--gts-primary, #1864ff);
   --gfx-accent: var(--gts-accent, #29d4ff);
-  --gfx-surface: var(--gts-surface, #0d1117);
-  --gfx-text: var(--gts-text, #f8fafc);
+  --gfx-surface: var(--gts-bg-subcard);
+  --gfx-text: var(--gts-text-heading);
   
   width: 100%;
   overflow-x: auto;
@@ -570,8 +570,8 @@
   flex-direction: column;
   width: 320px;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--gfx-surface) 60%, transparent);
-  border: 1px solid color-mix(in srgb, var(--gfx-primary) 15%, transparent);
+  background: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-subtle);
   border-radius: 12px;
   padding: 12px;
 }
@@ -623,11 +623,11 @@
 
 /* Match Card Structure */
 .gts-swiss-match-card {
-  background: color-mix(in srgb, var(--gfx-surface) 95%, black);
+  background: var(--gts-bg-card);
   border: 1px solid color-mix(in srgb, var(--gfx-primary) 30%, transparent);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--gts-shadow-card);
   transition: all 0.2s ease;
 }
 
@@ -734,4 +734,74 @@
 .gts-swiss-winner-icon {
   color: var(--gfx-accent);
 }
+
+/* ==========================================================================
+   TOURNAMENT DETAIL PAGE (BIG BRACKET STAGE + ELO PLAYER SIDEBAR)
+   ========================================================================== */
+.gts-tournament-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 20px;
+  align-items: start;
+}
+
+.gts-tournament-detail-main {
+  min-width: 0;
+}
+
+.gts-tournament-detail-stage {
+  overflow-x: auto;
+}
+
+.gts-tournament-elo-sidebar {
+  position: sticky;
+  top: 16px;
+}
+
+.gts-tournament-elo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gts-tournament-elo-row:hover {
+  border-color: var(--gts-border-subtle);
+  background-color: color-mix(in srgb, var(--gts-primary) 10%, var(--gts-bg-subcard));
+}
+
+.gts-tournament-elo-row[data-disqualified="true"] {
+  opacity: 0.5;
+}
+
+.gts-tournament-elo-rank {
+  min-width: 24px;
+  color: var(--gts-text-muted);
+  font-family: var(--gts-font-brand);
+}
+
+.gts-tournament-elo-badge {
+  flex-shrink: 0;
+  border-color: color-mix(in srgb, var(--gts-accent) 55%, transparent);
+  color: var(--gts-accent);
+  background-color: color-mix(in srgb, var(--gts-accent) 10%, transparent);
+  font-family: var(--mantine-font-family-monospace, monospace);
+  font-weight: 700;
+}
+
+@media (max-width: 62em) {
+  .gts-tournament-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gts-tournament-elo-sidebar {
+    position: static;
+  }
+}
+
 

@@ -6,7 +6,7 @@
 .gts-account-shell {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 80px);
+  min-height: calc(100vh - var(--gts-navbar-height, 70px));
   width: 100%;
   position: relative;
   z-index: 2;
@@ -147,3 +147,968 @@
 .gts-hover-target {
   cursor: pointer;
 }
+
+/* ==========================================================================
+   ACCOUNT OVERVIEW: ELO CHART, SCORE REMINDER & EARNED BADGES
+   ========================================================================== */
+.gts-account-score-reminder {
+  border-left: 4px solid var(--gts-gold);
+  background-color: color-mix(in srgb, var(--gts-gold) 8%, var(--gts-bg-card));
+}
+
+.gts-account-elo-chart-wrap {
+  width: 100%;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+  border-radius: 8px;
+  padding: 12px 14px 8px;
+}
+
+.gts-account-elo-svg {
+  width: 100%;
+  height: 185px;
+  display: block;
+  overflow: visible;
+}
+
+.gts-account-elo-grid-line {
+  stroke: var(--gts-border-faint);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+
+.gts-account-elo-axis-label {
+  fill: var(--gts-text-muted);
+  font-size: 10px;
+  font-family: var(--gts-font-brand);
+}
+
+.gts-account-elo-area {
+  fill: color-mix(in srgb, var(--gts-accent) 16%, transparent);
+}
+
+.gts-account-elo-line {
+  fill: none;
+  stroke: var(--gts-accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gts-account-elo-dot {
+  fill: var(--gts-bg-card);
+  stroke: var(--gts-accent);
+  stroke-width: 2.2;
+}
+
+.gts-account-elo-dot[data-result="win"] {
+  stroke: #20c997;
+}
+
+.gts-account-elo-dot[data-result="loss"] {
+  stroke: var(--gts-danger);
+}
+
+.gts-account-badge-card {
+  border-left: 3px solid var(--gts-border-subtle);
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.gts-account-badge-card[data-earned="false"] {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.gts-account-badge-card[data-tier="gold"][data-earned="true"] {
+  border-left-color: var(--gts-gold);
+}
+
+.gts-account-badge-card[data-tier="silver"][data-earned="true"] {
+  border-left-color: #adb5bd;
+}
+
+.gts-account-badge-card[data-tier="bronze"][data-earned="true"] {
+  border-left-color: #e8590c;
+}
+
+.gts-account-badge-card[data-tier="cyan"][data-earned="true"] {
+  border-left-color: var(--gts-accent);
+}
+
+/* ==========================================================================
+   TCG DECKBUILDER STUDIO
+   ========================================================================== */
+.gts-deckbuilder-validation-bar {
+  border-left: 4px solid #20c997;
+  background-color: color-mix(in srgb, #20c997 8%, var(--gts-bg-card));
+}
+
+.gts-deckbuilder-validation-bar[data-valid="false"] {
+  border-left-color: var(--gts-danger);
+  background-color: color-mix(in srgb, var(--gts-danger) 8%, var(--gts-bg-card));
+}
+
+.gts-deckbuilder-card-row {
+  border-left: 3px solid var(--gts-border-subtle);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gts-deckbuilder-card-row[data-ban="banned"],
+.gts-deckbuilder-card-row[data-ban="not_legal"] {
+  border-left-color: var(--gts-danger);
+  background-color: color-mix(in srgb, var(--gts-danger) 7%, var(--gts-bg-subcard));
+}
+
+.gts-deckbuilder-card-row[data-ban="limited"] {
+  border-left-color: #f97316;
+}
+
+.gts-deckbuilder-card-row[data-ban="semi_limited"] {
+  border-left-color: var(--gts-gold);
+}
+
+.gts-deckbuilder-card-thumb {
+  width: 44px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-deckbuilder-scroll-pane {
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.gts-deckbuilder-violation-item {
+  border-left: 3px solid var(--gts-danger);
+  background-color: color-mix(in srgb, var(--gts-danger) 10%, var(--gts-bg-subcard));
+}
+
+/* --- Account TCG Deck Tiles --- */
+.gts-deck-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 210px;
+  overflow: hidden;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-card);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-decoration: none;
+  color: inherit;
+}
+
+.gts-deck-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 18px color-mix(in srgb, var(--gts-accent) 22%, transparent);
+}
+
+.gts-deck-tile-new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 210px;
+  border: 2px dashed color-mix(in srgb, var(--gts-primary) 55%, transparent);
+  background-color: color-mix(in srgb, var(--gts-primary) 6%, var(--gts-bg-card));
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.gts-deck-tile-new:hover {
+  transform: translateY(-2px);
+  border-color: var(--gts-accent);
+  background-color: color-mix(in srgb, var(--gts-accent) 10%, var(--gts-bg-card));
+}
+
+.gts-deck-tile-cover {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+  object-position: center 22%;
+  border-bottom: 1px solid var(--gts-border-faint);
+}
+
+.gts-deck-tile-delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+}
+
+/* --- Full-Page Deckbuilder Collapsible Sidebar Layout --- */
+.gts-deckbuilder-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.gts-deckbuilder-sidebar {
+  width: 310px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 16px;
+  transition: width 0.2s ease;
+}
+
+.gts-deckbuilder-sidebar[data-collapsed="true"] {
+  width: 54px;
+}
+
+.gts-deckbuilder-main {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .gts-deckbuilder-layout {
+    flex-direction: column;
+  }
+
+  .gts-deckbuilder-sidebar,
+  .gts-deckbuilder-sidebar[data-collapsed="true"] {
+    width: 100%;
+    position: static;
+  }
+}
+
+.gts-deckbuilder-card-grid-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  overflow: hidden;
+  border-top: 3px solid var(--gts-border-subtle);
+}
+
+.gts-deckbuilder-card-grid-item[data-ban="banned"],
+.gts-deckbuilder-card-grid-item[data-ban="not_legal"] {
+  border-top-color: var(--gts-danger);
+  background-color: color-mix(in srgb, var(--gts-danger) 7%, var(--gts-bg-subcard));
+}
+
+.gts-deckbuilder-card-grid-item[data-ban="limited"] {
+  border-top-color: #f97316;
+}
+
+.gts-deckbuilder-card-grid-item[data-ban="semi_limited"] {
+  border-top-color: var(--gts-gold);
+}
+
+.gts-deckbuilder-card-art-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--gts-bg-canvas);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-deckbuilder-card-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gts-deckbuilder-card-art-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  text-align: center;
+}
+
+.gts-deckbuilder-ban-pill {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+}
+
+.gts-deckbuilder-qty-pill {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+/* --- Master Duel 3-Pane Deckbuilder Workspace --- */
+.gts-md-studio-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-height: calc(100vh - 96px);
+}
+
+.gts-md-topbar {
+  width: 100%;
+}
+
+.gts-md-topbar-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.gts-md-deckname-input {
+  width: 240px;
+  max-width: 100%;
+}
+
+.gts-md-format-select {
+  width: 200px;
+  max-width: 100%;
+}
+
+.gts-md-workspace {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 360px;
+  gap: 12px;
+  align-items: stretch;
+  flex: 1;
+  min-height: calc(100vh - 168px);
+}
+
+@media (max-width: 1220px) {
+  .gts-md-workspace {
+    grid-template-columns: 270px minmax(0, 1fr) 320px;
+  }
+}
+
+@media (max-width: 980px) {
+  .gts-md-workspace {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+}
+
+/* Left Pane: Card Detail Inspector */
+.gts-md-detail-pane {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(100vh - 160px);
+}
+
+.gts-md-detail-empty {
+  flex: 1;
+  min-height: 360px;
+}
+
+.gts-md-detail-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--gts-border-subtle);
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.24), rgba(15, 23, 42, 0.7));
+}
+
+.gts-ygo-frame-normal {
+  background: linear-gradient(90deg, rgba(217, 168, 72, 0.36), rgba(15, 23, 42, 0.78));
+}
+
+.gts-ygo-frame-effect,
+.gts-ygo-frame-effect_pendulum {
+  background: linear-gradient(90deg, rgba(196, 108, 49, 0.38), rgba(15, 23, 42, 0.78));
+}
+
+.gts-ygo-frame-ritual {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.38), rgba(15, 23, 42, 0.78));
+}
+
+.gts-ygo-frame-fusion,
+.gts-ygo-frame-fusion_pendulum {
+  background: linear-gradient(90deg, rgba(147, 51, 234, 0.42), rgba(15, 23, 42, 0.78));
+}
+
+.gts-ygo-frame-synchro,
+.gts-ygo-frame-synchro_pendulum {
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.3), rgba(15, 23, 42, 0.78));
+}
+
+.gts-ygo-frame-xyz,
+.gts-ygo-frame-xyz_pendulum {
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+}
+
+.gts-ygo-frame-link {
+  background: linear-gradient(90deg, rgba(29, 78, 216, 0.48), rgba(15, 23, 42, 0.8));
+}
+
+.gts-ygo-frame-spell {
+  background: linear-gradient(90deg, rgba(13, 148, 136, 0.42), rgba(15, 23, 42, 0.78));
+}
+
+.gts-ygo-frame-trap {
+  background: linear-gradient(90deg, rgba(190, 24, 93, 0.42), rgba(15, 23, 42, 0.78));
+}
+
+.gts-md-detail-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.gts-md-detail-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-md-detail-hero {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.gts-md-detail-art-frame {
+  position: relative;
+  width: 126px;
+  aspect-ratio: 59 / 86;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-canvas);
+}
+
+.gts-md-detail-art-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gts-md-detail-stats {
+  min-width: 0;
+}
+
+.gts-ygo-star-icon {
+  color: #f59e0b;
+}
+
+.gts-md-type-strip {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-md-effect-scroll {
+  flex: 1;
+  min-height: 110px;
+  max-height: 220px;
+  padding: 8px;
+  border-radius: 6px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-md-effect-text {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Center Pane: Visual Deck Board */
+.gts-md-board-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100vh - 160px);
+}
+
+.gts-md-board-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.gts-md-board-empty {
+  min-height: 360px;
+}
+
+.gts-md-violations-box {
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--gts-danger) 10%, var(--gts-bg-subcard));
+  border: 1px solid color-mix(in srgb, var(--gts-danger) 35%, transparent);
+}
+
+.gts-md-zone-section {
+  padding: 8px;
+  border-radius: 8px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-md-zone-header {
+  border-bottom: 1px solid var(--gts-border-faint);
+  padding-bottom: 4px;
+}
+
+.gts-md-zone-title {
+  letter-spacing: 0.06em;
+}
+
+.gts-md-zone-empty-slot {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px dashed var(--gts-border-subtle);
+}
+
+.gts-md-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+}
+
+.gts-md-deck-tile,
+.gts-md-browser-tile {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 59 / 86;
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--gts-bg-canvas);
+  border: 1px solid var(--gts-border-faint);
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.gts-md-deck-tile:hover,
+.gts-md-browser-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--gts-accent);
+  z-index: 2;
+}
+
+.gts-md-tile-selected {
+  border-color: var(--gts-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gts-accent) 55%, transparent);
+}
+
+.gts-md-tile-banned {
+  opacity: 0.6;
+}
+
+.gts-md-tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gts-md-tile-remove-btn,
+.gts-md-tile-add-btn {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 3;
+}
+
+.gts-md-deck-tile:hover .gts-md-tile-remove-btn,
+.gts-md-browser-tile:hover .gts-md-tile-add-btn {
+  opacity: 1;
+}
+
+/* Right Pane: Card Browser */
+.gts-md-browser-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100vh - 160px);
+}
+
+.gts-md-browser-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-md-browser-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+.gts-md-browser-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 1220px) {
+  .gts-md-browser-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Banlist Limit Circles (Master Duel style: 0 Red, 1 Amber, 2 Gold) */
+.gts-ban-circle {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  font-family: monospace;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  z-index: 3;
+}
+
+.gts-ban-circle-banned,
+.gts-ban-circle-not_legal {
+  background-color: #dc2626;
+}
+
+.gts-ban-circle-limited {
+  background-color: #ea580c;
+}
+
+.gts-ban-circle-semi_limited {
+  background-color: #ca8a04;
+}
+
+.gts-md-copy-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  font-family: monospace;
+  background-color: rgba(15, 23, 42, 0.9);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  z-index: 3;
+}
+
+.gts-card-art-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gts-text-muted);
+}
+
+.gts-flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.gts-clickable-pill {
+  cursor: pointer;
+}
+
+/* --- Full-Page RPG Character Studio & Dice Tray --- */
+.gts-rpg-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  align-items: start;
+  flex: 1;
+}
+
+@media (max-width: 1020px) {
+  .gts-rpg-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gts-rpg-sheet-pane {
+  min-width: 0;
+}
+
+.gts-rpg-dice-pane {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 150px);
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-rpg-dice-inner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-rpg-roll-scroll {
+  flex: 1;
+  min-height: 220px;
+  max-height: calc(100vh - 340px);
+}
+
+.gts-rpg-roll-card {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+  border-left: 3px solid var(--gts-border-subtle);
+}
+
+.gts-rpg-roll-card[data-outcome="crit_success"],
+.gts-rpg-roll-card[data-outcome="extreme_success"] {
+  border-left-color: #14b8a6;
+}
+
+.gts-rpg-roll-card[data-outcome="hard_success"],
+.gts-rpg-roll-card[data-outcome="success"] {
+  border-left-color: #22c55e;
+}
+
+.gts-rpg-roll-card[data-outcome="failure"] {
+  border-left-color: #f97316;
+}
+
+.gts-rpg-roll-card[data-outcome="crit_failure"] {
+  border-left-color: #ef4444;
+}
+
+.gts-rpg-vital-card {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-rpg-attr-tile {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-rpg-attr-input {
+  width: 64px;
+}
+
+.gts-rpg-list-row {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-rpg-role-input {
+  width: 170px;
+  max-width: 100%;
+}
+
+.gts-rpg-level-input {
+  width: 110px;
+}
+
+.gts-rpg-num-sm {
+  width: 72px;
+}
+
+.gts-rpg-num-md {
+  width: 120px;
+}
+
+.gts-text-danger {
+  color: var(--gts-danger);
+}
+
+.gts-rpg-compendium-scroll {
+  height: calc(100vh - 210px);
+}
+
+.gts-rpg-turn-active {
+  border-color: var(--gts-accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gts-accent) 45%, transparent);
+}
+
+/* --- Tabletop 404 Not Found View --- */
+.gts-not-found-wrap {
+  min-height: calc(100vh - 180px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gts-not-found-card {
+  width: 100%;
+  border-top: 3px solid var(--gts-accent);
+}
+
+.gts-not-found-code {
+  font-size: clamp(4rem, 11vw, 6.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--gts-text-heading);
+  opacity: 0.9;
+}
+
+.gts-not-found-d20-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  width: 132px;
+  height: 132px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.gts-not-found-d20-btn:hover {
+  transform: scale(1.06);
+}
+
+.gts-not-found-d20-btn[data-state="crit-fail"] {
+  filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.45));
+}
+
+.gts-not-found-d20-btn[data-state="crit-success"] {
+  filter: drop-shadow(0 0 22px rgba(20, 184, 166, 0.65));
+}
+
+.gts-not-found-d20-btn[data-state="normal"] {
+  filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.4));
+}
+
+@keyframes gts-d20-spin-roll {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(190deg) scale(0.86);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+.gts-not-found-d20-spin {
+  animation: gts-d20-spin-roll 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gts-not-found-d20-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gts-not-found-d20-outer {
+  fill: var(--gts-bg-subcard);
+  stroke: var(--gts-accent);
+  stroke-width: 4;
+}
+
+.gts-not-found-d20-btn[data-state="crit-fail"] .gts-not-found-d20-outer {
+  stroke: #ef4444;
+}
+
+.gts-not-found-d20-btn[data-state="crit-success"] .gts-not-found-d20-outer {
+  stroke: #14b8a6;
+}
+
+.gts-not-found-d20-inner {
+  fill: none;
+  stroke: var(--gts-border-subtle);
+  stroke-width: 2.5;
+}
+
+.gts-not-found-d20-facet {
+  stroke: var(--gts-border-faint);
+  stroke-width: 2;
+}
+
+.gts-not-found-d20-num {
+  font-size: 46px;
+  font-weight: 900;
+  font-family: monospace;
+  fill: var(--gts-text-heading);
+}
+
+.gts-not-found-d20-btn[data-state="crit-fail"] .gts-not-found-d20-num {
+  fill: #ef4444;
+}
+
+.gts-not-found-d20-btn[data-state="crit-success"] .gts-not-found-d20-num {
+  fill: #14b8a6;
+}
+
+/* --- Necromunda 12-Stat Profile Grid --- */
+.gts-necro-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+
+@media (max-width: 900px) {
+  .gts-necro-stat-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.gts-necro-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gts-necro-stat-input input {
+  text-align: center;
+  font-family: monospace;
+  font-weight: 700;
+  padding-inline: 2px;
+}
+
+.gts-necro-portrait-upload {
+  cursor: pointer;
+  display: inline-flex;
+  border-radius: 6px;
+  transition: opacity 0.15s ease;
+}
+
+.gts-necro-portrait-upload:hover {
+  opacity: 0.85;
+}
+
+.gts-journal-entry-img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--gts-border-faint);
+  display: block;
+}
+
+.gts-journal-preview-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+}
+
+.gts-journal-preview-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+
+

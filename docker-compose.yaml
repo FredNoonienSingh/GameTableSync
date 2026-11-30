@@ -12,6 +12,7 @@ networks:
 volumes:
   pgdata:
   seaweed_data:
+  redis_data:
 
 services:
   nginx:
@@ -49,11 +50,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     command: >
       postgres
-      -c shared_buffers=64MB
-      -c effective_cache_size=192MB
-      -c work_mem=4MB
-      -c maintenance_work_mem=32MB
-      -c max_connections=25
+      -c shared_buffers=1GB
+      -c effective_cache_size=4GB
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+      -c max_connections=100
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -86,6 +87,27 @@ services:
       start_period: 30s
     logging: *default-logging
 
+  redis:
+    image: redis:7-alpine
+    container_name: gts-redis
+    restart: unless-stopped
+    networks:
+      - gts-net
+    command: >
+      redis-server
+      --appendonly yes
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    logging: *default-logging
+
   app-backend:
     build:
       context: ./GTS_app/backend
@@ -99,15 +121,22 @@ services:
     environment:
       GIT_COMMIT_HASH: ${GIT_COMMIT_HASH:-unknown}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      GUNICORN_WORKERS: "4"
+      GUNICORN_THREADS: "4"
       S3_ENDPOINT: http://seaweedfs:8333
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:-gts_admin_key}
       S3_SECRET_KEY: ${S3_SECRET_KEY:-gts_super_secret_key}
+      DISCORD_BOT_URL: http://discord-bot:8080
+      DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-}
     expose:
       - "5000"
     depends_on:
       db:
         condition: service_healthy
       seaweedfs:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; s = socket.create_connection(('127.0.0.1', 5000), 2); s.close()"] # Update this path to your actual health endpoint
@@ -116,6 +145,34 @@ services:
       retries: 3
       start_period: 15s
     #logging: *default-logging
+
+  rq-worker:
+    build:
+      context: ./GTS_app/backend
+      dockerfile: Dockerfile
+    container_name: gts-rq-worker
+    restart: unless-stopped
+    networks:
+      - gts-net
+    env_file:
+      - ./GTS_app/.env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-gts_admin_key}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-gts_super_secret_key}
+      DISCORD_BOT_URL: http://discord-bot:8080
+      DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-}
+    command: ["rq", "worker", "default", "--url", "redis://redis:6379/0"]
+    depends_on:
+      db:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    logging: *default-logging
 
   app-frontend:
     build:
@@ -165,6 +222,8 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       BACKEND_API_URL: http://app-backend:5000
+      BOT_HTTP_PORT: "8080"
+      DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-}
     depends_on:
       db:
         condition: service_healthy

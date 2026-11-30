@@ -1,22 +1,27 @@
+import hashlib
+import hmac
 import os
 import secrets
 import urllib.parse
 import requests
-from flask import Blueprint, request, jsonify, redirect, Response
+from flask import Blueprint, current_app, request, jsonify, redirect, Response, stream_with_context
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
-from sqlalchemy import func, text
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
-from extensions import db
+from extensions import db, limiter
 from models import User
-from storage import mirror_remote_image_to_s3, upload_bytes_to_s3, get_object_from_s3
+from services.mailer import is_mail_mock_mode, is_smtp_configured, send_password_reset_email
+from storage import mirror_remote_image_to_s3, stream_object_from_s3
 from .utils import log, get_user_club_roles
 
 auth_bp = Blueprint("auth", __name__)
 
 DISCORD_API_BASE = "https://discord.com/api/v10"
-ALLOWED_LOCALES = {"de", "en"}
+ALLOWED_LOCALES = {"de", "en", "fr", "pl"}
+PASSWORD_RESET_SALT = "gts-password-reset-v1"
 ALLOWED_IMAGE_MIMES = {
     "image/png": "png",
     "image/jpeg": "jpg",
@@ -24,55 +29,43 @@ ALLOWED_IMAGE_MIMES = {
     "image/gif": "gif",
 }
 
-_COLUMNS_CHECKED = False
-
 
 def _ensure_user_profile_columns() -> None:
-    """Safely adds the new profile columns to the existing PostgreSQL table if missing."""
-    global _COLUMNS_CHECKED
-    if _COLUMNS_CHECKED:
-        return
-    table_name = getattr(User, "__tablename__", "users")
+    """Idempotent schema additions for columns introduced after initial db.create_all()."""
+    from sqlalchemy import text
+
     statements = [
-        f'ALTER TABLE "{table_name}" ADD COLUMN IF NOT EXISTS real_name VARCHAR(80)',
-        f'ALTER TABLE "{table_name}" ADD COLUMN IF NOT EXISTS age INTEGER',
-        f'ALTER TABLE "{table_name}" ADD COLUMN IF NOT EXISTS city_or_zip VARCHAR(100)',
-        f'ALTER TABLE "{table_name}" ADD COLUMN IF NOT EXISTS bio VARCHAR(300)',
-        'ALTER TABLE "club_licenses" ADD COLUMN IF NOT EXISTS license_type VARCHAR(32) DEFAULT \'single\'',
-        'ALTER TABLE "club_licenses" ADD COLUMN IF NOT EXISTS bundle_id VARCHAR(64)',
-        'ALTER TABLE "club_licenses" ADD COLUMN IF NOT EXISTS is_primary_slot BOOLEAN DEFAULT TRUE',
-        'ALTER TABLE "club_licenses" ADD COLUMN IF NOT EXISTS billing_cycle VARCHAR(32) DEFAULT \'yearly\'',
-        'ALTER TABLE "club_licenses" ADD COLUMN IF NOT EXISTS discount_percent INTEGER DEFAULT 0',
-        'ALTER TABLE "club_licenses" ADD COLUMN IF NOT EXISTS price_eur DOUBLE PRECISION',
-        'ALTER TABLE "tournaments" ADD COLUMN IF NOT EXISTS category VARCHAR(32) DEFAULT \'tabletop\'',
-        'ALTER TABLE "tournaments" ADD COLUMN IF NOT EXISTS pairing_system VARCHAR(32) DEFAULT \'swiss\'',
-        'ALTER TABLE "tournaments" ADD COLUMN IF NOT EXISTS schedule_mode VARCHAR(32) DEFAULT \'sync\'',
-        'ALTER TABLE "tournaments" ADD COLUMN IF NOT EXISTS round_duration_hours DOUBLE PRECISION DEFAULT 3.0',
-        'ALTER TABLE "tournament_matches" ADD COLUMN IF NOT EXISTS scheduled_at TIMESTAMP',
-        'ALTER TABLE "tournament_matches" ADD COLUMN IF NOT EXISTS table_id UUID',
-        'ALTER TABLE "club_employees" ADD COLUMN IF NOT EXISTS weekly_hours DOUBLE PRECISION DEFAULT 20.0',
-        'ALTER TABLE "clubs" ADD COLUMN IF NOT EXISTS opening_hours JSONB',
-        'ALTER TABLE "clubs" ADD COLUMN IF NOT EXISTS logo_url VARCHAR(512)',
-        'ALTER TABLE "clubs" ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT FALSE',
-        'ALTER TABLE "club_pictures" ADD COLUMN IF NOT EXISTS gallery_name VARCHAR(128) DEFAULT \'IMPRESSIONEN // GALERIE\'',
+        "ALTER TABLE club_licenses ADD COLUMN IF NOT EXISTS is_trial BOOLEAN NOT NULL DEFAULT FALSE",
+        "ALTER TABLE club_licenses ADD COLUMN IF NOT EXISTS trial_note VARCHAR(200)",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_salesman BOOLEAN NOT NULL DEFAULT FALSE",
+        "ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS dm_id UUID REFERENCES users(id) ON DELETE SET NULL",
+        "ALTER TABLE games ADD COLUMN IF NOT EXISTS discord_channel_id VARCHAR(100)",
+        "ALTER TABLE games ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(100)",
+        "ALTER TABLE announcements ADD COLUMN IF NOT EXISTS discord_channel_id VARCHAR(64)",
+        "ALTER TABLE announcements ADD COLUMN IF NOT EXISTS discord_message_id VARCHAR(64)",
+        "ALTER TABLE announcements ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(64)",
+        "ALTER TABLE events ADD COLUMN IF NOT EXISTS discord_channel_id VARCHAR(100)",
+        "ALTER TABLE events ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(100)",
+        "ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS discord_channel_id VARCHAR(64)",
+        "ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS discord_message_id VARCHAR(64)",
+        "ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(64)",
+        "ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS discord_role_id VARCHAR(64)",
     ]
-    try:
-        for stmt in statements:
+    for stmt in statements:
+        try:
             db.session.execute(text(stmt))
-        db.session.commit()
-    except Exception as e:
-        db.session.rollback()
-        log(f"WARN [Auth DB]: Could not auto-migrate profile columns: {e}")
-    _COLUMNS_CHECKED = True
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
 
 
 def _resolve_locale(raw_locale: str | None) -> str:
-    """Safely resolves a locale string, defaulting to 'de' if invalid or missing."""
+    """Safely resolves a locale string, defaulting to 'en' if invalid or missing."""
     if raw_locale:
         clean = raw_locale.strip().lower()[:5]
         if clean in ALLOWED_LOCALES:
             return clean
-    return "de"
+    return "en"
 
 
 def _build_unique_display_name(preferred_name: str) -> str:
@@ -186,7 +179,6 @@ def _exchange_discord_code_for_user(code: str, redirect_uri: str = None) -> tupl
     Exchanges a Discord OAuth2 authorization code for an access token,
     fetches the Discord user profile, mirrors assets to SeaweedFS, and resolves or creates the local User.
     """
-    _ensure_user_profile_columns()
     client_id = os.environ.get("DISCORD_CLIENT_ID")
     client_secret = os.environ.get("DISCORD_CLIENT_SECRET")
     resolved_redirect_uri = redirect_uri or os.environ.get("DISCORD_REDIRECT_URI")
@@ -280,20 +272,28 @@ def _serialize_user(user: User) -> dict:
         "bio": getattr(user, "bio", None) or "",
         "has_password": bool(user.password_hash),
         "is_app_admin": bool(user.is_app_admin),
+        "is_salesman": bool(getattr(user, "is_salesman", False)),
+        "has_active_license": any(
+            lic.status == "active" and not lic.is_expired
+            for lic in user.club_licenses.all()
+        ),
     }
 
 
 def _issue_gts_jwt_payload(user: User) -> dict:
+    salesman_flag = bool(getattr(user, "is_salesman", False))
     access_token = create_access_token(
         identity=str(user.id),
         additional_claims={
             "username": user.display_name,
             "is_app_admin": user.is_app_admin,
+            "is_salesman": salesman_flag,
         },
     )
     return {
         "access_token": access_token,
         "is_app_admin": user.is_app_admin,
+        "is_salesman": salesman_flag,
         "club_roles": get_user_club_roles(str(user.id)),
         "user": _serialize_user(user),
     }
@@ -305,15 +305,19 @@ def _issue_gts_jwt_payload(user: User) -> dict:
 
 @auth_bp.route("/api/media/<path:object_key>", methods=["GET"])
 def serve_s3_media(object_key: str):
-    """Serves avatars, banners, and club logos stored in SeaweedFS S3."""
-    body, content_type = get_object_from_s3(object_key)
-    if body is None:
+    """Streams avatars, banners, and club logos stored in SeaweedFS S3."""
+    stream, content_type, content_length = stream_object_from_s3(object_key)
+    if stream is None:
         return jsonify({"msg": "Medium nicht gefunden."}), 404
 
+    headers = {"Cache-Control": "public, max-age=31536000, immutable"}
+    if content_length is not None:
+        headers["Content-Length"] = str(content_length)
+
     return Response(
-        body,
+        stream_with_context(stream),
         mimetype=content_type or "image/png",
-        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+        headers=headers,
     )
 
 
@@ -322,8 +326,8 @@ def serve_s3_media(object_key: str):
 # ==========================================
 
 @auth_bp.route("/api/register", methods=["POST"])
+@limiter.limit("10 per minute")
 def register():
-    _ensure_user_profile_columns()
     data = request.get_json() or {}
     username = (data.get("username") or "").strip()
     email = (data.get("email") or "").strip().lower()
@@ -356,8 +360,8 @@ def register():
 
 
 @auth_bp.route("/api/login", methods=["POST"])
+@limiter.limit("15 per minute")
 def login():
-    _ensure_user_profile_columns()
     data = request.get_json() or {}
     email = (data.get("email") or "").strip().lower()
     password = data.get("password")
@@ -378,6 +382,105 @@ def login():
 
     log(f"DEBUG [Auth]: Login failed for email={email}")
     return jsonify({"msg": "Falsche E-Mail oder Passwort"}), 401
+
+
+def _password_hash_fingerprint(password_hash: str | None) -> str:
+    return hashlib.sha256((password_hash or "no-password").encode("utf-8")).hexdigest()[:16]
+
+
+def _get_reset_serializer() -> URLSafeTimedSerializer:
+    secret = current_app.config.get("SECRET_KEY") or current_app.config.get("JWT_SECRET_KEY")
+    if not secret:
+        raise RuntimeError("SECRET_KEY / JWT_SECRET_KEY is not configured.")
+    return URLSafeTimedSerializer(secret)
+
+
+@auth_bp.route("/api/auth/password-reset/request", methods=["POST"])
+def request_password_reset():
+    """Generates a single-use timed password reset link and sends it via the backend SMTP mailer."""
+    if not is_smtp_configured() and not is_mail_mock_mode():
+        return jsonify({"msg": "E-Mail-Service ist auf dem Server noch nicht konfiguriert."}), 503
+
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    locale = _resolve_locale(data.get("locale"))
+
+    if not email or "@" not in email:
+        return jsonify({"msg": "Bitte eine gültige E-Mail-Adresse eingeben."}), 400
+
+    generic_ok = {
+        "msg": "Falls ein Account mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen des Passworts gesendet."
+    }
+
+    user = User.query.filter(func.lower(User.email) == email).first()
+    if not user:
+        return jsonify(generic_ok), 200
+
+    expires_minutes = int(os.environ.get("PASSWORD_RESET_EXPIRES_MINUTES", "30"))
+    serializer = _get_reset_serializer()
+    token = serializer.dumps(
+        {
+            "uid": str(user.id),
+            "pwh": _password_hash_fingerprint(user.password_hash),
+        },
+        salt=PASSWORD_RESET_SALT,
+    )
+
+    frontend_url = (os.environ.get("FRONTEND_URL") or "http://localhost:3001").rstrip("/")
+    reset_url = f"{frontend_url}/{locale}/reset-password?token={urllib.parse.quote(token)}"
+
+    ok, err = send_password_reset_email(
+        to_email=user.email,
+        display_name=user.display_name,
+        reset_url=reset_url,
+        expires_minutes=expires_minutes,
+    )
+    if not ok:
+        log(f"ERROR [Auth]: Password reset email failed for user={user.id}: {err}")
+
+    return jsonify(generic_ok), 200
+
+
+@auth_bp.route("/api/auth/password-reset/confirm", methods=["POST"])
+def confirm_password_reset():
+    """Validates a password reset token and updates the user's password hash."""
+    data = request.get_json(silent=True) or {}
+    token = (data.get("token") or "").strip()
+    new_password = data.get("new_password") or ""
+
+    if not token or not new_password:
+        return jsonify({"msg": "Token und neues Passwort sind erforderlich."}), 400
+
+    if len(new_password) < 8:
+        return jsonify({"msg": "Das neue Passwort muss mindestens 8 Zeichen lang sein."}), 400
+
+    expires_minutes = int(os.environ.get("PASSWORD_RESET_EXPIRES_MINUTES", "30"))
+    serializer = _get_reset_serializer()
+    try:
+        payload = serializer.loads(
+            token,
+            salt=PASSWORD_RESET_SALT,
+            max_age=expires_minutes * 60,
+        )
+    except SignatureExpired:
+        return jsonify({"msg": "Der Reset-Link ist abgelaufen. Bitte fordere einen neuen an."}), 400
+    except BadSignature:
+        return jsonify({"msg": "Ungültiger Reset-Link."}), 400
+
+    user_id = payload.get("uid")
+    token_pwh = payload.get("pwh") or ""
+    user = db.session.get(User, user_id) if user_id else None
+    if not user:
+        return jsonify({"msg": "Ungültiger Reset-Link."}), 400
+
+    current_pwh = _password_hash_fingerprint(user.password_hash)
+    if not hmac.compare_digest(token_pwh, current_pwh):
+        return jsonify({"msg": "Dieser Reset-Link wurde bereits verwendet oder ist ungültig."}), 400
+
+    user.password_hash = generate_password_hash(new_password)
+    db.session.commit()
+    log(f"DEBUG [Auth]: Password reset completed for user ID={user.id}")
+    return jsonify({"msg": "Passwort erfolgreich aktualisiert. Du kannst dich jetzt einloggen."}), 200
 
 
 # ==========================================

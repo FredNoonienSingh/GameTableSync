@@ -12,23 +12,22 @@ interface SectionProps {
   reverse?: boolean;
   headerSlot?: React.ReactNode;
   children?: React.ReactNode;
-  /** 
+  /**
    * A render prop that receives the scroll progress (0 to 1).
    * Example: (progress) => <CardCycloneGraphic progress={progress} />
    */
   graphicSlot?: (progress: MotionValue<number>) => React.ReactNode;
 }
 
-export function Section({
+function SectionWithGraphic({
   id,
   badge,
   title,
   description,
   reverse = false,
-  headerSlot,
   children,
   graphicSlot,
-}: SectionProps) {
+}: Required<Pick<SectionProps, 'graphicSlot'>> & Omit<SectionProps, 'graphicSlot' | 'headerSlot'>) {
   const graphicRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -36,49 +35,6 @@ export function Section({
     offset: ['start end', 'end start'],
   });
 
-  // 1. Intro Layout (No Graphic)
-  if (!graphicSlot) {
-    return (
-      <Box id={id} component="section" py={{ base: 60, md: 100 }} className="gts-section">
-        <Container size="lg" w="100%">
-          <Stack align="center" ta="center" gap="lg">
-            {headerSlot}
-            
-            {badge && (
-              <Badge variant="outline" size="lg" className="brand-logo gts-game-meta-tag">
-                {badge}
-              </Badge>
-            )}
-            
-            <Title order={1} className="brand-logo gts-section-intro-title">
-              {title}
-            </Title>
-            
-            {description && (
-              <Text size="lg" c="gray.4" maw={650} px={{ base: 'xs', sm: 0 }}>
-                {description}
-              </Text>
-            )}
-            
-            {children && (
-              <Stack 
-                w="100%" 
-                maw={800} 
-                align="stretch" 
-                ta="left" 
-                mt="xl" 
-                gap="md"
-              >
-                {children}
-              </Stack>
-            )}
-          </Stack>
-        </Container>
-      </Box>
-    );
-  }
-
-  // 2. Split Layout (With Graphic)
   return (
     <Box id={id} component="section" py={{ base: 60, md: 100 }} className="gts-section">
       <Container size="lg" w="100%">
@@ -90,7 +46,7 @@ export function Section({
             <Paper p={{ base: 'lg', sm: 'xl' }} radius="md" className="gts-section-paper">
               <Stack gap="md">
                 {badge && (
-                  <Badge variant="filled" size="md" w="fit-content" style={{ backgroundColor: 'var(--gts-primary)', color: 'var(--gts-bg-canvas)' }}>
+                  <Badge variant="outline" size="md" w="fit-content" className="brand-logo gts-game-badge">
                     {badge}
                   </Badge>
                 )}
@@ -98,7 +54,7 @@ export function Section({
                   {title}
                 </Title>
                 {description && (
-                  <Text size="md" style={{ color: 'var(--gts-text-secondary)', lineHeight: 1.6 }}>
+                  <Text size="md" className="gts-text-secondary">
                     {description}
                   </Text>
                 )}
@@ -123,5 +79,72 @@ export function Section({
         </Grid>
       </Container>
     </Box>
+  );
+}
+
+export function Section({
+  id,
+  badge,
+  title,
+  description,
+  reverse = false,
+  headerSlot,
+  children,
+  graphicSlot,
+}: SectionProps) {
+  // 1. Intro Layout (No Graphic)
+  if (!graphicSlot) {
+    return (
+      <Box id={id} component="section" py={{ base: 60, md: 100 }} className="gts-section">
+        <Container size="lg" w="100%">
+          <Stack align="center" ta="center" gap="lg">
+            {headerSlot}
+
+            {badge && (
+              <Badge variant="outline" size="lg" className="brand-logo gts-game-meta-tag">
+                {badge}
+              </Badge>
+            )}
+
+            <Title order={1} className="brand-logo gts-section-intro-title">
+              {title}
+            </Title>
+
+            {description && (
+              <Text size="lg" c="gray.4" maw={650} px={{ base: 'xs', sm: 0 }}>
+                {description}
+              </Text>
+            )}
+
+            {children && (
+              <Stack
+                w="100%"
+                maw={800}
+                align="stretch"
+                ta="left"
+                mt="xl"
+                gap="md"
+              >
+                {children}
+              </Stack>
+            )}
+          </Stack>
+        </Container>
+      </Box>
+    );
+  }
+
+  // 2. Split Layout (With Graphic)
+  return (
+    <SectionWithGraphic
+      id={id}
+      badge={badge}
+      title={title}
+      description={description}
+      reverse={reverse}
+      graphicSlot={graphicSlot}
+    >
+      {children}
+    </SectionWithGraphic>
   );
 }

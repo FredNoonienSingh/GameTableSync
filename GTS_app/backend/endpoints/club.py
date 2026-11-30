@@ -3,19 +3,19 @@ import re
 import uuid
 import secrets
 import stripe
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from extensions import db
+from extensions import db, limiter
 from models import (
     User,
     Club,
-    ClubLicense,
     ClubPicture,
     ClubMember,
     ClubEmployee,
     ClubEmployeeShift,
+    ClubEmployeeTimeOffRequest,
     ClubTable,
     ClubTableSchedule,
     ClubTableReservation,
@@ -24,15 +24,24 @@ from models import (
     GamePlayer,
     Tournament,
     TournamentParticipant,
+    Campaign,
     Event,
+)
+from models.club import ClubCategory, ReservationStatus, MembershipStatus
+from models.licence import (
+    ClubLicense,
+    LicenseTier,
+    LicenseStatus,
+    LicenseType,
     load_club_tiers,
     get_all_tiers,
-    infer_table_category,
 )
 from .tournaments import serialize_tournament
-from storage import upload_bytes_to_s3
+from .campaigns import serialize_campaign
+from storage import upload_stream_to_s3
 from .auth import ALLOWED_IMAGE_MIMES
 from services.discord import update_game_webhook
+from services.geocoding import geocode_address, geocode_query
 from .utils import (
     log,
     is_club_owner,
@@ -45,6 +54,8 @@ from .utils import (
 
 clubs_bp = Blueprint("clubs", __name__)
 
+VALID_CATEGORIES = {c.value for c in ClubCategory}
+
 
 def _is_stripe_mock_mode() -> bool:
     return os.environ.get("STRIPE_MOCK_MODE", "true").strip().lower() in ("true", "1", "yes")
@@ -55,7 +66,6 @@ def _init_stripe():
 
 
 def _resolve_tier_from_price_id(price_id: str) -> str | None:
-    """Finds the tier key ('tier_1', 'tier_2', 'tier_3') matching a Stripe price_id in tiers.json."""
     if not price_id:
         return None
     for tier_key, cfg in get_all_tiers().items():
@@ -72,15 +82,15 @@ def slugify(value: str) -> str:
 
 def find_available_club_tables(
     club_id: str,
-    category: str,
+    category: str | None,
     start_time: datetime,
     end_time: datetime,
-    exclude_game_id: str = None,
+    exclude_game_id: str | None = None,
 ) -> list[ClubTable]:
     candidate_tables = ClubTable.query.filter_by(club_id=club_id, is_active=True).all()
     capable_tables = [
         t for t in candidate_tables
-        if t.supports_category(category) and t.is_open_during(start_time, end_time)
+        if (not category or t.supports_category(category)) and t.is_open_during(start_time, end_time)
     ]
     if not capable_tables:
         return []
@@ -88,7 +98,7 @@ def find_available_club_tables(
     overlap_query = Game.query.filter(
         Game.club_id == club_id,
         Game.status == "Matched",
-        Game.is_virtual == False,
+        Game.is_virtual.is_(False),
         Game.table_id.isnot(None),
         Game.start_time < end_time,
         Game.end_time > start_time,
@@ -107,8 +117,8 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
         "name": c.name,
         "slug": c.slug,
         "description": c.description,
-        "logo_url": getattr(c, "logo_url", None) or (c.theme_config or {}).get("logo_url"),
-        "is_private": bool(getattr(c, "is_private", False)),
+        "logo_url": c.logo_url or (c.theme_config or {}).get("logo_url"),
+        "is_private": bool(c.is_private),
         "tier": c.tier,
         "tier_limits": c.tier_limits,
         "address": {
@@ -130,21 +140,16 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
             "bot_access_level": c.tier_limits.get("discord_bot_access_level", "basic"),
         },
         "theme_config": c.theme_config or {},
-        "opening_hours": getattr(c, "opening_hours", None)
-        or {
-            "0": {"is_open": True, "open": "14:00", "close": "22:00"},
-            "1": {"is_open": True, "open": "14:00", "close": "22:00"},
-            "2": {"is_open": True, "open": "14:00", "close": "22:00"},
-            "3": {"is_open": True, "open": "14:00", "close": "22:00"},
-            "4": {"is_open": True, "open": "14:00", "close": "23:00"},
-            "5": {"is_open": True, "open": "10:00", "close": "22:00"},
-            "6": {"is_open": False, "open": "12:00", "close": "18:00"},
-        },
+        "latitude": c.latitude,
+        "longitude": c.longitude,
+        "game_systems": list(c.game_systems or []),
+        "categories": [cat for cat in (c.categories or []) if cat in VALID_CATEGORIES],
+        "opening_hours": c.opening_hours,
         "tables": [
             {
                 "id": t.id,
                 "name": t.name,
-                "supports_tabletop": t.supports_tabletop,
+                "supports_wargaming": t.supports_wargaming,
                 "supports_tcg": t.supports_tcg,
                 "supports_rpg": t.supports_rpg,
                 "dimensions": t.dimensions,
@@ -176,7 +181,7 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
                 "display_name": e.user.display_name if e.user else "Unbekannt",
                 "email": e.user.email if e.user else None,
                 "role_title": e.role_title,
-                "weekly_hours": float(getattr(e, "weekly_hours", None) or 20.0),
+                "weekly_hours": float(e.weekly_hours or 20.0),
                 "is_keymaster": e.is_keymaster,
                 "can_manage_tournaments": e.can_manage_tournaments,
                 "can_manage_events": e.can_manage_events,
@@ -192,54 +197,49 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
 
 def _tier_rank(tier_key: str, tiers: dict) -> int:
     cfg = tiers.get(tier_key) or {}
-    if "rank" in cfg:
-        return int(cfg["rank"])
-    order = {"tier_1": 1, "tier_2": 2, "tier_3": 3, "tier_4": 4}
-    return order.get(tier_key, 1)
+    return int(cfg.get("rank", 1))
 
 
-def _compute_slot_price(tier_cfg: dict, billing_cycle: str, discount_percent: int = 0) -> float:
+def _compute_license_price(tier_cfg: dict, billing_cycle: str, extra_stores: int = 0) -> float:
     base = (
         float(tier_cfg.get("yearly_monthly_price_eur", tier_cfg.get("monthly_price_eur", 0)))
         if billing_cycle == "yearly"
         else float(tier_cfg.get("monthly_price_eur", 0))
     )
-    if discount_percent > 0:
-        base = round(base * (1.0 - (discount_percent / 100.0)), 2)
-    return base
+    addon_per_store = float(tier_cfg.get("additional_store_monthly_eur") or 0)
+    return round(base + max(0, extra_stores) * addon_per_store, 2)
+
+
+def _resolve_license_type(tier_key: str) -> str:
+    if tier_key == LicenseTier.OUTPOST.value:
+        return LicenseType.NON_PROFIT.value
+    if tier_key == LicenseTier.FORTRESS_OF_TERRA.value:
+        return LicenseType.MULTI_STORE_HOST.value
+    return LicenseType.SINGLE_COMMERCIAL.value
 
 
 def _serialize_license(lic: ClubLicense, tiers: dict) -> dict:
     tier_cfg = tiers.get(lic.tier) or {}
+    assigned_clubs = lic.clubs.order_by(Club.created_at.asc()).all()
+    primary_club = assigned_clubs[0] if assigned_clubs else None
+
     return {
-        "id": lic.id,
-        "tier": lic.tier,
+        **lic.to_dict(),
         "tier_rank": _tier_rank(lic.tier, tiers),
         "tier_details": tier_cfg,
-        "status": lic.status,
-        "license_type": getattr(lic, "license_type", "single") or "single",
-        "bundle_id": getattr(lic, "bundle_id", None),
-        "is_primary_slot": bool(getattr(lic, "is_primary_slot", True)),
-        "billing_cycle": getattr(lic, "billing_cycle", "yearly") or "yearly",
-        "discount_percent": int(getattr(lic, "discount_percent", 0) or 0),
-        "price_eur": getattr(lic, "price_eur", None)
-        or _compute_slot_price(
-            tier_cfg,
-            getattr(lic, "billing_cycle", "yearly") or "yearly",
-            int(getattr(lic, "discount_percent", 0) or 0),
-        ),
+        "price_eur": lic.price_eur
+        if lic.price_eur is not None
+        else _compute_license_price(tier_cfg, lic.billing_cycle, lic.extra_stores),
         "is_mock": lic.is_mock,
         "stripe_subscription_id": lic.stripe_subscription_id,
-        "club_id": lic.club.id if lic.club else None,
-        "club_name": lic.club.name if lic.club else None,
-        "valid_until": lic.valid_until.isoformat() if lic.valid_until else None,
-        "created_at": lic.created_at.isoformat() if lic.created_at else None,
+        "club_id": primary_club.id if primary_club else None,
+        "club_name": primary_club.name if primary_club else None,
+        "clubs": [{"id": c.id, "name": c.name, "slug": c.slug} for c in assigned_clubs],
     }
 
 
 @clubs_bp.route("/api/billing/pricing", methods=["GET"])
 def get_pricing_catalog():
-    """Single source of truth for Landingpage and App pricing & combined license rules."""
     return jsonify(load_club_tiers()), 200
 
 
@@ -265,12 +265,9 @@ def get_my_licenses():
 @jwt_required()
 def create_checkout_session():
     """
-    Initiates a Single or Combined (Multi-Store) License Checkout / Provisioning flow:
-    - Single License: mode='single', tier='tier_1'|'tier_2'|'tier_3', billing_cycle='monthly'|'yearly'
-    - Combined License: mode='combined', primary_tier='tier_3' (Citadel required),
-      additional_tiers=['tier_2', 'tier_3', ...] (each receives -10% discount).
-    - Fortress of Terra ('tier_4') is contact_only and cannot be bought via checkout.
-    - When upgrading an existing club (club_id provided), enforces strict UPGRADE-ONLY rule.
+    Provisions or upgrades a ClubLicense:
+    - Tiers 1..3: Single Club/Store license (included_stores=1).
+    - Tier 4 (Fortress of Terra): Multi-Store Host license (included_stores=3 + extra_stores * 25 EUR/mo).
     """
     user_id = get_jwt_identity()
     user = db.session.get(User, user_id)
@@ -278,109 +275,32 @@ def create_checkout_session():
         return jsonify({"msg": "Benutzer nicht gefunden."}), 404
 
     data = request.get_json() or {}
-    mode = (data.get("mode") or data.get("license_type") or "single").strip().lower()
-    billing_cycle = (data.get("billing_cycle") or "yearly").strip().lower()
+    mode = (data.get("mode") or "single").strip().lower()
+    tier = data.get("tier") or (
+        LicenseTier.FORTRESS_OF_TERRA.value if mode in ("multi_host", "combined") else LicenseTier.OUTPOST.value
+    )
+    billing_cycle = (data.get("billing_cycle") or data.get("cycle") or "yearly").strip().lower()
     if billing_cycle not in ("monthly", "yearly"):
         billing_cycle = "yearly"
 
-    pricing_doc = load_club_tiers()
-    tiers = pricing_doc.get("tiers", {})
-    combined_rules = pricing_doc.get("combined_rules", {})
-
-    frontend_url = (os.environ.get("FRONTEND_URL") or "https://app.gametablesync.com").rstrip("/")
-
-    # --- COMBINED (MULTI-STORE) LICENSE WORKFLOW ---
-    if mode == "combined":
-        req_primary = combined_rules.get("primary_required_tier", "tier_3")
-        allowed_extra = set(combined_rules.get("allowed_additional_tiers", ["tier_2", "tier_3"]))
-        extra_discount = int(combined_rules.get("additional_slot_discount_percent", 10))
-
-        primary_tier = data.get("primary_tier") or req_primary
-        if primary_tier != req_primary:
-            return jsonify({
-                "msg": f"Für eine Kombi-Lizenz (Multi-Store) muss die Hauptlizenz '{tiers.get(req_primary, {}).get('name', 'Citadel')}' sein."
-            }), 400
-
-        additional_tiers = data.get("additional_tiers") or []
-        if not isinstance(additional_tiers, list) or len(additional_tiers) < 1:
-            return jsonify({
-                "msg": "Bitte wähle mindestens einen zusätzlichen Store (Stronghold oder Citadel) für die Kombi-Lizenz aus."
-            }), 400
-
-        for extra_t in additional_tiers:
-            if extra_t not in allowed_extra:
-                return jsonify({
-                    "msg": f"Zusätzliche Lizenzen müssen Stronghold oder Citadel sein (Outpost ist nur für nicht-kommerzielle Einzel-Clubs)."
-                }), 400
-
-        bundle_id = f"bundle_{uuid.uuid4().hex[:10]}"
-        created_licenses = []
-
-        # 1. Primary Citadel slot
-        p_cfg = tiers[primary_tier]
-        p_lic = ClubLicense(
-            owner_id=user.id,
-            tier=primary_tier,
-            status="active",
-            license_type="combined",
-            bundle_id=bundle_id,
-            is_primary_slot=True,
-            billing_cycle=billing_cycle,
-            discount_percent=0,
-            price_eur=_compute_slot_price(p_cfg, billing_cycle, 0),
-            is_mock=True,
-            stripe_subscription_id=f"sub_mock_{uuid.uuid4().hex[:12]}",
-            valid_until=datetime.utcnow() + timedelta(days=365 if billing_cycle == "yearly" else 31),
-        )
-        db.session.add(p_lic)
-        created_licenses.append(p_lic)
-
-        # 2. Additional discounted slots (-10%)
-        for extra_t in additional_tiers:
-            e_cfg = tiers[extra_t]
-            e_lic = ClubLicense(
-                owner_id=user.id,
-                tier=extra_t,
-                status="active",
-                license_type="combined",
-                bundle_id=bundle_id,
-                is_primary_slot=False,
-                billing_cycle=billing_cycle,
-                discount_percent=extra_discount,
-                price_eur=_compute_slot_price(e_cfg, billing_cycle, extra_discount),
-                is_mock=True,
-                stripe_subscription_id=f"sub_mock_{uuid.uuid4().hex[:12]}",
-                valid_until=datetime.utcnow() + timedelta(days=365 if billing_cycle == "yearly" else 31),
-            )
-            db.session.add(e_lic)
-            created_licenses.append(e_lic)
-
-        db.session.commit()
-        return jsonify({
-            "msg": f"Kombi-Lizenz ({1 + len(additional_tiers)} Stores) erfolgreich eingerichtet!",
-            "bundle_id": bundle_id,
-            "licenses": [_serialize_license(l, tiers) for l in created_licenses],
-            "mock": True,
-        }), 201
-
-    # --- SINGLE LICENSE WORKFLOW ---
-    tier = data.get("tier", "tier_1")
+    extra_stores = max(0, int(data.get("extra_stores", 0) or 0)) if tier == LicenseTier.FORTRESS_OF_TERRA.value else 0
     club_id = data.get("club_id")
+
+    pricing_doc = load_club_tiers()
+    tiers = pricing_doc["tiers"]
 
     if tier not in tiers:
         return jsonify({"msg": "Ungültiges Lizenz-Tier ausgewählt."}), 400
 
     tier_cfg = tiers[tier]
-    if tier_cfg.get("purchase_mode") == "contact_only":
-        return jsonify({
-            "msg": f"{tier_cfg.get('name', 'Fortress of Terra')} kann nur auf Anfrage per E-Mail gebucht werden."
-        }), 400
+    included_stores = int(tier_cfg.get("included_stores", 3 if tier == LicenseTier.FORTRESS_OF_TERRA.value else 1))
+    discount_pct = int(pricing_doc.get("yearly_discount_percent", 15)) if billing_cycle == "yearly" else 0
+    price_eur = _compute_license_price(tier_cfg, billing_cycle, extra_stores)
 
     if club_id:
         club = db.session.get(Club, str(club_id))
         if not club or club.owner_id != user_id:
             return jsonify({"msg": "Club nicht gefunden oder keine Berechtigung."}), 403
-        # Enforce UPGRADE-ONLY rule if club already has a license
         if club.license:
             current_rank = _tier_rank(club.license.tier, tiers)
             target_rank = _tier_rank(tier, tiers)
@@ -389,26 +309,26 @@ def create_checkout_session():
                     "msg": "Downgrades sind nicht möglich. Du kannst deine Lizenz nur auf ein höheres Tier upgraden."
                 }), 400
 
-    success_url = data.get("success_url") or f"{frontend_url}/billing/success?session_id={{CHECKOUT_SESSION_ID}}"
-    cancel_url = data.get("cancel_url") or f"{frontend_url}/billing/cancel"
-
     # --- A) MOCK MODE ---
     if _is_stripe_mock_mode():
         if club_id:
             club = db.session.get(Club, str(club_id))
             if club.license:
-                club.license.tier = tier
-                club.license.status = "active"
-                club.license.billing_cycle = billing_cycle
-                club.license.price_eur = _compute_slot_price(
-                    tier_cfg, billing_cycle, club.license.discount_percent or 0
-                )
-                club.license.valid_until = datetime.utcnow() + timedelta(days=365)
+                lic = club.license
+                lic.tier = tier
+                lic.status = LicenseStatus.ACTIVE.value
+                lic.license_type = _resolve_license_type(tier)
+                lic.included_stores = included_stores
+                lic.extra_stores = extra_stores
+                lic.billing_cycle = billing_cycle
+                lic.discount_percent = discount_pct
+                lic.price_eur = price_eur
+                lic.valid_until = datetime.utcnow() + timedelta(days=365 if billing_cycle == "yearly" else 31)
                 db.session.commit()
                 return jsonify({
                     "msg": f"Club '{club.name}' erfolgreich auf {tier_cfg['name']} hochgestuft!",
-                    "license": _serialize_license(club.license, tiers),
-                    "license_id": club.license.id,
+                    "license": _serialize_license(lic, tiers),
+                    "license_id": lic.id,
                     "tier": tier,
                     "mock": True,
                 }), 200
@@ -416,14 +336,16 @@ def create_checkout_session():
         new_license = ClubLicense(
             owner_id=user.id,
             tier=tier,
-            status="active",
-            license_type="single",
-            is_primary_slot=True,
+            status=LicenseStatus.ACTIVE.value,
+            license_type=_resolve_license_type(tier),
+            included_stores=included_stores,
+            extra_stores=extra_stores,
             billing_cycle=billing_cycle,
-            discount_percent=0,
-            price_eur=_compute_slot_price(tier_cfg, billing_cycle, 0),
+            discount_percent=discount_pct,
+            price_eur=price_eur,
             is_mock=True,
             stripe_subscription_id=f"sub_mock_{uuid.uuid4().hex[:12]}",
+            issued_at=datetime.utcnow(),
             valid_until=datetime.utcnow() + timedelta(days=365 if billing_cycle == "yearly" else 31),
         )
         db.session.add(new_license)
@@ -442,15 +364,39 @@ def create_checkout_session():
             "mock": True,
         }), 201
 
+    # --- B) LIVE STRIPE CHECKOUT ---
+    frontend_url = (os.environ.get("FRONTEND_URL") or "https://app.gametablesync.com").rstrip("/")
+    success_url = data.get("success_url") or f"{frontend_url}/billing/success?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = data.get("cancel_url") or f"{frontend_url}/billing/cancel"
+
+    _init_stripe()
+    line_items = [{"price": tier_cfg["stripe_price_id"], "quantity": 1}]
+    if tier == LicenseTier.FORTRESS_OF_TERRA.value and extra_stores > 0:
+        addon_price_id = tier_cfg.get("stripe_additional_store_price_id")
+        if addon_price_id:
+            line_items.append({"price": addon_price_id, "quantity": extra_stores})
+
+    session = stripe.checkout.Session.create(
+        mode="subscription",
+        customer=user.stripe_customer_id or None,
+        customer_email=None if user.stripe_customer_id else user.email,
+        line_items=line_items,
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "gts_user_id": user.id,
+            "tier": tier,
+            "club_id": str(club_id) if club_id else "",
+            "billing_cycle": billing_cycle,
+            "extra_stores": str(extra_stores),
+        },
+    )
+    return jsonify({"checkout_url": session.url, "session_id": session.id, "mock": False}), 200
+
 
 @clubs_bp.route("/api/billing/licenses/<string:license_id>/upgrade", methods=["PUT"])
 @jwt_required()
 def upgrade_club_license(license_id):
-    """
-    Strictly upgrades an existing ClubLicense to a higher tier (no downgrades allowed).
-    If the license is part of a Combined bundle or upgrading a Single Citadel to Combined,
-    preserves discounts and updates price_eur.
-    """
     user_id = get_jwt_identity()
     lic = db.session.get(ClubLicense, license_id)
     if not lic or lic.owner_id != user_id:
@@ -464,11 +410,6 @@ def upgrade_club_license(license_id):
         return jsonify({"msg": "Ungültiges Ziel-Tier."}), 400
 
     target_cfg = tiers[target_tier]
-    if target_cfg.get("purchase_mode") == "contact_only":
-        return jsonify({
-            "msg": f"{target_cfg.get('name')} erfordert eine individuelle Anfrage per E-Mail."
-        }), 400
-
     current_rank = _tier_rank(lic.tier, tiers)
     target_rank = _tier_rank(target_tier, tiers)
 
@@ -478,13 +419,13 @@ def upgrade_club_license(license_id):
         }), 400
 
     lic.tier = target_tier
-    lic.price_eur = _compute_slot_price(
-        target_cfg,
-        getattr(lic, "billing_cycle", "yearly") or "yearly",
-        int(getattr(lic, "discount_percent", 0) or 0),
-    )
-    db.session.commit()
+    lic.license_type = _resolve_license_type(target_tier)
+    lic.included_stores = int(target_cfg.get("included_stores", 3 if target_tier == LicenseTier.FORTRESS_OF_TERRA.value else 1))
+    if target_tier == LicenseTier.FORTRESS_OF_TERRA.value and "extra_stores" in data:
+        lic.extra_stores = max(0, int(data["extra_stores"] or 0))
+    lic.price_eur = _compute_license_price(target_cfg, lic.billing_cycle, lic.extra_stores)
 
+    db.session.commit()
     return jsonify({
         "msg": f"Lizenz erfolgreich auf {target_cfg.get('name')} hochgestuft!",
         "license": _serialize_license(lic, tiers),
@@ -493,73 +434,45 @@ def upgrade_club_license(license_id):
 
 @clubs_bp.route("/api/billing/licenses/add-slot", methods=["POST"])
 @jwt_required()
-def add_combined_license_slot():
+def add_extra_store_slot():
     """
-    Adds an additional Store License slot (Stronghold or Citadel at -10% discount)
-    to an owner's existing Citadel license (converting a single Citadel license into a Combined bundle if needed).
+    Adds +1 (or N) extra Store slots (+25 EUR/mo per store) to an active Fortress of Terra (tier_4) license.
     """
     user_id = get_jwt_identity()
     data = request.get_json() or {}
-    slot_tier = data.get("tier", "tier_2")
+    license_id = data.get("license_id")
+    count = max(1, int(data.get("count", 1) or 1))
 
-    pricing_doc = load_club_tiers()
-    tiers = pricing_doc.get("tiers", {})
-    combined_rules = pricing_doc.get("combined_rules", {})
-    req_primary = combined_rules.get("primary_required_tier", "tier_3")
-    allowed_extra = set(combined_rules.get("allowed_additional_tiers", ["tier_2", "tier_3"]))
-    extra_discount = int(combined_rules.get("additional_slot_discount_percent", 10))
+    if license_id:
+        lic = db.session.get(ClubLicense, str(license_id))
+    else:
+        lic = ClubLicense.query.filter_by(
+            owner_id=user_id,
+            tier=LicenseTier.FORTRESS_OF_TERRA.value,
+            status=LicenseStatus.ACTIVE.value,
+        ).first()
 
-    if slot_tier not in allowed_extra:
+    if not lic or lic.owner_id != user_id or lic.tier != LicenseTier.FORTRESS_OF_TERRA.value:
         return jsonify({
-            "msg": "Zusätzliche Store-Lizenzen müssen Stronghold oder Citadel sein."
+            "msg": "Zusätzliche Store-Slots (+25 € / Monat) erfordern eine aktive Fortress of Terra Host-Lizenz."
         }), 400
 
-    # Verify the owner has at least one active Citadel (tier_3) primary license
-    owner_licenses = ClubLicense.query.filter_by(owner_id=user_id, status="active").all()
-    primary_citadel = next((l for l in owner_licenses if l.tier == req_primary), None)
-    if not primary_citadel:
-        return jsonify({
-            "msg": "Um zusätzliche Store-Lizenzen (-10%) hinzuzufügen, benötigst du mindestens eine aktive Citadel-Hauptlizenz."
-        }), 400
+    tiers = get_all_tiers()
+    tier_cfg = tiers[LicenseTier.FORTRESS_OF_TERRA.value]
 
-    bundle_id = primary_citadel.bundle_id or f"bundle_{uuid.uuid4().hex[:10]}"
-    primary_citadel.bundle_id = bundle_id
-    primary_citadel.license_type = "combined"
-    primary_citadel.is_primary_slot = True
-
-    cycle = getattr(primary_citadel, "billing_cycle", "yearly") or "yearly"
-    slot_cfg = tiers[slot_tier]
-
-    new_slot = ClubLicense(
-        owner_id=user_id,
-        tier=slot_tier,
-        status="active",
-        license_type="combined",
-        bundle_id=bundle_id,
-        is_primary_slot=False,
-        billing_cycle=cycle,
-        discount_percent=extra_discount,
-        price_eur=_compute_slot_price(slot_cfg, cycle, extra_discount),
-        is_mock=True,
-        stripe_subscription_id=f"sub_mock_{uuid.uuid4().hex[:12]}",
-        valid_until=primary_citadel.valid_until or (datetime.utcnow() + timedelta(days=365)),
-    )
-    db.session.add(new_slot)
+    lic.extra_stores = (lic.extra_stores or 0) + count
+    lic.price_eur = _compute_license_price(tier_cfg, lic.billing_cycle, lic.extra_stores)
     db.session.commit()
 
     return jsonify({
-        "msg": f"Zusätzliche {slot_cfg['name']}-Lizenz (-{extra_discount}%) erfolgreich zu deinem Bundle hinzugefügt!",
-        "license": _serialize_license(new_slot, tiers),
-    }), 201
+        "msg": f"+{count} zusätzlicher Store-Slot erfolgreich freigeschaltet ({lic.max_allowed_stores} Stores gesamt)!",
+        "license": _serialize_license(lic, tiers),
+    }), 200
 
 
 @clubs_bp.route("/api/billing/portal", methods=["POST"])
 @jwt_required()
 def create_customer_portal_session():
-    """
-    Generates a Stripe Customer Portal link so a Club Owner can manage payment methods,
-    download invoices, or upgrade/cancel subscriptions.
-    """
     user_id = get_jwt_identity()
     user = db.session.get(User, user_id)
     if not user:
@@ -593,14 +506,6 @@ def create_customer_portal_session():
 
 @clubs_bp.route("/api/billing/webhook", methods=["POST"])
 def stripe_webhook():
-    """
-    Asynchronous Stripe Webhook listener (No JWT required; authenticated via Stripe-Signature).
-    Handles:
-      - checkout.session.completed
-      - customer.subscription.updated
-      - customer.subscription.deleted
-      - invoice.payment_failed
-    """
     payload = request.get_data(as_text=False)
     sig_header = request.headers.get("Stripe-Signature")
     webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET")
@@ -613,23 +518,22 @@ def stripe_webhook():
     try:
         event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
     except ValueError:
-        log("⚠️ [Stripe Webhook]: Invalid payload")
         return jsonify({"msg": "Invalid payload"}), 400
     except stripe.error.SignatureVerificationError:
-        log("⚠️ [Stripe Webhook]: Invalid signature")
         return jsonify({"msg": "Invalid signature"}), 400
 
     event_type = event["type"]
     data_object = event["data"]["object"]
-    log(f"🔔 [Stripe Webhook]: Received event '{event_type}'")
+    tiers = get_all_tiers()
 
     try:
-        # 1. Initial Checkout Completed -> Provision or Upgrade License
         if event_type == "checkout.session.completed":
             metadata = data_object.get("metadata") or {}
             gts_user_id = metadata.get("gts_user_id")
-            tier = metadata.get("tier", "tier_1")
-            club_id = metadata.get("club_id")
+            tier = metadata.get("tier", LicenseTier.OUTPOST.value)
+            club_id = metadata.get("club_id") or None
+            billing_cycle = metadata.get("billing_cycle", "yearly")
+            extra_stores = int(metadata.get("extra_stores", 0) or 0)
             subscription_id = data_object.get("subscription")
             session_id = data_object.get("id")
             customer_id = data_object.get("customer")
@@ -639,18 +543,20 @@ def stripe_webhook():
                 if user and customer_id and not user.stripe_customer_id:
                     user.stripe_customer_id = customer_id
 
-                # Calculate period end from subscription if available
-                valid_until = datetime.utcnow() + timedelta(days=32)
+                valid_until = datetime.utcnow() + timedelta(days=365 if billing_cycle == "yearly" else 32)
                 if subscription_id:
                     sub = stripe.Subscription.retrieve(subscription_id)
                     if sub and sub.get("current_period_end"):
                         valid_until = datetime.utcfromtimestamp(sub["current_period_end"])
 
+                tier_cfg = tiers.get(tier) or {}
+                included_stores = int(tier_cfg.get("included_stores", 3 if tier == LicenseTier.FORTRESS_OF_TERRA.value else 1))
+                price_eur = _compute_license_price(tier_cfg, billing_cycle, extra_stores)
+
                 existing_lic = (
                     ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
                     if subscription_id else None
                 )
-
                 if club_id:
                     club = db.session.get(Club, club_id)
                     if club and club.license:
@@ -658,7 +564,12 @@ def stripe_webhook():
 
                 if existing_lic:
                     existing_lic.tier = tier
-                    existing_lic.status = "active"
+                    existing_lic.status = LicenseStatus.ACTIVE.value
+                    existing_lic.license_type = _resolve_license_type(tier)
+                    existing_lic.included_stores = included_stores
+                    existing_lic.extra_stores = extra_stores
+                    existing_lic.billing_cycle = billing_cycle
+                    existing_lic.price_eur = price_eur
                     existing_lic.is_mock = False
                     existing_lic.stripe_subscription_id = subscription_id
                     existing_lic.stripe_checkout_session_id = session_id
@@ -667,10 +578,16 @@ def stripe_webhook():
                     new_lic = ClubLicense(
                         owner_id=gts_user_id,
                         tier=tier,
-                        status="active",
+                        status=LicenseStatus.ACTIVE.value,
+                        license_type=_resolve_license_type(tier),
+                        included_stores=included_stores,
+                        extra_stores=extra_stores,
+                        billing_cycle=billing_cycle,
+                        price_eur=price_eur,
                         is_mock=False,
                         stripe_subscription_id=subscription_id,
                         stripe_checkout_session_id=session_id,
+                        issued_at=datetime.utcnow(),
                         valid_until=valid_until,
                     )
                     db.session.add(new_lic)
@@ -682,55 +599,48 @@ def stripe_webhook():
                             club.license_id = new_lic.id
 
                 db.session.commit()
-                log(f"✅ [Stripe Webhook]: Provisioned '{tier}' license for user={gts_user_id}")
 
-        # 2. Subscription Renewed, Upgraded, Downgraded, or Past Due
-        elif event_type in ("customer.subscription.updated", " customer.subscription.created"):
+        elif event_type in ("customer.subscription.updated", "customer.subscription.created"):
             subscription_id = data_object.get("id")
-            sub_status = data_object.get("status")  # 'active', 'past_due', 'canceled', 'unpaid'
+            sub_status = data_object.get("status")
             period_end = data_object.get("current_period_end")
 
             lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
             if lic:
-                # Check if user changed plans in Customer Portal
                 items = data_object.get("items", {}).get("data", [])
                 if items:
                     new_price_id = items[0].get("price", {}).get("id")
                     resolved_tier = _resolve_tier_from_price_id(new_price_id)
                     if resolved_tier:
                         lic.tier = resolved_tier
+                        lic.license_type = _resolve_license_type(resolved_tier)
 
                 if sub_status in ("active", "trialing"):
-                    lic.status = "active"
+                    lic.status = LicenseStatus.ACTIVE.value
                 elif sub_status in ("past_due", "unpaid"):
-                    lic.status = "past_due"
+                    lic.status = LicenseStatus.PAST_DUE.value
                 elif sub_status == "canceled":
-                    lic.status = "canceled"
+                    lic.status = LicenseStatus.CANCELED.value
 
                 if period_end:
                     lic.valid_until = datetime.utcfromtimestamp(period_end)
 
                 db.session.commit()
-                log(f"ℹ️ [Stripe Webhook]: Updated license {lic.id} (tier={lic.tier}, status={lic.status})")
 
-        # 3. Subscription Canceled / Expired
         elif event_type == "customer.subscription.deleted":
             subscription_id = data_object.get("id")
             lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
             if lic:
-                lic.status = "canceled"
+                lic.status = LicenseStatus.CANCELED.value
                 db.session.commit()
-                log(f"⚠️ [Stripe Webhook]: Canceled license {lic.id}")
 
-        # 4. Invoice Payment Failed
         elif event_type == "invoice.payment_failed":
             subscription_id = data_object.get("subscription")
             if subscription_id:
                 lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
                 if lic:
-                    lic.status = "past_due"
+                    lic.status = LicenseStatus.PAST_DUE.value
                     db.session.commit()
-                    log(f"⚠️ [Stripe Webhook]: Payment failed for license {lic.id}")
 
     except Exception as e:
         db.session.rollback()
@@ -744,17 +654,84 @@ def stripe_webhook():
 # 2. CLUB CRUD, THEMING & METADATA
 # ==========================================
 
+GEOCODE_RETRY_AFTER = timedelta(days=7)
+GEOCODE_MAX_PER_REQUEST = 2
+
+
+def _refresh_club_coordinates(club: Club, force: bool = False) -> bool:
+    if not (club.address_city or club.address_postal_code):
+        return False
+    if not force and club.geocoded_at and datetime.utcnow() - club.geocoded_at < GEOCODE_RETRY_AFTER:
+        return False
+    coords = geocode_address(
+        club.address_street, club.address_postal_code, club.address_city, club.address_country
+    )
+    club.geocoded_at = datetime.utcnow()
+    if coords:
+        club.latitude, club.longitude = coords
+        return True
+    return False
+
+
+def _clean_categories(raw) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    wanted = {str(x or "").strip().lower() for x in raw}
+    return [c.value for c in ClubCategory if c.value in wanted]
+
+
+def _clean_game_systems(raw) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    seen, cleaned = set(), []
+    for item in raw:
+        name = str(item or "").strip()[:64]
+        if name and name.lower() not in seen:
+            seen.add(name.lower())
+            cleaned.append(name)
+    return cleaned[:30]
+
+
 @clubs_bp.route("/api/clubs", methods=["GET"])
 def get_clubs():
     viewer_id = get_optional_jwt_user_id()
     banned_clubs = get_banned_club_ids(viewer_id)
+    now = datetime.utcnow()
 
     clubs = Club.query.order_by(Club.name.asc()).all()
+
+    geocoded = 0
+    for c in clubs:
+        if geocoded >= GEOCODE_MAX_PER_REQUEST:
+            break
+        if c.latitude is None and (c.address_city or c.address_postal_code) and c.geocoded_at is None:
+            _refresh_club_coordinates(c)
+            geocoded += 1
+    if geocoded:
+        db.session.commit()
+
+    games_by_club: dict[str, list[str]] = {}
+    for club_id, system in (
+        db.session.query(Game.club_id, Game.system)
+        .filter(Game.club_id.isnot(None), Game.start_time >= now)
+        .all()
+    ):
+        games_by_club.setdefault(club_id, []).append(system)
+
+    tournaments_by_club: dict[str, list[str]] = {}
+    for club_id, system in (
+        db.session.query(Tournament.club_id, Tournament.system)
+        .filter(Tournament.club_id.isnot(None), Tournament.status.in_(["Registration", "In Progress"]))
+        .all()
+    ):
+        tournaments_by_club.setdefault(club_id, []).append(system)
+
     result = []
     for c in clubs:
         if c.id in banned_clubs:
             continue
         item = serialize_club(c, include_internal=False)
+        item.pop("tables", None)
         membership_status = None
         is_staff = False
         if viewer_id:
@@ -762,7 +739,7 @@ def get_clubs():
                 club_id=c.id, user_id=viewer_id
             ).first():
                 is_staff = True
-                membership_status = "Approved"
+                membership_status = MembershipStatus.APPROVED.value
             else:
                 mem = ClubMember.query.filter_by(club_id=c.id, user_id=viewer_id).first()
                 if mem:
@@ -770,16 +747,35 @@ def get_clubs():
         item["membership_status"] = membership_status
         item["is_owner_or_staff"] = is_staff
 
-        # Hide address & contact for Outpost (tier_1) or private pages from non-members
-        is_approved = is_staff or (membership_status == "Approved")
-        if (c.tier == "tier_1" or getattr(c, "is_private", False)) and not is_approved:
+        is_approved = is_staff or (membership_status == MembershipStatus.APPROVED.value)
+        restricted = (c.tier == LicenseTier.OUTPOST.value or c.is_private) and not is_approved
+
+        game_systems = games_by_club.get(c.id, [])
+        tournament_systems = tournaments_by_club.get(c.id, [])
+        item["upcoming_games_count"] = 0 if restricted else len(game_systems)
+        item["open_tournaments_count"] = 0 if restricted else len(tournament_systems)
+        item["active_systems"] = [] if restricted else sorted(set(game_systems + tournament_systems))
+
+        if restricted:
             item["address"] = None
             item["contact"] = None
             item["opening_hours"] = None
-            item["tables"] = []
+            item["latitude"] = None
+            item["longitude"] = None
 
         result.append(item)
     return jsonify(result), 200
+
+
+@clubs_bp.route("/api/geo/search", methods=["GET"])
+def geo_search():
+    q = (request.args.get("q") or "").strip()[:120]
+    if len(q) < 2:
+        return jsonify({"msg": "Suchbegriff zu kurz."}), 400
+    hit = geocode_query(q, country_code=request.args.get("country") or None)
+    if not hit:
+        return jsonify({"msg": "Ort nicht gefunden."}), 404
+    return jsonify(hit), 200
 
 
 @clubs_bp.route("/api/clubs/<string:slug_or_id>", methods=["GET"])
@@ -797,15 +793,6 @@ def get_club_detail(slug_or_id):
 
 @clubs_bp.route("/api/clubs/<string:slug_or_id>/public", methods=["GET"])
 def get_public_club_page(slug_or_id):
-    """
-    Returns the Public Store / Club Page payload with tier-specific & membership-specific visibility:
-    - If club.is_private is True and viewer is not an approved member/employee/owner:
-      returns restricted private view (Name, Description, Join Request button).
-    - If Outpost (tier_1) and viewer is not an approved member/employee/owner:
-      hides address, contact, gallery, events, and tournaments (shows Name, Description, and Join Request button).
-    - For Stronghold (tier_2): shows Gallery, Events, Tournaments, Address, Contact, Opening Hours, and Associate button.
-    - For Citadel (tier_3+): also unlocks custom Subdomain (`slug.gametablesync.com`), custom Store Logo, and full branding.
-    """
     viewer_id = get_optional_jwt_user_id()
     club = Club.query.filter_by(slug=slug_or_id).first()
     if not club:
@@ -822,30 +809,29 @@ def get_public_club_page(slug_or_id):
         return jsonify({"msg": "Du hast Hausverbot in diesem Club."}), 403
 
     is_owner_or_staff = False
-    membership_status = None  # None | 'Pending' | 'Approved'
+    membership_status = None
 
     if viewer_id:
         if is_club_keymaster(viewer_id, club.id) or ClubEmployee.query.filter_by(
             club_id=club.id, user_id=viewer_id
         ).first():
             is_owner_or_staff = True
-            membership_status = "Approved"
+            membership_status = MembershipStatus.APPROVED.value
         else:
             mem = ClubMember.query.filter_by(club_id=club.id, user_id=viewer_id).first()
             if mem:
                 membership_status = mem.status
 
-    is_approved_member = is_owner_or_staff or (membership_status == "Approved")
-    is_outpost = (club.tier == "tier_1")
-    is_private_page = bool(getattr(club, "is_private", False))
-    is_citadel_or_above = club.tier in ("tier_3", "tier_4") or bool(
-        club.tier_limits.get("can_edit_logo_and_description", False)
-    )
+    is_approved_member = is_owner_or_staff or (membership_status == MembershipStatus.APPROVED.value)
+    is_outpost = club.tier == LicenseTier.OUTPOST.value
+    is_private_page = bool(club.is_private)
+    can_show_logo = bool(club.tier_limits.get("can_edit_logo_and_description", True))
 
-    members_count = ClubMember.query.filter_by(club_id=club.id, status="Approved").count() + 1
+    members_count = ClubMember.query.filter_by(
+        club_id=club.id, status=MembershipStatus.APPROVED.value
+    ).count() + 1
 
-    # Private page guard: outsiders only see name, private badge, and join request button
-    if is_private_page and not is_approved_member:
+    if (is_private_page or is_outpost) and not is_approved_member:
         return jsonify({
             "id": club.id,
             "name": club.name,
@@ -853,37 +839,11 @@ def get_public_club_page(slug_or_id):
             "tier": club.tier,
             "tier_limits": club.tier_limits,
             "is_outpost": is_outpost,
-            "is_private": True,
-            "restricted_view": True,
-            "restriction_reason": "private",
-            "description": club.description,
-            "logo_url": getattr(club, "logo_url", None) if is_citadel_or_above else None,
-            "theme_config": club.theme_config or {},
-            "membership_status": membership_status,
-            "is_owner_or_staff": is_owner_or_staff,
-            "members_count": members_count,
-            "address": None,
-            "contact": None,
-            "opening_hours": None,
-            "pictures": [],
-            "events": [],
-            "tournaments": [],
-        }), 200
-
-    # Outpost (tier_1) non-member guard: only Name, Description, and Join button (no address, no events, no tournaments)
-    if is_outpost and not is_approved_member:
-        return jsonify({
-            "id": club.id,
-            "name": club.name,
-            "slug": club.slug,
-            "tier": club.tier,
-            "tier_limits": club.tier_limits,
-            "is_outpost": True,
             "is_private": is_private_page,
             "restricted_view": True,
-            "restriction_reason": "outpost_members_only",
+            "restriction_reason": "private" if is_private_page else "outpost_members_only",
             "description": club.description,
-            "logo_url": None,
+            "logo_url": club.logo_url if can_show_logo else None,
             "theme_config": club.theme_config or {},
             "membership_status": membership_status,
             "is_owner_or_staff": is_owner_or_staff,
@@ -894,9 +854,9 @@ def get_public_club_page(slug_or_id):
             "pictures": [],
             "events": [],
             "tournaments": [],
+            "campaigns": [],
         }), 200
 
-    # Full Store / Member View
     now = datetime.utcnow()
     pics = club.pictures.order_by(ClubPicture.created_at.desc()).all()
     upcoming_events = (
@@ -909,13 +869,17 @@ def get_public_club_page(slug_or_id):
         .order_by(Tournament.start_date.desc())
         .all()
     )
+    club_campaigns = (
+        Campaign.query.filter_by(club_id=club.id)
+        .order_by(Campaign.start_date.desc())
+        .all()
+    )
 
     base_data = serialize_club(club, include_internal=False)
 
-    # Collect active reservations, games, and table blockers to compute live & future table status
     raw_reservations = (
         club.table_reservations.filter(
-            ClubTableReservation.status.in_(["Approved", "Pending"]),
+            ClubTableReservation.status.in_([ReservationStatus.APPROVED.value, ReservationStatus.PENDING.value]),
             ClubTableReservation.end_time >= now - timedelta(hours=12),
         )
         .order_by(ClubTableReservation.start_time.asc())
@@ -930,16 +894,17 @@ def get_public_club_page(slug_or_id):
         .all()
     )
 
-    table_bookings = []
-    for r in raw_reservations:
-        table_bookings.append({
+    table_bookings = [
+        {
             "id": r.id,
             "table_id": r.table_id,
             "start_time": r.start_time.isoformat(),
             "end_time": r.end_time.isoformat(),
             "status": r.status,
-            "system": r.system or "Tabletop",
-        })
+            "system": r.system or "Wargaming",
+        }
+        for r in raw_reservations
+    ]
     for g in raw_games:
         end_dt = g.end_time or (g.start_time + timedelta(hours=3))
         if end_dt >= now - timedelta(hours=12):
@@ -948,16 +913,15 @@ def get_public_club_page(slug_or_id):
                 "table_id": g.table_id,
                 "start_time": g.start_time.isoformat(),
                 "end_time": end_dt.isoformat(),
-                "status": "Approved" if g.is_approved else "Pending",
+                "status": ReservationStatus.APPROVED.value if g.is_approved else ReservationStatus.PENDING.value,
                 "system": g.system,
             })
 
-    # Enrich each active table with live status & blocker schedules
     enriched_tables = []
     for t in club.tables.filter_by(is_active=True).all():
         occupied_until = None
         for b in table_bookings:
-            if b["table_id"] == t.id and b["status"] == "Approved":
+            if b["table_id"] == t.id and b["status"] == ReservationStatus.APPROVED.value:
                 st = datetime.fromisoformat(b["start_time"])
                 et = datetime.fromisoformat(b["end_time"])
                 if st <= now <= et:
@@ -977,7 +941,7 @@ def get_public_club_page(slug_or_id):
         enriched_tables.append({
             "id": t.id,
             "name": t.name,
-            "supports_tabletop": t.supports_tabletop,
+            "supports_wargaming": t.supports_wargaming,
             "supports_tcg": t.supports_tcg,
             "supports_rpg": t.supports_rpg,
             "dimensions": t.dimensions,
@@ -996,7 +960,7 @@ def get_public_club_page(slug_or_id):
         "is_private": is_private_page,
         "restricted_view": False,
         "restriction_reason": None,
-        "logo_url": base_data.get("logo_url") if is_citadel_or_above else None,
+        "logo_url": base_data.get("logo_url") if can_show_logo else None,
         "custom_subdomain_url": f"https://{club.slug}.gametablesync.com"
         if club.tier_limits.get("custom_subdomain")
         else None,
@@ -1006,7 +970,7 @@ def get_public_club_page(slug_or_id):
         "pictures": [
             {
                 "id": p.id,
-                "gallery_name": getattr(p, "gallery_name", None) or "IMPRESSIONEN // GALERIE",
+                "gallery_name": p.gallery_name or "IMPRESSIONEN // GALERIE",
                 "title": p.title or club.name,
                 "url": p.url,
             }
@@ -1026,6 +990,7 @@ def get_public_club_page(slug_or_id):
             for e in upcoming_events
         ],
         "tournaments": [serialize_tournament(t) for t in club_tournaments],
+        "campaigns": [serialize_campaign(c) for c in club_campaigns],
     }), 200
 
 
@@ -1057,32 +1022,41 @@ def create_club():
     license_id = data.get("license_id")
     if license_id:
         lic = db.session.get(ClubLicense, license_id)
-        if not lic or lic.owner_id != user_id or lic.status != "active":
+        if not lic or lic.owner_id != user_id or lic.status != LicenseStatus.ACTIVE.value:
             return jsonify({"msg": "Ungültige oder inaktive Lizenz."}), 400
-        if lic.club:
-            return jsonify({"msg": "Diese Lizenz ist bereits einem anderen Club zugewiesen."}), 400
+        if not lic.can_create_additional_store:
+            return jsonify({
+                "msg": f"Alle Store-Plätze ({lic.max_allowed_stores}) dieser Lizenz sind bereits belegt."
+            }), 400
     else:
-        unassigned = [
-            l for l in ClubLicense.query.filter_by(owner_id=user_id, status="active").all()
-            if l.club is None
+        available_licenses = [
+            l for l in ClubLicense.query.filter_by(owner_id=user_id, status=LicenseStatus.ACTIVE.value).all()
+            if l.can_create_additional_store
         ]
-        if unassigned:
-            lic = unassigned[0]
+        if available_licenses:
+            lic = available_licenses[0]
         elif _is_stripe_mock_mode():
-            requested_tier = data.get("tier", "tier_1")
+            requested_tier = data.get("tier", LicenseTier.OUTPOST.value)
             tiers = get_all_tiers()
+            valid_tier = requested_tier if requested_tier in tiers else LicenseTier.OUTPOST.value
+            tier_cfg = tiers[valid_tier]
             lic = ClubLicense(
                 owner_id=user_id,
-                tier=requested_tier if requested_tier in tiers else "tier_1",
-                status="active",
+                tier=valid_tier,
+                status=LicenseStatus.ACTIVE.value,
+                license_type=_resolve_license_type(valid_tier),
+                included_stores=int(tier_cfg.get("included_stores", 1)),
+                extra_stores=0,
+                price_eur=_compute_license_price(tier_cfg, "yearly", 0),
                 is_mock=True,
                 stripe_subscription_id=f"sub_mock_{uuid.uuid4().hex[:12]}",
+                issued_at=datetime.utcnow(),
                 valid_until=datetime.utcnow() + timedelta(days=365),
             )
             db.session.add(lic)
             db.session.flush()
         else:
-            return jsonify({"msg": "Du benötigst eine aktive Club-Lizenz, um einen Club zu gründen."}), 402
+            return jsonify({"msg": "Du benötigst eine aktive Club-Lizenz mit freiem Store-Slot, um einen Club zu gründen."}), 402
 
     base_slug = slugify(data.get("slug") or name)
     slug = base_slug
@@ -1110,10 +1084,27 @@ def create_club():
         discord_invite_url=data.get("discord_invite_url"),
         discord_config=data.get("discord_config") or {},
     )
-    if data.get("theme_config") and isinstance(data["theme_config"], dict):
+    if isinstance(data.get("theme_config"), dict):
         club.theme_config = data["theme_config"]
+    club.game_systems = _clean_game_systems(data.get("game_systems"))
+    club.categories = _clean_categories(data.get("categories"))
+    _refresh_club_coordinates(club, force=True)
 
     db.session.add(club)
+    db.session.flush()
+
+    # Automatically enroll the club owner as a schedulable employee in the shift planner
+    db.session.add(
+        ClubEmployee(
+            club_id=club.id,
+            user_id=user_id,
+            role_title="Owner",
+            weekly_hours=40.0,
+            is_keymaster=True,
+            can_manage_tournaments=True,
+            can_manage_events=True,
+        )
+    )
     db.session.commit()
 
     return jsonify({"msg": "Club erfolgreich erstellt!", "club": serialize_club(club, include_internal=True)}), 201
@@ -1130,6 +1121,8 @@ def update_club_settings(club_id):
         return jsonify({"msg": "Nur der Club-Besitzer kann die Club-Einstellungen bearbeiten."}), 403
 
     data = request.get_json() or {}
+    address_fields = ("address_street", "address_city", "address_postal_code", "address_country")
+    address_before = tuple(getattr(club, f) for f in address_fields)
 
     for field in (
         "name",
@@ -1151,32 +1144,37 @@ def update_club_settings(club_id):
     if "is_private" in data:
         club.is_private = bool(data["is_private"])
 
+    if "game_systems" in data:
+        club.game_systems = _clean_game_systems(data["game_systems"])
+
+    if "categories" in data:
+        club.categories = _clean_categories(data["categories"])
+
+    if tuple(getattr(club, f) for f in address_fields) != address_before or club.latitude is None:
+        _refresh_club_coordinates(club, force=True)
+
     if "logo_url" in data:
-        can_edit_logo = bool(
-            club.tier_limits.get("can_edit_logo_and_description", False)
-            or club.tier in ("tier_3", "tier_4")
-        )
-        if not can_edit_logo:
-            return jsonify({"msg": "Eigenes Store-Logo erfordert mindestens Citadel (Tier 3)."}), 403
+        if not club.tier_limits.get("can_edit_logo_and_description", True):
+            return jsonify({"msg": "Eigenes Store-Logo ist in deinem Tier nicht freigeschaltet."}), 403
         club.logo_url = data["logo_url"]
 
-    if "social_links" in data and isinstance(data["social_links"], dict):
+    if isinstance(data.get("social_links"), dict):
         club.social_links = data["social_links"]
 
-    if "theme_config" in data and isinstance(data["theme_config"], dict):
+    if isinstance(data.get("theme_config"), dict):
         merged_theme = dict(club.theme_config or {})
         merged_theme.update(data["theme_config"])
         club.theme_config = merged_theme
 
-    if "opening_hours" in data and isinstance(data["opening_hours"], dict):
+    if isinstance(data.get("opening_hours"), dict):
         club.opening_hours = data["opening_hours"]
 
-    if "discord_config" in data and isinstance(data["discord_config"], dict):
+    if isinstance(data.get("discord_config"), dict):
         bot_level = club.tier_limits.get("discord_bot_access_level", "basic")
         incoming_cfg = data["discord_config"]
         if bot_level == "basic" and ("forum_channel_id" in incoming_cfg or "custom_bot_name" in incoming_cfg):
             return jsonify({
-                "msg": "Automatische Forum-Threads und Custom-Bot-Features erfordern mindestens Tier 2 / Tier 3."
+                "msg": "Automatische Forum-Threads und Custom-Bot-Features erfordern mindestens Stronghold (Tier 2)."
             }), 403
         merged_discord = dict(club.discord_config or {})
         merged_discord.update(incoming_cfg)
@@ -1204,7 +1202,9 @@ def add_club_employee(club_id):
     identifier = (data.get("user_identifier") or "").strip()
     target_user_id = data.get("user_id")
 
-    if target_user_id:
+    if data.get("self"):
+        target_user = db.session.get(User, user_id)
+    elif target_user_id:
         target_user = db.session.get(User, str(target_user_id))
     else:
         target_user = User.query.filter(
@@ -1214,21 +1214,20 @@ def add_club_employee(club_id):
     if not target_user:
         return jsonify({"msg": "Benutzer nicht gefunden."}), 404
 
-    if target_user.id == club.owner_id:
-        return jsonify({"msg": "Du bist bereits der Besitzer dieses Clubs."}), 400
-
     existing = ClubEmployee.query.filter_by(club_id=club.id, user_id=target_user.id).first()
     if existing:
         return jsonify({"msg": "Dieser Benutzer ist bereits als Mitarbeiter eingetragen."}), 409
 
+    is_owner_self = target_user.id == club.owner_id
+    default_role = "Owner" if is_owner_self else "Staff"
     emp = ClubEmployee(
         club_id=club.id,
         user_id=target_user.id,
-        role_title=(data.get("role_title") or "Staff").strip(),
-        weekly_hours=float(data.get("weekly_hours", 20.0)),
-        is_keymaster=bool(data.get("is_keymaster", False)),
-        can_manage_tournaments=bool(data.get("can_manage_tournaments", False)),
-        can_manage_events=bool(data.get("can_manage_events", False)),
+        role_title=(data.get("role_title") or default_role).strip(),
+        weekly_hours=float(data.get("weekly_hours", 40.0 if is_owner_self else 20.0)),
+        is_keymaster=bool(data.get("is_keymaster", is_owner_self)),
+        can_manage_tournaments=bool(data.get("can_manage_tournaments", is_owner_self)),
+        can_manage_events=bool(data.get("can_manage_events", is_owner_self)),
     )
     db.session.add(emp)
     db.session.commit()
@@ -1281,7 +1280,7 @@ def manage_employee_shifts(club_id):
 
     if not club.tier_limits.get("can_schedule_employees", False):
         return jsonify({
-            "msg": f"Mitarbeiter-Schichtplanung ist in '{club.tier_limits.get('name', 'Tier 1')}' nicht enthalten."
+            "msg": f"Mitarbeiter-Schichtplanung ist erst ab Citadel (Tier 3) enthalten."
         }), 403
 
     if request.method == "GET":
@@ -1331,6 +1330,86 @@ def manage_employee_shifts(club_id):
     return jsonify({"msg": "Mitarbeiter-Schicht erfolgreich eingetragen!", "id": shift.id}), 201
 
 
+@clubs_bp.route("/api/clubs/<string:club_id>/shifts/bulk", methods=["POST"])
+@jwt_required()
+def create_bulk_employee_shifts(club_id):
+    """Creates shifts for an employee across a date range (from -> to) with optional weekday filter."""
+    user_id = get_jwt_identity()
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"msg": "Club nicht gefunden."}), 404
+
+    if not club.tier_limits.get("can_schedule_employees", False):
+        return jsonify({
+            "msg": "Mitarbeiter-Schichtplanung ist erst ab Citadel (Tier 3) enthalten."
+        }), 403
+
+    if not is_club_owner(user_id, club_id):
+        return jsonify({"msg": "Nur der Club-Besitzer kann Mitarbeiter-Schichten einteilen."}), 403
+
+    data = request.get_json(silent=True) or {}
+    employee_id = data.get("employee_id")
+    emp = db.session.get(ClubEmployee, str(employee_id)) if employee_id else None
+    if not emp or emp.club_id != club_id:
+        return jsonify({"msg": "Ungültiger Mitarbeiter ausgewählt."}), 400
+
+    raw_from = (data.get("date_from") or "").strip()
+    raw_to = (data.get("date_to") or raw_from).strip()
+    raw_start_hm = (data.get("start_time") or "").strip()
+    raw_end_hm = (data.get("end_time") or "").strip()
+    note = (data.get("note") or "").strip()[:200] or None
+
+    try:
+        start_date = datetime.strptime(raw_from, "%Y-%m-%d").date()
+        end_date = datetime.strptime(raw_to, "%Y-%m-%d").date()
+        sh, sm = [int(p) for p in raw_start_hm.split(":")[:2]]
+        eh, em = [int(p) for p in raw_end_hm.split(":")[:2]]
+        start_t = time(sh, sm)
+        end_t = time(eh, em)
+    except Exception:
+        return jsonify({"msg": "Ungültiger Zeitraum oder ungültige Uhrzeit."}), 400
+
+    if end_date < start_date:
+        return jsonify({"msg": "Das Enddatum darf nicht vor dem Startdatum liegen."}), 400
+    if (end_date - start_date).days > 90:
+        return jsonify({"msg": "Maximal 90 Tage pro Planungslauf erlaubt."}), 400
+
+    raw_weekdays = data.get("weekdays")
+    if isinstance(raw_weekdays, list) and len(raw_weekdays) > 0:
+        allowed_weekdays = {int(w) for w in raw_weekdays if str(w).isdigit() and 0 <= int(w) <= 6}
+    else:
+        allowed_weekdays = {0, 1, 2, 3, 4, 5, 6}
+
+    created = 0
+    cursor = start_date
+    while cursor <= end_date:
+        if cursor.weekday() in allowed_weekdays:
+            dt_start = datetime.combine(cursor, start_t)
+            dt_end = datetime.combine(cursor, end_t)
+            if dt_end <= dt_start:
+                dt_end = dt_end + timedelta(days=1)
+            db.session.add(
+                ClubEmployeeShift(
+                    club_id=club.id,
+                    employee_id=emp.id,
+                    start_time=dt_start,
+                    end_time=dt_end,
+                    note=note,
+                )
+            )
+            created += 1
+        cursor += timedelta(days=1)
+
+    if created == 0:
+        return jsonify({"msg": "Keine passenden Tage im gewählten Zeitraum gefunden."}), 400
+
+    db.session.commit()
+    return jsonify({
+        "msg": f"{created} Schicht(en) erfolgreich eingetragen!",
+        "created_count": created,
+    }), 201
+
+
 @clubs_bp.route("/api/clubs/<string:club_id>/shifts/<string:shift_id>", methods=["DELETE"])
 @jwt_required()
 def delete_employee_shift(club_id, shift_id):
@@ -1361,11 +1440,11 @@ def create_club_table(club_id):
     if not is_club_owner(user_id, club_id):
         return jsonify({"msg": "Nur der Club-Besitzer kann neue Tische anlegen."}), 403
 
-    max_tables = club.tier_limits.get("max_tables", 4)
+    max_tables = club.tier_limits.get("max_tables", 6)
     current_tables = club.tables.count()
     if current_tables >= max_tables:
         return jsonify({
-            "msg": f"Dein aktuelles Tier ({club.tier_limits.get('name', 'Tier 1')}) erlaubt maximal {max_tables} Tische."
+            "msg": f"Dein aktuelles Tier ({club.tier_limits.get('name', 'Outpost')}) erlaubt maximal {max_tables} Tische."
         }), 403
 
     data = request.get_json() or {}
@@ -1373,10 +1452,12 @@ def create_club_table(club_id):
     if not name:
         return jsonify({"msg": "Tischname ist erforderlich."}), 400
 
+    supports_wargaming = data.get("supports_wargaming", data.get("supports_tabletop", True))
+
     new_table = ClubTable(
         club_id=club.id,
         name=name,
-        supports_tabletop=bool(data.get("supports_tabletop", True)),
+        supports_wargaming=bool(supports_wargaming),
         supports_tcg=bool(data.get("supports_tcg", False)),
         supports_rpg=bool(data.get("supports_rpg", False)),
         dimensions=data.get("dimensions"),
@@ -1408,8 +1489,8 @@ def manage_club_table(club_id, table_id):
     data = request.get_json() or {}
     if "name" in data and (data["name"] or "").strip():
         table.name = data["name"].strip()
-    if "supports_tabletop" in data:
-        table.supports_tabletop = bool(data["supports_tabletop"])
+    if "supports_wargaming" in data or "supports_tabletop" in data:
+        table.supports_wargaming = bool(data.get("supports_wargaming", data.get("supports_tabletop")))
     if "supports_tcg" in data:
         table.supports_tcg = bool(data["supports_tcg"])
     if "supports_rpg" in data:
@@ -1486,7 +1567,6 @@ def check_club_table_availability(club_id):
     start_str = request.args.get("start_time")
     duration_minutes = int(request.args.get("duration_minutes", 180))
     category = request.args.get("category")
-    system = request.args.get("system")
 
     if not start_str:
         return jsonify({"msg": "start_time Parameter fehlt."}), 400
@@ -1497,12 +1577,11 @@ def check_club_table_availability(club_id):
     except ValueError:
         return jsonify({"msg": "Ungültiges Datumsformat."}), 400
 
-    resolved_category = category or infer_table_category(system or "tabletop")
-    free_tables = find_available_club_tables(club_id, resolved_category, start_time, end_time)
+    free_tables = find_available_club_tables(club_id, category, start_time, end_time)
 
     return jsonify({
         "club_id": club_id,
-        "category": resolved_category,
+        "category": category,
         "start_time": start_time.isoformat(),
         "end_time": end_time.isoformat(),
         "available_count": len(free_tables),
@@ -1511,7 +1590,7 @@ def check_club_table_availability(club_id):
                 "id": t.id,
                 "name": t.name,
                 "dimensions": t.dimensions,
-                "supports_tabletop": t.supports_tabletop,
+                "supports_wargaming": t.supports_wargaming,
                 "supports_tcg": t.supports_tcg,
                 "supports_rpg": t.supports_rpg,
             }
@@ -1546,10 +1625,6 @@ def keymaster_toggle_game_approval(club_id, game_id):
 @clubs_bp.route("/api/clubs/<string:club_id>/reservations", methods=["GET", "POST"])
 @jwt_required()
 def manage_table_reservations(club_id):
-    """
-    Lists or creates table reservations for the club (used by LFG & Store Calendar).
-    Also returns table-bound Games in the club so Keymasters have a unified reservation view.
-    """
     user_id = get_jwt_identity()
     club = db.session.get(Club, club_id)
     if not club:
@@ -1566,17 +1641,16 @@ def manage_table_reservations(club_id):
                 "table_name": r.table.name if r.table else "Tisch",
                 "user_id": r.user_id,
                 "user_name": r.user.display_name if r.user else "Unbekannt",
-                "system": r.system or "Tabletop",
+                "system": r.system or "Wargaming",
                 "start_time": r.start_time.isoformat(),
                 "end_time": r.end_time.isoformat(),
                 "status": r.status,
-                "is_approved": r.status == "Approved",
+                "is_approved": r.status == ReservationStatus.APPROVED.value,
                 "note": r.note,
             }
             for r in reservations
         ]
 
-        # Also include store games that need or have table reservations
         club_games = Game.query.filter_by(club_id=club_id, is_virtual=False).order_by(Game.start_time.asc()).all()
         for g in club_games:
             tbl = db.session.get(ClubTable, g.table_id) if g.table_id else None
@@ -1586,13 +1660,13 @@ def manage_table_reservations(club_id):
                 "source": "game",
                 "club_id": g.club_id,
                 "table_id": g.table_id,
-                "table_name": tbl.name if tbl else f"Auto ({g.required_table_type.upper()})",
+                "table_name": tbl.name if tbl else "Auto",
                 "user_id": g.created_by_id,
                 "user_name": creator.display_name if creator else "LFG Match",
                 "system": f"{g.system} ({g.points} Pkt.)",
                 "start_time": g.start_time.isoformat(),
                 "end_time": g.end_time.isoformat() if g.end_time else g.start_time.isoformat(),
-                "status": "Approved" if g.is_approved else "Pending",
+                "status": ReservationStatus.APPROVED.value if g.is_approved else ReservationStatus.PENDING.value,
                 "is_approved": bool(g.is_approved),
                 "note": g.description,
             })
@@ -1623,10 +1697,10 @@ def manage_table_reservations(club_id):
         club_id=club_id,
         table_id=table.id,
         user_id=user_id,
-        system=(data.get("system") or "Tabletop").strip(),
+        system=(data.get("system") or "Wargaming").strip(),
         start_time=start_time,
         end_time=end_time,
-        status="Approved" if auto_approve else "Pending",
+        status=ReservationStatus.APPROVED.value if auto_approve else ReservationStatus.PENDING.value,
         note=(data.get("note") or "").strip() or None,
     )
     db.session.add(new_res)
@@ -1647,14 +1721,14 @@ def update_table_reservation_status(club_id, res_id):
         return jsonify({"msg": "Keine Berechtigung."}), 403
 
     data = request.get_json() or {}
-    new_status = data.get("status", "Approved")
+    new_status = data.get("status", ReservationStatus.APPROVED.value)
     source = data.get("source", "reservation")
 
     if source == "game":
         game = db.session.get(Game, res_id)
         if not game or game.club_id != club_id:
             return jsonify({"msg": "Spiel nicht gefunden."}), 404
-        game.is_approved = (new_status == "Approved")
+        game.is_approved = (new_status == ReservationStatus.APPROVED.value)
         db.session.commit()
         update_game_webhook(game)
         return jsonify({"msg": "Spiel-Tischreservierung aktualisiert!", "status": new_status}), 200
@@ -1867,6 +1941,7 @@ def delete_club_event(club_id, event_id):
 
 
 @clubs_bp.route("/api/clubs/<string:club_id>/pictures", methods=["GET", "POST"])
+@limiter.limit("20 per minute", methods=["POST"])
 @jwt_required()
 def manage_club_pictures(club_id):
     user_id = get_jwt_identity()
@@ -1880,7 +1955,7 @@ def manage_club_pictures(club_id):
             {
                 "id": p.id,
                 "club_id": p.club_id,
-                "gallery_name": getattr(p, "gallery_name", None) or "IMPRESSIONEN // GALERIE",
+                "gallery_name": p.gallery_name or "IMPRESSIONEN // GALERIE",
                 "title": p.title or "",
                 "s3_key": p.s3_key,
                 "url": p.url,
@@ -1900,29 +1975,28 @@ def manage_club_pictures(club_id):
     if content_type not in ALLOWED_IMAGE_MIMES:
         return jsonify({"msg": "Nur PNG, JPG, WEBP oder GIF erlaubt."}), 400
 
-    raw_bytes = file.read()
-    if len(raw_bytes) > 8 * 1024 * 1024:
-        return jsonify({"msg": "Bild darf maximal 8 MB groß sein."}), 400
-
     title = (request.form.get("title") or "").strip()[:120]
     gallery_name = (request.form.get("gallery_name") or "").strip()[:120] or "IMPRESSIONEN // GALERIE"
 
-    # Enforce max_galleries per tier (1 for Outpost/Stronghold, multiple for Citadel+)
-    max_galleries = int(club.tier_limits.get("max_galleries", 10 if club.tier in ("tier_3", "tier_4") else 1))
+    max_galleries = int(club.tier_limits.get("max_galleries", 1))
     existing_galleries = {
-        (getattr(p, "gallery_name", None) or "IMPRESSIONEN // GALERIE")
+        (p.gallery_name or "IMPRESSIONEN // GALERIE")
         for p in club.pictures.all()
     }
     if gallery_name not in existing_galleries and len(existing_galleries) >= max_galleries:
         return jsonify({
-            "msg": f"Dein aktuelles Tier ({club.tier_limits.get('name', club.tier)}) erlaubt maximal {max_galleries} Galerie(n). Mehrere Galerien sind ab Citadel (Tier 3) verfügbar."
+            "msg": f"Dein aktuelles Tier ({club.tier_limits.get('name', club.tier)}) erlaubt maximal {max_galleries} Galerie(n)."
         }), 403
 
     ext = ALLOWED_IMAGE_MIMES[content_type]
     token_hex = secrets.token_hex(6)
     object_key = f"clubs/{club.id}/gallery/{token_hex}.{ext}"
 
-    s3_url = upload_bytes_to_s3(raw_bytes, object_key, content_type=content_type)
+    s3_url, upload_err = upload_stream_to_s3(
+        file.stream, object_key, content_type=content_type, max_bytes=8 * 1024 * 1024
+    )
+    if upload_err == "too_large":
+        return jsonify({"msg": "Bild darf maximal 8 MB groß sein."}), 400
     if not s3_url:
         return jsonify({"msg": "S3-Upload fehlgeschlagen."}), 500
 
@@ -1972,9 +2046,9 @@ def delete_club_picture(club_id, picture_id):
 # ==========================================
 
 @clubs_bp.route("/api/clubs/<string:club_id>/logo", methods=["POST"])
+@limiter.limit("10 per minute")
 @jwt_required()
 def upload_club_logo(club_id):
-    """Uploads a custom Store/Club Logo to SeaweedFS S3 (strictly reserved for Citadel / Tier 3+)."""
     user_id = get_jwt_identity()
     club = db.session.get(Club, club_id)
     if not club:
@@ -1982,13 +2056,9 @@ def upload_club_logo(club_id):
     if not is_club_owner(user_id, club_id):
         return jsonify({"msg": "Nur der Club-Besitzer kann das Store-Logo hochladen."}), 403
 
-    can_edit_logo = bool(
-        club.tier_limits.get("can_edit_logo_and_description", False)
-        or club.tier in ("tier_3", "tier_4")
-    )
-    if not can_edit_logo:
+    if not club.tier_limits.get("can_edit_logo_and_description", True):
         return jsonify({
-            "msg": "Ein eigenes Store-Logo ist erst ab Citadel (Tier 3) verfügbar."
+            "msg": "Ein eigenes Store-Logo ist in deinem Tier nicht verfügbar."
         }), 403
 
     if "file" not in request.files:
@@ -1999,15 +2069,15 @@ def upload_club_logo(club_id):
     if content_type not in ALLOWED_IMAGE_MIMES:
         return jsonify({"msg": "Nur PNG, JPG, WEBP oder GIF erlaubt."}), 400
 
-    raw_bytes = file.read()
-    if len(raw_bytes) > 5 * 1024 * 1024:
-        return jsonify({"msg": "Logo darf maximal 5 MB groß sein."}), 400
-
     ext = ALLOWED_IMAGE_MIMES[content_type]
     token_hex = secrets.token_hex(6)
     object_key = f"clubs/{club.id}/logo/{token_hex}.{ext}"
 
-    s3_url = upload_bytes_to_s3(raw_bytes, object_key, content_type=content_type)
+    s3_url, upload_err = upload_stream_to_s3(
+        file.stream, object_key, content_type=content_type, max_bytes=5 * 1024 * 1024
+    )
+    if upload_err == "too_large":
+        return jsonify({"msg": "Logo darf maximal 5 MB groß sein."}), 400
     if not s3_url:
         return jsonify({"msg": "S3-Upload fehlgeschlagen."}), 500
 
@@ -2026,11 +2096,6 @@ def upload_club_logo(club_id):
 @clubs_bp.route("/api/clubs/<string:slug_or_id>/join", methods=["POST", "DELETE"])
 @jwt_required()
 def player_join_or_leave_club(slug_or_id):
-    """
-    Allows a player to associate with a Store or request to join a Club:
-    - Outpost (tier_1) or Private pages: sets status='Pending' (requires Owner/Keymaster approval).
-    - Public Commercial Stores (Stronghold / Citadel) when not private: sets status='Approved' (or 'Pending' if store is private).
-    """
     user_id = get_jwt_identity()
     club = Club.query.filter_by(slug=slug_or_id).first()
     if not club:
@@ -2061,9 +2126,8 @@ def player_join_or_leave_club(slug_or_id):
             "membership_status": existing.status,
         }), 200
 
-    # Outpost (tier_1) or Private clubs ALWAYS require Keymaster/Admin approval
-    requires_approval = (club.tier == "tier_1") or bool(getattr(club, "is_private", False))
-    initial_status = "Pending" if requires_approval else "Approved"
+    requires_approval = (club.tier == LicenseTier.OUTPOST.value) or bool(club.is_private)
+    initial_status = MembershipStatus.PENDING.value if requires_approval else MembershipStatus.APPROVED.value
 
     mem = ClubMember(
         club_id=club.id,
@@ -2075,7 +2139,7 @@ def player_join_or_leave_club(slug_or_id):
 
     msg = (
         "Beitrittsanfrage gesendet! Ein Admin oder Keymaster muss deine Anfrage bestätigen."
-        if initial_status == "Pending"
+        if initial_status == MembershipStatus.PENDING.value
         else f"Du bist jetzt mit '{club.name}' verknüpft!"
     )
     return jsonify({"msg": msg, "membership_status": initial_status}), 201
@@ -2126,8 +2190,290 @@ def manage_club_member_request(club_id, member_id):
         return jsonify({"msg": "Mitglied / Anfrage entfernt."}), 200
 
     data = request.get_json() or {}
-    new_status = data.get("status", "Approved")
+    new_status = data.get("status", MembershipStatus.APPROVED.value)
     mem.status = new_status
     db.session.commit()
     return jsonify({"msg": "Mitgliedsstatus aktualisiert!", "status": mem.status}), 200
 
+
+# ==============================================================================
+# STAFF PORTAL & TIME-OFF REQUESTS
+# ==============================================================================
+VALID_TIME_OFF_TYPES = {"vacation", "sick", "personal", "other"}
+VALID_TIME_OFF_REVIEW_STATUSES = {"approved", "rejected"}
+
+
+def _serialize_time_off(req: ClubEmployeeTimeOffRequest) -> dict:
+    days = max(1, (req.end_date - req.start_date).days + 1)
+    return {
+        "id": req.id,
+        "club_id": req.club_id,
+        "club_name": req.club.name if req.club else "",
+        "club_slug": req.club.slug if req.club else "",
+        "employee_id": req.employee_id,
+        "employee_name": req.employee.user.display_name if (req.employee and req.employee.user) else "",
+        "employee_role": req.employee.role_title if req.employee else "",
+        "start_date": req.start_date.isoformat(),
+        "end_date": req.end_date.isoformat(),
+        "days": days,
+        "request_type": req.request_type,
+        "reason": req.reason,
+        "status": req.status,
+        "reviewer_name": req.reviewer.display_name if req.reviewer else None,
+        "reviewer_note": req.reviewer_note,
+        "created_at": req.created_at.isoformat() if req.created_at else None,
+    }
+
+
+@clubs_bp.route("/api/staff/overview", methods=["GET"])
+@jwt_required()
+def get_staff_overview():
+    """Returns the logged-in employee's employments, shifts, colleague shifts, and time-off requests."""
+    user_id = get_jwt_identity()
+    employments = (
+        ClubEmployee.query.filter_by(user_id=user_id)
+        .order_by(ClubEmployee.created_at.asc())
+        .all()
+    )
+
+    if not employments:
+        return jsonify({
+            "employments": [],
+            "shifts": [],
+            "colleague_shifts": [],
+            "time_off_requests": [],
+        }), 200
+
+    now = datetime.utcnow()
+    week_start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
+    week_end = week_start + timedelta(days=7)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    next_month = (month_start + timedelta(days=32)).replace(day=1)
+
+    emp_ids = [e.id for e in employments]
+    club_ids = list({e.club_id for e in employments})
+
+    # Compute weekly and monthly scheduled hours per employment
+    month_shifts = ClubEmployeeShift.query.filter(
+        ClubEmployeeShift.employee_id.in_(emp_ids),
+        ClubEmployeeShift.start_time >= min(week_start, month_start),
+        ClubEmployeeShift.start_time < max(week_end, next_month),
+    ).all()
+
+    hours_week_by_emp: dict[str, float] = {eid: 0.0 for eid in emp_ids}
+    hours_month_by_emp: dict[str, float] = {eid: 0.0 for eid in emp_ids}
+    for s in month_shifts:
+        dur = max(0.0, (s.end_time - s.start_time).total_seconds() / 3600.0)
+        if week_start <= s.start_time < week_end:
+            hours_week_by_emp[s.employee_id] = hours_week_by_emp.get(s.employee_id, 0.0) + dur
+        if month_start <= s.start_time < next_month:
+            hours_month_by_emp[s.employee_id] = hours_month_by_emp.get(s.employee_id, 0.0) + dur
+
+    employments_payload = [
+        {
+            "id": e.id,
+            "club_id": e.club_id,
+            "club_name": e.club.name if e.club else "",
+            "club_slug": e.club.slug if e.club else "",
+            "club_logo_url": e.club.logo_url if e.club else None,
+            "role_title": e.role_title,
+            "weekly_hours": round(float(e.weekly_hours or 0.0), 1),
+            "hours_this_week": round(hours_week_by_emp.get(e.id, 0.0), 1),
+            "hours_this_month": round(hours_month_by_emp.get(e.id, 0.0), 1),
+            "is_keymaster": bool(e.is_keymaster),
+            "can_manage_tournaments": bool(e.can_manage_tournaments),
+            "can_manage_events": bool(e.can_manage_events),
+        }
+        for e in employments
+    ]
+
+    # My shifts (last 14 days + all upcoming)
+    since = now - timedelta(days=14)
+    my_shifts = (
+        ClubEmployeeShift.query.filter(
+            ClubEmployeeShift.employee_id.in_(emp_ids),
+            ClubEmployeeShift.end_time >= since,
+        )
+        .order_by(ClubEmployeeShift.start_time.asc())
+        .limit(100)
+        .all()
+    )
+
+    shifts_payload = [
+        {
+            "id": s.id,
+            "club_id": s.club_id,
+            "club_name": s.club.name if s.club else "",
+            "club_slug": s.club.slug if s.club else "",
+            "employee_id": s.employee_id,
+            "role_title": s.employee.role_title if s.employee else "",
+            "start_time": s.start_time.isoformat(),
+            "end_time": s.end_time.isoformat(),
+            "duration_hours": round(max(0.0, (s.end_time - s.start_time).total_seconds() / 3600.0), 2),
+            "note": s.note,
+            "is_past": s.end_time < now,
+        }
+        for s in my_shifts
+    ]
+
+    # Colleague upcoming shifts (next 14 days) across my clubs for team schedule awareness
+    horizon = now + timedelta(days=14)
+    team_shifts = (
+        ClubEmployeeShift.query.filter(
+            ClubEmployeeShift.club_id.in_(club_ids),
+            ClubEmployeeShift.end_time >= now,
+            ClubEmployeeShift.start_time <= horizon,
+        )
+        .order_by(ClubEmployeeShift.start_time.asc())
+        .limit(120)
+        .all()
+    )
+
+    colleague_shifts_payload = [
+        {
+            "id": s.id,
+            "club_id": s.club_id,
+            "club_name": s.club.name if s.club else "",
+            "employee_id": s.employee_id,
+            "display_name": s.employee.user.display_name if (s.employee and s.employee.user) else "",
+            "role_title": s.employee.role_title if s.employee else "",
+            "is_me": s.employee_id in emp_ids,
+            "start_time": s.start_time.isoformat(),
+            "end_time": s.end_time.isoformat(),
+            "note": s.note,
+        }
+        for s in team_shifts
+    ]
+
+    # My time-off requests
+    my_requests = (
+        ClubEmployeeTimeOffRequest.query.filter(
+            ClubEmployeeTimeOffRequest.employee_id.in_(emp_ids)
+        )
+        .order_by(ClubEmployeeTimeOffRequest.start_date.desc(), ClubEmployeeTimeOffRequest.created_at.desc())
+        .limit(60)
+        .all()
+    )
+
+    return jsonify({
+        "employments": employments_payload,
+        "shifts": shifts_payload,
+        "colleague_shifts": colleague_shifts_payload,
+        "time_off_requests": [_serialize_time_off(r) for r in my_requests],
+    }), 200
+
+
+@clubs_bp.route("/api/staff/time-off", methods=["POST"])
+@jwt_required()
+def create_staff_time_off_request():
+    """Allows an employee to submit a time-off request for a club where they are employed."""
+    user_id = get_jwt_identity()
+    data = request.get_json() or {}
+
+    club_id = (data.get("club_id") or "").strip()
+    if not club_id:
+        return jsonify({"msg": "Club ID is required."}), 400
+
+    emp = ClubEmployee.query.filter_by(club_id=club_id, user_id=user_id).first()
+    if not emp:
+        return jsonify({"msg": "Not employed at this club."}), 403
+
+    try:
+        start_d = date.fromisoformat(str(data.get("start_date", "")).strip()[:10])
+        end_d = date.fromisoformat(str(data.get("end_date", "")).strip()[:10])
+    except ValueError:
+        return jsonify({"msg": "Invalid start or end date."}), 400
+
+    if end_d < start_d:
+        return jsonify({"msg": "End date cannot be before start date."}), 400
+
+    request_type = str(data.get("request_type") or "vacation").strip().lower()
+    if request_type not in VALID_TIME_OFF_TYPES:
+        request_type = "other"
+
+    reason = (data.get("reason") or "").strip()[:500] or None
+
+    overlap = ClubEmployeeTimeOffRequest.query.filter(
+        ClubEmployeeTimeOffRequest.employee_id == emp.id,
+        ClubEmployeeTimeOffRequest.status.in_(["pending", "approved"]),
+        ClubEmployeeTimeOffRequest.start_date <= end_d,
+        ClubEmployeeTimeOffRequest.end_date >= start_d,
+    ).first()
+    if overlap:
+        return jsonify({"msg": "An overlapping time-off request already exists for these dates."}), 409
+
+    req = ClubEmployeeTimeOffRequest(
+        club_id=club_id,
+        employee_id=emp.id,
+        start_date=start_d,
+        end_date=end_d,
+        request_type=request_type,
+        reason=reason,
+        status="pending",
+    )
+    db.session.add(req)
+    db.session.commit()
+
+    return jsonify(_serialize_time_off(req)), 201
+
+
+@clubs_bp.route("/api/staff/time-off/<string:request_id>", methods=["DELETE"])
+@jwt_required()
+def cancel_staff_time_off_request(request_id):
+    """Allows an employee to cancel their own pending time-off request."""
+    user_id = get_jwt_identity()
+    req = db.session.get(ClubEmployeeTimeOffRequest, request_id)
+    if not req:
+        return jsonify({"msg": "Time-off request not found."}), 404
+
+    if not req.employee or req.employee.user_id != user_id:
+        return jsonify({"msg": "Access denied."}), 403
+
+    if req.status != "pending":
+        return jsonify({"msg": "Only pending requests can be cancelled."}), 400
+
+    req.status = "cancelled"
+    db.session.commit()
+    return jsonify(_serialize_time_off(req)), 200
+
+
+@clubs_bp.route("/api/clubs/<string:club_id>/time-off", methods=["GET"])
+@jwt_required()
+def list_club_time_off_requests(club_id):
+    """Lists all employee time-off requests for a club (owner or keymaster)."""
+    user_id = get_jwt_identity()
+    if not is_club_keymaster(user_id, club_id):
+        return jsonify({"msg": "Access denied."}), 403
+
+    requests_list = (
+        ClubEmployeeTimeOffRequest.query.filter_by(club_id=club_id)
+        .order_by(ClubEmployeeTimeOffRequest.created_at.desc())
+        .limit(100)
+        .all()
+    )
+    return jsonify([_serialize_time_off(r) for r in requests_list]), 200
+
+
+@clubs_bp.route("/api/clubs/<string:club_id>/time-off/<string:request_id>", methods=["PATCH"])
+@jwt_required()
+def review_club_time_off_request(club_id, request_id):
+    """Allows a club owner to approve or reject an employee time-off request."""
+    user_id = get_jwt_identity()
+    if not is_club_owner(user_id, club_id):
+        return jsonify({"msg": "Only the club owner can review time-off requests."}), 403
+
+    req = db.session.get(ClubEmployeeTimeOffRequest, request_id)
+    if not req or req.club_id != club_id:
+        return jsonify({"msg": "Time-off request not found."}), 404
+
+    data = request.get_json() or {}
+    new_status = str(data.get("status") or "").strip().lower()
+    if new_status not in VALID_TIME_OFF_REVIEW_STATUSES:
+        return jsonify({"msg": "Status must be 'approved' or 'rejected'."}), 400
+
+    req.status = new_status
+    req.reviewer_id = user_id
+    req.reviewer_note = (data.get("reviewer_note") or "").strip()[:300] or None
+    db.session.commit()
+
+    return jsonify(_serialize_time_off(req)), 200
