@@ -5,12 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Paper, Stack, Text, Title } from '@mantine/core';
 import { AnnouncementManager, type AnnouncementItem } from '@gts/ui';
 import { useClubManagement } from '../../../../context/ClubManagementContext';
-
-function getBearerHeader(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  const token = localStorage.getItem('token') || localStorage.getItem('access_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import { getBearerHeader } from '../../../../lib/apiClient';
 
 export default function ClubAnnouncementsPage() {
   const locale = useLocale();

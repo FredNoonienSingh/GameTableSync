@@ -5,15 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ActionIcon, Alert, Center, Group, Loader, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { IconAlertTriangle, IconRefresh } from '@tabler/icons-react';
 import { AdminStatsView, type AdminPlatformStats } from '@gts/ui';
-
-function getAuthHeaders(): HeadersInit {
-  if (typeof window === 'undefined') return {};
-  const token =
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('token') ||
-    localStorage.getItem('gts_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import { getBearerHeader as getAuthHeaders } from '../../../lib/apiClient';
 
 export default function SudoAdminStatsPage() {
   const t = useTranslations('SudoAdmin');

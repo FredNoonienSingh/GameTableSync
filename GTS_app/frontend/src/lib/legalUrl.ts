@@ -5,10 +5,11 @@ export function getLandingBaseUrl(): string {
   if (configured && configured.trim().length > 0) {
     return configured.trim().replace(/\/+$/, '');
   }
-  return 'http://localhost:3000';
+  return '';
 }
 
 export function getLegalPageUrl(locale: string, slug: LegalSlug): string {
   const safeLocale = locale || 'de';
-  return `${getLandingBaseUrl()}/${safeLocale}/${slug}`;
+  const base = getLandingBaseUrl();
+  return base ? `${base}/${safeLocale}/${slug}` : `/${safeLocale}/${slug}`;
 }

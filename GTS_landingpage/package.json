@@ -9,8 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@mantine/core": "^9.7.5",
-    "@mantine/hooks": "^9.7.5",
+    "@mantine/core": "^9.8.0",
+    "@mantine/hooks": "^9.8.0",
     "@stripe/react-stripe-js": "^7.0.1",
     "@stripe/stripe-js": "^10.2.1",
     "@tabler/icons-react": "^3.50.0",

@@ -281,5 +281,33 @@
     "viewEditor": "Edytor",
     "viewFullPreview": "Pełny podgląd",
     "openLivePageBtn": "Otwórz stronę na żywo"
+  },
+  "discord": {
+    "selectClubPrompt": "Najpierw wybierz klub.",
+    "pageTitle": "Integracja z Discordem",
+    "serverConnected": "Serwer połączony ({guildId})",
+    "noServerLinked": "Brak połączonego serwera",
+    "reloadBtn": "Odśwież",
+    "saveError": "Nie udało się zapisać ustawień.",
+    "saveSuccess": "Konfiguracja Discorda zapisana!",
+    "connectTitle": "Połącz serwer Discord",
+    "connectDescription": "Zaproś bota GameTableSync na swój serwer Discord i użyj komendy /link-club {slug}. Kanały i role pojawią się tutaj automatycznie.",
+    "botLanguageLabel": "Język bota na tym serwerze",
+    "inviteUrlLabel": "Publiczny link zaproszenia na Discord (na stronę klubu)",
+    "channelsDivider": "Mapowanie kanałów (Fora i Ogłoszenia)",
+    "channelPlaceholder": "Wybierz kanał...",
+    "gamefinderChannelLabel": "Wyszukiwarka gier (Forum lub Tekstowy)",
+    "announcementsChannelLabel": "Ogłoszenia klubu (z automatycznym wątkiem dyskusji)",
+    "eventsChannelLabel": "Kanał wydarzeń klubowych",
+    "tournamentsChannelLabel": "Forum turniejowe",
+    "campaignsChannelLabel": "Forum kampanii",
+    "staffChannelLabel": "Kanał Staff / Keymaster",
+    "rolesDivider": "Role i lustrzany czat",
+    "rolePlaceholder": "Wybierz rolę...",
+    "linkedRoleLabel": "Rola Połączone konto GTS (opcjonalnie)",
+    "memberRoleLabel": "Rola Członek klubu (opcjonalnie)",
+    "allowUnlinkedChatLabel": "Pozwól niepołączonym użytkownikom Discorda pisać w wątkach",
+    "allowUnlinkedChatDesc": "Przyciski sterujące (Utwórz grę, Dołącz, Wynik) zawsze wymagają połączonego konta GTS.",
+    "saveBtn": "Zapisz konfigurację"
   }
 }

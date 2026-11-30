@@ -93,6 +93,9 @@ import {
   CharacterSheetPf2e,
   CharacterSheetCoc,
   CharacterSheetDsa,
+  CampaignArchetype,
+  CampaignArchetypePanel,
+  WargamingCampaignRosterPanel,
   CharacterSheetCyberpunk,
   TcgCardDatabasePanel,
   TcgDeckbuilderStudio,
@@ -2544,7 +2547,7 @@ export default function DevKitchenSinkPage() {
               <FeedTypeGraphic kind="campaign" />
               <FeedTypeGraphic kind="game" />
             </Group>
-            <Grid gutter="lg">
+            <Grid gap="lg">
               <Grid.Col span={{ base: 12, lg: 7 }}>
                 <DashboardFeed
                   locale="de"
@@ -4254,6 +4257,90 @@ export default function DevKitchenSinkPage() {
               settings={setupMtgSettings}
               backLabel="EXIT DEV HUD"
               onOpenSettings={() => setSetupMtgModalOpen(true)}
+            />
+          </Stack>
+
+          {/* ================================================================
+              19. MULTI-ARCHETYPE CAMPAIGN COMMAND BOARD & FORCE SHOWCASE
+             ================================================================ */}
+          <Divider color="var(--gts-border-subtle)" />
+
+          <Stack gap="md">
+            <Title order={2} className="brand-logo">
+              19. CAMPAIGN ARCHETYPE COMMAND BOARD &amp; FORCE SHOWCASE
+            </Title>
+            <ClassTag
+              name="<CampaignArchetypePanel /> + <WargamingCampaignRosterPanel />"
+              desc="Supports all 5 Campaign Archetypes (Skirmish/Sports Leagues, Army Narrative Hex Maps, Branching Mission Trees, Heroic Level RPGs, and Skill/Gig Threat Clocks)"
+            />
+            <CampaignArchetypePanel
+              category="wargaming"
+              system="Warhammer 40k"
+              archetype={CampaignArchetype.ARMY_NARRATIVE}
+              archetypeState={{
+                supply_cap: 1500,
+                territories: [
+                  {
+                    id: 'sec-1',
+                    name: 'Hive Spire Alpha',
+                    controller: 'Imperium Alliance',
+                    boon: '+1 RP per Cycle',
+                    contested: false,
+                  },
+                  {
+                    id: 'sec-2',
+                    name: 'Promethium Refinery IX',
+                    controller: 'Chaos Warband',
+                    boon: 'Forward Deployment',
+                    contested: true,
+                  },
+                ],
+              }}
+              participants={[]}
+              canManage={true}
+            />
+            <WargamingCampaignRosterPanel
+              system="Warhammer 40k"
+              participants={[
+                {
+                  id: 'p-1',
+                  user_id: 'u-1',
+                  display_name: 'TechPriest_Frederic',
+                  role: 'Player',
+                  force_summary: {
+                    id: 'f-1',
+                    kind: 'wargaming_force',
+                    system: 'Warhammer 40k',
+                    name: 'Iron Hands Taskforce',
+                    faction: 'Space Marines',
+                    rating: 1000,
+                    treasury: 5,
+                    reputation: 3,
+                    territories_count: 2,
+                    units: [
+                      {
+                        id: 'unit-1',
+                        name: 'Iron Father Kardan',
+                        role: 'Character',
+                        status: 'Active',
+                        cost: 110,
+                        xp: 18,
+                        injuries: [],
+                        advancements: ['Artificer Bionics', 'Master-Crafted Omnissian Axe'],
+                        backstory: 'Veteran of the Pariah Nexus campaign.',
+                      },
+                    ],
+                  },
+                },
+              ]}
+              isParticipant={false}
+              labels={{
+                heading: 'Crusade Order of Battle Showcase',
+                linkForcePlaceholder: 'Link Force...',
+                noForceLinked: 'No force linked',
+                xpLabel: 'XP',
+                scarsLabel: 'Scars',
+              }}
             />
           </Stack>
 

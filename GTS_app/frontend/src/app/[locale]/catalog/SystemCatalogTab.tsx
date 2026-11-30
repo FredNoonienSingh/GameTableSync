@@ -149,7 +149,7 @@ export function SystemCatalogTab({
     <Grid gap="xl">
       {/* Left Sidebar: Faction Selector */}
       <Grid.Col span={{ base: 12, md: 3 }}>
-        <Paper p="md" radius="md" className="gts-army-panel" style={{ position: 'sticky', top: 90 }}>
+        <Paper p="md" radius="md" className="gts-army-panel gts-sticky-sidebar">
           <Group justify="space-between" mb="xs">
             <Group gap="xs">
               <IconShield size={18} color={accentColor} />
@@ -179,22 +179,14 @@ export function SystemCatalogTab({
                   <UnstyledButton
                     key={fac.id}
                     onClick={() => setSelectedFactionId(fac.id)}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: 6,
-                      background: isSelected ? 'rgba(24, 100, 255, 0.16)' : 'transparent',
-                      border: isSelected
-                        ? `1px solid ${accentColor}`
-                        : '1px solid transparent',
-                      transition: 'all 120ms ease',
-                    }}
+                    className={`gts-faction-item${isSelected ? ' gts-faction-item-active' : ''}`}
                   >
                     <Group justify="space-between" wrap="nowrap">
                       <Text
                         size="sm"
                         fw={isSelected ? 700 : 500}
                         lineClamp={1}
-                        style={{ color: isSelected ? '#fff' : 'var(--gts-text-secondary)' }}
+                        className={isSelected ? 'gts-text-white' : 'gts-text-secondary'}
                       >
                         {fac.name}
                       </Text>
@@ -210,7 +202,7 @@ export function SystemCatalogTab({
             </Stack>
           </ScrollArea.Autosize>
 
-          <Box mt="md" pt="xs" style={{ borderTop: '1px solid var(--gts-border-faint)' }}>
+          <Box mt="md" pt="xs" className="gts-divider-top-faint">
             <Group gap={6}>
               <IconDatabase size={13} color="var(--gts-text-secondary)" />
               <Text size="xs" c="dimmed" lineClamp={1}>

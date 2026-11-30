@@ -75,6 +75,12 @@ class Campaign(db.Model):
         cascade='all, delete-orphan',
         order_by='CampaignJournalEntry.chapter_number.asc(), CampaignJournalEntry.created_at.asc()',
     )
+    archetype_state = db.relationship(
+        'CampaignArchetypeState',
+        backref='campaign',
+        uselist=False,
+        cascade='all, delete-orphan',
+    )
 
 
 class CampaignParticipant(db.Model):
@@ -151,4 +157,19 @@ class CampaignJournalEntry(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
     author = db.relationship('User', foreign_keys=[author_id])
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+
+class CampaignArchetypeState(db.Model):
+    __tablename__ = 'campaign_archetype_states'
+
+    id = db.Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    campaign_id = db.Column(
+        UUID(as_uuid=False),
+        db.ForeignKey('campaigns.id', ondelete='CASCADE'),
+        nullable=False,
+        unique=True,
+        index=True,
+    )
+    archetype = db.Column(db.String(40), nullable=False)
+    state_data = db.Column(db.JSON, nullable=False, default=dict)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)

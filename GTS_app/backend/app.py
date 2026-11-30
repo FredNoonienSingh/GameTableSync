@@ -15,7 +15,7 @@ from extensions import db, limiter
 from models import User, FactionCategory, Faction
 from endpoints import register_blueprints
 from endpoints.auth import _ensure_user_profile_columns
-from endpoints.utils import log
+from endpoints.utils import get_frontend_url, log
 
 app = Flask(__name__)
 
@@ -167,7 +167,7 @@ def init_db_and_admin():
             db.session.add(new_admin)
             db.session.commit()
             if auto_generated:
-                frontend_url = (os.environ.get("FRONTEND_URL") or "http://localhost:3001").rstrip("/")
+                frontend_url = get_frontend_url()
                 ok, err = send_admin_credentials_email(
                     to_email=admin_email_clean,
                     display_name=new_admin.display_name,

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Alert,
   Badge,
@@ -23,6 +24,7 @@ import {
   IconAlertCircle,
 } from '@tabler/icons-react';
 import { useClubManagement } from '../../../../context/ClubManagementContext';
+import { getBearerHeader } from '../../../../lib/apiClient';
 
 interface DiscordChannel {
   id: string;
@@ -48,16 +50,8 @@ interface DiscordConfigState {
   allow_unlinked_chat: boolean;
 }
 
-function getBearerHeader(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  const token =
-    localStorage.getItem('token') ||
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('gts_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
-
 export default function ClubDiscordSettingsPage() {
+  const t = useTranslations('ClubManager.discord');
   const { selectedClubId, clubDetail } = useClubManagement();
 
   const [loading, setLoading] = useState(false);
@@ -147,10 +141,10 @@ export default function ClubDiscordSettingsPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setBanner({ type: 'error', msg: data.msg || 'Speichern fehlgeschlagen.' });
+        setBanner({ type: 'error', msg: data.msg || t('saveError') });
         return;
       }
-      setBanner({ type: 'success', msg: data.msg || 'Discord-Konfiguration gespeichert!' });
+      setBanner({ type: 'success', msg: data.msg || t('saveSuccess') });
     } finally {
       setSaving(false);
     }
@@ -167,7 +161,7 @@ export default function ClubDiscordSettingsPage() {
   if (!selectedClubId) {
     return (
       <Paper withBorder p="lg" radius="md">
-        <Text c="dimmed">Bitte wähle zuerst einen Club aus.</Text>
+        <Text c="dimmed">{t('selectClubPrompt')}</Text>
       </Paper>
     );
   }
@@ -177,11 +171,13 @@ export default function ClubDiscordSettingsPage() {
       <Group justify="space-between" align="center">
         <Group gap="xs">
           <IconBrandDiscord size={24} />
-          <Title order={3}>Discord Integration — {clubDetail?.name || 'Club'}</Title>
+          <Title order={3}>
+            {t('pageTitle')} — {clubDetail?.name || 'Club'}
+          </Title>
         </Group>
         <Group gap="xs">
           <Badge color={guildId ? 'green' : 'gray'} variant="light">
-            {guildId ? `Server verbunden (${guildId})` : 'Kein Server verknüpft'}
+            {guildId ? t('serverConnected', { guildId }) : t('noServerLinked')}
           </Badge>
           <Button
             size="xs"
@@ -190,7 +186,7 @@ export default function ClubDiscordSettingsPage() {
             onClick={loadDiscordSettings}
             loading={loading}
           >
-            Neu laden
+            {t('reloadBtn')}
           </Button>
         </Group>
       </Group>
@@ -205,10 +201,8 @@ export default function ClubDiscordSettingsPage() {
       )}
 
       {!guildId && !loading && (
-        <Alert color="indigo" icon={<IconBrandDiscord size={16} />} title="Discord-Server verbinden">
-          Lade den GameTableSync-Bot auf deinen Discord-Server ein und führe dort{' '}
-          <code>/link-club {clubDetail?.slug || '<club-slug>'}</code> aus. Danach erscheinen hier
-          automatisch alle Kanäle und Rollen deines Servers.
+        <Alert color="indigo" icon={<IconBrandDiscord size={16} />} title={t('connectTitle')}>
+          {t('connectDescription', { slug: clubDetail?.slug || '<club-slug>' })}
         </Alert>
       )}
 
@@ -220,7 +214,7 @@ export default function ClubDiscordSettingsPage() {
         ) : (
           <Stack gap="md">
             <Select
-              label="Bot-Sprache auf diesem Server"
+              label={t('botLanguageLabel')}
               data={[
                 { value: 'de', label: '🇩🇪 Deutsch (de)' },
                 { value: 'en', label: '🇬🇧 English (en)' },
@@ -232,17 +226,17 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <TextInput
-              label="Öffentlicher Discord Einladungslink (für Storefront)"
+              label={t('inviteUrlLabel')}
               placeholder="https://discord.gg/..."
               value={inviteUrl}
               onChange={(e) => setInviteUrl(e.currentTarget.value)}
             />
 
-            <Divider label="Kanal-Zuordnung (Foren & Ankündigungen)" labelPosition="left" />
+            <Divider label={t('channelsDivider')} labelPosition="left" />
 
             <Select
-              label="Pick-Up Game Finder (Forum- oder Textkanal)"
-              placeholder="Kanal wählen..."
+              label={t('gamefinderChannelLabel')}
+              placeholder={t('channelPlaceholder')}
               clearable
               searchable
               data={textAndForumOptions}
@@ -251,8 +245,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Select
-              label="Club-Ankündigungen (mit automatischem Diskussions-Thread)"
-              placeholder="Kanal wählen..."
+              label={t('announcementsChannelLabel')}
+              placeholder={t('channelPlaceholder')}
               clearable
               searchable
               data={textAndForumOptions}
@@ -261,8 +255,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Select
-              label="Club-Events Kanal"
-              placeholder="Kanal wählen..."
+              label={t('eventsChannelLabel')}
+              placeholder={t('channelPlaceholder')}
               clearable
               searchable
               data={textAndForumOptions}
@@ -271,8 +265,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Select
-              label="Turnier-Forum Kanal"
-              placeholder="Kanal wählen..."
+              label={t('tournamentsChannelLabel')}
+              placeholder={t('channelPlaceholder')}
               clearable
               searchable
               data={textAndForumOptions}
@@ -281,8 +275,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Select
-              label="Kampagnen-Forum Kanal"
-              placeholder="Kanal wählen..."
+              label={t('campaignsChannelLabel')}
+              placeholder={t('channelPlaceholder')}
               clearable
               searchable
               data={textAndForumOptions}
@@ -291,8 +285,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Select
-              label="Staff / Schlüsselmeister Kanal"
-              placeholder="Kanal wählen..."
+              label={t('staffChannelLabel')}
+              placeholder={t('channelPlaceholder')}
               clearable
               searchable
               data={textAndForumOptions}
@@ -300,11 +294,11 @@ export default function ClubDiscordSettingsPage() {
               onChange={(v) => setConfig((prev) => ({ ...prev, staff_channel_id: v }))}
             />
 
-            <Divider label="Rollen & Chat-Spiegelung" labelPosition="left" />
+            <Divider label={t('rolesDivider')} labelPosition="left" />
 
             <Select
-              label="GTS-Verknüpft Rolle (optional)"
-              placeholder="Rolle wählen..."
+              label={t('linkedRoleLabel')}
+              placeholder={t('rolePlaceholder')}
               clearable
               searchable
               data={roleOptions}
@@ -313,8 +307,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Select
-              label="Club-Mitglieder Rolle (optional)"
-              placeholder="Rolle wählen..."
+              label={t('memberRoleLabel')}
+              placeholder={t('rolePlaceholder')}
               clearable
               searchable
               data={roleOptions}
@@ -323,8 +317,8 @@ export default function ClubDiscordSettingsPage() {
             />
 
             <Switch
-              label="Nicht verknüpfte Discord-Mitglieder in gespiegelten Threads chatten lassen"
-              description="Steuerungs-Buttons (Spiel erstellen, Beitreten, Score melden) erfordern immer einen verknüpften GTS-Account."
+              label={t('allowUnlinkedChatLabel')}
+              description={t('allowUnlinkedChatDesc')}
               checked={config.allow_unlinked_chat}
               onChange={(e) =>
                 setConfig((prev) => ({ ...prev, allow_unlinked_chat: e.currentTarget.checked }))
@@ -333,7 +327,7 @@ export default function ClubDiscordSettingsPage() {
 
             <Group justify="flex-end" mt="sm">
               <Button onClick={handleSave} loading={saving} leftSection={<IconCheck size={16} />}>
-                Konfiguration speichern
+                {t('saveBtn')}
               </Button>
             </Group>
           </Stack>

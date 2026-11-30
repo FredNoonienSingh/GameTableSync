@@ -48,21 +48,21 @@ export function PodiumIcons({ podiums }: { podiums: UIPodiumCounts }) {
     <Group gap={4} wrap="nowrap">
       {Array.from({ length: podiums.first }).map((_, i) => (
         <Tooltip key={`1st-${i}`} label="1. Platz" withArrow>
-          <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <span className="gts-inline-icon">
             <IconTrophy size={16} className="gts-podium-gold" />
           </span>
         </Tooltip>
       ))}
       {Array.from({ length: podiums.second }).map((_, i) => (
         <Tooltip key={`2nd-${i}`} label="2. Platz" withArrow>
-          <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <span className="gts-inline-icon">
             <IconMedal size={16} className="gts-podium-silver" />
           </span>
         </Tooltip>
       ))}
       {Array.from({ length: podiums.third }).map((_, i) => (
         <Tooltip key={`3rd-${i}`} label="3. Platz" withArrow>
-          <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <span className="gts-inline-icon">
             <IconMedal size={16} className="gts-podium-bronze" />
           </span>
         </Tooltip>
@@ -87,7 +87,7 @@ export function LeaderboardTable({ data, systems }: LeaderboardTableProps) {
           {tr('Leaderboard.title', 'RANGLISTE // LEADERBOARD')}
         </Title>
       </Group>
-      <Text size="sm" mb="lg" style={{ color: 'var(--gts-text-secondary)' }}>
+      <Text size="sm" mb="lg" className="gts-text-secondary">
         {tr(
           'Leaderboard.subtitle',
           'Offizielles Turnier-Ranking nach Spielsystem (gewichtet nach Turnierspielen & Leistung).'
@@ -95,7 +95,7 @@ export function LeaderboardTable({ data, systems }: LeaderboardTableProps) {
       </Text>
 
       <Tabs color="brandBlue.5" defaultValue={systemKeys[0]}>
-        <Tabs.List mb="lg" style={{ flexWrap: 'wrap' }}>
+        <Tabs.List mb="lg" className="gts-wrap-list">
           {systemKeys.map((sys) => {
             const rankedCount = data[sys]?.ranked.length || 0;
             return (
@@ -103,8 +103,7 @@ export function LeaderboardTable({ data, systems }: LeaderboardTableProps) {
                 key={sys}
                 value={sys}
                 leftSection={<IconSwords size={15} />}
-                className="brand-logo"
-                style={{ fontSize: '0.75rem' }}
+                className="brand-logo gts-tab-label-sm"
               >
                 {sys} ({rankedCount})
               </Tabs.Tab>
@@ -130,14 +129,14 @@ export function LeaderboardTable({ data, systems }: LeaderboardTableProps) {
                   >
                     <Table.Thead>
                       <Table.Tr>
-                        <Table.Th style={{ width: 80 }} ta="center">
+                        <Table.Th className="gts-col-rank" ta="center">
                           {tr('Leaderboard.rank', 'RANG')}
                         </Table.Th>
                         <Table.Th>{tr('Leaderboard.player', 'SPIELER & ERFOLGE')}</Table.Th>
-                        <Table.Th ta="center" style={{ width: 160 }}>
+                        <Table.Th ta="center" className="gts-col-matches">
                           {tr('Leaderboard.matches', 'TURNIERSPIELE')}
                         </Table.Th>
-                        <Table.Th ta="center" style={{ width: 180 }}>
+                        <Table.Th ta="center" className="gts-col-record">
                           {tr('Leaderboard.record', 'BILANZ (S / U / N)')}
                         </Table.Th>
                       </Table.Tr>

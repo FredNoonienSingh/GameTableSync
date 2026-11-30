@@ -6,6 +6,8 @@ from extensions import db, limiter
 from models import (
     Announcement,
     Campaign,
+    CommentEntityType,
+    CommentSource,
     Event,
     Game,
     MirroredComment,
@@ -24,11 +26,11 @@ from .utils import is_app_admin, is_banned_from_club, is_club_keymaster
 comments_bp = Blueprint("comments", __name__)
 
 _ENTITY_MODEL_MAP = {
-    "game": Game,
-    "announcement": Announcement,
-    "event": Event,
-    "tournament": Tournament,
-    "campaign": Campaign,
+    CommentEntityType.GAME.value: Game,
+    CommentEntityType.ANNOUNCEMENT.value: Announcement,
+    CommentEntityType.EVENT.value: Event,
+    CommentEntityType.TOURNAMENT.value: Tournament,
+    CommentEntityType.CAMPAIGN.value: Campaign,
 }
 
 
@@ -134,7 +136,7 @@ def create_entity_comment(entity_type: str, entity_id: str):
         entity_id=entity_id,
         user_id=user.id,
         content=content,
-        source="gts",
+        source=CommentSource.GTS.value,
         discord_channel_id=thread_id,
     )
     db.session.add(comment)

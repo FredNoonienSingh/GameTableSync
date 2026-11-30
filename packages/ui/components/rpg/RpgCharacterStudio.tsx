@@ -24,6 +24,7 @@ import {
 } from '@mantine/core';
 import {
   IconArrowLeft,
+  IconAward,
   IconBackpack,
   IconBook2,
   IconCheck,
@@ -45,6 +46,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { triggerFileDownload } from '../deckbuilder/deckExport';
+import { RpgCampaignProgressionPane } from './RpgCampaignProgressionPane';
 import {
   SUPPORTED_RPG_SYSTEMS,
   createDefaultSheet,
@@ -717,6 +719,9 @@ export function RpgCharacterStudio({
                 <Tabs.Tab value="inventory" leftSection={<IconBackpack size={14} />}>
                   {labels.tabInventory}
                 </Tabs.Tab>
+                <Tabs.Tab value="progression" leftSection={<IconAward size={14} />}>
+                  {labels.tabProgression || 'Campaign'}
+                </Tabs.Tab>
               </Tabs.List>
 
               {/* SKILLS / TALENTS */}
@@ -1025,6 +1030,17 @@ export function RpgCharacterStudio({
                     }}
                   />
                 </Stack>
+              </Tabs.Panel>
+
+              {/* CAMPAIGN PROGRESSION (ARCHETYPE D & E) */}
+              <Tabs.Panel value="progression">
+                <RpgCampaignProgressionPane
+                  system={system}
+                  sheet={sheet}
+                  onChangeSheet={setSheet}
+                  onFeedback={(msg) => setFeedback({ kind: 'success', text: msg })}
+                  labels={labels}
+                />
               </Tabs.Panel>
             </Tabs>
           </Paper>

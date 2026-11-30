@@ -4,7 +4,19 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from sqlalchemy import func, or_
 
 from extensions import db
-from models import ArmyList, Campaign, CampaignJournalEntry, CampaignParticipant, CampaignSession, Club, User
+from models import (
+    ArmyList,
+    Campaign,
+    CampaignArchetype,
+    CampaignArchetypeState,
+    CampaignJournalEntry,
+    CampaignParticipant,
+    CampaignSession,
+    CampaignStatus,
+    Club,
+    GameCategory,
+    User,
+)
 from .utils import (
     can_manage_club_tournaments,
     get_banned_club_ids,
@@ -17,8 +29,59 @@ from .utils import (
 
 campaigns_bp = Blueprint("campaigns", __name__)
 
-VALID_CAMPAIGN_CATEGORIES = {"wargaming", "rpg"}
-VALID_CAMPAIGN_STATUSES = {"Registration", "In Progress", "Completed"}
+VALID_CAMPAIGN_CATEGORIES = {GameCategory.WARGAMING.value, GameCategory.RPG.value}
+VALID_CAMPAIGN_ARCHETYPES = {a.value for a in CampaignArchetype}
+
+
+def infer_campaign_archetype(category: str | None, system: str | None) -> str:
+    """Maps any platform Wargame or RPG to its canonical CampaignArchetype."""
+    s = (system or "").strip().lower()
+    cat = (category or GameCategory.WARGAMING.value).strip().lower()
+    if cat == GameCategory.RPG.value or any(
+        kw in s for kw in ("d&d", "dungeons", "pathfinder", "cthulhu", "schwarze auge", "dsa", "shadowrun", "cyberpunk")
+    ):
+        if any(kw in s for kw in ("cthulhu", "schwarze auge", "dsa", "shadowrun", "cyberpunk")):
+            return CampaignArchetype.RPG_SKILL_GIG.value
+        return CampaignArchetype.RPG_HEROIC_LEVEL.value
+
+    if any(kw in s for kw in ("necromunda", "blood bowl", "kill team")):
+        return CampaignArchetype.SKIRMISH_LEAGUE.value
+    if any(kw in s for kw in ("bolt action", "legion", "crisis protocol", "marvel")):
+        return CampaignArchetype.MISSION_TREE.value
+    return CampaignArchetype.ARMY_NARRATIVE.value
+
+
+def _default_archetype_state(archetype: str) -> dict:
+    if archetype == CampaignArchetype.SKIRMISH_LEAGUE.value:
+        return {
+            "phase_name": "Cycle 1",
+            "standings": [],
+        }
+    if archetype == CampaignArchetype.ARMY_NARRATIVE.value:
+        return {
+            "phase_name": "Phase 1",
+            "supply_cap": 1000,
+            "territories": [],
+        }
+    if archetype == CampaignArchetype.MISSION_TREE.value:
+        return {
+            "active_node_id": "",
+            "nodes": [],
+        }
+    if archetype == CampaignArchetype.RPG_HEROIC_LEVEL.value:
+        return {
+            "party_level": 1,
+            "party_gold": 0,
+            "bastion_or_camp": "",
+            "quests": [],
+        }
+    return {
+        "threat_clock": 0,
+        "threat_clock_max": 6,
+        "threat_label": "",
+        "leads_or_gigs": [],
+    }
+VALID_CAMPAIGN_STATUSES = {s.value for s in CampaignStatus}
 
 
 def _resolve_dm_user(dm_id: str | None, dm_identifier: str | None, fallback_user_id: str | None) -> User | None:
@@ -203,10 +266,21 @@ def _serialize_campaign(c: Campaign, viewer_id: str | None = None) -> dict:
         CampaignJournalEntry.created_at.asc(),
     ).all()
     dm_user = c.dm or c.creator
+    inferred_arch = infer_campaign_archetype(c.category, c.system)
+    state_row = c.archetype_state
+    active_arch = (
+        state_row.archetype
+        if state_row and state_row.archetype in VALID_CAMPAIGN_ARCHETYPES
+        else inferred_arch
+    )
+    raw_state = state_row.state_data if state_row and isinstance(state_row.state_data, dict) else {}
+    merged_state = {**_default_archetype_state(active_arch), **raw_state}
 
     return {
         "id": c.id,
         "club_id": c.club_id,
+        "archetype": active_arch,
+        "archetype_state": merged_state,
         "club": (
             {
                 "id": c.club.id,
@@ -510,7 +584,7 @@ def join_campaign(campaign_id):
         return jsonify({"msg": "Kampagne nicht gefunden."}), 404
     if campaign.club_id and is_banned_from_club(user_id, campaign.club_id):
         return jsonify({"msg": "Du hast Hausverbot in diesem Club."}), 403
-    if campaign.status == "Completed":
+    if campaign.status == CampaignStatus.COMPLETED.value:
         return jsonify({"msg": "Diese Kampagne ist bereits abgeschlossen."}), 400
 
     existing = CampaignParticipant.query.filter_by(campaign_id=campaign.id, user_id=user_id).first()
@@ -723,5 +797,45 @@ def delete_campaign_journal_entry(campaign_id, entry_id):
         return jsonify({"msg": "Keine Berechtigung."}), 403
 
     db.session.delete(entry)
+    db.session.commit()
+    return jsonify({"campaign": _serialize_campaign(campaign, viewer_id=user_id)}), 200
+
+
+@campaigns_bp.route("/api/campaigns/<string:campaign_id>/archetype-state", methods=["PUT"])
+@jwt_required()
+def update_campaign_archetype_state(campaign_id):
+    """Persists the campaign-wide archetype board state (League Standings, Hex/Sector Map, Mission Tree, Party Quest Vault, or Clue/Heat Clock)."""
+    user_id = get_jwt_identity()
+    campaign = db.session.get(Campaign, campaign_id)
+    if not campaign:
+        return jsonify({"msg": "Kampagne nicht gefunden."}), 404
+
+    if not _can_manage_campaign(user_id, campaign):
+        return jsonify({"msg": "Nur der Spielleiter / Arbitrator darf das Kampagnen-Board bearbeiten."}), 403
+
+    body = request.get_json(silent=True) or {}
+    requested_arch = (body.get("archetype") or "").strip()
+    inferred_arch = infer_campaign_archetype(campaign.category, campaign.system)
+    state_row = campaign.archetype_state
+
+    next_arch = (
+        requested_arch
+        if requested_arch in VALID_CAMPAIGN_ARCHETYPES
+        else (state_row.archetype if state_row and state_row.archetype in VALID_CAMPAIGN_ARCHETYPES else inferred_arch)
+    )
+    incoming_state = body.get("state_data") if isinstance(body.get("state_data"), dict) else {}
+    merged_state = {**_default_archetype_state(next_arch), **incoming_state}
+
+    if state_row:
+        state_row.archetype = next_arch
+        state_row.state_data = merged_state
+    else:
+        state_row = CampaignArchetypeState(
+            campaign_id=campaign.id,
+            archetype=next_arch,
+            state_data=merged_state,
+        )
+        db.session.add(state_row)
+
     db.session.commit()
     return jsonify({"campaign": _serialize_campaign(campaign, viewer_id=user_id)}), 200

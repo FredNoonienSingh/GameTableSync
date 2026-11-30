@@ -310,6 +310,71 @@ CURATED_RPG_COMPENDIUM: dict[str, list[dict]] = {
             "add_target": "equipment",
         },
     ],
+    "Shadowrun": [
+        {
+            "id": "sr-manabolt", "system": "Shadowrun", "category": "spells",
+            "name": "Manabolt", "subtitle": "Combat Spell • Direct Mana • LOS",
+            "cost": "Drain F-3", "damage_formula": "1d6",
+            "description": "Channels raw mana directly into a living target's aura, bypassing physical armor (Spellcasting + Magic vs. Willpower).",
+            "add_target": "ability",
+        },
+        {
+            "id": "sr-improved-invisibility", "system": "Shadowrun", "category": "spells",
+            "name": "Improved Invisibility", "subtitle": "Illusion Spell • Physical • Sustained",
+            "cost": "Drain F-1",
+            "description": "Warps light and technological sensors (cameras, drones) around the subject.",
+            "add_target": "ability",
+        },
+        {
+            "id": "sr-wired-reflexes", "system": "Shadowrun", "category": "abilities",
+            "name": "Wired Reflexes (Rating 2)", "subtitle": "Cyberware • +2 Reaction, +2d6 Initiative • 3.0 Essence",
+            "cost": "149,000 ¥ • 3.0 Ess",
+            "description": "Neural boosters that drastically accelerate reaction speed and initiative dice in combat.",
+            "add_target": "ability",
+        },
+        {
+            "id": "sr-smartlink", "system": "Shadowrun", "category": "abilities",
+            "name": "Smartlink", "subtitle": "Cybereye / Retinal Implant • +2 Dice Pool • 0.2 Essence",
+            "cost": "4,000 ¥ • 0.2 Ess",
+            "description": "Projects real-time ballistic trajectories, ammo counts, and weapon diagnostics into vision (+2 dice with smartgun).",
+            "add_target": "ability",
+        },
+        {
+            "id": "sr-ares-predator", "system": "Shadowrun", "category": "weapons",
+            "name": "Ares Predator V", "subtitle": "Heavy Pistol • Smartgun Integrated • AP -1",
+            "cost": "725 ¥", "damage_formula": "2d6+4", "default_value": 12,
+            "description": "The iconic Sixth World heavy pistol with built-in smartgun system (8P, AP -1, SA, 15(c)).",
+            "add_target": "attack",
+        },
+        {
+            "id": "sr-katana", "system": "Shadowrun", "category": "weapons",
+            "name": "Monofilament Katana", "subtitle": "Blade • Reach 1 • AP -3",
+            "cost": "1,000 ¥", "damage_formula": "2d6+3", "default_value": 11,
+            "description": "Razor-edged street samurai blade with superior armor penetration.",
+            "add_target": "attack",
+        },
+        {
+            "id": "sr-hacking", "system": "Shadowrun", "category": "skills",
+            "name": "Hacking", "subtitle": "LOG Skill • Matrix Intrusion & Brute Force",
+            "attr_key": "LOG", "default_value": 6,
+            "description": "Exploit Matrix hosts, place marks on icons, and crack IC defenses.",
+            "add_target": "skill",
+        },
+        {
+            "id": "sr-sneaking", "system": "Shadowrun", "category": "skills",
+            "name": "Sneaking", "subtitle": "AGI Skill • Physical Infiltration",
+            "attr_key": "AGI", "default_value": 5,
+            "description": "Move unseen past corporate security patrols, drones, and sensors.",
+            "add_target": "skill",
+        },
+        {
+            "id": "sr-cyberdeck", "system": "Shadowrun", "category": "items",
+            "name": "Renraku Tsurugi Cyberdeck", "subtitle": "Device Rating 3 • Array 6/5/5/3",
+            "cost": "214,125 ¥",
+            "description": "Reliable corporate-grade cyberdeck favored by professional deckers.",
+            "add_target": "equipment",
+        },
+    ],
 }
 
 

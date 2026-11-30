@@ -1311,3 +1311,97 @@
 }
 
 
+
+
+/* ==========================================================================
+   SHARED LAYOUT & COMPONENT UTILITIES (replacing inline styles)
+   ========================================================================== */
+.gts-page-shell {
+  position: relative;
+  overflow-x: clip;
+  min-height: 100vh;
+}
+
+.gts-z-content {
+  position: relative;
+  z-index: 2;
+}
+
+.gts-text-secondary {
+  color: var(--gts-text-secondary);
+}
+
+.gts-text-white {
+  color: #ffffff;
+}
+
+.gts-flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.gts-wrap-list {
+  flex-wrap: wrap;
+}
+
+.gts-inline-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.gts-tab-label-sm {
+  font-size: 0.75rem;
+}
+
+.gts-col-rank {
+  width: 80px;
+}
+
+.gts-col-matches {
+  width: 160px;
+}
+
+.gts-col-record {
+  width: 180px;
+}
+
+.gts-catalog-search-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.gts-sticky-sidebar {
+  position: sticky;
+  top: 90px;
+}
+
+.gts-faction-item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 120ms ease;
+}
+
+.gts-faction-item-active {
+  background: rgba(24, 100, 255, 0.16);
+  border-color: var(--gts-primary);
+}
+
+.gts-divider-top-faint {
+  border-top: 1px solid var(--gts-border-faint);
+}
+
+.gts-comments-panel {
+  background: var(--gts-bg-subcard);
+}
+
+.gts-comments-scroll {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.gts-comment-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}

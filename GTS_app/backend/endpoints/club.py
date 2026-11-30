@@ -9,6 +9,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from extensions import db, limiter
 from models import (
+    GameStatus,
     User,
     Club,
     ClubPicture,
@@ -97,7 +98,7 @@ def find_available_club_tables(
 
     overlap_query = Game.query.filter(
         Game.club_id == club_id,
-        Game.status == "Matched",
+        Game.status == GameStatus.MATCHED.value,
         Game.is_virtual.is_(False),
         Game.table_id.isnot(None),
         Game.start_time < end_time,

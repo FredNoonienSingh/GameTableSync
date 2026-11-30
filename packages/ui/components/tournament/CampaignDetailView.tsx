@@ -38,9 +38,14 @@ import {
 } from '@tabler/icons-react';
 import type { UICampaign } from './CampaignCard';
 import {
+  CampaignArchetypePanel,
+  type CampaignArchetypeLabels,
+} from './CampaignArchetypePanel';
+import {
   CampaignJournalPanel,
   type CampaignJournalLabels,
 } from './CampaignJournalPanel';
+import type { CampaignArchetype } from '../types';
 import {
   WargamingCampaignRosterPanel,
   type WargamingCampaignRosterLabels,
@@ -139,9 +144,14 @@ export interface CampaignDetailViewProps {
     image_url?: string | null;
   }) => Promise<boolean>;
   onDeleteJournalEntry?: (entryId: string) => Promise<void> | void;
+  onSaveArchetypeState?: (payload: {
+    archetype: CampaignArchetype;
+    state_data: Record<string, any>;
+  }) => Promise<boolean>;
   gmScreenLabels?: Partial<RpgGmScreenLabels>;
   necromundaRosterLabels?: Partial<NecromundaCampaignRosterLabels>;
   wargamingRosterLabels?: Partial<WargamingCampaignRosterLabels>;
+  archetypeLabels?: Partial<CampaignArchetypeLabels>;
   journalLabels?: Partial<CampaignJournalLabels>;
   labels: CampaignDetailLabels;
 }
@@ -167,9 +177,11 @@ export function CampaignDetailView({
   currentUserId = null,
   onCreateJournalEntry,
   onDeleteJournalEntry,
+  onSaveArchetypeState,
   gmScreenLabels,
   necromundaRosterLabels,
   wargamingRosterLabels,
+  archetypeLabels,
   journalLabels,
   labels,
 }: CampaignDetailViewProps) {
@@ -698,6 +710,18 @@ export function CampaignDetailView({
           </Stack>
         </Paper>
       </Box>
+
+      {/* Campaign Archetype Command Board (All 5 Archetypes: League Standings, Strategic Hex Map, Mission Tree, Party Quests, Threat Clock) */}
+      <CampaignArchetypePanel
+        category={campaign.category}
+        system={campaign.system}
+        archetype={campaign.archetype}
+        archetypeState={campaign.archetype_state}
+        participants={participants}
+        canManage={canEdit}
+        onSaveArchetypeState={onSaveArchetypeState}
+        labels={archetypeLabels}
+      />
 
       {/* RPG GM Screen, Party Vitals & Encounter Tracker */}
       {campaign.category === 'rpg' && (

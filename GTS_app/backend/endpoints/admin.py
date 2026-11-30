@@ -62,7 +62,7 @@ def sudo_create_admin_user():
             "msg": "Benutzername, E-Mail oder Discord-Account ist bereits vergeben."
         }), 409
 
-    frontend_url = (os.environ.get("FRONTEND_URL") or "http://localhost:3001").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
     login_url = f"{frontend_url}/de"
     ok, err = send_admin_credentials_email(
         to_email=new_user.email,

@@ -281,5 +281,33 @@
     "viewEditor": "Éditeur",
     "viewFullPreview": "Aperçu plein écran",
     "openLivePageBtn": "Ouvrir la page en ligne"
+  },
+  "discord": {
+    "selectClubPrompt": "Veuillez d'abord sélectionner un club.",
+    "pageTitle": "Intégration Discord",
+    "serverConnected": "Serveur connecté ({guildId})",
+    "noServerLinked": "Aucun serveur lié",
+    "reloadBtn": "Actualiser",
+    "saveError": "Échec de l'enregistrement.",
+    "saveSuccess": "Configuration Discord enregistrée !",
+    "connectTitle": "Connecter un serveur Discord",
+    "connectDescription": "Invitez le bot GameTableSync sur votre serveur Discord et exécutez /link-club {slug}. Les salons et rôles apparaîtront ici automatiquement.",
+    "botLanguageLabel": "Langue du bot sur ce serveur",
+    "inviteUrlLabel": "Lien d'invitation Discord public (pour la vitrine)",
+    "channelsDivider": "Attribution des salons (Forums & Annonces)",
+    "channelPlaceholder": "Choisir un salon...",
+    "gamefinderChannelLabel": "Recherche de parties (Forum ou Texte)",
+    "announcementsChannelLabel": "Annonces du club (avec fil de discussion auto)",
+    "eventsChannelLabel": "Salon des événements",
+    "tournamentsChannelLabel": "Forum des tournois",
+    "campaignsChannelLabel": "Forum des campagnes",
+    "staffChannelLabel": "Salon Staff / Keymaster",
+    "rolesDivider": "Rôles & Miroir de discussion",
+    "rolePlaceholder": "Choisir un rôle...",
+    "linkedRoleLabel": "Rôle Compte GTS lié (optionnel)",
+    "memberRoleLabel": "Rôle Membre du club (optionnel)",
+    "allowUnlinkedChatLabel": "Autoriser les membres Discord non liés à discuter dans les fils",
+    "allowUnlinkedChatDesc": "Les boutons de contrôle (Créer une partie, Rejoindre, Score) nécessitent toujours un compte GTS lié.",
+    "saveBtn": "Enregistrer la configuration"
   }
 }

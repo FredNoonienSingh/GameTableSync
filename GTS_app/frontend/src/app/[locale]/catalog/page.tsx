@@ -153,14 +153,14 @@ export default function AppCatalogPage() {
         : 0;
 
   return (
-    <main style={{ position: 'relative', overflowX: 'clip', minHeight: '100vh' }}>
+    <main className="gts-page-shell">
       <AnimatedBackground />
 
       <Box
         component="section"
         pt={{ base: 90, md: 110 }}
         pb={{ base: 16, md: 24 }}
-        style={{ position: 'relative', zIndex: 2 }}
+        className="gts-z-content"
       >
         <Container size="lg">
           <Stack align="center" ta="center" gap="sm" mb="md">
@@ -170,7 +170,7 @@ export default function AppCatalogPage() {
             <Title order={1} className="brand-logo gts-section-intro-title">
               SYSTEM DATASHEET EXPLORER
             </Title>
-            <Text size="md" maw={680} style={{ color: 'var(--gts-text-secondary)' }}>
+            <Text size="md" maw={680} className="gts-text-secondary">
               Täglich um 04:00 Uhr automatisch synchronisierte Einheitenprofile, Waffenwerte und
               Punktekosten aller unterstützten Tabletop-Systeme.
             </Text>
@@ -181,8 +181,7 @@ export default function AppCatalogPage() {
             p="md"
             mt="md"
             radius="md"
-            className="gts-army-panel"
-            style={{ maxWidth: 780, margin: '0 auto' }}
+            className="gts-army-panel gts-catalog-search-wrap"
           >
             <Group justify="space-between" mb={8} wrap="wrap">
               <Group gap="xs">
@@ -266,7 +265,7 @@ export default function AppCatalogPage() {
       </Box>
 
       {loading ? (
-        <Center py={100} style={{ position: 'relative', zIndex: 2 }}>
+        <Center py={100} className="gts-z-content">
           <Stack align="center" gap="md">
             <Loader size="lg" color="blue" />
             <Text size="sm" c="dimmed">
@@ -275,7 +274,7 @@ export default function AppCatalogPage() {
           </Stack>
         </Center>
       ) : systemTabs.length === 0 ? (
-        <Center py={80} style={{ position: 'relative', zIndex: 2 }}>
+        <Center py={80} className="gts-z-content">
           <Stack align="center" gap="md">
             <Loader size="md" color="blue" />
             <Text c="dimmed">

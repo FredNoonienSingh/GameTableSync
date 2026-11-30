@@ -34,18 +34,9 @@ import {
 } from '@tabler/icons-react';
 import { AnimatedBackground, AppHeader, SidebarShell, type SidebarShellGroup } from '@gts/ui';
 
-type PanelRole = 'admin' | 'salesman' | null;
+import { getAuthJsonHeaders as getAuthHeaders } from '../../../lib/apiClient';
 
-function getAuthHeaders(): HeadersInit {
-  if (typeof window === 'undefined') return {};
-  const token =
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('token') ||
-    localStorage.getItem('gts_token');
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' };
-}
+type PanelRole = 'admin' | 'salesman' | null;
 
 export default function SudoAdminLayout({ children }: { children: React.ReactNode }) {
   const locale = useLocale();

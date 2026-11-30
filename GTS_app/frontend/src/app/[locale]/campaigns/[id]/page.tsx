@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Alert, Center, Loader, Stack } from '@mantine/core';
 import { IconAlertTriangle, IconCheck } from '@tabler/icons-react';
 import {
+  CampaignArchetype,
   CampaignDetailView,
   type CampaignEditorSessionPayload,
   type CampaignEditorUpdatePayload,
@@ -15,12 +16,7 @@ import {
   type WargamingCampaignRosterOption,
 } from '@gts/ui';
 import { useAuth } from '../../../../context/AuthContext';
-
-function authHeaders(token: string | null): HeadersInit {
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' };
-}
+import { authHeaders } from '../../../../lib/apiClient';
 
 export default function CampaignDetailPage() {
   const params = useParams();
@@ -167,6 +163,26 @@ export default function CampaignDetailPage() {
       setCampaign(data.campaign);
       setBanner({ tone: 'success', msg: t('actionSuccess') });
     }
+  };
+
+  const handleSaveArchetypeState = async (payload: {
+    archetype: CampaignArchetype;
+    state_data: Record<string, any>;
+  }) => {
+    if (!token || !campaignId) return false;
+    const res = await fetch(`/api/campaigns/${campaignId}/archetype-state`, {
+      method: 'PUT',
+      headers: authHeaders(token),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.campaign) {
+      setCampaign(data.campaign);
+      setBanner({ tone: 'success', msg: t('actionSuccess') });
+      return true;
+    }
+    setBanner({ tone: 'danger', msg: data.msg || t('actionError') });
+    return false;
   };
 
   const isParticipant = Boolean(
@@ -340,6 +356,53 @@ export default function CampaignDetailPage() {
         currentUserId={user?.id || null}
         onCreateJournalEntry={handleCreateJournalEntry}
         onDeleteJournalEntry={handleDeleteJournalEntry}
+        onSaveArchetypeState={handleSaveArchetypeState}
+        archetypeLabels={{
+          heading: t('archetypeBoard.heading'),
+          saveBoardBtn: t('archetypeBoard.saveBoardBtn'),
+          savingBoardBtn: t('archetypeBoard.savingBoardBtn'),
+          archetypeNames: {
+            [CampaignArchetype.SKIRMISH_LEAGUE]: t('archetypeBoard.archSkirmish'),
+            [CampaignArchetype.ARMY_NARRATIVE]: t('archetypeBoard.archArmy'),
+            [CampaignArchetype.MISSION_TREE]: t('archetypeBoard.archMissionTree'),
+            [CampaignArchetype.RPG_HEROIC_LEVEL]: t('archetypeBoard.archRpgHeroic'),
+            [CampaignArchetype.RPG_SKILL_GIG]: t('archetypeBoard.archRpgSkill'),
+          },
+          phaseLabel: t('archetypeBoard.phaseLabel'),
+          syncPlayersBtn: t('archetypeBoard.syncPlayersBtn'),
+          winsShort: t('archetypeBoard.winsShort'),
+          drawsShort: t('archetypeBoard.drawsShort'),
+          lossesShort: t('archetypeBoard.lossesShort'),
+          turfOrTdShort: t('archetypeBoard.turfOrTdShort'),
+          pointsShort: t('archetypeBoard.pointsShort'),
+          supplyCapLabel: t('archetypeBoard.supplyCapLabel'),
+          sectorNamePlaceholder: t('archetypeBoard.sectorNamePlaceholder'),
+          controllerPlaceholder: t('archetypeBoard.controllerPlaceholder'),
+          boonPlaceholder: t('archetypeBoard.boonPlaceholder'),
+          addSectorBtn: t('archetypeBoard.addSectorBtn'),
+          contestedBadge: t('archetypeBoard.contestedBadge'),
+          securedBadge: t('archetypeBoard.securedBadge'),
+          nodeCodePlaceholder: t('archetypeBoard.nodeCodePlaceholder'),
+          nodeTitlePlaceholder: t('archetypeBoard.nodeTitlePlaceholder'),
+          winNextPlaceholder: t('archetypeBoard.winNextPlaceholder'),
+          lossNextPlaceholder: t('archetypeBoard.lossNextPlaceholder'),
+          winnerBonusPlaceholder: t('archetypeBoard.winnerBonusPlaceholder'),
+          addNodeBtn: t('archetypeBoard.addNodeBtn'),
+          partyLevelLabel: t('archetypeBoard.partyLevelLabel'),
+          partyGoldLabel: t('archetypeBoard.partyGoldLabel'),
+          bastionPlaceholder: t('archetypeBoard.bastionPlaceholder'),
+          questTitlePlaceholder: t('archetypeBoard.questTitlePlaceholder'),
+          questRewardPlaceholder: t('archetypeBoard.questRewardPlaceholder'),
+          addQuestBtn: t('archetypeBoard.addQuestBtn'),
+          completedBadge: t('archetypeBoard.completedBadge'),
+          activeBadge: t('archetypeBoard.activeBadge'),
+          threatClockLabel: t('archetypeBoard.threatClockLabel'),
+          threatNamePlaceholder: t('archetypeBoard.threatNamePlaceholder'),
+          leadTitlePlaceholder: t('archetypeBoard.leadTitlePlaceholder'),
+          leadDetailPlaceholder: t('archetypeBoard.leadDetailPlaceholder'),
+          addLeadBtn: t('archetypeBoard.addLeadBtn'),
+          emptyBoardHint: t('archetypeBoard.emptyBoardHint'),
+        }}
         necromundaRosterLabels={{
           heading: t('necromundaRoster.heading'),
           linkGangPlaceholder: t('necromundaRoster.linkGangPlaceholder'),

@@ -7,12 +7,7 @@ import { Alert, Center, Loader, Stack } from '@mantine/core';
 import { IconAlertTriangle, IconCheck } from '@tabler/icons-react';
 import { TournamentDetailView, type UITournament } from '@gts/ui';
 import { useAuth } from '../../../../context/AuthContext';
-
-function authHeaders(token: string | null): HeadersInit {
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' };
-}
+import { authHeaders } from '../../../../lib/apiClient';
 
 export default function TournamentDetailPage() {
   const params = useParams();

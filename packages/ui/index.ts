@@ -26,7 +26,19 @@ export { default as BCMockup } from './assets/mockups/BattleCompanionMockup.svg'
 // ==========================================
 // 2. SHARED TYPES & INTERFACES
 // ==========================================
-export type { UUID, DateRange, Status, AvatarResource } from './components/types';
+export type { UUID, DateRange, AvatarResource } from './components/types';
+export {
+  Status,
+  GameStatus,
+  GameFormat,
+  GameCategory,
+  TournamentStatus,
+  MatchStatus,
+  CampaignStatus,
+  CampaignArchetype,
+  ClubRole,
+  CommentSource,
+} from './components/types';
 export type { Badge, Player } from './components/player/interfaces';
 export type { Tournament, Trophy, Round, Team, MatchingAlgo } from './components/tournament/interfaces';
 export type { Club } from './components/club/interfaces';
@@ -397,6 +409,47 @@ export {
   type WargamingCampaignRosterLabels,
   type WargamingCampaignRosterPanelProps,
 } from './components/tournament/WargamingCampaignRosterPanel';
+export {
+  CampaignArchetypePanel,
+  inferClientCampaignArchetype,
+  type CampaignArchetypeLabels,
+  type CampaignArchetypePanelProps,
+} from './components/tournament/CampaignArchetypePanel';
+export { WargamingCampaignStudio } from './components/wargaming-campaign/WargamingCampaignStudio';
+export {
+  WARGAMING_FORCE_SYSTEMS,
+  WARGAMING_SYSTEM_METAS,
+  getWargamingSystemMeta,
+  computeForceRating,
+  computeUnitRankTitle,
+  rollCampaignCasualtyOrScar,
+  createStarterCampaignUnit,
+  createDefaultCampaignForce,
+  parseRosterToCampaignForce,
+} from './components/wargaming-campaign/campaignForceEngine';
+export type {
+  WargamingForceSystemId,
+  CampaignUnitStatus,
+  CampaignUnitVeterancy,
+  CampaignMissionOutcome,
+  CampaignBattleOutcome,
+  CampaignForceUnit,
+  CampaignForceVaultItem,
+  CampaignForceTerritory,
+  CampaignForceMissionNode,
+  CampaignForceStaff,
+  CampaignForceBattleLogEntry,
+  CampaignForceData,
+  WargamingSystemMeta,
+  CampaignScarRollResult,
+  SavedWargamingForceSummary,
+  WargamingCampaignStudioLabels,
+  WargamingCampaignStudioProps,
+} from './components/wargaming-campaign/types';
+export {
+  RpgCampaignProgressionPane,
+  type RpgCampaignProgressionPaneProps,
+} from './components/rpg/RpgCampaignProgressionPane';
 export {
   CampaignDetailView,
   type CampaignDetailViewProps,

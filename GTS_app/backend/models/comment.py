@@ -4,7 +4,9 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from extensions import db
 
 
-VALID_COMMENT_ENTITY_TYPES = ("game", "announcement", "event", "tournament", "campaign")
+from .enums import CommentEntityType, CommentSource
+
+VALID_COMMENT_ENTITY_TYPES = tuple(e.value for e in CommentEntityType)
 
 
 class MirroredComment(db.Model):

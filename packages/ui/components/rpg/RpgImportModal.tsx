@@ -51,6 +51,7 @@ function getSupportedFormatBadge(system: RpgSystemId): string {
   if (system === 'DSA 5') return 'Optolith (.json), GameTableSync JSON';
   if (system === 'Call of Cthulhu 7e') return "The Dhole's House (.json), GameTableSync JSON";
   if (system === 'D&D 5e') return 'Foundry VTT dnd5e Actor (.json), GameTableSync JSON';
+  if (system === 'Shadowrun') return 'Chummer5 / Genesis (.json), GameTableSync JSON';
   return 'Cyberpunk RED Companion (.json), GameTableSync JSON';
 }
 

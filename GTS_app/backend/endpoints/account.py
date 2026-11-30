@@ -736,20 +736,6 @@ def upload_custom_avatar():
     }), 200
 
 
-@account_bp.route("/api/account/password-mock", methods=["POST"])
-@jwt_required()
-def mock_password_change():
-    """Mock endpoint for password change (email confirmation flow will be wired up later)."""
-    data = request.get_json() or {}
-    new_password = data.get("new_password") or ""
-    if len(new_password) < 8:
-        return jsonify({"msg": "Das neue Passwort muss mindestens 8 Zeichen lang sein."}), 400
-
-    return jsonify({
-        "msg": "Vorgemerkt: Passwort-Änderung angefordert (E-Mail-Bestätigungs-Service wird in Kürze aktiviert)."
-    }), 200
-
-
 @account_bp.route("/api/account/password", methods=["PUT"])
 @jwt_required()
 def change_account_password():

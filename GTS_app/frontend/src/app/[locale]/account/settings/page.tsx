@@ -136,13 +136,13 @@ export default function AccountSettingsPage() {
     window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
   };
 
-  const handleSavePasswordMock = async (payload: AccountSettingsPasswordPayload) => {
+  const handleSavePassword = async (payload: AccountSettingsPasswordPayload) => {
     setIsSavingPassword(true);
     setStatusMessage(null);
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch('/api/account/password-mock', {
-        method: 'POST',
+      const res = await fetch('/api/account/password', {
+        method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -177,7 +177,7 @@ export default function AccountSettingsPage() {
       onSaveProfile={handleSaveProfile}
       onUploadAvatar={handleUploadAvatar}
       onConnectDiscord={handleConnectDiscord}
-      onSavePasswordMock={handleSavePasswordMock}
+      onSavePasswordMock={handleSavePassword}
       isSavingProfile={isSavingProfile}
       isUploadingAvatar={isUploadingAvatar}
       isSavingPassword={isSavingPassword}

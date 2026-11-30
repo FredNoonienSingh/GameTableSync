@@ -281,5 +281,33 @@
     "viewEditor": "Editor",
     "viewFullPreview": "Full Preview",
     "openLivePageBtn": "Open Live Page"
+  },
+  "discord": {
+    "selectClubPrompt": "Please select a club first.",
+    "pageTitle": "Discord Integration",
+    "serverConnected": "Server connected ({guildId})",
+    "noServerLinked": "No server linked",
+    "reloadBtn": "Reload",
+    "saveError": "Failed to save settings.",
+    "saveSuccess": "Discord configuration saved!",
+    "connectTitle": "Connect Discord Server",
+    "connectDescription": "Invite the GameTableSync bot to your Discord server and run /link-club {slug}. All server channels and roles will then appear here automatically.",
+    "botLanguageLabel": "Bot language on this server",
+    "inviteUrlLabel": "Public Discord invite link (for storefront)",
+    "channelsDivider": "Channel Mapping (Forums & Announcements)",
+    "channelPlaceholder": "Select channel...",
+    "gamefinderChannelLabel": "Pick-Up Game Finder (Forum or Text channel)",
+    "announcementsChannelLabel": "Club Announcements (with auto discussion thread)",
+    "eventsChannelLabel": "Club Events channel",
+    "tournamentsChannelLabel": "Tournament Forum channel",
+    "campaignsChannelLabel": "Campaign Forum channel",
+    "staffChannelLabel": "Staff / Keymaster channel",
+    "rolesDivider": "Roles & Chat Mirroring",
+    "rolePlaceholder": "Select role...",
+    "linkedRoleLabel": "GTS-Linked Role (optional)",
+    "memberRoleLabel": "Club Member Role (optional)",
+    "allowUnlinkedChatLabel": "Allow unlinked Discord members to chat in mirrored threads",
+    "allowUnlinkedChatDesc": "Control buttons (Create Game, Join, Report Score) always require a linked GTS account.",
+    "saveBtn": "Save Configuration"
   }
 }

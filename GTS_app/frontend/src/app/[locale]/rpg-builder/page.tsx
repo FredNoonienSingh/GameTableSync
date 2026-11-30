@@ -15,6 +15,7 @@ import {
   type SavedRpgCharacterSummary,
 } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { getAuthToken } from '../../../lib/apiClient';
 
 export default function FullPageRpgBuilderPage() {
   const locale = useLocale();
@@ -34,9 +35,7 @@ export default function FullPageRpgBuilderPage() {
   const [savedCharacters, setSavedCharacters] = useState<SavedRpgCharacterSummary[]>([]);
 
   const getActiveToken = useCallback(
-    () =>
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null),
+    () => token || getAuthToken(),
     [token]
   );
 
@@ -225,6 +224,33 @@ export default function FullPageRpgBuilderPage() {
             compendiumAddBtn: t('compendiumAddBtn'),
             compendiumAddedToast: t('compendiumAddedToast'),
             compendiumEmpty: t('compendiumEmpty'),
+            tabProgression: t('tabProgression'),
+            progXpHeading: t('progXpHeading'),
+            progMilestoneBtn: t('progMilestoneBtn'),
+            progTreasuryLabel: t('progTreasuryLabel'),
+            progSurvivalHeading: t('progSurvivalHeading'),
+            progDeathSuccessLabel: t('progDeathSuccessLabel'),
+            progDeathFailLabel: t('progDeathFailLabel'),
+            progDyingLabel: t('progDyingLabel'),
+            progWoundedLabel: t('progWoundedLabel'),
+            progAttunementHeading: t('progAttunementHeading'),
+            progAttunementPlaceholder: t('progAttunementPlaceholder'),
+            progAddItemBtn: t('progAddItemBtn'),
+            progCocDevHeading: t('progCocDevHeading'),
+            progCocRunDevBtn: t('progCocRunDevBtn'),
+            progPhobiasHeading: t('progPhobiasHeading'),
+            progPhobiaPlaceholder: t('progPhobiaPlaceholder'),
+            progDsaApTotalLabel: t('progDsaApTotalLabel'),
+            progDsaApSpentLabel: t('progDsaApSpentLabel'),
+            progDsaConditionsHeading: t('progDsaConditionsHeading'),
+            progGigKarmaLabel: t('progGigKarmaLabel'),
+            progGigCashLabel: t('progGigCashLabel'),
+            progGigEssenceLabel: t('progGigEssenceLabel'),
+            progGigLifestyleLabel: t('progGigLifestyleLabel'),
+            progContactsHeading: t('progContactsHeading'),
+            progContactNamePlaceholder: t('progContactNamePlaceholder'),
+            progContactRolePlaceholder: t('progContactRolePlaceholder'),
+            progRollCritInjuryBtn: t('progRollCritInjuryBtn'),
             outcomeLabels: {
               crit_success: t('outcomeLabels.crit_success'),
               extreme_success: t('outcomeLabels.extreme_success'),

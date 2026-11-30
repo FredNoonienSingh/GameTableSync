@@ -5,9 +5,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import {
   WargamingAccountHubView,
   type SavedNecromundaGangSummary,
+  type SavedWargamingForceSummary,
   type SavedWargamingRosterSummary,
 } from '@gts/ui';
 import { useAuth } from '../../../../../context/AuthContext';
+import { getBearerHeader } from '../../../../../lib/apiClient';
 
 export default function AccountSystemsWargamingPage() {
   const locale = useLocale();
@@ -15,21 +17,16 @@ export default function AccountSystemsWargamingPage() {
   const { token } = useAuth();
   const [rosters, setRosters] = useState<SavedWargamingRosterSummary[]>([]);
   const [gangs, setGangs] = useState<SavedNecromundaGangSummary[]>([]);
-
-  const getActiveToken = useCallback(
-    () =>
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null),
-    [token]
-  );
+  const [forces, setForces] = useState<SavedWargamingForceSummary[]>([]);
 
   const loadRosters = useCallback(async () => {
-    const activeToken = getActiveToken();
-    if (!activeToken) return;
+    const bearer = getBearerHeader(token);
+    if (!bearer.Authorization) return;
     try {
-      const [resRosters, resGangs] = await Promise.all([
-        fetch('/api/armylists', { headers: { Authorization: `Bearer ${activeToken}` } }),
-        fetch('/api/wargaming/gangs', { headers: { Authorization: `Bearer ${activeToken}` } }),
+      const [resRosters, resGangs, resForces] = await Promise.all([
+        fetch('/api/armylists', { headers: bearer }),
+        fetch('/api/wargaming/gangs', { headers: bearer }),
+        fetch('/api/wargaming/forces', { headers: bearer }),
       ]);
       if (resRosters.ok) {
         const data = await resRosters.json();
@@ -39,10 +36,14 @@ export default function AccountSystemsWargamingPage() {
         const gData = await resGangs.json();
         if (Array.isArray(gData)) setGangs(gData);
       }
+      if (resForces.ok) {
+        const fData = await resForces.json();
+        if (Array.isArray(fData)) setForces(fData);
+      }
     } catch {
       // ignore
     }
-  }, [getActiveToken]);
+  }, [token]);
 
   useEffect(() => {
     loadRosters();
@@ -50,13 +51,13 @@ export default function AccountSystemsWargamingPage() {
 
   const handleUploadRoster = useCallback(
     async (file: File): Promise<{ ok: boolean; msg?: string }> => {
-      const activeToken = getActiveToken();
-      if (!activeToken) return { ok: false };
+      const bearer = getBearerHeader(token);
+      if (!bearer.Authorization) return { ok: false };
       const form = new FormData();
       form.append('file', file);
       const res = await fetch('/api/armylists', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${activeToken}` },
+        headers: bearer,
         body: form,
       });
       const data = await res.json().catch(() => ({}));
@@ -66,22 +67,22 @@ export default function AccountSystemsWargamingPage() {
       }
       return { ok: false, msg: data.msg };
     },
-    [getActiveToken, loadRosters]
+    [token, loadRosters]
   );
 
   const handleDeleteRoster = useCallback(
     async (rosterId: string): Promise<boolean> => {
-      const activeToken = getActiveToken();
-      if (!activeToken) return false;
+      const bearer = getBearerHeader(token);
+      if (!bearer.Authorization) return false;
       const res = await fetch(`/api/armylists/${rosterId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${activeToken}` },
+        headers: bearer,
       });
       if (!res.ok) return false;
       await loadRosters();
       return true;
     },
-    [getActiveToken, loadRosters]
+    [token, loadRosters]
   );
 
   const handleLoadRosterDetail = useCallback(async (rosterId: string) => {
@@ -92,17 +93,32 @@ export default function AccountSystemsWargamingPage() {
 
   const handleDeleteGang = useCallback(
     async (gangId: string): Promise<boolean> => {
-      const activeToken = getActiveToken();
-      if (!activeToken) return false;
+      const bearer = getBearerHeader(token);
+      if (!bearer.Authorization) return false;
       const res = await fetch(`/api/wargaming/gangs/${gangId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${activeToken}` },
+        headers: bearer,
       });
       if (!res.ok) return false;
       await loadRosters();
       return true;
     },
-    [getActiveToken, loadRosters]
+    [token, loadRosters]
+  );
+
+  const handleDeleteForce = useCallback(
+    async (forceId: string): Promise<boolean> => {
+      const bearer = getBearerHeader(token);
+      if (!bearer.Authorization) return false;
+      const res = await fetch(`/api/wargaming/forces/${forceId}`, {
+        method: 'DELETE',
+        headers: bearer,
+      });
+      if (!res.ok) return false;
+      await loadRosters();
+      return true;
+    },
+    [token, loadRosters]
   );
 
   return (
@@ -111,6 +127,9 @@ export default function AccountSystemsWargamingPage() {
       necromundaGangs={gangs}
       necromundaBasePath={`/${locale}/necromunda`}
       onDeleteNecromundaGang={handleDeleteGang}
+      campaignForces={forces}
+      campaignStudioBasePath={`/${locale}/wargaming-campaign`}
+      onDeleteCampaignForce={handleDeleteForce}
       onUploadRoster={handleUploadRoster}
       onDeleteRoster={handleDeleteRoster}
       onLoadRosterDetail={handleLoadRosterDetail}
@@ -133,6 +152,8 @@ export default function AccountSystemsWargamingPage() {
         viewerLoadingLabel: t('hub.viewerLoadingLabel'),
         necromundaNewTileTitle: t('hub.necromundaNewTileTitle'),
         necromundaNewTileSubtitle: t('hub.necromundaNewTileSubtitle'),
+        campaignForceNewTileTitle: t('hub.campaignForceNewTileTitle'),
+        campaignForceNewTileSubtitle: t('hub.campaignForceNewTileSubtitle'),
       }}
     />
   );

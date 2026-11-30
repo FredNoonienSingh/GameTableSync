@@ -1,3 +1,4 @@
+import os
 import sys
 from datetime import datetime
 from sqlalchemy import func
@@ -17,6 +18,11 @@ from models import (
 
 def log(msg):
     print(msg, file=sys.stderr, flush=True)
+
+
+def get_frontend_url() -> str:
+    """Returns FRONTEND_URL from .env (single source of truth; empty string if unset)."""
+    return (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
 
 
 def is_app_admin() -> bool:

@@ -95,6 +95,8 @@ export interface UICampaignSession {
 export interface UICampaign {
   id: string;
   club_id?: string | null;
+  archetype?: string;
+  archetype_state?: Record<string, any>;
   club?: {
     id: string;
     name: string;

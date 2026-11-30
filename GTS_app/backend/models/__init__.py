@@ -1,3 +1,15 @@
+from .enums import (
+    CampaignArchetype,
+    CampaignStatus,
+    ClubRole,
+    CommentEntityType,
+    CommentSource,
+    GameCategory,
+    GameFormat,
+    GameStatus,
+    MatchStatus,
+    TournamentStatus,
+)
 from .user import User, UserSystemElo
 from .faction import FactionCategory, Faction
 from .armylist import ArmyList
@@ -15,7 +27,13 @@ from .game import (
     GameRestrictionValue,
 )
 from .tournament import Tournament, TournamentParticipant, TournamentMatch, TournamentJudge
-from .campaign import Campaign, CampaignParticipant, CampaignSession, CampaignJournalEntry
+from .campaign import (
+    Campaign,
+    CampaignParticipant,
+    CampaignSession,
+    CampaignJournalEntry,
+    CampaignArchetypeState,
+)
 from .licence import (
     ClubLicense,
     LicenseTier,

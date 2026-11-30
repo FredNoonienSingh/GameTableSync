@@ -41,16 +41,7 @@ interface AdminUserRow {
   created_at: string | null;
 }
 
-function getAuthJsonHeaders(): HeadersInit {
-  if (typeof window === 'undefined') return { 'Content-Type': 'application/json' };
-  const token =
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('token') ||
-    localStorage.getItem('gts_token');
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' };
-}
+import { getAuthJsonHeaders } from '../../../../lib/apiClient';
 
 export default function SudoAdminUsersPage() {
   const t = useTranslations('SudoAdmin');

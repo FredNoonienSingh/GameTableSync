@@ -87,13 +87,10 @@ const CATEGORY_META: { key: Category; icon: React.ReactNode }[] = [
   { key: 'rpg', icon: <IconDice2 size={14} className="gts-shell-system-icon" data-system="rpg" /> },
 ];
 
+import { haversineKm as calcDistanceKm } from '../../../lib/geo';
+
 function haversineKm(a: Origin, lat: number, lng: number): number {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(lat - a.lat);
-  const dLng = toRad(lng - a.lng);
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
+  return calcDistanceKm(a.lat, a.lng, lat, lng);
 }
 
 function toMinutes(hhmm: string): number {

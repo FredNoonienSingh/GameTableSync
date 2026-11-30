@@ -3,6 +3,7 @@ export type RpgSystemId =
   | 'Pathfinder 2e'
   | 'Call of Cthulhu 7e'
   | 'DSA 5'
+  | 'Shadowrun'
   | 'Cyberpunk RED';
 
 export interface RpgAttribute {
@@ -23,9 +24,38 @@ export interface RpgSkillEntry {
   name: string;
   /** Primary linked attribute key (or 3 comma-separated keys for DSA 5, e.g. "KL,IN,IN") */
   attrKey: string;
-  /** Modifier (+5 for 5e/PF2e), % value (65 for CoC), FW (10 for DSA 5), or Skill rank (6 for Cyberpunk) */
+  /** Modifier (+5 for 5e/PF2e), % value (65 for CoC), FW (10 for DSA 5), or Skill rank (6 for Cyberpunk/Shadowrun) */
   value: number;
   proficient?: boolean;
+  /** Call of Cthulhu used-skill tick for Investigator Development Phase */
+  usedCheck?: boolean;
+}
+
+export interface RpgContactEntry {
+  id: string;
+  name: string;
+  role: string;
+  connection: number;
+  loyalty: number;
+}
+
+export interface RpgCampaignProgressionData {
+  xpCurrent: number;
+  xpTarget: number;
+  goldOrCash: number;
+  karmaOrIp: number;
+  apTotal: number;
+  apSpent: number;
+  essenceOrHumanity: number;
+  lifestyle: string;
+  deathSavesSuccess: number;
+  deathSavesFail: number;
+  dyingValue: number;
+  woundedValue: number;
+  attunementsOrRunes: string[];
+  phobiasAndScars: string[];
+  dsaConditions: Record<string, number>;
+  contacts: RpgContactEntry[];
 }
 
 export interface RpgAttackEntry {
@@ -60,6 +90,7 @@ export interface RpgCharacterSheetData {
   abilities: RpgAbilityEntry[];
   equipment: string;
   notes: string;
+  campaignProgression?: RpgCampaignProgressionData;
 }
 
 export interface SavedRpgCharacterSummary {
@@ -198,6 +229,33 @@ export interface RpgStudioLabels {
   compendiumAddBtn?: string;
   compendiumAddedToast?: string;
   compendiumEmpty?: string;
+  tabProgression?: string;
+  progXpHeading?: string;
+  progMilestoneBtn?: string;
+  progTreasuryLabel?: string;
+  progSurvivalHeading?: string;
+  progDeathSuccessLabel?: string;
+  progDeathFailLabel?: string;
+  progDyingLabel?: string;
+  progWoundedLabel?: string;
+  progAttunementHeading?: string;
+  progAttunementPlaceholder?: string;
+  progAddItemBtn?: string;
+  progCocDevHeading?: string;
+  progCocRunDevBtn?: string;
+  progPhobiasHeading?: string;
+  progPhobiaPlaceholder?: string;
+  progDsaApTotalLabel?: string;
+  progDsaApSpentLabel?: string;
+  progDsaConditionsHeading?: string;
+  progGigKarmaLabel?: string;
+  progGigCashLabel?: string;
+  progGigEssenceLabel?: string;
+  progGigLifestyleLabel?: string;
+  progContactsHeading?: string;
+  progContactNamePlaceholder?: string;
+  progContactRolePlaceholder?: string;
+  progRollCritInjuryBtn?: string;
   outcomeLabels: Record<RpgRollOutcome, string>;
 }
 

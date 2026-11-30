@@ -13,11 +13,8 @@ S3_ENDPOINT = (
     or os.environ.get("S3_ENDPOINT_URL")
     or "http://seaweedfs:8333"
 )
-S3_ACCESS_KEY = os.environ.get("S3_ACCESS_KEY", "gts_admin_key")
-S3_SECRET_KEY = os.environ.get(
-    "S3_SECRET_KEY",
-    "5842e55aa3b78d83ac1a0131051ccc141ffca36d6c640ad404544c7ac16d8cf3",
-)
+S3_ACCESS_KEY = (os.environ.get("S3_ACCESS_KEY") or "").strip()
+S3_SECRET_KEY = (os.environ.get("S3_SECRET_KEY") or "").strip()
 S3_BUCKET_NAME = os.environ.get("S3_BUCKET_NAME", "gts-media")
 S3_REGION = os.environ.get("S3_REGION", "us-east-1")
 
@@ -35,13 +32,20 @@ def get_s3_client():
     if _s3_client is not None:
         return _s3_client
 
+    access_key = (os.environ.get("S3_ACCESS_KEY") or S3_ACCESS_KEY or "").strip()
+    secret_key = (os.environ.get("S3_SECRET_KEY") or S3_SECRET_KEY or "").strip()
+    if not access_key or not secret_key:
+        raise RuntimeError(
+            "S3_ACCESS_KEY and S3_SECRET_KEY must be configured in .env before accessing SeaweedFS."
+        )
+
     with _s3_lock:
         if _s3_client is None:
             _s3_client = boto3.client(
                 "s3",
                 endpoint_url=S3_ENDPOINT,
-                aws_access_key_id=S3_ACCESS_KEY,
-                aws_secret_access_key=S3_SECRET_KEY,
+                aws_access_key_id=access_key,
+                aws_secret_access_key=secret_key,
                 region_name=S3_REGION,
                 config=Config(
                     signature_version="s3v4",

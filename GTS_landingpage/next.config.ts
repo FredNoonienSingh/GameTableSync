@@ -28,4 +28,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withNextIntl(nextConfig as Parameters<typeof withNextIntl>[0]);

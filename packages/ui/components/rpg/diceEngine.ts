@@ -1,5 +1,6 @@
 import type {
   RpgAttribute,
+  RpgCampaignProgressionData,
   RpgCharacterSheetData,
   RpgDiceRollResult,
   RpgRollOutcome,
@@ -12,6 +13,7 @@ export const SUPPORTED_RPG_SYSTEMS: RpgSystemId[] = [
   'Pathfinder 2e',
   'Call of Cthulhu 7e',
   'DSA 5',
+  'Shadowrun',
   'Cyberpunk RED',
 ];
 
@@ -234,7 +236,43 @@ export function rollSystemSkillOrAttr(params: {
     };
   }
 
-  // 5. Cyberpunk RED (1d10 + STAT + Skill with Exploding 10 / Imploding 1)
+  // 5. Shadowrun (d6 Dice Pool — Hits on 5+, Glitch >50% 1s, Critical Glitch 0 Hits + Glitch)
+  if (system === 'Shadowrun') {
+    const linkedAttr = skill
+      ? allAttributes.find((a) => a.key.toUpperCase() === skill.attrKey.toUpperCase())
+      : attribute;
+    const pool = Math.min(36, Math.max(1, (linkedAttr?.value ?? 4) + (skill ? skill.value : 0)));
+    const rolls: number[] = [];
+    for (let i = 0; i < pool; i += 1) {
+      rolls.push(rollDie(6));
+    }
+    const hits = rolls.filter((r) => r >= 5).length;
+    const ones = rolls.filter((r) => r === 1).length;
+    const isGlitch = ones > pool / 2;
+    const threshold = targetDc && targetDc > 0 ? targetDc : 0;
+
+    let outcome: RpgRollOutcome = 'neutral';
+    if (isGlitch && hits === 0) outcome = 'crit_failure';
+    else if (threshold > 0) outcome = hits >= threshold ? 'success' : 'failure';
+    else if (hits >= 4) outcome = 'crit_success';
+    else if (hits > 0) outcome = 'success';
+    else outcome = 'failure';
+
+    const glitchSuffix =
+      isGlitch && hits === 0 ? ' • CRITICAL GLITCH!' : isGlitch ? ' • GLITCH!' : '';
+    return {
+      id: makeRollId(),
+      timestamp: nowTimeStr(),
+      label,
+      formula: `${pool}d6 (5+ Hits${threshold > 0 ? `, Thr ${threshold}` : ''})`,
+      rolls,
+      total: hits,
+      detail: `${hits} Hits [${rolls.join(', ')}]${glitchSuffix}`,
+      outcome,
+    };
+  }
+
+  // 6. Cyberpunk RED (1d10 + STAT + Skill with Exploding 10 / Imploding 1)
   const linkedAttr = skill
     ? allAttributes.find((a) => a.key.toUpperCase() === skill.attrKey.toUpperCase())
     : attribute;
@@ -443,6 +481,49 @@ export function createDefaultSheet(system: RpgSystemId): RpgCharacterSheetData {
     };
   }
 
+  if (system === 'Shadowrun') {
+    return {
+      roleOrClass: 'Street Samurai',
+      ancestryOrOrigin: 'Human • Seattle Sprawl',
+      level: 1,
+      hpCurrent: 10,
+      hpMax: 10,
+      defenseLabel: 'REA+INT',
+      defenseValue: 9,
+      speedOrInitiative: '9 + 2d6 • Physical Limit 6',
+      resources: [
+        { key: 'stun', label: 'Stun Track', current: 10, max: 10 },
+        { key: 'edge', label: 'Edge', current: 3, max: 3 },
+      ],
+      attributes: [
+        { key: 'BOD', label: 'BOD', value: 4 },
+        { key: 'AGI', label: 'AGI', value: 6 },
+        { key: 'REA', label: 'REA', value: 5 },
+        { key: 'STR', label: 'STR', value: 4 },
+        { key: 'WIL', label: 'WIL', value: 4 },
+        { key: 'LOG', label: 'LOG', value: 3 },
+        { key: 'INT', label: 'INT', value: 4 },
+        { key: 'CHA', label: 'CHA', value: 3 },
+        { key: 'EDG', label: 'EDG', value: 3 },
+      ],
+      skills: [
+        { id: 'pistols', name: 'Pistols', attrKey: 'AGI', value: 6, proficient: true },
+        { id: 'blades', name: 'Blades', attrKey: 'AGI', value: 5, proficient: true },
+        { id: 'sneaking', name: 'Sneaking', attrKey: 'AGI', value: 5, proficient: true },
+        { id: 'perception', name: 'Perception', attrKey: 'INT', value: 4, proficient: true },
+      ],
+      attacks: [
+        { id: 'predator', name: 'Ares Predator V', attackValue: 12, damageFormula: '2d6+4', notes: '8P • AP -1 • Smartlink' },
+        { id: 'katana', name: 'Monofilament Katana', attackValue: 11, damageFormula: '2d6+3', notes: '7P • AP -3 • Reach 1' },
+      ],
+      abilities: [
+        { id: 'wired_reflexes', name: 'Wired Reflexes 1', cost: '2.0 Essence', description: '+1 Reaction and +1d6 Initiative in meatspace combat.' },
+      ],
+      equipment: 'Armored Jacket (12), Ares Predator V, Fake SIN (Rating 4), 2,500 ¥',
+      notes: '',
+    };
+  }
+
   // Cyberpunk RED
   return {
     roleOrClass: 'Solo',
@@ -486,4 +567,50 @@ export function createDefaultSheet(system: RpgSystemId): RpgCharacterSheetData {
     equipment: 'Light Armorjack (SP 11), Agent, Cyberoptics (Low Light), 500 eb',
     notes: '',
   };
+}
+
+export function createDefaultRpgProgression(system: RpgSystemId): RpgCampaignProgressionData {
+  return {
+    xpCurrent: 0,
+    xpTarget: system === 'Pathfinder 2e' ? 1000 : 900,
+    goldOrCash: system === 'Shadowrun' ? 2500 : system === 'Cyberpunk RED' ? 500 : 25,
+    karmaOrIp: 0,
+    apTotal: system === 'DSA 5' ? 1100 : 0,
+    apSpent: system === 'DSA 5' ? 1100 : 0,
+    essenceOrHumanity: system === 'Shadowrun' ? 4 : system === 'Cyberpunk RED' ? 52 : 6,
+    lifestyle: system === 'Shadowrun' ? 'Middle (5,000 ¥/mo)' : system === 'Cyberpunk RED' ? 'Cargo Container (1,000 eb/mo)' : '',
+    deathSavesSuccess: 0,
+    deathSavesFail: 0,
+    dyingValue: 0,
+    woundedValue: 0,
+    attunementsOrRunes: [],
+    phobiasAndScars: [],
+    dsaConditions: {
+      Schmerz: 0,
+      Betäubung: 0,
+      Furcht: 0,
+      Paralyse: 0,
+      Verwirrung: 0,
+    },
+    contacts: [],
+  };
+}
+
+export function rollGigCriticalInjury(): { roll: number; name: string; effect: string } {
+  const r = rollDie(6) + rollDie(6);
+  const table: Record<number, { name: string; effect: string }> = {
+    2: { name: 'Dismembered Arm', effect: 'Arm is gone; drop held item immediately (+5 Death Save).' },
+    3: { name: 'Dismembered Hand', effect: 'Hand is gone; -2 to two-handed checks.' },
+    4: { name: 'Collapsed Lung', effect: '-2 MOVE; +1 Death Save penalty.' },
+    5: { name: 'Broken Ribs', effect: 'Moving >4m in a turn deals 5 direct HP damage.' },
+    6: { name: 'Broken Arm', effect: 'Arm cannot be used until stabilized by Medtech.' },
+    7: { name: 'Foreign Object', effect: 'Moving >4m deals 5 HP unless extracted.' },
+    8: { name: 'Broken Leg', effect: '-4 MOVE until treated.' },
+    9: { name: 'Torn Muscle', effect: '-2 to Melee Attacks.' },
+    10: { name: 'Spinal Injury', effect: 'Next turn has no Action; +1 Death Save penalty.' },
+    11: { name: 'Crushed Fingers', effect: '-4 to actions involving that hand.' },
+    12: { name: 'Lost Eye', effect: '-2 Ranged Attacks & Perception (Sight).' },
+  };
+  const hit = table[r] || table[7];
+  return { roll: r, name: hit.name, effect: hit.effect };
 }

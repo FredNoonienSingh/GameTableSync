@@ -11,9 +11,14 @@ from models import (
     Announcement,
     Campaign,
     Club,
+    CommentEntityType,
+    CommentSource,
     Event,
     Game,
+    GameFormat,
     GamePlayer,
+    GameStatus,
+    MatchStatus,
     MirroredComment,
     Tournament,
     TournamentMatch,
@@ -258,14 +263,14 @@ def bot_toggle_game_join(game_id):
         if game.created_by_id == user.id:
             return jsonify({"msg": "Game creators cannot leave via button; delete it in the app."}), 400
         db.session.delete(existing)
-        if game.status == "Matched":
-            game.status = "Open"
+        if game.status == GameStatus.MATCHED.value:
+            game.status = GameStatus.OPEN.value
             game.table_id = None
         db.session.commit()
         update_game_webhook(game)
         return jsonify({"msg": "Left the game.", "joined": False, "game": _serialize_bot_game(game)}), 200
 
-    max_players = 4 if game.format_type == "2v2" else 2
+    max_players = 4 if game.format_type == GameFormat.TWO_VS_TWO.value else 2
     current_players = game.participations.all()
     if len(current_players) >= max_players:
         return jsonify({"msg": "This challenge is already full."}), 400
@@ -390,7 +395,7 @@ def bot_tournament_match_hand_in(match_id):
         return jsonify({"msg": "Match not found."}), 404
     if user.id not in (match.player1_id, match.player2_id):
         return jsonify({"msg": "You are not a participant of this match."}), 403
-    if match.status in ("Completed", "Disqualified"):
+    if match.status in (MatchStatus.COMPLETED.value, MatchStatus.DISQUALIFIED.value):
         return jsonify({"msg": "This match is already completed."}), 400
 
     participant = TournamentParticipant.query.filter_by(
@@ -451,11 +456,11 @@ def _resolve_entity_by_thread_id(thread_id: str):
         return None, None, None
     tid = str(thread_id)
     for entity_type, model in (
-        ("game", Game),
-        ("announcement", Announcement),
-        ("event", Event),
-        ("tournament", Tournament),
-        ("campaign", Campaign),
+        (CommentEntityType.GAME.value, Game),
+        (CommentEntityType.ANNOUNCEMENT.value, Announcement),
+        (CommentEntityType.EVENT.value, Event),
+        (CommentEntityType.TOURNAMENT.value, Tournament),
+        (CommentEntityType.CAMPAIGN.value, Campaign),
     ):
         row = model.query.filter_by(discord_thread_id=tid).first()
         if row is not None:
@@ -505,7 +510,7 @@ def bot_receive_discord_hook():
             external_author_avatar=payload.get("author_avatar_url"),
             content=content,
             attachments=attachments,
-            source="discord",
+            source=CommentSource.DISCORD.value,
             discord_channel_id=channel_id,
             discord_message_id=message_id,
         )

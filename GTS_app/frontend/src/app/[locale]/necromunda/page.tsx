@@ -13,6 +13,7 @@ import {
   type SavedNecromundaGangSummary,
 } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { getAuthToken } from '../../../lib/apiClient';
 
 export default function FullPageNecromundaCompanionPage() {
   const locale = useLocale();
@@ -27,9 +28,7 @@ export default function FullPageNecromundaCompanionPage() {
   >([]);
 
   const getActiveToken = useCallback(
-    () =>
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null),
+    () => token || getAuthToken(),
     [token]
   );
 

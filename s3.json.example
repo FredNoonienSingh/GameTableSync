@@ -4,8 +4,8 @@
       "name": "gts-admin",
       "credentials": [
         {
-          "accessKey": "gts_admin_key",
-          "secretKey": "5842e55aa3b78d83ac1a0131051ccc141ffca36d6c640ad404544c7ac16d8cf3"
+          "accessKey": "REPLACE_WITH_S3_ACCESS_KEY_FROM_ENV",
+          "secretKey": "REPLACE_WITH_S3_SECRET_KEY_FROM_ENV"
         }
       ],
       "actions": [

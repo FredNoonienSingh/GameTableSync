@@ -278,7 +278,7 @@ def build_game_embed(game):
     )
     points_str = f" ({game.points} Pkt)" if game.points else ""
 
-    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
     game_link = f"{frontend_url}/games"
 
     return {
@@ -455,7 +455,7 @@ def build_event_embed(event):
         if event.start_time
         else "Unbekannt"
     )
-    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
 
     return {
         "title": f"📅 Event: {event.title}",
@@ -560,7 +560,7 @@ def get_discord_ping(user):
 
 
 def build_tournament_overview_embed(tournament):
-    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
     start_str = (
         tournament.start_date.strftime("%d.%m.%Y um %H:%M Uhr")
         if tournament.start_date
@@ -646,7 +646,7 @@ def ensure_tournament_forum_thread(tournament):
     return None
 
 def build_match_widget_embed(match, tournament, table_number=1):
-    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
 
     p1_str = format_discord_user(match.player1) if match.player1 else "Freilos (Bye)"
     p2_str = format_discord_user(match.player2) if match.player2 else "Freilos (Bye)"
@@ -869,7 +869,7 @@ def post_tournament_reminder_to_discord(match, tournament):
         if match.hand_in_by
         else "Unbekannt"
     )
-    frontend_url = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
 
     content = (
         f"⚠️ **24h HAND-IN ERINNERUNG (Runde {match.round_number})** ⚠️\n"

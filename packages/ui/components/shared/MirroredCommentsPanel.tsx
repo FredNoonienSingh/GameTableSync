@@ -187,7 +187,7 @@ export const MirroredCommentsPanel: React.FC<MirroredCommentsPanelProps> = ({
       </Group>
 
       {opened && (
-        <Paper withBorder p="sm" mt="xs" radius="md" style={{ background: 'var(--gts-bg-subcard)' }}>
+        <Paper withBorder p="sm" mt="xs" radius="md" className="gts-comments-panel">
           <Stack gap="xs">
             {loading && comments.length === 0 ? (
               <Group justify="center" py="xs">
@@ -198,14 +198,14 @@ export const MirroredCommentsPanel: React.FC<MirroredCommentsPanelProps> = ({
                 {labels?.emptyState || 'Noch keine Kommentare — starte die Diskussion!'}
               </Text>
             ) : (
-              <Stack gap="xs" style={{ maxHeight: 260, overflowY: 'auto' }}>
+              <Stack gap="xs" className="gts-comments-scroll">
                 {comments.map((c) => (
                   <Group key={c.id} align="flex-start" justify="space-between" wrap="nowrap" gap="xs">
-                    <Group align="flex-start" wrap="nowrap" gap="xs" style={{ flex: 1, minWidth: 0 }}>
+                    <Group align="flex-start" wrap="nowrap" gap="xs" className="gts-flex-1">
                       <Avatar src={c.author_avatar || undefined} size="sm" radius="xl">
                         {(c.author_name || '?').slice(0, 2).toUpperCase()}
                       </Avatar>
-                      <Box style={{ flex: 1, minWidth: 0 }}>
+                      <Box className="gts-flex-1">
                         <Group gap={6} align="center" wrap="wrap">
                           <Text size="xs" fw={600}>
                             {c.author_name}
@@ -231,7 +231,7 @@ export const MirroredCommentsPanel: React.FC<MirroredCommentsPanelProps> = ({
                             </Text>
                           )}
                         </Group>
-                        <Text size="xs" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                        <Text size="xs" className="gts-comment-body">
                           {c.content}
                         </Text>
                       </Box>
@@ -271,7 +271,7 @@ export const MirroredCommentsPanel: React.FC<MirroredCommentsPanelProps> = ({
                     minRows={1}
                     maxRows={4}
                     size="xs"
-                    style={{ flex: 1 }}
+                    className="gts-flex-1"
                   />
                   <Button
                     type="submit"

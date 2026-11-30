@@ -4,15 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Paper, Stack, Text, Title } from '@mantine/core';
 import { AnnouncementManager, type AnnouncementItem } from '@gts/ui';
-
-function getBearerHeader(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  const token =
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('token') ||
-    localStorage.getItem('gts_token');
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import { getBearerHeader } from '../../../../lib/apiClient';
 
 export default function SudoAdminAnnouncementsPage() {
   const locale = useLocale();

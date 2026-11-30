@@ -5,7 +5,9 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from extensions import db
 from models import (
+    MatchStatus,
     Tournament,
+    TournamentStatus,
     TournamentParticipant,
     TournamentJudge,
     ArmyList,
@@ -98,7 +100,7 @@ def compute_swiss_standings(tournament: Tournament, active_participants: list[To
             if m.winner_id == p1:
                 stats[p1]["wins"] += 1
                 stats[p1]["tournament_points"] += 3
-            elif m.winner_id is None and m.status == "Completed":
+            elif m.winner_id is None and m.status == MatchStatus.COMPLETED.value:
                 stats[p1]["draws"] += 1
                 stats[p1]["tournament_points"] += 1
             else:
@@ -113,7 +115,7 @@ def compute_swiss_standings(tournament: Tournament, active_participants: list[To
             if m.winner_id == p2:
                 stats[p2]["wins"] += 1
                 stats[p2]["tournament_points"] += 3
-            elif m.winner_id is None and m.status == "Completed":
+            elif m.winner_id is None and m.status == MatchStatus.COMPLETED.value:
                 stats[p2]["draws"] += 1
                 stats[p2]["tournament_points"] += 1
             else:
@@ -176,7 +178,7 @@ def enforce_match_deadlines(tournament: Tournament):
                     match.reminder_sent = True
                     dirty = True
 
-        if now > match.hand_in_by and match.status == "Pending":
+        if now > match.hand_in_by and match.status == MatchStatus.PENDING.value:
             dirty = True
             p1_part = TournamentParticipant.query.filter_by(
                 tournament_id=tournament.id, user_id=match.player1_id
@@ -359,7 +361,7 @@ def generate_swiss_round(tournament_id):
     if not can_manage_club_tournaments(user_id, tournament.club_id):
         return jsonify({"msg": "Keine Berechtigung."}), 403
 
-    if tournament.status == "Completed":
+    if tournament.status == TournamentStatus.COMPLETED.value:
         return jsonify({"msg": "Dieses Turnier ist bereits abgeschlossen."}), 400
 
     enforce_match_deadlines(tournament)
@@ -568,7 +570,7 @@ def hand_in_match_score(match_id):
     if participant and participant.is_disqualified:
         return jsonify({"msg": "Abgabefrist abgelaufen – du wurdest für dieses Turnier disqualifiziert."}), 400
 
-    if match.status in ("Completed", "Disqualified"):
+    if match.status in (MatchStatus.COMPLETED.value, MatchStatus.DISQUALIFIED.value):
         return jsonify({"msg": "Dieses Match ist bereits abgeschlossen."}), 400
 
     if match.hand_in_by and datetime.utcnow() > match.hand_in_by:
@@ -742,7 +744,7 @@ def register_tournament(tournament_id):
     if is_banned_from_club(user_id, tournament.club_id):
         return jsonify({"msg": "Du hast Hausverbot in diesem Club."}), 403
         
-    if tournament.status != "Registration":
+    if tournament.status != TournamentStatus.REGISTRATION.value:
         return jsonify({"msg": "Die Anmeldephase für dieses Turnier ist bereits beendet."}), 400
 
     if tournament.participants.count() >= tournament.max_players:
@@ -785,7 +787,7 @@ def unregister_tournament(tournament_id):
     if not tournament:
         return jsonify({"msg": "Turnier nicht gefunden."}), 404
         
-    if tournament.status != "Registration":
+    if tournament.status != TournamentStatus.REGISTRATION.value:
         return jsonify({"msg": "Das Turnier läuft bereits oder ist beendet. Abmeldung nicht mehr möglich."}), 400
 
     participant = TournamentParticipant.query.filter_by(tournament_id=tournament_id, user_id=user_id).first()

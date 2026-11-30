@@ -5,6 +5,9 @@ from sqlalchemy import func
 
 from extensions import db
 from models import (
+    GameCategory,
+    GameFormat,
+    GameStatus,
     User,
     Game,
     GamePlayer,
@@ -1005,7 +1008,7 @@ def create_game():
         GamePlayer.query.join(Game)
         .filter(
             GamePlayer.user_id == user_id,
-            Game.status == "Matched",
+            Game.status == GameStatus.MATCHED.value,
             Game.start_time < end_time,
             Game.end_time > start_time,
         )
@@ -1127,17 +1130,17 @@ def join_game(game_id):
                 "msg": "Diesem Vereinsspiel können nur bestätigte Club-Mitglieder beitreten."
             }), 403
 
-    if game.status != "Open":
+    if game.status != GameStatus.OPEN.value:
         return jsonify({"msg": "Dieses Spiel ist bereits voll oder abgeschlossen."}), 400
 
     if any(p.user_id == user_id for p in game.participations):
         return jsonify({"msg": "Du bist diesem Spiel bereits beigetreten."}), 400
 
     data = request.get_json() or {}
-    team = data.get("team") if game.format_type == "2v2" else None
+    team = data.get("team") if game.format_type == GameFormat.TWO_VS_TWO.value else None
     army_list_id = data.get("army_list_id")
 
-    if game.format_type == "2v2":
+    if game.format_type == GameFormat.TWO_VS_TWO.value:
         if not team:
             return jsonify({"msg": "Bitte wähle ein Team (Team 1 oder Team 2) aus!"}), 400
         team_count = GamePlayer.query.filter_by(game_id=game.id, team=team).count()
@@ -1161,14 +1164,14 @@ def join_game(game_id):
         if not game.is_structured and not custom_army:
             custom_army = game.system
 
-    max_players = 2 if game.format_type == "1v1" else 4
+    max_players = 2 if game.format_type == GameFormat.ONE_VS_ONE.value else 4
     current_players = game.participations.count()
 
     conflicting_game = (
         GamePlayer.query.join(Game)
         .filter(
             GamePlayer.user_id == user_id,
-            Game.status == "Matched",
+            Game.status == GameStatus.MATCHED.value,
             Game.start_time < game.end_time,
             Game.end_time > game.start_time,
         )
@@ -1275,7 +1278,7 @@ def leave_game(game_id):
 
         db.session.delete(participation)
 
-        if game.status == "Matched":
+        if game.status == GameStatus.MATCHED.value:
             game.status = "Open"
             game.table_id = None
 

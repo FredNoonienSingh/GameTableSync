@@ -99,7 +99,10 @@ export function RpgDiceTrayPane({
           />
         )}
 
-        {(system === 'Pathfinder 2e' || system === 'D&D 5e' || system === 'Cyberpunk RED') && (
+        {(system === 'Pathfinder 2e' ||
+          system === 'D&D 5e' ||
+          system === 'Shadowrun' ||
+          system === 'Cyberpunk RED') && (
           <NumberInput
             size="xs"
             label={labels.targetDcLabel}

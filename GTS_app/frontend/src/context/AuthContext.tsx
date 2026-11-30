@@ -20,6 +20,7 @@ function isProtectedAppPath(pathname: string): boolean {
     '/deckbuilder',
     '/rpg-builder',
     '/necromunda',
+    '/wargaming-campaign',
     '/catalog',
     '/dashboard',
     '/staff',

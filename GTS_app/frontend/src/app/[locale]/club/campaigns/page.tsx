@@ -10,14 +10,7 @@ import {
   type UICampaign,
 } from '@gts/ui';
 import { useClubManagement } from '../../../../context/ClubManagementContext';
-
-function getAuthJsonHeaders(): Record<string, string> {
-  if (typeof window === 'undefined') return { 'Content-Type': 'application/json' };
-  const token = localStorage.getItem('token') || localStorage.getItem('access_token');
-  return token
-    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
-    : { 'Content-Type': 'application/json' };
-}
+import { getAuthJsonHeaders } from '../../../../lib/apiClient';
 
 export default function ClubCampaignsPage() {
   const t = useTranslations('Campaigns');

@@ -12,7 +12,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from extensions import db, limiter
-from models import User
+from models import LicenseStatus, User
 from services.mailer import is_mail_mock_mode, is_smtp_configured, send_password_reset_email
 from storage import mirror_remote_image_to_s3, stream_object_from_s3
 from .utils import log, get_user_club_roles
@@ -21,7 +21,7 @@ auth_bp = Blueprint("auth", __name__)
 
 DISCORD_API_BASE = "https://discord.com/api/v10"
 ALLOWED_LOCALES = {"de", "en", "fr", "pl"}
-PASSWORD_RESET_SALT = "gts-password-reset-v1"
+PASSWORD_RESET_SALT = os.environ.get("PASSWORD_RESET_SALT", "gts-password-reset-v1")
 ALLOWED_IMAGE_MIMES = {
     "image/png": "png",
     "image/jpeg": "jpg",
@@ -274,7 +274,7 @@ def _serialize_user(user: User) -> dict:
         "is_app_admin": bool(user.is_app_admin),
         "is_salesman": bool(getattr(user, "is_salesman", False)),
         "has_active_license": any(
-            lic.status == "active" and not lic.is_expired
+            lic.status == LicenseStatus.ACTIVE.value and not lic.is_expired
             for lic in user.club_licenses.all()
         ),
     }
@@ -426,7 +426,7 @@ def request_password_reset():
         salt=PASSWORD_RESET_SALT,
     )
 
-    frontend_url = (os.environ.get("FRONTEND_URL") or "http://localhost:3001").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
     reset_url = f"{frontend_url}/{locale}/reset-password?token={urllib.parse.quote(token)}"
 
     ok, err = send_password_reset_email(
@@ -535,7 +535,7 @@ def discord_oauth_callback():
     Handles the GET redirect back from Discord, reads the locale from the OAuth2 `state` parameter,
     mirrors the Discord avatar into SeaweedFS, issues the GTS JWT, and redirects to `/{locale}/auth/discord-callback`.
     """
-    frontend_url = (os.environ.get("FRONTEND_URL") or "http://localhost:3001").rstrip("/")
+    frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
     locale = _resolve_locale(request.args.get("state"))
 
     error = request.args.get("error")

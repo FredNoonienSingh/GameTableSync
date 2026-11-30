@@ -570,6 +570,102 @@ def _parse_cyberpunk(data: dict) -> dict:
     }
 
 
+def _parse_shadowrun(data: dict) -> dict:
+    ch = data.get("character") if isinstance(data.get("character"), dict) else data
+    name = str(ch.get("name") or ch.get("alias") or "Street Runner")
+    archetype = str(ch.get("archetype") or ch.get("role") or "Street Samurai")
+    metatype = str(ch.get("metatype") or ch.get("origin") or "Human")
+    karma = _safe_int(ch.get("karma") or ch.get("total_karma"), 0)
+
+    raw_attrs = ch.get("attributes") if isinstance(ch.get("attributes"), dict) else {}
+    attr_keys = [
+        ("BOD", "Body", 4),
+        ("AGI", "Agility", 5),
+        ("REA", "Reaction", 5),
+        ("STR", "Strength", 4),
+        ("WIL", "Willpower", 4),
+        ("LOG", "Logic", 3),
+        ("INT", "Intuition", 4),
+        ("CHA", "Charisma", 3),
+        ("EDG", "Edge", 3),
+    ]
+    attrs = [
+        {
+            "key": k,
+            "label": lbl,
+            "value": _safe_int(raw_attrs.get(k) or raw_attrs.get(k.lower()) or raw_attrs.get(lbl.lower()), dflt),
+        }
+        for k, lbl, dflt in attr_keys
+    ]
+    bod = attrs[0]["value"]
+    wil = attrs[4]["value"]
+    rea = attrs[2]["value"]
+    intu = attrs[6]["value"]
+    edge = attrs[8]["value"]
+    phys_max = 8 + math.ceil(bod / 2)
+    stun_max = 8 + math.ceil(wil / 2)
+
+    skills = []
+    for idx, sk in enumerate(ch.get("skills") or []):
+        if isinstance(sk, dict):
+            skills.append({
+                "id": f"sr-sk-{idx}",
+                "name": str(sk.get("name") or "Pistols"),
+                "attrKey": str(sk.get("attr") or sk.get("attribute") or "AGI").upper(),
+                "value": _safe_int(sk.get("rating") or sk.get("value"), 4),
+                "proficient": True,
+            })
+
+    attacks = []
+    for idx, wp in enumerate(ch.get("weapons") or []):
+        if isinstance(wp, dict):
+            attacks.append({
+                "id": f"sr-wp-{idx}",
+                "name": str(wp.get("name") or "Ares Predator V"),
+                "attackValue": _safe_int(wp.get("pool") or wp.get("dicePool"), 11),
+                "damageFormula": str(wp.get("damage") or "8P"),
+                "notes": str(wp.get("ap") or ""),
+            })
+
+    abilities = []
+    for idx, cw in enumerate((ch.get("cyberware") or []) + (ch.get("spells") or [])):
+        if isinstance(cw, dict):
+            abilities.append({
+                "id": f"sr-ab-{idx}",
+                "name": str(cw.get("name") or "Augmentation"),
+                "cost": str(cw.get("essence") or cw.get("drain") or ""),
+                "description": str(cw.get("notes") or cw.get("description") or ""),
+            })
+
+    return {
+        "name": name,
+        "system": "Shadowrun",
+        "subtitle": f"{metatype} {archetype}".strip(),
+        "level": max(1, karma or 1),
+        "detected_format": "shadowrun_json",
+        "sheet": {
+            "roleOrClass": archetype,
+            "ancestryOrOrigin": metatype,
+            "level": max(1, karma or 1),
+            "hpCurrent": phys_max,
+            "hpMax": phys_max,
+            "defenseLabel": "REA+INT",
+            "defenseValue": rea + intu,
+            "speedOrInitiative": f"{rea + intu}+1d6",
+            "resources": [
+                {"key": "stun", "label": "Stun Track", "current": stun_max, "max": stun_max},
+                {"key": "edge", "label": "Edge", "current": edge, "max": edge},
+            ],
+            "attributes": attrs,
+            "skills": skills,
+            "attacks": attacks,
+            "abilities": abilities,
+            "equipment": ", ".join(str(g) for g in (ch.get("gear") or [])),
+            "notes": str(ch.get("notes") or ""),
+        },
+    }
+
+
 def import_rpg_character(system: str, raw_json: str = "", pathbuilder_id: str = "") -> dict:
     """Parses external RPG character JSON (or Pathbuilder 2e ID) into a normalized GTS sheet."""
     data = None
@@ -612,6 +708,10 @@ def import_rpg_character(system: str, raw_json: str = "", pathbuilder_id: str = 
         return _parse_dholes_house(data)
     if "talents" in data and "attr" in data and isinstance(data.get("attr"), dict):
         return _parse_optolith(data)
+    if "metatype" in data or (isinstance(data.get("character"), dict) and "metatype" in data["character"]):
+        return _parse_shadowrun(data)
+    if system == "Shadowrun":
+        return _parse_shadowrun(data)
     if system == "DSA 5":
         return _parse_optolith(data)
     if system == "Call of Cthulhu 7e":
