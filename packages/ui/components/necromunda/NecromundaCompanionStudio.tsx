@@ -457,7 +457,7 @@ export function NecromundaCompanionStudio({
             </Badge>
           </Group>
 
-          <Group gap="xs" align="center" wrap="nowrap">
+          <Group gap="xs" align="center" wrap="wrap">
             <Button
               size="xs"
               variant="default"
@@ -643,7 +643,7 @@ export function NecromundaCompanionStudio({
 
       {/* Main 4-Tab Necromunda Campaign Workspace */}
       <Paper p="sm" radius="md" className="gts-panel-card">
-        <Tabs defaultValue="fighters" variant="outline" radius="sm">
+        <Tabs defaultValue="fighters" variant="outline" radius="sm" className="gts-scroll-tabs">
           <Tabs.List mb="md">
             <Tabs.Tab value="fighters" leftSection={<IconUsers size={15} />}>
               {labels.tabFighters} ({gang.fighters.length})

@@ -84,7 +84,7 @@ export interface AppHeaderProps {
   onLogout?: () => void;
 }
 
-const SUPPORTED_LOCALES = ['en', 'de'] as const;
+const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 
 const defaultLabelsDe: Required<AppHeaderLabels> = {
   dashboard: 'Dashboard',
@@ -580,6 +580,15 @@ export function AppHeader({
                       leftSection={<IconBuildingStore size={16} className="gts-text-accent" />}
                     >
                       {t.clubManagement}
+                    </Menu.Item>
+                  )}
+                  {activeClubRoles.length > 0 && (
+                    <Menu.Item
+                      component={Link}
+                      href={p('/staff')}
+                      leftSection={<IconLayoutDashboard size={16} className="gts-text-primary" />}
+                    >
+                      {tr('Staff.navLabel', 'Staff Portal')}
                     </Menu.Item>
                   )}
                   {adminUser && (

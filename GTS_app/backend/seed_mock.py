@@ -14,6 +14,7 @@ from werkzeug.security import generate_password_hash
 from sqlalchemy import func
 
 from extensions import db
+from seed_data.campaign_archetypes_mock import seed_campaign_archetypes_and_companions
 from models import (
     Announcement,
     ArmyList,
@@ -1922,6 +1923,323 @@ def seed_mock_data() -> dict:
                 army_list_id=admin_list_chaos.id,
             ),
         ])
+
+    seed_campaign_archetypes_and_companions(
+        admin_user=admin_user,
+        users=users,
+        clubs={
+            "iron_bastion": iron_bastion,
+            "citadel_berlin": citadel_berlin,
+            "rhinefall_cologne": rhinefall_cologne,
+            "leipzig_spellforge": leipzig_spellforge,
+            "neckar_arena": neckar_arena,
+        },
+        now=now,
+    )
+
+    # =========================================================================
+    # 11. PUBLIC DEMO ACCOUNT (demo@demo.de / pw: demo)
+    #     Full access to all platform features (Player, Campaigns, Companions,
+    #     Tournaments, Pickup Games, Staff Portal, Multi-Store Fortress Club
+    #     Admin) EXCEPT the Sudo/Superuser panel (is_app_admin=False).
+    # =========================================================================
+    demo_email = "demo@demo.de"
+    demo_user = User.query.filter(func.lower(User.email) == demo_email).first()
+    if not demo_user:
+        demo_user = User(
+            display_name="DemoCommander",
+            email=demo_email,
+            discord_account="demo_commander",
+            password_hash=generate_password_hash("demo"),
+            is_app_admin=False,
+            is_salesman=False,
+            city_or_zip="München",
+            bio="Public GameTableSync Demo Account — Store Owner, Staff Keymaster, Judge, Campaign GM & Player.",
+        )
+        db.session.add(demo_user)
+        db.session.flush()
+    else:
+        demo_user.password_hash = generate_password_hash("demo")
+        demo_user.is_app_admin = False
+        demo_user.is_salesman = False
+        db.session.flush()
+
+    # Grant ownership of the flagship 3-store Fortress commercial license & stores
+    # so /club/* (Tables, Members, Staff, Catalog, POS, Billing, Storefront, etc.) is fully unlocked.
+    fortress_lic.owner_id = demo_user.id
+    for owned_store in [iron_bastion, citadel_berlin, rhinefall_cologne]:
+        owned_store.owner_id = demo_user.id
+
+    # Approved member across all public flagship stores + private club
+    for featured_store in [
+        iron_bastion,
+        citadel_berlin,
+        rhinefall_cologne,
+        elbe_mana,
+        mainhattan_dice,
+        neckar_arena,
+        leipzig_spellforge,
+        franken_hub,
+        black_forest,
+        isar_club,
+    ]:
+        _ensure_member(featured_store, demo_user, MembershipStatus.APPROVED.value)
+
+    # Staff & Keymaster roles so /staff portal is populated with shifts & permissions
+    _ensure_employee(
+        iron_bastion,
+        demo_user,
+        role_title="Store Manager & Head Judge",
+        is_keymaster=True,
+        can_manage_tournaments=True,
+        can_manage_events=True,
+        now=now,
+    )
+    _ensure_employee(
+        elbe_mana,
+        demo_user,
+        role_title="Guest Event Judge & Keymaster",
+        is_keymaster=True,
+        can_manage_tournaments=True,
+        can_manage_events=True,
+        now=now,
+    )
+
+    # Multi-game ELO ratings
+    _upsert_elo(demo_user, "Warhammer 40k", 1628, 7)
+    _upsert_elo(demo_user, "Magic: The Gathering", 1590, 4)
+    _upsert_elo(demo_user, "Age of Sigmar", 1548, 3)
+
+    # Uploaded 40k / AoS Army Lists
+    demo_list_admech = _ensure_json_army(
+        demo_user,
+        "Omnissiahs Vengeance (Demo 40k AdMech)",
+        "Warhammer 40k",
+        "Adeptus Mechanicus",
+        1995,
+        admech_json_path,
+        {"detachment": "Skitarii Hunter Cohort", "units": [{"name": "Skitarii Marshal", "points": 55, "role": "Character"}]},
+    )
+    demo_list_chaos = _ensure_json_army(
+        demo_user,
+        "Big Forge Warpack (Demo 40k Chaos)",
+        "Warhammer 40k",
+        "Chaos Space Marines",
+        1995,
+        chaos_json_path,
+        {"detachment": "Soulforged Warpack", "units": [{"name": "Vashtorr the Arkifane", "points": 190, "role": "Monster"}]},
+    )
+    demo_list_aos = _ensure_army(
+        demo_user,
+        "Hammers of Sigmar Ruination Host",
+        "Age of Sigmar",
+        "Stormcast Eternals",
+        1980,
+        "Sentinels of the Bleak Citadels",
+        [
+            {"name": "Lord-Vigilant on Gryph-stalker", "points": 180, "role": "Hero"},
+            {"name": "Liberators (10)", "points": 220, "role": "Infantry"},
+            {"name": "Prosecutors (3)", "points": 140, "role": "Infantry"},
+        ],
+    )
+
+    # Table Reservations across Wargaming, TCG & RPG
+    demo_reservations = [
+        (
+            iron_bastion,
+            tables["ib_wg2"],
+            "Warhammer 40k",
+            2,
+            17,
+            20,
+            ReservationStatus.APPROVED.value,
+            "Demo 2000 Pkt AdMech vs. Chaos Match",
+        ),
+        (
+            elbe_mana,
+            tables["em_tcg1"],
+            "Magic: The Gathering",
+            3,
+            18,
+            22,
+            ReservationStatus.APPROVED.value,
+            "Demo Commander Pod Abend (4 Spieler)",
+        ),
+        (
+            mainhattan_dice,
+            tables["mh_rpg1"],
+            "Dungeons & Dragons 5e",
+            5,
+            18,
+            22,
+            ReservationStatus.PENDING.value,
+            "Demo Kampagnen-Session: Curse of Strahd",
+        ),
+    ]
+    for r_club, r_table, r_sys, d_off, h_start, h_end, r_stat, r_note in demo_reservations:
+        if not ClubTableReservation.query.filter_by(
+            club_id=r_club.id, user_id=demo_user.id, note=r_note
+        ).first():
+            db.session.add(
+                ClubTableReservation(
+                    club_id=r_club.id,
+                    table_id=r_table.id,
+                    user_id=demo_user.id,
+                    system=r_sys,
+                    start_time=now + timedelta(days=d_off, hours=h_start),
+                    end_time=now + timedelta(days=d_off, hours=h_end),
+                    status=r_stat,
+                    note=r_note,
+                )
+            )
+
+    # Enroll demo_user in active, archive & upcoming tournaments + Head Judge duty
+    for up_name in [
+        "Iron Bastion Autumn GT 2000",
+        "Stuttgart Realmgate Open (AoS)",
+        "Elbe Modern Regional Championship Qualifier",
+        "Franken Summer GT 2026 (Archive)",
+    ]:
+        up_t = Tournament.query.filter_by(name=up_name).first()
+        if up_t:
+            _ensure_participant(
+                up_t,
+                demo_user,
+                demo_list_admech if up_t.system == "Warhammer 40k" else (demo_list_aos if up_t.system == "Age of Sigmar" else None),
+            )
+
+    if trn_live_40k:
+        _ensure_participant(trn_live_40k, demo_user, demo_list_admech)
+        if not TournamentJudge.query.filter_by(
+            tournament_id=trn_live_40k.id, user_id=demo_user.id
+        ).first():
+            db.session.add(
+                TournamentJudge(
+                    tournament_id=trn_live_40k.id,
+                    user_id=demo_user.id,
+                    is_employee=True,
+                    role_label="Head Judge",
+                )
+            )
+        if not TournamentMatch.query.filter_by(
+            tournament_id=trn_live_40k.id, player1_id=demo_user.id
+        ).first():
+            db.session.add(
+                TournamentMatch(
+                    tournament_id=trn_live_40k.id,
+                    round_number=1,
+                    player1_id=demo_user.id,
+                    player2_id=users["CommanderVex"].id,
+                    score_player1=86,
+                    score_player2=72,
+                    p1_reported_s1=86,
+                    p1_reported_s2=72,
+                    p2_reported_s1=86,
+                    p2_reported_s2=72,
+                    p1_submitted=True,
+                    p2_submitted=True,
+                    winner_id=demo_user.id,
+                    status="Completed",
+                    elo_processed=True,
+                    scheduled_at=now - timedelta(days=2),
+                )
+            )
+
+    if trn_live_tcg:
+        _ensure_participant(trn_live_tcg, demo_user, None)
+        if not TournamentMatch.query.filter_by(
+            tournament_id=trn_live_tcg.id, player1_id=demo_user.id
+        ).first():
+            db.session.add(
+                TournamentMatch(
+                    tournament_id=trn_live_tcg.id,
+                    round_number=1,
+                    player1_id=demo_user.id,
+                    player2_id=users["AzoriusClara"].id,
+                    score_player1=2,
+                    score_player2=1,
+                    p1_reported_s1=2,
+                    p1_reported_s2=1,
+                    p2_reported_s1=2,
+                    p2_reported_s2=1,
+                    p1_submitted=True,
+                    p2_submitted=True,
+                    winner_id=demo_user.id,
+                    status="Completed",
+                    elo_processed=True,
+                    scheduled_at=now - timedelta(days=1),
+                )
+            )
+
+    # Assign demo_user as DM & participant on Pariah Nexus Crusade
+    if pariah_camp:
+        pariah_camp.dm_id = demo_user.id
+        if not CampaignParticipant.query.filter_by(
+            campaign_id=pariah_camp.id, user_id=demo_user.id
+        ).first():
+            db.session.add(
+                CampaignParticipant(
+                    campaign_id=pariah_camp.id,
+                    user_id=demo_user.id,
+                    role="Campaign Master",
+                    faction_or_character="Archmagos Dominus (Adeptus Mechanicus)",
+                    army_list_id=demo_list_admech.id,
+                )
+            )
+
+    # Matched Pickup Game for demo@demo.de awaiting score submission
+    demo_matched_desc = "[MOCK] DemoCommander 40k Match: Omnissiahs Vengeance vs. Big Forge Warpack"
+    if not Game.query.filter_by(description=demo_matched_desc).first():
+        demo_gm = Game(
+            system="Warhammer 40k",
+            is_structured=True,
+            format_type="1v1",
+            points=2000,
+            description=demo_matched_desc,
+            start_time=now + timedelta(days=1, hours=19),
+            end_time=now + timedelta(days=1, hours=22),
+            status="Matched",
+            club_id=iron_bastion.id,
+            table_id=tables["ib_wg2"].id,
+            required_table_type="wargaming",
+            is_virtual=False,
+            is_approved=True,
+            is_open_list=True,
+            created_by_id=demo_user.id,
+        )
+        db.session.add(demo_gm)
+        db.session.flush()
+        db.session.add_all([
+            GamePlayer(
+                user_id=demo_user.id,
+                game_id=demo_gm.id,
+                custom_army="Adeptus Mechanicus",
+                team="Team 1",
+                army_list_id=demo_list_admech.id,
+            ),
+            GamePlayer(
+                user_id=users["ArchonKael"].id,
+                game_id=demo_gm.id,
+                custom_army="Chaos Space Marines",
+                team="Team 2",
+                army_list_id=demo_list_chaos.id,
+            ),
+        ])
+
+    # Populate all 5 Campaign Archetypes, Necromunda Gangs, 9 Wargaming Forces,
+    # 6 RPG Characters, 7 TCG Decks & Illustrated Chronicles for demo@demo.de
+    seed_campaign_archetypes_and_companions(
+        admin_user=demo_user,
+        users=users,
+        clubs={
+            "iron_bastion": iron_bastion,
+            "citadel_berlin": citadel_berlin,
+            "rhinefall_cologne": rhinefall_cologne,
+            "leipzig_spellforge": leipzig_spellforge,
+            "neckar_arena": neckar_arena,
+        },
+        now=now,
+    )
 
     db.session.commit()
     return {

@@ -171,6 +171,51 @@ _DEFAULT_SYSTEMS_SEED = [
         "restrictions": [],
     },
     {
+        "name": "Necromunda",
+        "category": "wargaming",
+        "uses_points": True,
+        "default_points": 1000,
+        "uses_army_lists": True,
+        "sort_order": 65,
+        "restrictions": [],
+    },
+    {
+        "name": "Blood Bowl",
+        "category": "wargaming",
+        "uses_points": True,
+        "default_points": 1000,
+        "uses_army_lists": False,
+        "sort_order": 70,
+        "restrictions": [],
+    },
+    {
+        "name": "Bolt Action",
+        "category": "wargaming",
+        "uses_points": True,
+        "default_points": 1000,
+        "uses_army_lists": True,
+        "sort_order": 75,
+        "restrictions": [],
+    },
+    {
+        "name": "Star Wars: Legion",
+        "category": "wargaming",
+        "uses_points": True,
+        "default_points": 800,
+        "uses_army_lists": True,
+        "sort_order": 80,
+        "restrictions": [],
+    },
+    {
+        "name": "Marvel Crisis Protocol",
+        "category": "wargaming",
+        "uses_points": True,
+        "default_points": 20,
+        "uses_army_lists": False,
+        "sort_order": 85,
+        "restrictions": [],
+    },
+    {
         "name": "Yu-Gi-Oh!",
         "category": "tcg",
         "uses_points": False,
@@ -307,6 +352,33 @@ _DEFAULT_SYSTEMS_SEED = [
         ],
     },
     {
+        "name": "Disney Lorcana",
+        "category": "tcg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 150,
+        "restrictions": [],
+    },
+    {
+        "name": "Flesh and Blood",
+        "category": "tcg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 160,
+        "restrictions": [],
+    },
+    {
+        "name": "Star Wars: Unlimited",
+        "category": "tcg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 170,
+        "restrictions": [],
+    },
+    {
         "name": "Dungeons & Dragons 5e",
         "category": "rpg",
         "uses_points": False,
@@ -366,6 +438,42 @@ _DEFAULT_SYSTEMS_SEED = [
             },
         ],
     },
+    {
+        "name": "Call of Cthulhu 7e",
+        "category": "rpg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 230,
+        "restrictions": [],
+    },
+    {
+        "name": "Das Schwarze Auge",
+        "category": "rpg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 240,
+        "restrictions": [],
+    },
+    {
+        "name": "Shadowrun",
+        "category": "rpg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 250,
+        "restrictions": [],
+    },
+    {
+        "name": "Cyberpunk RED",
+        "category": "rpg",
+        "uses_points": False,
+        "default_points": None,
+        "uses_army_lists": False,
+        "sort_order": 260,
+        "restrictions": [],
+    },
 ]
 
 _SYSTEMS_SEEDED = False
@@ -411,54 +519,57 @@ def _deduplicate_legacy_restrictions() -> None:
 
 
 def _ensure_default_game_systems() -> None:
-    """Seeds default relational GameSystemConfig, SystemRestrictionDef, and SystemRestrictionOption rows if empty."""
+    """Idempotently ensures all canonical GameSystemConfig, SystemRestrictionDef, and SystemRestrictionOption rows exist."""
     global _SYSTEMS_SEEDED
     if _SYSTEMS_SEEDED:
         return
     try:
-        if GameSystemConfig.query.count() > 0:
-            _deduplicate_legacy_restrictions()
-            _SYSTEMS_SEEDED = True
-            return
-
+        existing_by_name = {
+            (c.name or "").strip().lower(): c for c in GameSystemConfig.query.all()
+        }
         for s_item in _DEFAULT_SYSTEMS_SEED:
-            sys_cfg = GameSystemConfig(
-                name=s_item["name"],
-                category=s_item["category"],
-                uses_points=s_item["uses_points"],
-                default_points=s_item["default_points"],
-                uses_army_lists=s_item["uses_army_lists"],
-                is_active=True,
-                sort_order=s_item["sort_order"],
-            )
-            db.session.add(sys_cfg)
-            db.session.flush()
-
-            for r_item in s_item.get("restrictions", []):
-                r_def = SystemRestrictionDef(
-                    system_id=sys_cfg.id,
-                    key=r_item["key"],
-                    label_en=r_item["label_en"],
-                    label_de=r_item["label_de"],
-                    field_type=r_item["field_type"],
-                    default_value=r_item["default_value"],
-                    is_required=r_item["is_required"],
-                    sort_order=r_item["sort_order"],
+            key = s_item["name"].strip().lower()
+            sys_cfg = existing_by_name.get(key)
+            if not sys_cfg:
+                sys_cfg = GameSystemConfig(
+                    name=s_item["name"],
+                    category=s_item["category"],
+                    uses_points=s_item["uses_points"],
+                    default_points=s_item["default_points"],
+                    uses_army_lists=s_item["uses_army_lists"],
+                    is_active=True,
+                    sort_order=s_item["sort_order"],
                 )
-                db.session.add(r_def)
+                db.session.add(sys_cfg)
                 db.session.flush()
+                existing_by_name[key] = sys_cfg
 
-                for idx, (opt_val, opt_en, opt_de) in enumerate(r_item.get("options", [])):
-                    opt = SystemRestrictionOption(
-                        restriction_id=r_def.id,
-                        value=opt_val,
-                        label_en=opt_en,
-                        label_de=opt_de,
-                        sort_order=idx,
+                for r_item in s_item.get("restrictions", []):
+                    r_def = SystemRestrictionDef(
+                        system_id=sys_cfg.id,
+                        key=r_item["key"],
+                        label_en=r_item["label_en"],
+                        label_de=r_item["label_de"],
+                        field_type=r_item["field_type"],
+                        default_value=r_item["default_value"],
+                        is_required=r_item["is_required"],
+                        sort_order=r_item["sort_order"],
                     )
-                    db.session.add(opt)
+                    db.session.add(r_def)
+                    db.session.flush()
+
+                    for idx, (opt_val, opt_en, opt_de) in enumerate(r_item.get("options", [])):
+                        opt = SystemRestrictionOption(
+                            restriction_id=r_def.id,
+                            value=opt_val,
+                            label_en=opt_en,
+                            label_de=opt_de,
+                            sort_order=idx,
+                        )
+                        db.session.add(opt)
 
         db.session.commit()
+        _deduplicate_legacy_restrictions()
         _SYSTEMS_SEEDED = True
     except Exception as e:
         db.session.rollback()

@@ -387,7 +387,7 @@ export function CampaignCard({
                 )}
               </Stack>
 
-              <Group gap="xs" wrap="wrap" className="gts-shrink-0">
+              <Group gap="xs" wrap="wrap">
                 {onViewDetails && (
                   <Button
                     size="xs"

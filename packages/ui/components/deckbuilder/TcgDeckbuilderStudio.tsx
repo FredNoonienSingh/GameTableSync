@@ -344,7 +344,7 @@ export function TcgDeckbuilderStudio({
       {/* Slim Master Duel Top Bar */}
       <Paper px="sm" py="xs" radius="md" className="gts-panel-card gts-md-topbar">
         <Group justify="space-between" align="center" gap="xs" wrap="wrap">
-          <Group gap="xs" align="center" wrap="nowrap" className="gts-md-topbar-left">
+          <Group gap="xs" align="center" wrap="wrap" className="gts-md-topbar-left">
             {backHref && backLabel && (
               <Tooltip label={backLabel}>
                 <ActionIcon
@@ -380,7 +380,7 @@ export function TcgDeckbuilderStudio({
             />
           </Group>
 
-          <Group gap="xs" align="center" wrap="nowrap">
+          <Group gap="xs" align="center" wrap="wrap">
             {onImportDeck && (
               <Button
                 size="xs"

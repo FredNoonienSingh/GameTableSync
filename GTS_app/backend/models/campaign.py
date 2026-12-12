@@ -131,6 +131,7 @@ class CampaignSession(db.Model):
     summary = db.Column(db.Text, nullable=True)
     scheduled_at = db.Column(db.DateTime, nullable=True)
     status = db.Column(db.String(32), default='Scheduled', nullable=False)  # 'Scheduled' | 'Completed'
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
 
 class CampaignJournalEntry(db.Model):

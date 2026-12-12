@@ -156,8 +156,14 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
   }, [systemConfigs, category]);
 
   const systemOptions = useMemo(
-    () => Array.from(new Set(scopedGames.map((g) => g.system).filter(Boolean))).sort(),
-    [scopedGames]
+    () =>
+      Array.from(
+        new Set([
+          ...scopedSystemConfigs.map((c) => c.name).filter(Boolean),
+          ...scopedGames.map((g) => g.system).filter(Boolean),
+        ])
+      ).sort(),
+    [scopedSystemConfigs, scopedGames]
   );
 
   const visibleGames = useMemo(() => {

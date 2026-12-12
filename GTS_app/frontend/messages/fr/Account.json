@@ -217,7 +217,8 @@
         "necromundaNewTileTitle": "Nouveau Gang Necromunda",
         "necromundaNewTileSubtitle": "Suivi XP, Blessures (D66), Réserve & Territoires",
         "campaignForceNewTileTitle": "Nouvelle Force de Campagne",
-        "campaignForceNewTileSubtitle": "Croisade, Pour la Gloire, Blood Bowl, Kill Team & Arbres de Mission"
+        "campaignForceNewTileSubtitle": "Croisade, Pour la Gloire, Blood Bowl, Kill Team & Arbres de Mission",
+        "catalogBtn": "Catalogue Règles & Unités"
       },
       "necromunda": {
         "backToWargamingHub": "Retour Wargaming",

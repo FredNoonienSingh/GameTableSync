@@ -34,6 +34,7 @@ import {
   SimpleHeader,
   PriceDetail,
   usePlatformBaseUrl,
+  isPreLaunch,
   Footer,
   OutpostGraphic,
   StrongholdGraphic,
@@ -105,6 +106,8 @@ export default function PricingPage() {
   }, []);
 
   const appBaseUrl = usePlatformBaseUrl();
+  const purchasesDisabled = isPreLaunch();
+  const availableFromJan1Label = t('availableFromJan1');
 
   const formatEur = (amount: number | undefined, fallback: string) => {
     if (amount === undefined || Number.isNaN(amount)) return fallback;
@@ -246,6 +249,8 @@ export default function PricingPage() {
                   borderColor="#29d4ff"
                   ctaLabel={t('tier1.cta')}
                   ctaHref={buildSingleCheckoutHref('tier_1', t1?.purchase_mode)}
+                  ctaDisabled={purchasesDisabled}
+                  ctaDisabledLabel={availableFromJan1Label}
                 />
               </Grid.Col>
 
@@ -278,6 +283,8 @@ export default function PricingPage() {
                   borderColor="#1864ff"
                   ctaLabel={t('tier2.cta')}
                   ctaHref={buildSingleCheckoutHref('tier_2', t2?.purchase_mode)}
+                  ctaDisabled={purchasesDisabled}
+                  ctaDisabledLabel={availableFromJan1Label}
                 />
               </Grid.Col>
 
@@ -310,6 +317,8 @@ export default function PricingPage() {
                   borderColor="#a855f7"
                   ctaLabel={t('tier3.cta')}
                   ctaHref={buildSingleCheckoutHref('tier_3', t3?.purchase_mode)}
+                  ctaDisabled={purchasesDisabled}
+                  ctaDisabledLabel={availableFromJan1Label}
                 />
               </Grid.Col>
 
@@ -342,6 +351,8 @@ export default function PricingPage() {
                   borderColor="#f59f00"
                   ctaLabel={t('tier4.cta')}
                   ctaHref={buildSingleCheckoutHref('tier_4', t4?.purchase_mode)}
+                  ctaDisabled={purchasesDisabled}
+                  ctaDisabledLabel={availableFromJan1Label}
                 />
               </Grid.Col>
             </Grid>
@@ -478,15 +489,17 @@ export default function PricingPage() {
                   </div>
 
                   <Button
-                    component="a"
-                    href={multiStoreCheckoutHref}
+                    component={purchasesDisabled ? 'button' : 'a'}
+                    type={purchasesDisabled ? 'button' : undefined}
+                    href={purchasesDisabled ? undefined : multiStoreCheckoutHref}
+                    disabled={purchasesDisabled}
                     size="lg"
                     color="yellow.6"
                     radius="md"
                     className="brand-logo"
                     leftSection={<IconSparkles size={18} />}
                   >
-                    {t('multiStore.cta')}
+                    {purchasesDisabled ? availableFromJan1Label : t('multiStore.cta')}
                   </Button>
                 </Group>
               </Stack>

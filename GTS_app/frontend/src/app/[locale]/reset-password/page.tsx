@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { AppHeader } from '@gts/ui';
@@ -11,6 +11,7 @@ function ResetPasswordTrigger() {
   const router = useRouter();
   const locale = useLocale();
   const { openResetPassword, loginOpened } = useAuth();
+  const hasOpenedRef = useRef(false);
 
   useEffect(() => {
     const token = searchParams.get('token') || '';
@@ -18,7 +19,11 @@ function ResetPasswordTrigger() {
   }, [searchParams, openResetPassword]);
 
   useEffect(() => {
-    if (!loginOpened) {
+    if (loginOpened) {
+      hasOpenedRef.current = true;
+      return;
+    }
+    if (hasOpenedRef.current) {
       const timer = setTimeout(() => {
         router.replace(`/${locale}`);
       }, 250);
@@ -30,9 +35,10 @@ function ResetPasswordTrigger() {
 }
 
 export default function ResetPasswordPage() {
+  const locale = useLocale();
   return (
     <>
-      <AppHeader />
+      <AppHeader locale={locale} />
       <Suspense fallback={null}>
         <ResetPasswordTrigger />
       </Suspense>

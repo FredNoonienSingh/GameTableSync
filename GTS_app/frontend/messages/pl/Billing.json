@@ -14,6 +14,7 @@
     "totalLabel": "SUMA MIESIĘCZNA",
     "loginCta": "Zaloguj się lub utwórz konto, aby aktywować licencję",
     "confirmCta": "Aktywuj licencję i przejdź do zarządzania klubem",
+    "availableFromJan1": "Dostępne od 01.01.",
     "success": "Licencja została pomyślnie skonfigurowana!",
     "errorFailed": "Aktywacja licencji nie powiodła się.",
     "errorUnreachable": "Serwer jest nieosiągalny."

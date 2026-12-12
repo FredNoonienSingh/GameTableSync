@@ -14,6 +14,7 @@
     "totalLabel": "TOTAL PER MONTH",
     "loginCta": "Log in or create an account first to activate your license",
     "confirmCta": "Activate license & go to Club Management",
+    "availableFromJan1": "Available from Jan 1",
     "success": "License activated successfully!",
     "errorFailed": "License checkout failed.",
     "errorUnreachable": "Server unreachable."

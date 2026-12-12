@@ -129,6 +129,7 @@ export default function AccountSystemsWargamingPage() {
       onDeleteNecromundaGang={handleDeleteGang}
       campaignForces={forces}
       campaignStudioBasePath={`/${locale}/wargaming-campaign`}
+      catalogHref={`/${locale}/catalog`}
       onDeleteCampaignForce={handleDeleteForce}
       onUploadRoster={handleUploadRoster}
       onDeleteRoster={handleDeleteRoster}
@@ -154,6 +155,7 @@ export default function AccountSystemsWargamingPage() {
         necromundaNewTileSubtitle: t('hub.necromundaNewTileSubtitle'),
         campaignForceNewTileTitle: t('hub.campaignForceNewTileTitle'),
         campaignForceNewTileSubtitle: t('hub.campaignForceNewTileSubtitle'),
+        catalogBtnLabel: t('hub.catalogBtn'),
       }}
     />
   );

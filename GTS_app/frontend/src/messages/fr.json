@@ -254,8 +254,8 @@
       "missionLogBadge": "Rapport de Mission",
       "chapterPrefix": "Chapitre",
       "writeHeading": "Écrire une chronique ou un rapport",
-      "titlePlaceholder": "Titre (ex. Embuscade au Quai 7)...",
-      "bodyPlaceholder": "Écrivez l’histoire de la campagne ou votre rapport roleplay après-bataille...",
+      "titlePlaceholder": "Titre de l’entrée (ex. Bataille du Secteur Alpha)...",
+      "bodyPlaceholder": "Rédigez des chroniques de campagne, rapports de mission ou récits RP...",
       "uploadImageBtn": "Joindre une image",
       "publishBtn": "Publier",
       "emptyHint": "Aucune entrée pour le moment. Le MJ peut publier des chroniques illustrées et les joueurs des rapports roleplay.",
@@ -304,6 +304,13 @@
       "leadDetailPlaceholder": "Détails / Prime (¥ / eb / PA)...",
       "addLeadBtn": "Ajouter",
       "emptyBoardHint": "Aucune entrée sur le tableau de commandement."
+    },
+    "wargamingRoster": {
+      "heading": "Forces de Campagne & Listes",
+      "linkForcePlaceholder": "Lier ma force de campagne...",
+      "noForceLinked": "Aucune force liée",
+      "xpLabel": "XP",
+      "scarsLabel": "Séquelles"
     }
   },
   "Locations": {

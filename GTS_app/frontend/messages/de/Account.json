@@ -217,7 +217,8 @@
         "necromundaNewTileTitle": "Neue Necromunda-Gang",
         "necromundaNewTileSubtitle": "Verwalte XP, Kampfnarben (D66), Stash/Vault & Territorien",
         "campaignForceNewTileTitle": "Neue Kampagnen-Streitmacht",
-        "campaignForceNewTileSubtitle": "Crusade, Path to Glory, Blood Bowl, Kill Team & Missionsbäume"
+        "campaignForceNewTileSubtitle": "Crusade, Path to Glory, Blood Bowl, Kill Team & Missionsbäume",
+        "catalogBtn": "Regel- & Einheiten-Katalog"
       },
       "necromunda": {
         "backToWargamingHub": "Zurück zu Wargaming",

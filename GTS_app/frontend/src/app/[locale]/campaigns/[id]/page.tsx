@@ -410,6 +410,17 @@ export default function CampaignDetailPage() {
           xpLabel: t('necromundaRoster.xpLabel'),
           scarsLabel: t('necromundaRoster.scarsLabel'),
         }}
+        wargamingRosterLabels={
+          (campaign.system || '').toLowerCase().includes('necromunda')
+            ? undefined
+            : {
+                heading: t('wargamingRoster.heading'),
+                linkForcePlaceholder: t('wargamingRoster.linkForcePlaceholder'),
+                noForceLinked: t('wargamingRoster.noForceLinked'),
+                xpLabel: t('wargamingRoster.xpLabel'),
+                scarsLabel: t('wargamingRoster.scarsLabel'),
+              }
+        }
         journalLabels={{
           heading: t('journal.heading'),
           readBookBtn: t('journal.readBookBtn'),

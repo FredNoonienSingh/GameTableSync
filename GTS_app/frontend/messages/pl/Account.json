@@ -217,7 +217,8 @@
         "necromundaNewTileTitle": "Nowy Gang Necromunda",
         "necromundaNewTileSubtitle": "Śledź PD, Blizny (K66), Skarbiec i Terytoria",
         "campaignForceNewTileTitle": "Nowe Siły Kampanii",
-        "campaignForceNewTileSubtitle": "Krucjata, Ścieżka Chwały, Blood Bowl, Kill Team i Drzewa Misji"
+        "campaignForceNewTileSubtitle": "Krucjata, Ścieżka Chwały, Blood Bowl, Kill Team i Drzewa Misji",
+        "catalogBtn": "Katalog Zasad i Jednostek"
       },
       "necromunda": {
         "backToWargamingHub": "Powrót do Wargaming",

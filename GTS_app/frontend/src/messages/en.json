@@ -254,8 +254,8 @@
       "missionLogBadge": "Mission Log",
       "chapterPrefix": "Chapter",
       "writeHeading": "Write Chronicle or Mission Log",
-      "titlePlaceholder": "Title (e.g. Ambush at Sump Dock 7)...",
-      "bodyPlaceholder": "Write campaign lore, post-battle roleplay dispatches, or Underhive rumors...",
+      "titlePlaceholder": "Entry title (e.g. Battle for Sector Alpha)...",
+      "bodyPlaceholder": "Write campaign lore, post-battle mission reports, or roleplay dispatches...",
       "uploadImageBtn": "Attach Image",
       "publishBtn": "Publish Entry",
       "emptyHint": "No journal entries yet. The GM can share campaign chronicles with images and players can post after-action roleplay mission logs.",
@@ -304,6 +304,13 @@
       "leadDetailPlaceholder": "Details / Payout (¥ / eb / AP)...",
       "addLeadBtn": "Add Entry",
       "emptyBoardHint": "No command board entries recorded yet."
+    },
+    "wargamingRoster": {
+      "heading": "Campaign Forces & Rosters",
+      "linkForcePlaceholder": "Link my campaign force or roster...",
+      "noForceLinked": "No force linked yet",
+      "xpLabel": "XP",
+      "scarsLabel": "Scars"
     }
   },
   "Locations": {

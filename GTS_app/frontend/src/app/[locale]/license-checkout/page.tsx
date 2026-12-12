@@ -25,7 +25,7 @@ import {
   IconLogin,
   IconSparkles,
 } from '@tabler/icons-react';
-import { AnimatedBackground, AppHeader } from '@gts/ui';
+import { AnimatedBackground, AppHeader, isPreLaunch } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
 
 function LicenseCheckoutInner() {
@@ -34,6 +34,7 @@ function LicenseCheckoutInner() {
   const locale = useLocale();
   const t = useTranslations('Billing');
   const { token, openLogin } = useAuth();
+  const purchasesDisabled = isPreLaunch();
 
   const rawMode = (searchParams.get('mode') || 'single').toLowerCase();
   const rawTier = (searchParams.get('tier') || 'tier_1').toLowerCase();
@@ -253,7 +254,18 @@ function LicenseCheckoutInner() {
               </Alert>
             )}
 
-            {!token ? (
+            {purchasesDisabled ? (
+              <Button
+                fullWidth
+                size="md"
+                variant="default"
+                className="gts-btn-primary"
+                disabled
+                leftSection={<IconSparkles size={18} />}
+              >
+                {t('checkout.availableFromJan1')}
+              </Button>
+            ) : !token ? (
               <Button
                 fullWidth
                 size="md"

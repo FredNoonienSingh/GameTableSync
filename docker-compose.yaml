@@ -11,6 +11,7 @@ networks:
 
 volumes:
   pgdata:
+  demo_pgdata:
   seaweed_data:
   redis_data:
 
@@ -33,6 +34,8 @@ services:
       landingpage:
         condition: service_started
       app-backend:
+        condition: service_healthy
+      demo-backend:
         condition: service_healthy
     logging: *default-logging
 
@@ -120,6 +123,7 @@ services:
       - ./GTS_app/.env
     environment:
       GIT_COMMIT_HASH: ${GIT_COMMIT_HASH:-unknown}
+      SEED_MOCK_DATA: "false"
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       GUNICORN_WORKERS: "4"
@@ -146,6 +150,76 @@ services:
       start_period: 15s
     #logging: *default-logging
 
+  demo-db:
+    image: postgres:16-alpine
+    container_name: gts-demo-db
+    restart: unless-stopped
+    networks:
+      - gts-net
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: gts_demo
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c work_mem=8MB
+      -c maintenance_work_mem=64MB
+      -c max_connections=50
+    volumes:
+      - demo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d gts_demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging: *default-logging
+
+  demo-backend:
+    build:
+      context: ./GTS_app/backend
+      dockerfile: Dockerfile
+    container_name: gts-demo-backend
+    restart: unless-stopped
+    networks:
+      - gts-net
+    env_file:
+      - ./GTS_app/.env
+    environment:
+      GIT_COMMIT_HASH: ${GIT_COMMIT_HASH:-unknown}
+      SEED_MOCK_DATA: "true"
+      FRONTEND_URL: https://demo.gametablesync.com
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@demo-db:5432/gts_demo
+      REDIS_URL: redis://redis:6379/1
+      GUNICORN_WORKERS: "2"
+      GUNICORN_THREADS: "4"
+      S3_ENDPOINT: http://seaweedfs:8333
+      S3_BUCKET_NAME: gts-demo-media
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY must be set in .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY must be set in .env}
+      DISCORD_BOT_URL: ""
+      DISCORD_BOT_SERVICE_TOKEN: ""
+    expose:
+      - "5000"
+    depends_on:
+      demo-db:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s = socket.create_connection(('127.0.0.1', 5000), 2); s.close()"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: *default-logging
+
   rq-worker:
     build:
       context: ./GTS_app/backend
@@ -157,6 +231,7 @@ services:
     env_file:
       - ./GTS_app/.env
     environment:
+      SEED_MOCK_DATA: "false"
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       S3_ENDPOINT: http://seaweedfs:8333

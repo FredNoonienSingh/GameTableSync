@@ -107,7 +107,7 @@ export function TcgAccountHubView({
         onChange={(v) => v && setActiveTab(v)}
         variant="pills"
         radius="md"
-        className="gts-pill-tabs"
+        className="gts-pill-tabs gts-scroll-tabs"
       >
         <Paper p="xs" radius="md" className="gts-panel-card" mb="md">
           <Tabs.List>

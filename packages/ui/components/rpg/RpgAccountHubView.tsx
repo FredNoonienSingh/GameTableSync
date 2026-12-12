@@ -58,6 +58,7 @@ export function RpgAccountHubView({
         onChange={(val) => val && setActiveSystem(val as RpgSystemId)}
         variant="pills"
         radius="md"
+        className="gts-scroll-tabs"
       >
         <Paper p="sm" radius="md" className="gts-panel-card" mb="md">
           <Tabs.List>

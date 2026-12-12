@@ -425,7 +425,7 @@ export function RpgCharacterStudio({
             />
           </Group>
 
-          <Group gap="xs" align="center" wrap="nowrap">
+          <Group gap="xs" align="center" wrap="wrap">
             {onSearchCompendium && (
               <Button
                 size="xs"
@@ -705,7 +705,7 @@ export function RpgCharacterStudio({
 
           {/* Main Sheet Tabs: Skills | Attacks | Abilities | Inventory & Notes */}
           <Paper p="sm" radius="md" className="gts-panel-card">
-            <Tabs defaultValue="skills" variant="outline" radius="sm">
+            <Tabs defaultValue="skills" variant="outline" radius="sm" className="gts-scroll-tabs">
               <Tabs.List mb="sm">
                 <Tabs.Tab value="skills" leftSection={<IconListCheck size={14} />}>
                   {labels.tabSkills} ({sheet.skills.length})

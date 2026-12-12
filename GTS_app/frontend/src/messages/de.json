@@ -254,8 +254,8 @@
       "missionLogBadge": "Missionslog",
       "chapterPrefix": "Kapitel",
       "writeHeading": "Chronik- oder Missions-Eintrag schreiben",
-      "titlePlaceholder": "Titel (z.B. Hinterhalt an Sump-Dock 7)...",
-      "bodyPlaceholder": "Schreibe Kampagnen-Lore, Rollenspiel-Einsatzberichte oder Gerüchte aus der Unterwelt...",
+      "titlePlaceholder": "Titel des Eintrags (z. B. Schlacht um Sektor Alpha)...",
+      "bodyPlaceholder": "Schreibe Kampagnen-Chroniken, Einsatzberichte oder Rollenspiel-Texte nach dem Gefecht...",
       "uploadImageBtn": "Bild anhängen",
       "publishBtn": "Eintrag veröffentlichen",
       "emptyHint": "Noch keine Journal-Einträge. Der Spielleiter kann Kampagnen-Chroniken mit Bildern teilen und Spieler können nach Gefechten Rollenspiel-Missionslogs verfassen.",
@@ -304,6 +304,13 @@
       "leadDetailPlaceholder": "Details / Bezahlung (¥ / eb / AP)...",
       "addLeadBtn": "Eintrag hinzufügen",
       "emptyBoardHint": "Noch keine Einträge auf der Kommandotafel vorhanden."
+    },
+    "wargamingRoster": {
+      "heading": "Kampagnen-Streitmächte & Einheiten",
+      "linkForcePlaceholder": "Meine Streitmacht / Liste verknüpfen...",
+      "noForceLinked": "Noch keine Streitmacht verknüpft",
+      "xpLabel": "EP",
+      "scarsLabel": "Narben"
     }
   },
   "Locations": {

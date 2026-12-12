@@ -372,7 +372,7 @@ export function WargamingCampaignStudio({
             </Badge>
           </Group>
 
-          <Group gap="xs" align="center" wrap="nowrap">
+          <Group gap="xs" align="center" wrap="wrap">
             <Button
               size="xs"
               variant="default"
@@ -512,7 +512,6 @@ export function WargamingCampaignStudio({
               size="compact-xs"
               variant="light"
               color="brandBlue"
-              leftSection={<IconPlus size={13} />}
               onClick={() => {
                 setForce((prev) => ({
                   ...prev,
@@ -552,7 +551,7 @@ export function WargamingCampaignStudio({
 
       {/* Main 4-Tab Archetype Workspace */}
       <Paper p="sm" radius="md" className="gts-panel-card">
-        <Tabs defaultValue="roster" variant="outline" radius="sm">
+        <Tabs defaultValue="roster" variant="outline" radius="sm" className="gts-scroll-tabs">
           <Tabs.List mb="md">
             <Tabs.Tab value="roster" leftSection={<IconUsers size={15} />}>
               {labels.tabRoster} ({force.units.length})

@@ -14,6 +14,7 @@
     "totalLabel": "GESAMTSUMME PRO MONAT",
     "loginCta": "Zuerst anmelden / Account erstellen, um Lizenz zu aktivieren",
     "confirmCta": "Lizenz jetzt verbindlich einrichten & zum Club-Management",
+    "availableFromJan1": "Ab 01.01. verfügbar",
     "success": "Lizenz erfolgreich eingerichtet!",
     "errorFailed": "Lizenz-Buchung fehlgeschlagen.",
     "errorUnreachable": "Server nicht erreichbar."

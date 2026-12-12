@@ -217,7 +217,8 @@
         "necromundaNewTileTitle": "New Necromunda Gang",
         "necromundaNewTileSubtitle": "Track XP, Lasting Injuries (D66), Vault & Territories",
         "campaignForceNewTileTitle": "New Campaign Force",
-        "campaignForceNewTileSubtitle": "Crusade, Path to Glory, Blood Bowl, Kill Team & Mission Trees"
+        "campaignForceNewTileSubtitle": "Crusade, Path to Glory, Blood Bowl, Kill Team & Mission Trees",
+        "catalogBtn": "Rules & Unit Catalog"
       },
       "necromunda": {
         "backToWargamingHub": "Back to Wargaming",

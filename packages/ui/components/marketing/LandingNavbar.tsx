@@ -16,7 +16,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useTranslations, useLocale } from 'next-intl';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { LanguageSwitcher } from '../shared/LanguageSwitcher';
-import { usePlatformBaseUrl } from '../../utils/platform';
+import { useDemoPlatformBaseUrl } from '../../utils/platform';
 
 export interface LandingNavbarProps {
   platformHref?: string;
@@ -26,7 +26,7 @@ export function LandingNavbar({ platformHref }: LandingNavbarProps = {}) {
   const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] = useDisclosure(false);
   const t = useTranslations('Common.Navbar');
   const locale = useLocale();
-  const platformBaseUrl = usePlatformBaseUrl();
+  const platformBaseUrl = useDemoPlatformBaseUrl();
   const resolvedPlatformHref = platformHref || `${platformBaseUrl}/${locale}`;
 
   const navLinks = [

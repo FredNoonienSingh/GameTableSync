@@ -880,7 +880,7 @@ def get_dashboard_hub():
         )
         player_campaigns_payload.append({
             "id": camp.id,
-            "title": camp.title,
+            "title": camp.name,
             "system": camp.system,
             "category": camp.category,
             "status": camp.status,
@@ -1129,7 +1129,7 @@ def get_dashboard_hub():
         )
         dm_campaigns_payload.append({
             "id": camp.id,
-            "title": camp.title,
+            "title": camp.name,
             "system": camp.system,
             "category": camp.category,
             "club_name": club.name if club else None,

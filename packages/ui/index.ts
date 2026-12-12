@@ -13,6 +13,10 @@ export {
   useIsNativeApp,
   getPlatformBaseUrl,
   usePlatformBaseUrl,
+  getDemoPlatformBaseUrl,
+  useDemoPlatformBaseUrl,
+  isPreLaunch,
+  LAUNCH_DATE_UTC_MS,
   type NativePlatform,
 } from './utils/platform';
 

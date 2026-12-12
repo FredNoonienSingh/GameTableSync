@@ -233,6 +233,30 @@
   transform: translateY(0);
 }
 
+.gts-price-cta-root:disabled,
+.gts-price-cta-root[data-disabled],
+.gts-price-cta-root[data-variant]:disabled,
+.gts-price-cta-root[data-variant][data-disabled] {
+  background-color: var(--gts-bg-surface);
+  border-color: var(--gts-border-subtle);
+  color: var(--gts-text-dimmed);
+  opacity: 0.7;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.gts-price-cta-root:disabled:hover,
+.gts-price-cta-root[data-disabled]:hover,
+.gts-price-cta-root[data-variant]:disabled:hover,
+.gts-price-cta-root[data-variant][data-disabled]:hover {
+  background-color: var(--gts-bg-surface);
+  border-color: var(--gts-border-subtle);
+  color: var(--gts-text-dimmed);
+  box-shadow: none;
+  transform: none;
+}
+
 .gts-price-cta-label {
   white-space: nowrap;
   font-size: clamp(0.68rem, 3.8cqi, 0.85rem);

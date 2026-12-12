@@ -349,19 +349,21 @@ export function DeckCardDetailPane({
             >
               -1
             </Button>
-            {hasSideZone && (
-              <Button
-                size="xs"
-                variant="light"
-                color="gray"
-                leftSection={<IconPlus size={13} />}
-                disabled={isBlocked || atLimit}
-                onClick={() => onAddCard(card, 'side')}
-              >
-                {labels.addToSideBtn}
-              </Button>
-            )}
           </Group>
+
+          {hasSideZone && (
+            <Button
+              size="xs"
+              variant="light"
+              color="gray"
+              fullWidth
+              leftSection={<IconPlus size={13} />}
+              disabled={isBlocked || atLimit}
+              onClick={() => onAddCard(card, 'side')}
+            >
+              {labels.addToSideBtn}
+            </Button>
+          )}
 
           {onShowRelatedArchetype && (
             <Button

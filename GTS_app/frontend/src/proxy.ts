@@ -4,7 +4,7 @@ import { routing } from './i18n/routing';
 
 const handleI18nRouting = createMiddleware(routing);
 
-const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'api', 'localhost', '127']);
+const RESERVED_SUBDOMAINS = new Set(['www', 'app', 'demo', 'api', 'localhost', '127']);
 
 export function proxy(request: NextRequest) {
   const host = (request.headers.get('host') || '').split(':')[0].toLowerCase();

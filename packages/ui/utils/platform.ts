@@ -93,3 +93,55 @@ export function usePlatformBaseUrl(): string {
 
   return url;
 }
+
+/**
+ * Official commercial launch timestamp (01.01.2027 00:00:00 UTC).
+ * License purchases / buy buttons remain greyed out until this date.
+ */
+export const LAUNCH_DATE_UTC_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
+
+/**
+ * Returns true while we are before the 01.01.2027 commercial launch date.
+ */
+export function isPreLaunch(nowMs: number = Date.now()): boolean {
+  return nowMs < LAUNCH_DATE_UTC_MS;
+}
+
+/**
+ * Resolves the GameTableSync public demo instance base URL.
+ * Priority: NEXT_PUBLIC_DEMO_URL env var -> local dev (:3001) -> https://demo.gametablesync.com
+ */
+export function getDemoPlatformBaseUrl(): string {
+  const envUrl =
+    typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_DEMO_URL
+      ? process.env.NEXT_PUBLIC_DEMO_URL.trim().replace(/\/+$/, '')
+      : '';
+  if (envUrl) return envUrl;
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return `http://${host}:3001`;
+    }
+  }
+  return 'https://demo.gametablesync.com';
+}
+
+/**
+ * Hydration-safe hook returning the GameTableSync demo platform base URL.
+ */
+export function useDemoPlatformBaseUrl(): string {
+  const [url, setUrl] = useState<string>(() => {
+    const envUrl =
+      typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_DEMO_URL
+        ? process.env.NEXT_PUBLIC_DEMO_URL.trim().replace(/\/+$/, '')
+        : '';
+    return envUrl || 'https://demo.gametablesync.com';
+  });
+
+  useEffect(() => {
+    setUrl(getDemoPlatformBaseUrl());
+  }, []);
+
+  return url;
+}

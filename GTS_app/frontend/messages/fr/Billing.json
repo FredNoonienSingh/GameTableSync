@@ -14,6 +14,7 @@
     "totalLabel": "TOTAL MENSUEL",
     "loginCta": "Connectez-vous ou créez un compte pour activer la licence",
     "confirmCta": "Activer la licence et ouvrir la gestion du club",
+    "availableFromJan1": "Disponible dès le 01/01",
     "success": "Licence configurée avec succès !",
     "errorFailed": "Échec de la commande de licence.",
     "errorUnreachable": "Serveur inaccessible."

@@ -550,28 +550,27 @@ export function CampaignArchetypePanel({
             {canManage && (
               <>
                 <Divider />
-                <Group gap="xs" wrap="wrap">
+                <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xs">
                   <TextInput
                     size="xs"
                     placeholder={l.sectorNamePlaceholder}
                     value={f1}
                     onChange={(e) => setF1(e.currentTarget.value)}
-                    className="gts-rpg-role-input"
                   />
                   <TextInput
                     size="xs"
                     placeholder={l.controllerPlaceholder}
                     value={f2}
                     onChange={(e) => setF2(e.currentTarget.value)}
-                    className="gts-rpg-role-input"
                   />
                   <TextInput
                     size="xs"
                     placeholder={l.boonPlaceholder}
                     value={f3}
                     onChange={(e) => setF3(e.currentTarget.value)}
-                    className="gts-flex-1"
                   />
+                </SimpleGrid>
+                <Group justify="flex-end">
                   <Button
                     size="xs"
                     variant="light"

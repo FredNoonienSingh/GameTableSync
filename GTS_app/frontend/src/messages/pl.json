@@ -254,8 +254,8 @@
       "missionLogBadge": "Raport z misji",
       "chapterPrefix": "Rozdział",
       "writeHeading": "Dodaj wpis do kroniki lub raport",
-      "titlePlaceholder": "Tytuł (np. Zasadzka w Doku 7)...",
-      "bodyPlaceholder": "Opisz fabułę kampanii lub raport fabularny po bitwie...",
+      "titlePlaceholder": "Tytuł wpisu (np. Bitwa o Sektor Alfa)...",
+      "bodyPlaceholder": "Napisz kronikę kampanii, raport z misji lub relację fabularną...",
       "uploadImageBtn": "Dodaj zdjęcie",
       "publishBtn": "Opublikuj",
       "emptyHint": "Brak wpisów w dzienniku. Mistrz Gry może dodawać kroniki ze zdjęciami, a gracze raporty z misji.",
@@ -304,6 +304,13 @@
       "leadDetailPlaceholder": "Szczegóły / Wypłata (¥ / eb / PP)...",
       "addLeadBtn": "Dodaj Wpis",
       "emptyBoardHint": "Brak wpisów na tablicy dowodzenia."
+    },
+    "wargamingRoster": {
+      "heading": "Siły Kampanii i Rozpiski",
+      "linkForcePlaceholder": "Połącz moje siły kampanii...",
+      "noForceLinked": "Brak połączonych sił",
+      "xpLabel": "PD",
+      "scarsLabel": "Blizny"
     }
   },
   "Locations": {

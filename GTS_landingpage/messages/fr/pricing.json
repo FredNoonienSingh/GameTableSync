@@ -3,6 +3,7 @@
   "title": "CHOISISSEZ VOTRE NIVEAU DE FORTERESSE",
   "subtitle": "De l'association de figurines déclarée à votre boutique locale jusqu'à la chaîne multi-boutiques — toutes vos tables, tournois et plannings au même endroit.",
   "promoBanner": "OFFRE EARLY-BIRD JUSQU'AU 01.06. : configuration système offerte (au lieu de 49,95 €) + 15 % de réduction en facturation annuelle !",
+  "availableFromJan1": "Disponible dès le 01/01",
   "billingToggle": {
     "monthly": "Mensuel",
     "yearly": "Annuel (-15%)"

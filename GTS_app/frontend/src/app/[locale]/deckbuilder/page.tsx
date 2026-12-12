@@ -16,6 +16,24 @@ import {
   type TcgSystemId,
 } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { getAuthToken } from '../../../lib/apiClient';
+
+function resolveTcgSystemParam(raw: string | null): TcgSystemId {
+  if (!raw) return 'Magic: The Gathering';
+  const trimmed = raw.trim();
+  if (SUPPORTED_TCG_SYSTEMS.includes(trimmed as TcgSystemId)) {
+    return trimmed as TcgSystemId;
+  }
+  const low = trimmed.toLowerCase();
+  if (low.includes('lorcana')) return 'Lorcana';
+  if (low.includes('magic') || low === 'mtg') return 'Magic: The Gathering';
+  if (low.includes('yu-gi-oh') || low.includes('yugioh')) return 'Yu-Gi-Oh!';
+  if (low.includes('pok') || low.includes('ptcg')) return 'Pokémon TCG';
+  if (low.includes('one piece') || low === 'optcg') return 'One Piece Card Game';
+  if (low.includes('flesh') || low === 'fab') return 'Flesh and Blood';
+  if (low.includes('unlimited') || low === 'swu') return 'Star Wars: Unlimited';
+  return 'Magic: The Gathering';
+}
 
 export default function FullPageTcgDeckbuilderPage() {
   const locale = useLocale();
@@ -27,17 +45,12 @@ export default function FullPageTcgDeckbuilderPage() {
   const requestedSystem = searchParams.get('system');
   const requestedDeckId = searchParams.get('deckId');
 
-  const initialSystem: TcgSystemId =
-    requestedSystem && SUPPORTED_TCG_SYSTEMS.includes(requestedSystem as TcgSystemId)
-      ? (requestedSystem as TcgSystemId)
-      : 'Magic: The Gathering';
+  const initialSystem: TcgSystemId = resolveTcgSystemParam(requestedSystem);
 
   const [savedDecks, setSavedDecks] = useState<SavedTcgDeckSummary[]>([]);
 
   const getActiveToken = useCallback(
-    () =>
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null),
+    () => token || getAuthToken(),
     [token]
   );
 
