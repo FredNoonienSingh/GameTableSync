@@ -27,13 +27,15 @@ log = logging.getLogger("gts-discord")
 
 
 class GameTableSyncBot(commands.Bot):
-    def __init__(self) -> None:
+    def __init__(self, *, privileged_intents: bool = True) -> None:
         intents = discord.Intents.default()
-        intents.members = True
         intents.voice_states = True
-        intents.message_content = True
+        if privileged_intents:
+            intents.members = True
+            intents.message_content = True
         super().__init__(command_prefix="!", intents=intents)
 
+        self.privileged_intents_enabled = privileged_intents
         self.backend = BackendClient()
         self._http_runner: Optional[web.AppRunner] = None
         self.tree.on_error = self.on_app_command_error
@@ -86,7 +88,7 @@ class GameTableSyncBot(commands.Bot):
         await super().close()
 
 
-bot = GameTableSyncBot()
+bot = GameTableSyncBot(privileged_intents=True)
 
 
 async def run_standby_http_only(reason: str) -> None:
@@ -105,11 +107,17 @@ if __name__ == "__main__":
         try:
             bot.run(token, log_handler=None)
         except discord.PrivilegedIntentsRequired:
-            log.error(
-                "FATAL: Discord rejected privileged gateway intents (Server Members Intent / Message Content Intent). "
-                "Enable BOTH in Discord Developer Portal -> Bot -> Privileged Gateway Intents, save, then restart discord-bot."
+            log.warning(
+                "Privileged Gateway Intents (Server Members / Message Content) are disabled in Discord Developer Portal. "
+                "Falling back to standard intents so all slash commands, buttons & backend sync still work online! "
+                "Enable both toggles under Developer Portal -> Bot -> Privileged Gateway Intents and restart to activate thread mirroring."
             )
-            asyncio.run(run_standby_http_only("Privileged Gateway Intents missing."))
+            try:
+                bot = GameTableSyncBot(privileged_intents=False)
+                bot.run(token, log_handler=None)
+            except Exception as fallback_exc:
+                log.exception("Fallback bot startup failed: %s", fallback_exc)
+                asyncio.run(run_standby_http_only("Fallback startup failed."))
         except discord.LoginFailure:
             log.error(
                 "FATAL: Invalid or revoked DISCORD_BOT_TOKEN. "
