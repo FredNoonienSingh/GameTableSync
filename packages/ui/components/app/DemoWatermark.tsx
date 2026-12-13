@@ -30,10 +30,16 @@ export function DemoWatermark({
     return null;
   }
 
+  const watermarkTiles = Array.from({ length: 18 }, (_, index) => index);
+
   return (
     <>
       <div className="gts-demo-watermark-layer" aria-hidden="true">
-        <span className="gts-demo-watermark-text brand-logo">{watermarkText}</span>
+        {watermarkTiles.map((idx) => (
+          <span key={idx} className="gts-demo-watermark-text brand-logo">
+            {watermarkText}
+          </span>
+        ))}
       </div>
       <aside className="gts-demo-watermark-pill" aria-label={badge}>
         <span className="gts-demo-watermark-dot" aria-hidden="true" />

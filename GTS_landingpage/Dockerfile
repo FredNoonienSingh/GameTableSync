@@ -19,6 +19,7 @@ COPY GTS_landingpage ./GTS_landingpage
 RUN rm -rf /app/GTS_landingpage/public && mkdir -p /app/GTS_landingpage/public
 
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV BACKEND_INTERNAL_URL=http://app-backend:5000
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
 RUN npm --workspace=GTS_landingpage run build
