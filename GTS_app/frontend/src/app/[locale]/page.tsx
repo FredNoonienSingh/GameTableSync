@@ -197,7 +197,7 @@ export default function DashboardPage() {
             activeClubId={activeClubId}
             onKindChange={(kind) => {
               setActiveKind(kind);
-              setActiveHubTab('fe§ed');
+              setActiveHubTab('feed');
             }}
             onClubChange={(clubId) => {
               setActiveClubId(clubId);
