@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { LoginModal, type AuthModalMode } from '@gts/ui';
+import { LoginModal, isDemoHost, isPreLaunch, type AuthModalMode } from '@gts/ui';
 
 function stripLocalePrefix(pathname: string): string {
   const cleaned = (pathname || '/').replace(/^\/(de|en|fr|pl)(?=\/|$)/, '');
@@ -71,7 +71,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    const syncAuth = () => {
+    let cancelled = false;
+
+    const readStoredAuth = () => {
       const savedToken = localStorage.getItem('token');
       const savedAdmin = localStorage.getItem('is_admin') === 'true';
       const savedUser = localStorage.getItem('gts_user');
@@ -83,13 +85,57 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } catch {
           setUser(null);
         }
+      } else {
+        setUser(null);
       }
+      return savedToken;
+    };
+
+    const syncAuth = () => {
+      readStoredAuth();
       setAuthReady(true);
     };
 
-    syncAuth();
+    const initAuth = async () => {
+      const savedToken = readStoredAuth();
+      const manualLogout =
+        typeof window !== 'undefined' &&
+        window.sessionStorage.getItem('gts_demo_manual_logout') === '1';
+
+      if (!savedToken && isDemoHost() && isPreLaunch() && !manualLogout) {
+        try {
+          const res = await fetch('/api/auth/demo-session', { method: 'POST' });
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            if (data?.access_token) {
+              localStorage.setItem('token', data.access_token);
+              localStorage.setItem('is_admin', String(Boolean(data.is_app_admin)));
+              if (data.user) {
+                localStorage.setItem('gts_user', JSON.stringify(data.user));
+                setUser(data.user);
+              }
+              if (Array.isArray(data.club_roles)) {
+                localStorage.setItem('gts_club_roles', JSON.stringify(data.club_roles));
+              }
+              setToken(data.access_token);
+              setIsAdmin(Boolean(data.is_app_admin));
+              window.dispatchEvent(new Event('gts-user-updated'));
+            }
+          }
+        } catch {
+          // Fall through cleanly if demo-session endpoint is unavailable
+        }
+      }
+
+      if (!cancelled) {
+        setAuthReady(true);
+      }
+    };
+
+    void initAuth();
     window.addEventListener('gts-user-updated', syncAuth);
     return () => {
+      cancelled = true;
       window.removeEventListener('gts-user-updated', syncAuth);
     };
   }, []);
@@ -140,6 +186,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     newUser?: AuthUser | null,
     clubRoles?: unknown[]
   ) => {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem('gts_demo_manual_logout');
+    }
     localStorage.setItem('token', newToken);
     localStorage.setItem('is_admin', String(newIsAdmin));
     if (newUser) {
@@ -156,6 +205,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    if (typeof window !== 'undefined' && isDemoHost()) {
+      window.sessionStorage.setItem('gts_demo_manual_logout', '1');
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('is_admin');
     localStorage.removeItem('is_app_admin');

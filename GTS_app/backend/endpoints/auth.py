@@ -299,6 +299,24 @@ def _issue_gts_jwt_payload(user: User) -> dict:
     }
 
 
+@auth_bp.route("/api/auth/demo-session", methods=["POST"])
+@limiter.limit("30 per minute")
+def create_demo_session():
+    """
+    Issues a session JWT for the public non-admin demo user (demo@demo.de).
+    Strictly disabled unless SEED_MOCK_DATA=true (always 403 on production app.gametablesync.com).
+    """
+    seed_enabled = os.environ.get("SEED_MOCK_DATA", "").strip().lower() in ("1", "true", "yes")
+    if not seed_enabled:
+        return jsonify({"msg": "Demo session is not enabled on this instance."}), 403
+
+    demo_user = User.query.filter(db.func.lower(User.email) == "demo@demo.de").first()
+    if not demo_user or demo_user.is_app_admin:
+        return jsonify({"msg": "Demo account not available."}), 404
+
+    return jsonify(_issue_gts_jwt_payload(demo_user)), 200
+
+
 # ==========================================
 # SEAWEEDFS S3 MEDIA STREAMING ROUTE
 # ==========================================
