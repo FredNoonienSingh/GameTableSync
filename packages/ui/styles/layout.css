@@ -546,3 +546,86 @@
   font-weight: 700;
 }
 
+/* ==========================================================================
+   19. DEMO INSTANCE WATERMARK & PILL
+   ========================================================================== */
+.gts-demo-watermark-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gts-demo-watermark-text {
+  font-size: clamp(4.5rem, 16vw, 13rem);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gts-text-heading) 5%, transparent);
+  transform: rotate(-24deg);
+  white-space: nowrap;
+}
+
+.gts-demo-watermark-pill {
+  position: fixed;
+  right: calc(14px + var(--gts-safe-right, 0px));
+  bottom: calc(14px + var(--gts-safe-bottom, 0px));
+  z-index: 150;
+  pointer-events: none;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--gts-bg-card) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 55%, var(--gts-border-subtle));
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--gts-primary) 20%, transparent);
+  backdrop-filter: blur(10px);
+  max-width: calc(100vw - 28px);
+}
+
+.gts-demo-watermark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--gts-accent);
+  box-shadow: 0 0 8px var(--gts-accent);
+  flex-shrink: 0;
+}
+
+.gts-demo-watermark-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--gts-accent);
+  white-space: nowrap;
+}
+
+.gts-demo-watermark-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--gts-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .gts-demo-watermark-pill {
+    right: calc(10px + var(--gts-safe-right, 0px));
+    bottom: calc(10px + var(--gts-safe-bottom, 0px));
+    padding: 5px 10px;
+    gap: 6px;
+  }
+
+  .gts-demo-watermark-hint {
+    display: none;
+  }
+}
+

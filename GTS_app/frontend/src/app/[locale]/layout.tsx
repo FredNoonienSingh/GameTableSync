@@ -2,7 +2,7 @@ import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
 import '@gts/ui/styles.css';
 import { MantineProvider, mantineHtmlProps } from '@mantine/core';
-import { Footer, theme } from '@gts/ui';
+import { DemoWatermark, Footer, theme } from '@gts/ui';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -53,6 +53,11 @@ export default async function LocaleLayout({
           <MantineProvider theme={theme} defaultColorScheme="dark">
             <AuthProvider>
               <div className="gts-app-frame">
+                <DemoWatermark
+                  badge={tApp('demoWatermark.badge')}
+                  watermarkText={tApp('demoWatermark.watermarkText')}
+                  hint={tApp('demoWatermark.hint')}
+                />
                 <div className="gts-app-frame-main">{children}</div>
                 <Footer
                   imprintHref={getLegalPageUrl(locale, 'imprint')}

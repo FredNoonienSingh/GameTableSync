@@ -145,3 +145,68 @@ export function useDemoPlatformBaseUrl(): string {
 
   return url;
 }
+
+/**
+ * Returns the active platform target URL for marketing CTAs:
+ * - Before 01.01.2027 (pre-launch): routes to demo.gametablesync.com
+ * - From 01.01.2027 onward (live launch): automatically switches to app.gametablesync.com
+ */
+export function getActivePlatformBaseUrl(nowMs: number = Date.now()): string {
+  return isPreLaunch(nowMs) ? getDemoPlatformBaseUrl() : getPlatformBaseUrl();
+}
+
+/**
+ * Hydration-safe hook returning the active platform target URL
+ * (demo.gametablesync.com before 01.01.2027, app.gametablesync.com once live).
+ */
+export function useActivePlatformBaseUrl(): string {
+  const [url, setUrl] = useState<string>(() => {
+    if (isPreLaunch()) {
+      const demoEnv =
+        typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_DEMO_URL
+          ? process.env.NEXT_PUBLIC_DEMO_URL.trim().replace(/\/+$/, '')
+          : '';
+      return demoEnv || 'https://demo.gametablesync.com';
+    }
+    const appEnv =
+      typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_APP_URL
+        ? process.env.NEXT_PUBLIC_APP_URL.trim().replace(/\/+$/, '')
+        : '';
+    return appEnv || 'https://app.gametablesync.com';
+  });
+
+  useEffect(() => {
+    setUrl(getActivePlatformBaseUrl());
+  }, []);
+
+  return url;
+}
+
+/**
+ * Detects whether the current browser session is running on the public demo host
+ * (demo.gametablesync.com, demo.localhost, or NEXT_PUBLIC_DEMO_MODE=true).
+ */
+export function isDemoHost(): boolean {
+  if (
+    typeof process !== 'undefined' &&
+    process.env?.NEXT_PUBLIC_DEMO_MODE?.toLowerCase() === 'true'
+  ) {
+    return true;
+  }
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return host === 'demo.gametablesync.com' || host === 'demo.localhost';
+}
+
+/**
+ * Hydration-safe hook that returns true only on the demo instance.
+ */
+export function useIsDemoInstance(): boolean {
+  const [isDemo, setIsDemo] = useState(false);
+
+  useEffect(() => {
+    setIsDemo(isDemoHost());
+  }, []);
+
+  return isDemo;
+}

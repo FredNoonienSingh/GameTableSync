@@ -47,6 +47,11 @@
       "imprint": "Imprint",
       "privacy": "Privacy Policy",
       "terms": "Terms of Service"
+    },
+    "demoWatermark": {
+      "badge": "DEMO MODE",
+      "watermarkText": "DEMO",
+      "hint": "Sample data · Login: demo@demo.de / demo"
     }
   },
   "Games": {
