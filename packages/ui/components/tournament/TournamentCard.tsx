@@ -368,7 +368,9 @@ export function TournamentCard({
       tournament.system || ''
     );
   const venueLabel = tournament.is_virtual
-    ? tr('Tournaments.detail.venueOnline', 'ONLINE / REMOTE')
+    ? tournament.club?.name
+      ? `${tournament.club.name} (${tr('Tournaments.detail.venueOnline', 'ONLINE / REMOTE')})`
+      : tr('Tournaments.detail.venueOnline', 'ONLINE / REMOTE')
     : tournament.club?.name || tr('Tournaments.detail.venueInPerson', 'VOR ORT (IN-PERSON)');
   const distanceLabel =
     typeof distanceKm === 'number' && Number.isFinite(distanceKm)

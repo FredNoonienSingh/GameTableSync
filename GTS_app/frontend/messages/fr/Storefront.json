@@ -42,7 +42,8 @@
     "leaveBtn": "Quitter",
     "pendingApprovalBadge": "Demande d'adhésion en attente",
     "requestJoinBtn": "Demander à rejoindre",
-    "connectStoreBtn": "Se connecter à la boutique"
+    "connectStoreBtn": "Se connecter à la boutique",
+    "virtualBadge": "CLUB EN LIGNE / VIRTUEL"
   },
   "restricted": {
     "privateTitle": "CETTE PAGE EST PRIVÉE",
@@ -54,7 +55,8 @@
     "sectionTitle": "LOCALISATION & CONTACT",
     "openWebsite": "Ouvrir le site web",
     "onlineShopBtn": "Boutique en ligne",
-    "joinDiscordBtn": "Rejoindre Discord"
+    "joinDiscordBtn": "Rejoindre Discord",
+    "onlineSectionTitle": "CONTACT & LIENS EN LIGNE"
   },
   "hours": {
     "sectionTitle": "HORAIRES D'OUVERTURE",

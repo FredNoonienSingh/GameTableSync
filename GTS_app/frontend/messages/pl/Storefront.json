@@ -42,7 +42,8 @@
     "leaveBtn": "Opuść",
     "pendingApprovalBadge": "Prośba o dołączenie oczekuje na akceptację",
     "requestJoinBtn": "Poproś o dołączenie",
-    "connectStoreBtn": "Połącz ze sklepem"
+    "connectStoreBtn": "Połącz ze sklepem",
+    "virtualBadge": "KLUB ONLINE / WIRTUALNY"
   },
   "restricted": {
     "privateTitle": "TA STRONA JEST PRYWATNA",
@@ -54,7 +55,8 @@
     "sectionTitle": "LOKALIZACJA I KONTAKT",
     "openWebsite": "Otwórz stronę",
     "onlineShopBtn": "Sklep online",
-    "joinDiscordBtn": "Dołącz do Discorda"
+    "joinDiscordBtn": "Dołącz do Discorda",
+    "onlineSectionTitle": "KONTAKT I LINKI ONLINE"
   },
   "hours": {
     "sectionTitle": "GODZINY OTWARCIA",

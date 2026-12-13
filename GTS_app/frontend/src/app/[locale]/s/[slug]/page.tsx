@@ -48,6 +48,7 @@ import {
   IconBook,
   IconCompass,
   IconLayoutGrid,
+  IconDeviceDesktop,
 } from '@tabler/icons-react';
 import {
   AnimatedBackground,
@@ -505,12 +506,22 @@ export default function PublicClubStorePage() {
                 />
               ) : (
                 <Avatar size={72} radius="md" className="gts-logo-fallback gts-store-logo">
-                  <IconBuildingStore size={34} />
+                  {club.is_virtual ? <IconDeviceDesktop size={34} /> : <IconBuildingStore size={34} />}
                 </Avatar>
               )}
 
               <Stack gap={6} className="gts-grow">
                 <Group gap="xs">
+                  {club.is_virtual && (
+                    <Badge
+                      variant="outline"
+                      className="gts-status-badge"
+                      data-tone="accent"
+                      leftSection={<IconDeviceDesktop size={12} />}
+                    >
+                      {t('hero.virtualBadge')}
+                    </Badge>
+                  )}
                   {club.is_private && (
                     <Badge
                       variant="outline"
@@ -622,13 +633,16 @@ export default function PublicClubStorePage() {
         ) : (
           <Stack gap="xl" w="100%">
             {/* 0. LOCATION, CONTACT & GLOBAL OPENING HOURS ROW (Full width 2-col row) */}
-            {!isOutpost && (
-              <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
+            {(!isOutpost || Boolean(club.is_virtual)) && (
+              <SimpleGrid cols={{ base: 1, md: club.is_virtual || !club.opening_hours ? 1 : 2 }} spacing="xl">
                 <Paper p="lg" radius="md" className="gts-panel-card">
                   <Stack gap="sm">
-                    <Text className="gts-section-heading">{t('contact.sectionTitle')}</Text>
+                    <Text className="gts-section-heading">
+                      {club.is_virtual ? t('contact.onlineSectionTitle') : t('contact.sectionTitle')}
+                    </Text>
 
-                    {club.address &&
+                    {!club.is_virtual &&
+                      club.address &&
                       (club.address.street || club.address.city || club.address.postal_code) && (
                         <Group gap="xs" align="flex-start" wrap="nowrap">
                           <IconMapPin size={16} className="gts-section-icon gts-store-icon-offset" />
@@ -719,7 +733,7 @@ export default function PublicClubStorePage() {
                   </Stack>
                 </Paper>
 
-                {club.opening_hours && (
+                {!club.is_virtual && club.opening_hours && (
                   <Paper p="lg" radius="md" className="gts-panel-card">
                     <Group gap="xs" mb="sm">
                       <IconClock size={16} className="gts-section-icon" />

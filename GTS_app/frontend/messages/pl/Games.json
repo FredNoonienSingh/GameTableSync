@@ -78,6 +78,8 @@
     "campaignPlaceholder": "np. One-Shot / Kampania",
     "openListToggle": "Otwarta rozpiska (Obaj gracze muszą podpiąć wgraną rozpiskę)",
     "descriptionLabel": "Krótki opis / Notatka (Opcjonalnie)",
-    "submit": "Rozpocznij wyzwanie"
+    "submit": "Rozpocznij wyzwanie",
+    "virtualClubLabel": "Wirtualny klub (opcjonalnie)",
+    "virtualClubPlaceholder": "Otwarte dla wszystkich lub wybierz wirtualny klub..."
   }
 }

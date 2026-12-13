@@ -30,6 +30,7 @@ import {
   IconCards,
   IconChevronRight,
   IconCurrentLocation,
+  IconDeviceDesktop,
   IconDice2,
   IconLock,
   IconMapPin,
@@ -42,7 +43,7 @@ import {
 import { AppHeader, AnimatedBackground, SidebarShell } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
 
-type LocationType = 'all' | 'stores' | 'clubs';
+type LocationType = 'all' | 'stores' | 'clubs' | 'virtual';
 type SortMode = 'distance' | 'name' | 'activity';
 type Category = 'wargaming' | 'tcg' | 'rpg';
 
@@ -60,6 +61,7 @@ interface ApiLocation {
   logo_url?: string | null;
   tier: string;
   is_private?: boolean;
+  is_virtual?: boolean;
   membership_status?: 'Approved' | 'Pending' | null;
   address?: { street?: string | null; city?: string | null; postal_code?: string | null } | null;
   opening_hours?: Record<string, OpeningDay> | null;
@@ -246,8 +248,10 @@ export default function LocationsPage() {
 
     const filtered = locations.filter((loc) => {
       const isClub = loc.tier === 'tier_1';
-      if (type === 'stores' && isClub) return false;
-      if (type === 'clubs' && !isClub) return false;
+      const isVirtual = Boolean(loc.is_virtual);
+      if (type === 'stores' && (isClub || isVirtual)) return false;
+      if (type === 'clubs' && (!isClub || isVirtual)) return false;
+      if (type === 'virtual' && !isVirtual) return false;
       if (onlyMine && !loc.membership_status) return false;
       if (withTournaments && !loc.open_tournaments_count) return false;
       if (withGames && !loc.upcoming_games_count) return false;
@@ -257,7 +261,8 @@ export default function LocationsPage() {
         const own = locationSystems(loc).map((s) => s.toLowerCase());
         if (!systems.some((s) => own.includes(s.toLowerCase()))) return false;
       }
-      if (origin && radius > 0) {
+      if (origin && radius > 0 && type !== 'virtual') {
+        if (isVirtual) return false;
         const d = distanceOf(loc);
         if (d === null || d > radius) return false;
       }
@@ -341,6 +346,7 @@ export default function LocationsPage() {
             { label: t('all'), value: 'all' },
             { label: t('stores'), value: 'stores' },
             { label: t('clubs'), value: 'clubs' },
+            { label: t('virtual'), value: 'virtual' },
           ]}
         />
       </Stack>
@@ -542,14 +548,15 @@ function LocationRow({
 }) {
   const t = useTranslations('Locations');
   const isClub = loc.tier === 'tier_1';
-  const open = isOpenNow(loc.opening_hours);
+  const isVirtual = Boolean(loc.is_virtual);
+  const open = isVirtual ? null : isOpenNow(loc.opening_hours);
   const allSystems = locationSystems(loc);
   const highlighted = new Set(highlightSystems.map((s) => s.toLowerCase()));
   const shownSystems = [...allSystems]
     .sort((a, b) => Number(highlighted.has(b.toLowerCase())) - Number(highlighted.has(a.toLowerCase())))
     .slice(0, 4);
   const hiddenCount = allSystems.length - shownSystems.length;
-  const place = [loc.address?.postal_code, loc.address?.city].filter(Boolean).join(' ');
+  const place = isVirtual ? '' : [loc.address?.postal_code, loc.address?.city].filter(Boolean).join(' ');
 
   return (
     <Link href={`/${locale}/s/${loc.slug}`} className="gts-location-row">
@@ -557,7 +564,7 @@ function LocationRow({
         <Avatar src={loc.logo_url} alt={loc.name} size={48} radius="md" className="gts-logo-frame gts-shrink-0" />
       ) : (
         <Avatar size={48} radius="md" className="gts-logo-fallback gts-shrink-0">
-          <IconBuildingStore size={22} />
+          {isVirtual ? <IconDeviceDesktop size={22} /> : <IconBuildingStore size={22} />}
         </Avatar>
       )}
 
@@ -566,9 +573,21 @@ function LocationRow({
           <Text fw={700} className="gts-location-name" truncate="end">
             {loc.name}
           </Text>
-          <Badge size="xs" variant="outline" className="gts-status-badge" data-tone={isClub ? 'accent' : undefined}>
-            {isClub ? t('club') : t('store')}
-          </Badge>
+          {isVirtual ? (
+            <Badge
+              size="xs"
+              variant="outline"
+              className="gts-status-badge"
+              data-tone="accent"
+              leftSection={<IconDeviceDesktop size={10} />}
+            >
+              {t('virtualBadge')}
+            </Badge>
+          ) : (
+            <Badge size="xs" variant="outline" className="gts-status-badge" data-tone={isClub ? 'accent' : undefined}>
+              {isClub ? t('club') : t('store')}
+            </Badge>
+          )}
           {loc.is_private && (
             <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="muted" leftSection={<IconLock size={10} />}>
               {t('private')}

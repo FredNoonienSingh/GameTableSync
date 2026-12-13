@@ -13,6 +13,7 @@ import {
   Paper,
   Select,
   Stack,
+  Switch,
   Table,
   Text,
   TextInput,
@@ -35,6 +36,7 @@ interface AdminClubRow {
   owner_id: string;
   owner_name: string | null;
   tier: string;
+  is_virtual?: boolean;
   tables_count: number;
   employees_count: number;
   bans_count: number;
@@ -106,6 +108,21 @@ export default function SudoAdminClubsPage() {
       method: 'PUT',
       headers: getAuthJsonHeaders(),
       body: JSON.stringify({ tier }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBanner({
+      type: res.ok ? 'success' : 'error',
+      msg: data.msg || (res.ok ? t('licenses.updateSuccess') : t('errors.tierUpdate')),
+    });
+    if (res.ok) await loadClubs();
+  };
+
+  const handleToggleVirtual = async (club: AdminClubRow, nextVirtual: boolean) => {
+    setBanner(null);
+    const res = await fetch(`/api/admin/clubs/${club.id}/virtual`, {
+      method: 'PUT',
+      headers: getAuthJsonHeaders(),
+      body: JSON.stringify({ is_virtual: nextVirtual }),
     });
     const data = await res.json().catch(() => ({}));
     setBanner({
@@ -201,6 +218,7 @@ export default function SudoAdminClubsPage() {
                     <Table.Th>{t('clubs.colClub')}</Table.Th>
                     <Table.Th>{t('clubs.colOwner')}</Table.Th>
                     <Table.Th>{t('clubs.colStats')}</Table.Th>
+                    <Table.Th>{t('clubs.colMode')}</Table.Th>
                     <Table.Th>{t('clubs.colTier')}</Table.Th>
                     <Table.Th ta="right">{t('clubs.colActions')}</Table.Th>
                   </Table.Tr>
@@ -235,6 +253,14 @@ export default function SudoAdminClubsPage() {
                             {t('clubs.bansCount', { count: club.bans_count })}
                           </Badge>
                         </Group>
+                      </Table.Td>
+                      <Table.Td>
+                        <Switch
+                          size="xs"
+                          label={club.is_virtual ? t('clubs.modeVirtual') : t('clubs.modeInPerson')}
+                          checked={Boolean(club.is_virtual)}
+                          onChange={(e) => handleToggleVirtual(club, e.currentTarget.checked)}
+                        />
                       </Table.Td>
                       <Table.Td>
                         <Select

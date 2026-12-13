@@ -404,7 +404,9 @@
     "openNowShort": "Ouvert",
     "closedNow": "Fermé",
     "upcomingGames": "Parties à venir",
-    "openTournaments": "Tournois ouverts"
+    "openTournaments": "Tournois ouverts",
+    "virtual": "En ligne",
+    "virtualBadge": "En ligne / Virtuel"
   },
   "Auth": {
     "loginTitle": "CONNEXION",

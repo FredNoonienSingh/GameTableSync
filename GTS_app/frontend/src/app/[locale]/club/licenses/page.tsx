@@ -15,6 +15,7 @@ import {
   Select,
   NumberInput,
   SimpleGrid,
+  Switch,
   Alert,
 } from '@mantine/core';
 import {
@@ -77,6 +78,7 @@ export default function ClubLicensesPage() {
   const [assignLicenseId, setAssignLicenseId] = useState<string | null>(null);
   const [newStoreName, setNewStoreName] = useState('');
   const [newStoreCity, setNewStoreCity] = useState('');
+  const [newStoreIsVirtual, setNewStoreIsVirtual] = useState(false);
   const [creatingStore, setCreatingStore] = useState(false);
 
   const activeTier4Licenses = useMemo(
@@ -167,7 +169,8 @@ export default function ClubLicensesPage() {
         headers: getClubAuthHeaders(),
         body: JSON.stringify({
           name: newStoreName.trim(),
-          address_city: newStoreCity.trim() || null,
+          is_virtual: newStoreIsVirtual,
+          address_city: newStoreIsVirtual ? null : newStoreCity.trim() || null,
           license_id: targetLicId,
         }),
       });
@@ -176,6 +179,7 @@ export default function ClubLicensesPage() {
         setStatusBanner({ type: 'success', msg: data.msg });
         setNewStoreName('');
         setNewStoreCity('');
+        setNewStoreIsVirtual(false);
         await refreshSession();
         if (data.club?.id) {
           setSelectedClubId(data.club.id);
@@ -431,6 +435,15 @@ export default function ClubLicensesPage() {
             {t('licenses.assignSectionTitle', { count: totalRemainingSlots })}
           </Text>
 
+          <Group mb="sm">
+            <Switch
+              size="xs"
+              label={t('licenses.virtualClubSwitch')}
+              checked={newStoreIsVirtual}
+              onChange={(e) => setNewStoreIsVirtual(e.currentTarget.checked)}
+            />
+          </Group>
+
           <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="sm" className="gts-align-end">
             <Select
               label={t('licenses.licenseLabel')}
@@ -455,13 +468,15 @@ export default function ClubLicensesPage() {
               value={newStoreName}
               onChange={(e) => setNewStoreName(e.currentTarget.value)}
             />
-            <TextInput
-              label={t('licenses.cityLabel')}
-              placeholder={t('licenses.cityPlaceholder')}
-              size="xs"
-              value={newStoreCity}
-              onChange={(e) => setNewStoreCity(e.currentTarget.value)}
-            />
+            {!newStoreIsVirtual && (
+              <TextInput
+                label={t('licenses.cityLabel')}
+                placeholder={t('licenses.cityPlaceholder')}
+                size="xs"
+                value={newStoreCity}
+                onChange={(e) => setNewStoreCity(e.currentTarget.value)}
+              />
+            )}
             <Button
               type="submit"
               size="xs"

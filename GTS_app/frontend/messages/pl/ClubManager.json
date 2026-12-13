@@ -120,7 +120,13 @@
     "inviteLinkLabel": "Link zaproszenia",
     "discordUpgradeNotice": "Wątki forum i własna nazwa bota dostępne od Stronghold (Tier 2).",
     "forumChannelLabel": "ID kanału forum turniejowego",
-    "customBotNameLabel": "Własna nazwa bota"
+    "customBotNameLabel": "Własna nazwa bota",
+    "virtualSwitchLabel": "Wirtualny klub (Online / TTS / Foundry / Discord)",
+    "virtualSwitchDesc": "Brak fizycznego adresu, godzin otwarcia i rezerwacji stołów — wszystkie gry, turnieje i kampanie odbywają się online.",
+    "virtualBadge": "ONLINE / WIRTUALNY",
+    "onlineContactDivider": "Kontakt i linki online",
+    "discordSettingsMovedDesc": "Wszystkie ustawienia bota, serwera i kanałów Discord są zarządzane centralnie w zakładce Integracja z Discordem.",
+    "openDiscordSettingsBtn": "Otwórz integrację z Discordem"
   },
   "employees": {
     "pageTitle": "PRACOWNICY I PLANER MIESIĘCZNY",
@@ -348,6 +354,9 @@
     "memberRoleLabel": "Rola Członek klubu (opcjonalnie)",
     "allowUnlinkedChatLabel": "Pozwól niepołączonym użytkownikom Discorda pisać w wątkach",
     "allowUnlinkedChatDesc": "Przyciski sterujące (Utwórz grę, Dołącz, Wynik) zawsze wymagają połączonego konta GTS.",
-    "saveBtn": "Zapisz konfigurację"
+    "saveBtn": "Zapisz konfigurację",
+    "customBotNameLabel": "Własna nazwa bota (Pseudonim na serwerze)",
+    "customBotNameDesc": "Zmienia wyświetlaną nazwę bota GTS na Twoim serwerze Discord (maks. 32 znaki, pozostaw puste dla domyślnej).",
+    "customBotNamePlaceholder": "np. ServoSkull"
   }
 }

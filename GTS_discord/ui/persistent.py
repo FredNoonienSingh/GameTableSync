@@ -191,10 +191,38 @@ class CreateGameButton(
                 t(None, "common.guild_only"), ephemeral=True
             )
             return
+        await interaction.response.defer(ephemeral=True)
         bot = interaction.client
         backend = getattr(bot, "backend")
-        wizard = GameCreationWizardView(backend, interaction.guild_id, interaction.user.id)
-        await interaction.response.send_message(
+        status, payload = await backend.get_guild_game_options(
+            interaction.guild_id, interaction.user.id
+        )
+        if status >= 400:
+            await interaction.followup.send(
+                payload.get(
+                    "msg",
+                    t(interaction.guild_id, "games.error_loading"),
+                ),
+                ephemeral=True,
+            )
+            return
+        if not payload.get("user_linked"):
+            await interaction.followup.send(
+                t(interaction.guild_id, "common.not_linked_account"),
+                view=_link_account_view(interaction.guild_id),
+                ephemeral=True,
+            )
+            return
+
+        wizard = GameCreationWizardView(
+            backend,
+            interaction.guild_id,
+            interaction.user.id,
+            systems=payload.get("systems") or [],
+            club_info=payload.get("club") or {},
+            user_lists=payload.get("user_lists") or [],
+        )
+        await interaction.followup.send(
             embed=wizard.build_embed(), view=wizard, ephemeral=True
         )
 

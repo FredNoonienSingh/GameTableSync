@@ -861,8 +861,8 @@ def create_tournament():
     if schedule_mode not in ("sync", "async"):
         schedule_mode = "sync"
 
-    # Default is in-person (is_virtual = False)
-    is_virtual = bool(data.get("is_virtual", False))
+    # Default is in-person unless the club itself is virtual
+    is_virtual = True if getattr(club, "is_virtual", False) else bool(data.get("is_virtual", False))
     max_players = int(data.get("max_players", 8))
     round_duration_days = int(data.get("round_duration_days", 14))
     round_duration_hours = float(data.get("round_duration_hours", 3.0 if raw_category == "tabletop" else 1.0))

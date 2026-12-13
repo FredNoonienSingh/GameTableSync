@@ -120,7 +120,13 @@
     "inviteLinkLabel": "Lien d'invitation",
     "discordUpgradeNotice": "Fils de forum & nom de bot personnalisé disponibles dès Stronghold (Tier 2).",
     "forumChannelLabel": "ID du salon forum Tournois",
-    "customBotNameLabel": "Nom de bot personnalisé"
+    "customBotNameLabel": "Nom de bot personnalisé",
+    "virtualSwitchLabel": "Club virtuel (En ligne / TTS / Foundry / Discord)",
+    "virtualSwitchDesc": "Aucune adresse physique, horaire d'ouverture ni réservation de table — toutes les parties, tournois et campagnes se déroulent en ligne.",
+    "virtualBadge": "EN LIGNE / VIRTUEL",
+    "onlineContactDivider": "Contact & Liens en ligne",
+    "discordSettingsMovedDesc": "Tous les paramètres du bot, du serveur et des salons Discord sont gérés dans Intégration Discord.",
+    "openDiscordSettingsBtn": "Ouvrir l'intégration Discord"
   },
   "employees": {
     "pageTitle": "ÉQUIPE & PLANNING MENSUEL",
@@ -348,6 +354,9 @@
     "memberRoleLabel": "Rôle Membre du club (optionnel)",
     "allowUnlinkedChatLabel": "Autoriser les membres Discord non liés à discuter dans les fils",
     "allowUnlinkedChatDesc": "Les boutons de contrôle (Créer une partie, Rejoindre, Score) nécessitent toujours un compte GTS lié.",
-    "saveBtn": "Enregistrer la configuration"
+    "saveBtn": "Enregistrer la configuration",
+    "customBotNameLabel": "Nom personnalisé du bot (Pseudo serveur)",
+    "customBotNameDesc": "Modifie le pseudo affiché du bot GTS sur votre serveur Discord (32 caractères max, laisser vide par défaut).",
+    "customBotNamePlaceholder": "ex. ServoSkull"
   }
 }

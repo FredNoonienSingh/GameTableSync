@@ -51,6 +51,7 @@
     "errorUpgrade": "Rozszerzenie pakietu nie powiodło się.",
     "errorAddSlot": "Nie udało się dodać slotu sklepu.",
     "errorCreateStore": "Nie udało się utworzyć sklepu.",
-    "errorPortal": "Nie udało się otworzyć portalu Stripe."
+    "errorPortal": "Nie udało się otworzyć portalu Stripe.",
+    "virtualClubSwitch": "Wirtualny klub (tylko online, bez fizycznego adresu i stołów)"
   }
 }

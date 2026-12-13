@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import {
   Avatar,
   Badge,
@@ -18,6 +19,7 @@ import {
 } from '@mantine/core';
 import {
   IconBuildingStore,
+  IconDeviceDesktop,
   IconExternalLink,
   IconLock,
   IconMapPin,
@@ -30,6 +32,7 @@ import { getClubAuthHeaders } from '@/context/ClubManagementContext';
 export default function AccountClubsPage() {
   const params = useParams();
   const locale = (params?.locale as string) || 'de';
+  const tLoc = useTranslations('Locations');
 
   const [clubs, setClubs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -188,16 +191,28 @@ export default function AccountClubsPage() {
                     <Group justify="space-between" align="flex-start" wrap="nowrap">
                       <Group gap="sm" wrap="nowrap">
                         <Avatar src={club.logo_url || null} radius="md" size={44} className="gts-logo-fallback">
-                          <IconBuildingStore size={20} />
+                          {club.is_virtual ? <IconDeviceDesktop size={20} /> : <IconBuildingStore size={20} />}
                         </Avatar>
                         <Stack gap={2} className="gts-grow">
                           <Group gap={6}>
                             <Text fw={700} size="sm" className="gts-text-heading">
                               {club.name}
                             </Text>
-                            <Badge size="xs" variant="outline" className="gts-status-badge" data-tone={isOutpost ? 'accent' : undefined}>
-                              {isOutpost ? 'Club' : 'Store'}
-                            </Badge>
+                            {club.is_virtual ? (
+                              <Badge
+                                size="xs"
+                                variant="outline"
+                                className="gts-status-badge"
+                                data-tone="accent"
+                                leftSection={<IconDeviceDesktop size={10} />}
+                              >
+                                {tLoc('virtualBadge')}
+                              </Badge>
+                            ) : (
+                              <Badge size="xs" variant="outline" className="gts-status-badge" data-tone={isOutpost ? 'accent' : undefined}>
+                                {isOutpost ? tLoc('club') : tLoc('store')}
+                              </Badge>
+                            )}
                             {club.is_private && (
                               <Badge
                                 size="xs"

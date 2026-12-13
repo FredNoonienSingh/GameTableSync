@@ -51,6 +51,7 @@
     "errorUpgrade": "Échec de la mise à niveau.",
     "errorAddSlot": "Impossible d'ajouter un emplacement.",
     "errorCreateStore": "Impossible de créer la boutique.",
-    "errorPortal": "Impossible d'ouvrir le portail Stripe."
+    "errorPortal": "Impossible d'ouvrir le portail Stripe.",
+    "virtualClubSwitch": "Club virtuel (100 % en ligne, sans adresse ni tables physiques)"
   }
 }

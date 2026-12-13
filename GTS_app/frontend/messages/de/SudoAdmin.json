@@ -70,7 +70,10 @@
     "bansCount": "{count} Bans",
     "deleteTooltip": "Club global löschen",
     "confirmDelete": "Club \"{name}\" wirklich unwiderruflich löschen?",
-    "empty": "Keine Clubs gefunden."
+    "empty": "Keine Clubs gefunden.",
+    "colMode": "Modus",
+    "modeVirtual": "Virtuell",
+    "modeInPerson": "Vor Ort"
   },
   "users": {
     "title": "GLOBALE BENUTZERVERWALTUNG",

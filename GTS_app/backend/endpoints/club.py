@@ -112,6 +112,7 @@ def find_available_club_tables(
 
 
 def serialize_club(c: Club, include_internal: bool = False) -> dict:
+    is_virtual = bool(getattr(c, "is_virtual", False))
     payload = {
         "id": c.id,
         "owner_id": c.owner_id,
@@ -120,9 +121,10 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
         "description": c.description,
         "logo_url": c.logo_url or (c.theme_config or {}).get("logo_url"),
         "is_private": bool(c.is_private),
+        "is_virtual": is_virtual,
         "tier": c.tier,
         "tier_limits": c.tier_limits,
-        "address": {
+        "address": None if is_virtual else {
             "street": c.address_street,
             "city": c.address_city,
             "postal_code": c.address_postal_code,
@@ -141,12 +143,12 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
             "bot_access_level": c.tier_limits.get("discord_bot_access_level", "basic"),
         },
         "theme_config": c.theme_config or {},
-        "latitude": c.latitude,
-        "longitude": c.longitude,
+        "latitude": None if is_virtual else c.latitude,
+        "longitude": None if is_virtual else c.longitude,
         "game_systems": list(c.game_systems or []),
         "categories": [cat for cat in (c.categories or []) if cat in VALID_CATEGORIES],
-        "opening_hours": c.opening_hours,
-        "tables": [
+        "opening_hours": None if is_virtual else c.opening_hours,
+        "tables": [] if is_virtual else [
             {
                 "id": t.id,
                 "name": t.name,
@@ -660,6 +662,10 @@ GEOCODE_MAX_PER_REQUEST = 2
 
 
 def _refresh_club_coordinates(club: Club, force: bool = False) -> bool:
+    if getattr(club, "is_virtual", False):
+        club.latitude = None
+        club.longitude = None
+        return False
     if not (club.address_city or club.address_postal_code):
         return False
     if not force and club.geocoded_at and datetime.utcnow() - club.geocoded_at < GEOCODE_RETRY_AFTER:
@@ -705,7 +711,12 @@ def get_clubs():
     for c in clubs:
         if geocoded >= GEOCODE_MAX_PER_REQUEST:
             break
-        if c.latitude is None and (c.address_city or c.address_postal_code) and c.geocoded_at is None:
+        if (
+            not getattr(c, "is_virtual", False)
+            and c.latitude is None
+            and (c.address_city or c.address_postal_code)
+            and c.geocoded_at is None
+        ):
             _refresh_club_coordinates(c)
             geocoded += 1
     if geocoded:
@@ -841,6 +852,7 @@ def get_public_club_page(slug_or_id):
             "tier_limits": club.tier_limits,
             "is_outpost": is_outpost,
             "is_private": is_private_page,
+            "is_virtual": bool(getattr(club, "is_virtual", False)),
             "restricted_view": True,
             "restriction_reason": "private" if is_private_page else "outpost_members_only",
             "description": club.description,
@@ -877,81 +889,84 @@ def get_public_club_page(slug_or_id):
     )
 
     base_data = serialize_club(club, include_internal=False)
+    is_virtual_club = bool(getattr(club, "is_virtual", False))
 
-    raw_reservations = (
-        club.table_reservations.filter(
-            ClubTableReservation.status.in_([ReservationStatus.APPROVED.value, ReservationStatus.PENDING.value]),
-            ClubTableReservation.end_time >= now - timedelta(hours=12),
-        )
-        .order_by(ClubTableReservation.start_time.asc())
-        .all()
-    )
-    raw_games = (
-        Game.query.filter(
-            Game.club_id == club.id,
-            Game.is_virtual.is_(False),
-            Game.table_id.isnot(None),
-        )
-        .all()
-    )
-
-    table_bookings = [
-        {
-            "id": r.id,
-            "table_id": r.table_id,
-            "start_time": r.start_time.isoformat(),
-            "end_time": r.end_time.isoformat(),
-            "status": r.status,
-            "system": r.system or "Wargaming",
-        }
-        for r in raw_reservations
-    ]
-    for g in raw_games:
-        end_dt = g.end_time or (g.start_time + timedelta(hours=3))
-        if end_dt >= now - timedelta(hours=12):
-            table_bookings.append({
-                "id": g.id,
-                "table_id": g.table_id,
-                "start_time": g.start_time.isoformat(),
-                "end_time": end_dt.isoformat(),
-                "status": ReservationStatus.APPROVED.value if g.is_approved else ReservationStatus.PENDING.value,
-                "system": g.system,
-            })
-
+    table_bookings = []
     enriched_tables = []
-    for t in club.tables.filter_by(is_active=True).all():
-        occupied_until = None
-        for b in table_bookings:
-            if b["table_id"] == t.id and b["status"] == ReservationStatus.APPROVED.value:
-                st = datetime.fromisoformat(b["start_time"])
-                et = datetime.fromisoformat(b["end_time"])
-                if st <= now <= et:
-                    occupied_until = b["end_time"]
-                    break
-        blockers = [
+    if not is_virtual_club:
+        raw_reservations = (
+            club.table_reservations.filter(
+                ClubTableReservation.status.in_([ReservationStatus.APPROVED.value, ReservationStatus.PENDING.value]),
+                ClubTableReservation.end_time >= now - timedelta(hours=12),
+            )
+            .order_by(ClubTableReservation.start_time.asc())
+            .all()
+        )
+        raw_games = (
+            Game.query.filter(
+                Game.club_id == club.id,
+                Game.is_virtual.is_(False),
+                Game.table_id.isnot(None),
+            )
+            .all()
+        )
+
+        table_bookings = [
             {
-                "id": s.id,
-                "specific_date": s.specific_date.isoformat() if s.specific_date else None,
-                "open_time": s.open_time.strftime("%H:%M") if s.open_time else None,
-                "close_time": s.close_time.strftime("%H:%M") if s.close_time else None,
-                "is_blocked": s.is_blocked,
-                "note": s.note,
+                "id": r.id,
+                "table_id": r.table_id,
+                "start_time": r.start_time.isoformat(),
+                "end_time": r.end_time.isoformat(),
+                "status": r.status,
+                "system": r.system or "Wargaming",
             }
-            for s in t.schedules.filter_by(is_blocked=True).all()
+            for r in raw_reservations
         ]
-        enriched_tables.append({
-            "id": t.id,
-            "name": t.name,
-            "supports_wargaming": t.supports_wargaming,
-            "supports_tcg": t.supports_tcg,
-            "supports_rpg": t.supports_rpg,
-            "dimensions": t.dimensions,
-            "max_players": t.max_players,
-            "is_active": t.is_active,
-            "status": "occupied" if occupied_until else "free",
-            "occupied_until": occupied_until,
-            "blockers": blockers,
-        })
+        for g in raw_games:
+            end_dt = g.end_time or (g.start_time + timedelta(hours=3))
+            if end_dt >= now - timedelta(hours=12):
+                table_bookings.append({
+                    "id": g.id,
+                    "table_id": g.table_id,
+                    "start_time": g.start_time.isoformat(),
+                    "end_time": end_dt.isoformat(),
+                    "status": ReservationStatus.APPROVED.value if g.is_approved else ReservationStatus.PENDING.value,
+                    "system": g.system,
+                })
+
+        for t in club.tables.filter_by(is_active=True).all():
+            occupied_until = None
+            for b in table_bookings:
+                if b["table_id"] == t.id and b["status"] == ReservationStatus.APPROVED.value:
+                    st = datetime.fromisoformat(b["start_time"])
+                    et = datetime.fromisoformat(b["end_time"])
+                    if st <= now <= et:
+                        occupied_until = b["end_time"]
+                        break
+            blockers = [
+                {
+                    "id": s.id,
+                    "specific_date": s.specific_date.isoformat() if s.specific_date else None,
+                    "open_time": s.open_time.strftime("%H:%M") if s.open_time else None,
+                    "close_time": s.close_time.strftime("%H:%M") if s.close_time else None,
+                    "is_blocked": s.is_blocked,
+                    "note": s.note,
+                }
+                for s in t.schedules.filter_by(is_blocked=True).all()
+            ]
+            enriched_tables.append({
+                "id": t.id,
+                "name": t.name,
+                "supports_wargaming": t.supports_wargaming,
+                "supports_tcg": t.supports_tcg,
+                "supports_rpg": t.supports_rpg,
+                "dimensions": t.dimensions,
+                "max_players": t.max_players,
+                "is_active": t.is_active,
+                "status": "occupied" if occupied_until else "free",
+                "occupied_until": occupied_until,
+                "blockers": blockers,
+            })
 
     return jsonify({
         **base_data,
@@ -959,6 +974,7 @@ def get_public_club_page(slug_or_id):
         "table_bookings": table_bookings,
         "is_outpost": is_outpost,
         "is_private": is_private_page,
+        "is_virtual": is_virtual_club,
         "restricted_view": False,
         "restriction_reason": None,
         "logo_url": base_data.get("logo_url") if can_show_logo else None,
@@ -1066,16 +1082,19 @@ def create_club():
         counter += 1
         slug = f"{base_slug}-{counter}"
 
+    is_virtual = bool(data.get("is_virtual", False))
     club = Club(
         owner_id=user_id,
         license_id=lic.id,
         name=name,
         slug=slug,
         description=data.get("description"),
-        address_street=data.get("address_street"),
-        address_city=data.get("address_city"),
-        address_postal_code=data.get("address_postal_code"),
-        address_country=data.get("address_country", "DE"),
+        is_private=bool(data.get("is_private", False)),
+        is_virtual=is_virtual,
+        address_street=None if is_virtual else data.get("address_street"),
+        address_city=None if is_virtual else data.get("address_city"),
+        address_postal_code=None if is_virtual else data.get("address_postal_code"),
+        address_country=None if is_virtual else data.get("address_country", "DE"),
         contact_email=data.get("contact_email"),
         contact_phone=data.get("contact_phone"),
         website_url=data.get("website_url"),
@@ -1085,11 +1104,14 @@ def create_club():
         discord_invite_url=data.get("discord_invite_url"),
         discord_config=data.get("discord_config") or {},
     )
+    if is_virtual:
+        club.opening_hours = None
     if isinstance(data.get("theme_config"), dict):
         club.theme_config = data["theme_config"]
     club.game_systems = _clean_game_systems(data.get("game_systems"))
     club.categories = _clean_categories(data.get("categories"))
-    _refresh_club_coordinates(club, force=True)
+    if not is_virtual:
+        _refresh_club_coordinates(club, force=True)
 
     db.session.add(club)
     db.session.flush()
@@ -1145,13 +1167,22 @@ def update_club_settings(club_id):
     if "is_private" in data:
         club.is_private = bool(data["is_private"])
 
+    if "is_virtual" in data:
+        club.is_virtual = bool(data["is_virtual"])
+        if club.is_virtual:
+            club.latitude = None
+            club.longitude = None
+            club.geocoded_at = None
+
     if "game_systems" in data:
         club.game_systems = _clean_game_systems(data["game_systems"])
 
     if "categories" in data:
         club.categories = _clean_categories(data["categories"])
 
-    if tuple(getattr(club, f) for f in address_fields) != address_before or club.latitude is None:
+    if not club.is_virtual and (
+        tuple(getattr(club, f) for f in address_fields) != address_before or club.latitude is None
+    ):
         _refresh_club_coordinates(club, force=True)
 
     if "logo_url" in data:
@@ -1440,6 +1471,8 @@ def create_club_table(club_id):
         return jsonify({"msg": "Club nicht gefunden."}), 404
     if not is_club_owner(user_id, club_id):
         return jsonify({"msg": "Nur der Club-Besitzer kann neue Tische anlegen."}), 403
+    if getattr(club, "is_virtual", False):
+        return jsonify({"msg": "Virtuelle Clubs nutzen keine physischen Spieltische."}), 400
 
     max_tables = club.tier_limits.get("max_tables", 6)
     current_tables = club.tables.count()
@@ -1632,6 +1665,8 @@ def manage_table_reservations(club_id):
         return jsonify({"msg": "Club nicht gefunden."}), 404
 
     if request.method == "GET":
+        if getattr(club, "is_virtual", False):
+            return jsonify([]), 200
         reservations = club.table_reservations.order_by(ClubTableReservation.start_time.asc()).all()
         res_list = [
             {
@@ -1674,6 +1709,9 @@ def manage_table_reservations(club_id):
 
         res_list.sort(key=lambda x: x["start_time"])
         return jsonify(res_list), 200
+
+    if getattr(club, "is_virtual", False):
+        return jsonify({"msg": "Virtuelle Clubs benötigen keine Tischreservierungen."}), 400
 
     if is_banned_from_club(user_id, club_id):
         return jsonify({"msg": "Du hast Hausverbot in diesem Club."}), 403

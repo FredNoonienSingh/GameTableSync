@@ -5,10 +5,12 @@ from datetime import datetime, timedelta
 from functools import wraps
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
+from sqlalchemy import func
 
 from extensions import db
 from models import (
     Announcement,
+    ArmyList,
     Campaign,
     Club,
     CommentEntityType,
@@ -18,6 +20,7 @@ from models import (
     GameFormat,
     GamePlayer,
     GameStatus,
+    GameSystemConfig,
     MatchStatus,
     MirroredComment,
     Tournament,
@@ -26,7 +29,18 @@ from models import (
     User,
 )
 from .club import find_available_club_tables
-from .utils import log, is_banned_from_club, is_club_keymaster
+from .games import (
+    _ensure_default_game_systems,
+    _resolve_required_table_type,
+    validate_and_resolve_army_list,
+)
+from .utils import (
+    log,
+    is_banned_from_club,
+    is_club_keymaster,
+    is_club_only_venue,
+    is_approved_club_member_or_staff,
+)
 from services.discord import (
     bot_list_channels,
     bot_list_guilds,
@@ -37,6 +51,7 @@ from services.discord import (
     bot_create_channel,
     bot_move_players,
     bot_set_locale,
+    bot_set_nickname,
     club_has_active_subscription,
     create_game_webhook,
     update_game_webhook,
@@ -235,14 +250,125 @@ def bot_list_guild_games(guild_id):
     return jsonify({"club_id": club.id, "games": [_serialize_bot_game(g) for g in games]}), 200
 
 
-@bot_bp.route("/api/bot/guilds/<string:guild_id>/games", methods=["POST"])
+@bot_bp.route("/api/bot/guilds/<string:guild_id>/game-options", methods=["GET"])
 @_require_bot_service_token
-def bot_create_guild_game(guild_id):
-    """Creates a Pick-Up Game from the Discord interactive wizard and opens its Forum Post."""
+def bot_guild_game_options(guild_id):
+    """
+    Returns the club's available pickup game systems (mirroring the website CreateChallengeModal),
+    club virtual mode, and the Discord user's linked GTS army lists / decks.
+    """
     club, err = _require_active_club_for_guild(guild_id)
     if err:
         return err
 
+    _ensure_default_game_systems()
+    all_active = (
+        GameSystemConfig.query.filter_by(is_active=True)
+        .filter(GameSystemConfig.category != "rpg")
+        .order_by(GameSystemConfig.name.asc())
+        .all()
+    )
+    by_lower = {s.name.lower(): s for s in all_active}
+
+    club_systems_raw = [str(x).strip() for x in (club.game_systems or []) if str(x).strip()]
+    club_cats = {str(c).strip().lower() for c in (club.categories or []) if str(c).strip()}
+
+    selected_systems: list[dict] = []
+    seen_lower: set[str] = set()
+
+    if club_systems_raw:
+        for sys_name in club_systems_raw:
+            key = sys_name.lower()
+            if key in seen_lower:
+                continue
+            cfg = by_lower.get(key)
+            if cfg:
+                if cfg.category == "rpg":
+                    continue
+                seen_lower.add(key)
+                selected_systems.append({
+                    "name": cfg.name,
+                    "category": cfg.category,
+                    "uses_points": bool(cfg.uses_points),
+                    "default_points": cfg.default_points,
+                    "uses_army_lists": bool(cfg.uses_army_lists),
+                })
+            else:
+                inferred_cat = _resolve_required_table_type(sys_name, None)
+                if inferred_cat == "rpg":
+                    continue
+                seen_lower.add(key)
+                selected_systems.append({
+                    "name": sys_name[:64],
+                    "category": inferred_cat,
+                    "uses_points": inferred_cat == "wargaming",
+                    "default_points": 2000 if inferred_cat == "wargaming" else None,
+                    "uses_army_lists": inferred_cat == "wargaming",
+                })
+
+    if not selected_systems:
+        for cfg in all_active:
+            if club_cats and cfg.category not in club_cats:
+                continue
+            selected_systems.append({
+                "name": cfg.name,
+                "category": cfg.category,
+                "uses_points": bool(cfg.uses_points),
+                "default_points": cfg.default_points,
+                "uses_army_lists": bool(cfg.uses_army_lists),
+            })
+
+    if not selected_systems:
+        for cfg in all_active:
+            selected_systems.append({
+                "name": cfg.name,
+                "category": cfg.category,
+                "uses_points": bool(cfg.uses_points),
+                "default_points": cfg.default_points,
+                "uses_army_lists": bool(cfg.uses_army_lists),
+            })
+
+    discord_uid = (request.args.get("discord_user_id") or "").strip()
+    user = _resolve_user_by_discord_id(discord_uid) if discord_uid else None
+    user_lists: list[dict] = []
+    if user:
+        rows = (
+            ArmyList.query.filter_by(user_id=user.id)
+            .order_by(ArmyList.created_at.desc())
+            .limit(40)
+            .all()
+        )
+        for al in rows:
+            user_lists.append({
+                "id": al.id,
+                "name": al.name,
+                "system": al.system,
+                "points": al.points,
+            })
+
+    return jsonify({
+        "club": {
+            "id": club.id,
+            "name": club.name,
+            "is_virtual": bool(getattr(club, "is_virtual", False)),
+            "categories": list(club.categories or []),
+            "game_systems": list(club.game_systems or []),
+        },
+        "systems": selected_systems[:25],
+        "user_linked": bool(user),
+        "user_lists": user_lists,
+    }), 200
+
+
+@bot_bp.route("/api/bot/guilds/<string:guild_id>/games", methods=["POST"])
+@_require_bot_service_token
+def bot_create_guild_game(guild_id):
+    """Creates a Pick-Up Game from the Discord interactive wizard, mirroring POST /api/games."""
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
+
+    _ensure_default_game_systems()
     data = request.get_json() or {}
     user = _resolve_user_by_discord_id(str(data.get("discord_user_id") or ""))
     if not user:
@@ -253,15 +379,57 @@ def bot_create_guild_game(guild_id):
     if is_banned_from_club(user.id, club.id):
         return jsonify({"msg": "You are banned from this club."}), 403
 
-    system = (data.get("system") or "Warhammer 40k").strip()[:64]
+    if is_club_only_venue(club) and not is_approved_club_member_or_staff(user.id, club.id):
+        return jsonify({
+            "msg": "Only approved club members can create pick-up games in this club."
+        }), 403
+
+    system = (data.get("system") or "").strip()[:64]
+    if not system:
+        return jsonify({"msg": "Please select a game system."}), 400
+
+    sys_cfg = GameSystemConfig.query.filter(
+        func.lower(GameSystemConfig.name) == system.lower()
+    ).first()
+    required_table_type = _resolve_required_table_type(
+        system, data.get("required_table_type") or (sys_cfg.category if sys_cfg else None)
+    )
+    uses_points = bool(sys_cfg.uses_points) if sys_cfg else (required_table_type == "wargaming")
+    uses_army_lists = bool(sys_cfg.uses_army_lists) if sys_cfg else (required_table_type == "wargaming")
+
     format_type = (data.get("format_type") or "1v1").strip()[:10]
-    points = data.get("points")
-    if points is not None:
-        try:
-            points = int(points)
-        except (TypeError, ValueError):
-            points = None
+    if format_type not in (GameFormat.ONE_VS_ONE.value, GameFormat.TWO_VS_TWO.value):
+        format_type = GameFormat.ONE_VS_ONE.value
+
+    raw_points = data.get("points")
+    if uses_points:
+        if raw_points not in (None, ""):
+            try:
+                points = int(raw_points)
+            except (TypeError, ValueError):
+                points = sys_cfg.default_points if sys_cfg else 2000
+        else:
+            points = sys_cfg.default_points if sys_cfg else 2000
+    else:
+        points = None
+
     description = (data.get("description") or "").strip()[:1000] or None
+    army_list_id = (data.get("army_list_id") or "").strip() or None
+    is_open_list = bool(data.get("is_open_list", False)) if (uses_army_lists and army_list_id) else False
+
+    faction_id = None
+    custom_army = (data.get("army") or "").strip()[:120] or None
+    if army_list_id and uses_army_lists:
+        _, faction_id, resolved_army, list_err = validate_and_resolve_army_list(
+            str(army_list_id), user.id, system, points
+        )
+        if list_err:
+            return jsonify({"msg": list_err}), 400
+        custom_army = resolved_army or custom_army
+    else:
+        army_list_id = None
+        if not custom_army:
+            custom_army = system
 
     raw_start = data.get("start_time")
     try:
@@ -275,21 +443,44 @@ def bot_create_guild_game(guild_id):
     duration_minutes = int(data.get("duration_minutes") or 180)
     end_time = start_time + timedelta(minutes=max(30, min(duration_minutes, 720)))
 
-    free_tables = find_available_club_tables(club.id, None, start_time, end_time)
-    is_virtual = bool(data.get("is_virtual", False)) or (len(free_tables) == 0)
+    if getattr(club, "is_virtual", False):
+        free_tables = []
+        is_virtual = True
+    else:
+        is_virtual = bool(data.get("is_virtual", False))
+        if not is_virtual:
+            free_tables = find_available_club_tables(
+                club.id, required_table_type, start_time, end_time
+            )
+            if not free_tables:
+                return jsonify({
+                    "msg": f"No free '{required_table_type.upper()}' tables available at that time. Choose another slot or switch to Online / Virtual."
+                }), 400
+        else:
+            free_tables = []
+
+    is_approved = (
+        True
+        if is_virtual
+        or (not is_club_only_venue(club) or is_club_keymaster(user.id, club.id))
+        else False
+    )
 
     new_game = Game(
         system=system,
+        is_structured=False,
+        is_open_list=is_open_list,
         format_type=format_type,
         points=points,
         description=description,
         start_time=start_time,
         end_time=end_time,
-        status="Open",
+        status=GameStatus.OPEN.value,
         club_id=club.id,
+        required_table_type=required_table_type,
         table_id=free_tables[0].id if (free_tables and not is_virtual) else None,
         is_virtual=is_virtual,
-        is_approved=True if is_virtual else False,
+        is_approved=is_approved,
         created_by_id=user.id,
     )
     db.session.add(new_game)
@@ -298,7 +489,10 @@ def bot_create_guild_game(guild_id):
     creator_player = GamePlayer(
         game_id=new_game.id,
         user_id=user.id,
-        team="Team 1" if format_type == "2v2" else None,
+        faction_id=faction_id,
+        custom_army=custom_army,
+        army_list_id=army_list_id,
+        team="Team 1" if format_type == GameFormat.TWO_VS_TWO.value else None,
     )
     db.session.add(creator_player)
     db.session.flush()
@@ -663,6 +857,7 @@ def club_discord_config(club_id):
         "staff_channel_id",
         "linked_role_id",
         "member_role_id",
+        "custom_bot_name",
         "locale",
         "allow_unlinked_chat",
     )
@@ -680,8 +875,19 @@ def club_discord_config(club_id):
     if club.discord_guild_id and cfg.get("locale"):
         bot_set_locale(club.discord_guild_id, str(cfg["locale"]))
 
+    nickname_warning = None
+    if club.discord_guild_id and "custom_bot_name" in data:
+        n_status, n_res = bot_set_nickname(club.discord_guild_id, cfg.get("custom_bot_name"))
+        if n_status >= 400:
+            nickname_warning = n_res.get("error") or n_res.get("msg")
+
     return jsonify({
-        "msg": "Discord-Konfiguration gespeichert!",
+        "msg": (
+            f"Discord-Konfiguration gespeichert! (Bot-Nickname Hinweis: {nickname_warning})"
+            if nickname_warning
+            else "Discord-Konfiguration gespeichert!"
+        ),
+        "nickname_warning": nickname_warning,
         "discord_guild_id": club.discord_guild_id,
         "discord_config": club.discord_config,
     }), 200

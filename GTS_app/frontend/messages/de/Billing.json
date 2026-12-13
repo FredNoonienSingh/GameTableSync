@@ -51,6 +51,7 @@
     "errorUpgrade": "Upgrade failed.",
     "errorAddSlot": "Failed to add store slot.",
     "errorCreateStore": "Failed to create store.",
-    "errorPortal": "Could not open Stripe Portal."
+    "errorPortal": "Could not open Stripe Portal.",
+    "virtualClubSwitch": "Virtueller Club (rein online, ohne physische Adresse/Tische)"
   }
 }

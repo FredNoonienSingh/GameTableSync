@@ -58,6 +58,7 @@ class Club(db.Model):
     description = db.Column(db.Text, nullable=True)
     logo_url = db.Column(db.String(512), nullable=True)
     is_private = db.Column(db.Boolean, default=False, nullable=False)
+    is_virtual = db.Column(db.Boolean, default=False, nullable=False)
 
     # Physical Address
     address_street = db.Column(db.String(256), nullable=True)

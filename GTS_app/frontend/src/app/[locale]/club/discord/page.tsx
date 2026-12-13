@@ -75,6 +75,7 @@ interface DiscordConfigState {
   staff_channel_id: string | null;
   linked_role_id: string | null;
   member_role_id: string | null;
+  custom_bot_name: string;
   locale: string;
   allow_unlinked_chat: boolean;
 }
@@ -112,6 +113,7 @@ export default function ClubDiscordSettingsPage() {
     staff_channel_id: null,
     linked_role_id: null,
     member_role_id: null,
+    custom_bot_name: '',
     locale: 'de',
     allow_unlinked_chat: true,
   });
@@ -161,6 +163,7 @@ export default function ClubDiscordSettingsPage() {
         staff_channel_id: dc.staff_channel_id || null,
         linked_role_id: dc.linked_role_id || null,
         member_role_id: dc.member_role_id || null,
+        custom_bot_name: dc.custom_bot_name || '',
         locale: dc.locale || 'de',
         allow_unlinked_chat: dc.allow_unlinked_chat !== false,
       });
@@ -569,6 +572,19 @@ export default function ClubDiscordSettingsPage() {
               ]}
               value={config.locale}
               onChange={(v) => setConfig((prev) => ({ ...prev, locale: v || 'de' }))}
+            />
+
+            <TextInput
+              label={t('customBotNameLabel')}
+              description={t('customBotNameDesc')}
+              placeholder={t('customBotNamePlaceholder')}
+              maxLength={32}
+              disabled={!subscriptionActive || !guildId}
+              value={config.custom_bot_name}
+              onChange={(e) => {
+                const val = e.currentTarget.value;
+                setConfig((prev) => ({ ...prev, custom_bot_name: val }));
+              }}
             />
 
             <TextInput

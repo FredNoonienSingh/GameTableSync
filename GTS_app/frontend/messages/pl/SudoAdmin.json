@@ -70,7 +70,10 @@
     "bansCount": "{count} banów",
     "deleteTooltip": "Usuń klub globalnie",
     "confirmDelete": "Czy na pewno nieodwracalnie usunąć klub \"{name}\"?",
-    "empty": "Nie znaleziono klubów."
+    "empty": "Nie znaleziono klubów.",
+    "colMode": "Tryb",
+    "modeVirtual": "Wirtualny",
+    "modeInPerson": "Stacjonarny"
   },
   "users": {
     "title": "GLOBALNE ZARZĄDZANIE UŻYTKOWNIKAMI",

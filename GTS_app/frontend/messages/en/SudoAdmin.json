@@ -70,7 +70,10 @@
     "bansCount": "{count} Bans",
     "deleteTooltip": "Delete club globally",
     "confirmDelete": "Permanently delete club \"{name}\"?",
-    "empty": "No clubs found."
+    "empty": "No clubs found.",
+    "colMode": "Mode",
+    "modeVirtual": "Virtual",
+    "modeInPerson": "In-Person"
   },
   "users": {
     "title": "GLOBAL USER MANAGEMENT",

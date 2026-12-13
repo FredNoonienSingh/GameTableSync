@@ -82,7 +82,7 @@ export default function ClubCampaignsPage() {
         body: JSON.stringify({
           ...payload,
           club_id: selectedClubId,
-          is_virtual: false,
+          is_virtual: Boolean(clubDetail?.is_virtual),
           start_date: payload.start_date || undefined,
         }),
       });
