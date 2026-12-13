@@ -17,6 +17,7 @@ from models import (
     GameCategory,
     User,
 )
+from services.discord import ensure_campaign_forum_thread
 from .utils import (
     can_manage_club_tournaments,
     get_banned_club_ids,
@@ -504,6 +505,9 @@ def create_campaign():
             faction_or_character=(data.get("faction_or_character") or "").strip()[:120] or None,
         )
     )
+    db.session.flush()
+    if campaign.club_id:
+        ensure_campaign_forum_thread(campaign)
     db.session.commit()
     return jsonify({
         "msg": "Kampagne erstellt!",

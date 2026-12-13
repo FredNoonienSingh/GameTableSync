@@ -10,7 +10,7 @@ import discord
 
 import ops
 from i18n import SUPPORTED_LOCALES, translator
-from ui import build_panel_view
+from ui import build_gamefinder_panel_embed, build_gamefinder_panel_view, build_panel_view
 
 log = logging.getLogger("gts-discord.http")
 
@@ -274,7 +274,48 @@ def create_bot_http_app(bot: discord.Client) -> web.Application:
         )
         return web.json_response(res)
 
+    async def handle_list_guilds(request: web.Request) -> web.Response:
+        raw_uid = (request.query.get("discord_user_id") or "").strip()
+        member_uid = int(raw_uid) if raw_uid.isdigit() else None
+        guilds = ops.list_bot_guilds(bot, member_discord_id=member_uid)
+        bot_client_id = str(bot.user.id) if bot.user else (os.getenv("DISCORD_CLIENT_ID") or "").strip()
+        return web.json_response({"guilds": guilds, "bot_client_id": bot_client_id or None})
+
+    async def handle_provision_guild(request: web.Request) -> web.Response:
+        guild_id = int(request.match_info["guild_id"])
+        try:
+            data = await request.json()
+        except Exception:
+            data = {}
+        existing_cfg = data.get("existing_config") or {}
+        res = await ops.ensure_server_structure(
+            bot,
+            guild_id,
+            existing_cfg,
+            panel_embed=build_gamefinder_panel_embed(guild_id),
+            panel_view=build_gamefinder_panel_view(guild_id),
+        )
+        return web.json_response(res)
+
+    async def handle_sync_thread_participants(request: web.Request) -> web.Response:
+        guild_id = int(request.match_info["guild_id"])
+        thread_id = int(request.match_info["thread_id"])
+        data = await request.json()
+        res = await ops.sync_thread_participants(
+            bot,
+            guild_id,
+            thread_id,
+            add_member_ids=data.get("add_member_ids") or [],
+            remove_member_ids=data.get("remove_member_ids") or [],
+        )
+        return web.json_response(res)
+
     app.router.add_get("/health", handle_health)
+    app.router.add_get("/guilds", handle_list_guilds)
+    app.router.add_post("/guilds/{guild_id}/provision", handle_provision_guild)
+    app.router.add_post(
+        "/guilds/{guild_id}/threads/{thread_id}/participants", handle_sync_thread_participants
+    )
     app.router.add_get("/guilds/{guild_id}/locale", handle_get_locale)
     app.router.add_put("/guilds/{guild_id}/locale", handle_set_locale)
 
