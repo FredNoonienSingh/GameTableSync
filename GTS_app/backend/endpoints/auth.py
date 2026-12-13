@@ -249,6 +249,20 @@ def _exchange_discord_code_for_user(code: str, redirect_uri: str = None) -> tupl
             db.session.commit()
             log(f"DEBUG [Discord OAuth]: Created new user ID={user.id} ({user.display_name})")
 
+        # Best-effort: grant GTS-Linked role on any active club servers that configure it
+        if user and user.discord_id:
+            try:
+                from models import Club
+                from services.discord import bot_assign_role, club_has_active_subscription
+
+                linked_clubs = Club.query.filter(Club.discord_guild_id.isnot(None)).all()
+                for c in linked_clubs:
+                    role_id = (c.discord_config or {}).get("linked_role_id")
+                    if role_id and club_has_active_subscription(c):
+                        bot_assign_role(str(c.discord_guild_id), str(user.discord_id), str(role_id))
+            except Exception:
+                pass
+
         return user, None
     except Exception as e:
         db.session.rollback()

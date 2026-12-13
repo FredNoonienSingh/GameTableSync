@@ -6,6 +6,7 @@ from .provision import (
     ensure_server_structure,
     list_bot_guilds,
     set_bot_nickname,
+    sync_linked_role_members,
     sync_thread_participants,
 )
 from .roles import create_role, delete_role, list_roles, set_member_role, update_role
@@ -23,6 +24,7 @@ __all__ = [
     "ensure_server_structure",
     "list_bot_guilds",
     "set_bot_nickname",
+    "sync_linked_role_members",
     "sync_thread_participants",
     "build_embed",
     "create_channel",

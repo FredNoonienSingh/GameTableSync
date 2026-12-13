@@ -55,7 +55,9 @@
     "state_ok": "OK",
     "state_created": "Neu erstellt",
     "state_missing": "Fehlt",
-    "state_error": "Fehler"
+    "state_error": "Fehler",
+    "check_announcements_channel": "Top-Level Ankündigungen",
+    "check_linked_role": "GTS-Verknüpft Rolle"
   },
   "games": {
     "no_upcoming": "Aktuell keine offenen Spielersuchen für diesen Club.",
@@ -143,5 +145,24 @@
   },
   "legacy": {
     "sync_online": "GameTableSync Tactical Link: **ONLINE**"
+  },
+  "provision": {
+    "hub_topic": "GameTableSync Kommandozentrale — Pick-Up Game Finder, Steuerung & Server-Status.",
+    "announcements_topic": "Offizielle Club-Ankündigungen & News, automatisch synchronisiert mit GameTableSync.",
+    "linked_role_stats": "{linked}/{scanned} Mitglieder auf GTS verknüpft (+{assigned} neu zugewiesen)",
+    "pickup_guidelines": "🎲 **Pick-Up Games (Automatisch verwaltet von GameTableSync)**\n• Manuelles Erstellen von Beiträgen ist deaktiviert.\n• Um ein neues Match zu erstellen, klicke auf **Pick-Up Game erstellen** im Kanal **#gts-hub** oder auf GameTableSync.\n• Nur Spieler, die einem Match beitreten, erhalten Schreibrechte im jeweiligen Match-Thread.\n• Alle Nachrichten werden live mit der GameTableSync-App gespiegelt.",
+    "tournaments_guidelines": "🏆 **Club-Turniere (Automatisch verwaltet von GameTableSync)**\n• Manuelles Erstellen von Beiträgen ist deaktiviert — jedes Club-Turnier erhält automatisch einen eigenen Thread.\n• Paarungen, Rundenstarts und Ergebnis-Buttons erscheinen direkt im jeweiligen Turnier-Thread.\n• Nutzt den jeweiligen Thread für Absprachen, Fragen an Judges und Match-Updates.",
+    "campaigns_guidelines": "🗺️ **Kampagnen & Chroniken (Automatisch verwaltet von GameTableSync)**\n• Manuelles Erstellen von Beiträgen ist deaktiviert — jede Club-Kampagne erhält automatisch einen eigenen Thread.\n• Perfekt für Spielberichte, Missions-Logs, Terminabsprachen und Rollenspiel zwischen den Kapiteln.",
+    "tag_open": "Offen",
+    "tag_matched": "Voll",
+    "tag_wargaming": "Wargaming",
+    "tag_tcg": "TCG",
+    "tag_online": "Online",
+    "tag_in_person": "Vor Ort",
+    "tag_registration": "Anmeldung",
+    "tag_live": "Läuft",
+    "tag_completed": "Beendet",
+    "tag_active": "Aktiv",
+    "tag_narrative": "Narrativ"
   }
 }

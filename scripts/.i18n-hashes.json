@@ -1780,6 +1780,8 @@
   "GTS_app/frontend/messages/de/ClubManager.json::discord.customBotNameLabel": "66e2340cd31f54f90913eb274b88b47ee8d71df5",
   "GTS_app/frontend/messages/de/ClubManager.json::discord.customBotNameDesc": "5c5339bb3b44e26d9093b517a1951c9f66beba68",
   "GTS_app/frontend/messages/de/ClubManager.json::discord.customBotNamePlaceholder": "959040e9386609d46a3a7d2327a0f8feb0806d3a",
+  "GTS_app/frontend/messages/de/ClubManager.json::discord.checkAnnouncementsChannel": "dd7ee1f4337247b7ffcd4203822546aa67b93ad7",
+  "GTS_app/frontend/messages/de/ClubManager.json::discord.checkLinkedRole": "5abbd37d407748ba914240d4abd75527e7e025d3",
   "GTS_app/frontend/messages/de/Companions.json::title": "03d06122120c0a2e14b46cfbd6aa54ca9ffaef75",
   "GTS_app/frontend/messages/de/Companions.json::subtitle": "8e5851c7e9d0aae1c53fad32a964ed35540f4853",
   "GTS_app/frontend/messages/de/Companions.json::viewportDesktop": "923883c2dea3ac9dd9229935856e156917ebad19",

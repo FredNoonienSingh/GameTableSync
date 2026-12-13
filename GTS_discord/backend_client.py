@@ -67,6 +67,15 @@ class BackendClient:
             json={"config_updates": config_updates},
         )
 
+    async def resolve_linked_members(
+        self, guild_id: int | str, discord_user_ids: list[str]
+    ) -> tuple[int, dict[str, Any]]:
+        return await self.request(
+            "POST",
+            f"/api/bot/guilds/{guild_id}/linked-members",
+            json={"discord_user_ids": [str(x) for x in discord_user_ids]},
+        )
+
     async def link_club_to_guild(
         self, guild_id: int | str, discord_user_id: int | str, club_slug_or_id: str
     ) -> tuple[int, dict[str, Any]]:

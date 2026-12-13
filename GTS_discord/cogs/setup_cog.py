@@ -178,6 +178,7 @@ class SetupCog(commands.Cog):
             g_data.get("discord_config") or {},
             panel_embed=build_gamefinder_panel_embed(guild_id),
             panel_view=build_gamefinder_panel_view(guild_id),
+            backend=backend,
         )
 
         if result.get("config_updates"):
@@ -233,6 +234,37 @@ class SetupCog(commands.Cog):
         )
 
         await interaction.followup.send(embed=embed, ephemeral=True)
+
+    @commands.Cog.listener()
+    async def on_member_join(self, member: discord.Member) -> None:
+        """Auto-assigns the GTS-Linked role when a member with a linked GTS account joins."""
+        if member.bot or not member.guild:
+            return
+        backend = getattr(self.bot, "backend", None)
+        if backend is None:
+            return
+        g_status, g_data = await backend.get_guild_club(member.guild.id)
+        if g_status != 200 or not g_data.get("subscription_active"):
+            return
+        role_id = (g_data.get("discord_config") or {}).get("linked_role_id")
+        if not role_id:
+            return
+        try:
+            role = member.guild.get_role(int(role_id))
+        except (ValueError, TypeError):
+            return
+        if role is None:
+            return
+        l_status, l_data = await backend.resolve_linked_members(
+            member.guild.id, [str(member.id)]
+        )
+        if l_status == 200 and str(member.id) in (l_data.get("linked_discord_ids") or []):
+            try:
+                await member.add_roles(
+                    role, reason="GameTableSync: auto-verified GTS member on join"
+                )
+            except Exception:
+                pass
 
 
 async def setup(bot: commands.Bot) -> None:

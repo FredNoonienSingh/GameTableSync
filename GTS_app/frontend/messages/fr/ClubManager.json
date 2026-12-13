@@ -364,6 +364,8 @@
     "saveBtn": "Enregistrer la configuration",
     "customBotNameLabel": "Nom personnalisé du bot (Pseudo serveur)",
     "customBotNameDesc": "Modifie le pseudo affiché du bot GTS sur votre serveur Discord (32 caractères max, laisser vide par défaut).",
-    "customBotNamePlaceholder": "ex. ServoSkull"
+    "customBotNamePlaceholder": "ex. ServoSkull",
+    "checkAnnouncementsChannel": "Annonces niveau supérieur (#gts-announcements)",
+    "checkLinkedRole": "Rôle GTS-Linked & Scan des membres (@GTS-Linked)"
   }
 }

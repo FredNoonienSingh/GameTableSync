@@ -185,6 +185,7 @@ def bot_sync_guild_structure(guild_id):
             "tournaments_forum_id",
             "forum_channel_id",
             "campaigns_forum_id",
+            "linked_role_id",
         )
         for k in allowed:
             if k in updates and updates[k]:
@@ -193,6 +194,36 @@ def bot_sync_guild_structure(guild_id):
         db.session.commit()
 
     return jsonify({"synced": True, "discord_config": club.discord_config or {}}), 200
+
+
+@bot_bp.route("/api/bot/guilds/<string:guild_id>/linked-members", methods=["POST"])
+@_require_bot_service_token
+def bot_resolve_linked_members(guild_id):
+    """
+    Given a list of Discord user IDs on a linked club server, returns which ones
+    have an active GameTableSync account linked so the bot can assign the GTS-Linked role.
+    """
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    raw_ids = data.get("discord_user_ids") or []
+    clean_ids = list({str(x).strip() for x in raw_ids if str(x).strip().isdigit()})
+    if not clean_ids:
+        return jsonify({"linked_discord_ids": [], "count": 0}), 200
+
+    matched = (
+        db.session.query(User.discord_id)
+        .filter(User.discord_id.in_(clean_ids))
+        .all()
+    )
+    linked_ids = [row[0] for row in matched if row[0]]
+    return jsonify({
+        "club_id": club.id,
+        "linked_discord_ids": linked_ids,
+        "count": len(linked_ids),
+    }), 200
 
 
 @bot_bp.route("/api/bot/guilds/<string:guild_id>/link", methods=["POST"])
