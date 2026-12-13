@@ -177,7 +177,12 @@
     "updateSuccess": "Mis à jour avec succès.",
     "updateError": "Échec de la mise à jour.",
     "deleteSuccess": "Supprimé avec succès.",
-    "deleteError": "Échec de la suppression."
+    "deleteError": "Échec de la suppression.",
+    "unlimitedToggleLabel": "Licence illimitée (n'expire jamais — Sudo uniquement)",
+    "unlimitedPresetLabel": "Illimitée",
+    "unlimitedBadge": "Illimitée",
+    "makeUnlimitedTooltip": "Passer en illimitée (∞)",
+    "filterUnlimited": "Illimitées"
   },
   "onboardingTour": {
     "title": "VISITE GUIDÉE NOUVEAU COMPTE (ONBOARDING)",

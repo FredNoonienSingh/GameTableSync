@@ -177,7 +177,12 @@
     "updateSuccess": "Updated successfully.",
     "updateError": "Update failed.",
     "deleteSuccess": "Deleted successfully.",
-    "deleteError": "Deletion failed."
+    "deleteError": "Deletion failed.",
+    "unlimitedToggleLabel": "Unlimited license (never expires — Sudo only)",
+    "unlimitedPresetLabel": "Unlimited",
+    "unlimitedBadge": "Unlimited",
+    "makeUnlimitedTooltip": "Convert to Unlimited (∞)",
+    "filterUnlimited": "Unlimited"
   },
   "onboardingTour": {
     "title": "NEW-ACCOUNT HINT TOUR (ONBOARDING)",

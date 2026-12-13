@@ -177,7 +177,12 @@
     "updateSuccess": "Zaktualizowano pomyślnie.",
     "updateError": "Aktualizacja nie powiodła się.",
     "deleteSuccess": "Usunięto pomyślnie.",
-    "deleteError": "Usuwanie nie powiodło się."
+    "deleteError": "Usuwanie nie powiodło się.",
+    "unlimitedToggleLabel": "Licencja bezterminowa (nigdy nie wygasa — tylko Sudo)",
+    "unlimitedPresetLabel": "Bezterminowa",
+    "unlimitedBadge": "Bezterminowa",
+    "makeUnlimitedTooltip": "Zmień na bezterminową (∞)",
+    "filterUnlimited": "Bezterminowe"
   },
   "onboardingTour": {
     "title": "PRZEWODNIK DLA NOWYCH KONT (ONBOARDING)",
