@@ -1387,6 +1387,9 @@ def leave_game(game_id):
         if not participation:
             return jsonify({"msg": "Du bist nicht in diesem Spiel."}), 400
 
+        leaving_user = db.session.get(User, user_id)
+        removed_ids = [leaving_user.discord_id] if (leaving_user and leaving_user.discord_id) else None
+
         db.session.delete(participation)
 
         if game.status == GameStatus.MATCHED.value:
@@ -1394,7 +1397,7 @@ def leave_game(game_id):
             game.table_id = None
 
         db.session.commit()
-        update_game_webhook(game)
+        update_game_webhook(game, removed_discord_ids=removed_ids)
         return jsonify({"msg": "Spiel verlassen. Platz ist wieder frei."}), 200
     except Exception as e:
         log(f"DEBUG [Games]: Error in leave_game: {e}")

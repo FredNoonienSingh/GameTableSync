@@ -46,6 +46,48 @@ def bot_list_roles(guild_id: str) -> tuple[int, dict]:
     return _bot_request("GET", f"/guilds/{guild_id}/roles")
 
 
+def bot_list_guilds(discord_user_id: str | None = None) -> tuple[int, dict]:
+    qs = f"?discord_user_id={discord_user_id}" if discord_user_id else ""
+    return _bot_request("GET", f"/guilds{qs}")
+
+
+def bot_provision_guild(guild_id: str, existing_config: dict | None = None) -> tuple[int, dict]:
+    return _bot_request(
+        "POST",
+        f"/guilds/{guild_id}/provision",
+        {"existing_config": existing_config or {}},
+    )
+
+
+def bot_sync_thread_participants(
+    guild_id: str,
+    thread_id: str,
+    *,
+    add_member_ids: list[str] | None = None,
+    remove_member_ids: list[str] | None = None,
+) -> tuple[int, dict]:
+    return _bot_request(
+        "POST",
+        f"/guilds/{guild_id}/threads/{thread_id}/participants",
+        {
+            "add_member_ids": [str(x) for x in (add_member_ids or []) if x],
+            "remove_member_ids": [str(x) for x in (remove_member_ids or []) if x],
+        },
+    )
+
+
+def club_has_active_subscription(club) -> bool:
+    """Returns True only when the club has an active, non-expired commercial/club license."""
+    if not club:
+        return False
+    lic = getattr(club, "license", None)
+    if not lic:
+        return False
+    return str(getattr(lic, "status", "")).lower() == "active" and not bool(
+        getattr(lic, "is_expired", False)
+    )
+
+
 def bot_send_message(
     guild_id: str,
     channel_id: str,
@@ -302,8 +344,19 @@ def _resolve_club_channel(entity, key: str) -> tuple[str | None, str | None]:
     club = getattr(entity, "club", None)
     if not club or not getattr(club, "discord_guild_id", None):
         return None, None
+    if not club_has_active_subscription(club):
+        return None, None
     cfg = club.discord_config or {}
     return str(club.discord_guild_id), (cfg.get(key) or None)
+
+
+def _game_participant_discord_ids(game) -> list[str]:
+    ids: list[str] = []
+    for p in game.participations.all():
+        did = getattr(p.user, "discord_id", None) if p.user else None
+        if did:
+            ids.append(str(did))
+    return ids
 
 
 def create_game_webhook(game):
@@ -329,6 +382,11 @@ def create_game_webhook(game):
             game.discord_channel_id = str(res.get("channel_id") or forum_id)
             game.discord_thread_id = str(res["thread_id"])
             game.discord_message_id = str(res.get("message_id") or "")
+            participant_ids = _game_participant_discord_ids(game)
+            if participant_ids:
+                bot_sync_thread_participants(
+                    guild_id, game.discord_thread_id, add_member_ids=participant_ids
+                )
             return
 
         # Fallback: post plain message with persistent control panel if channel doesn't allow threads
@@ -366,7 +424,7 @@ def create_game_webhook(game):
         log(f"DEBUG [Discord Webhook Error]: {e}")
 
 
-def update_game_webhook(game):
+def update_game_webhook(game, *, removed_discord_ids: list[str] | None = None):
     embed = build_game_embed(game)
     guild_id, chan_id = _resolve_club_channel(game, "gamefinder_forum_id")
     if not chan_id:
@@ -388,6 +446,14 @@ def update_game_webhook(game):
                 game.discord_thread_id,
                 tag_names=[game.system, "Matched" if is_matched else "Open"],
             )
+            participant_ids = _game_participant_discord_ids(game)
+            if participant_ids or removed_discord_ids:
+                bot_sync_thread_participants(
+                    guild_id,
+                    game.discord_thread_id,
+                    add_member_ids=participant_ids,
+                    remove_member_ids=removed_discord_ids,
+                )
         if status < 400:
             return
 
@@ -601,7 +667,9 @@ def ensure_tournament_forum_thread(tournament):
     content = f"Turnier-Thread für **{tournament.name}** eröffnet."
     embed = build_tournament_overview_embed(tournament)
 
-    guild_id, forum_chan_id = _resolve_club_channel(tournament, "forum_channel_id")
+    guild_id, forum_chan_id = _resolve_club_channel(tournament, "tournaments_forum_id")
+    if not forum_chan_id:
+        guild_id, forum_chan_id = _resolve_club_channel(tournament, "forum_channel_id")
     if guild_id and forum_chan_id and _bot_bridge_enabled():
         status, res = bot_create_thread(
             guild_id,
@@ -643,6 +711,42 @@ def ensure_tournament_forum_thread(tournament):
             return tournament.discord_thread_id
     except Exception as e:
         log(f"DEBUG [Discord Tournament Thread Error]: {e}")
+    return None
+
+
+def ensure_campaign_forum_thread(campaign):
+    """Creates a dedicated forum post in the club's Campaigns Forum when a club campaign is created."""
+    if getattr(campaign, "discord_thread_id", None):
+        return campaign.discord_thread_id
+
+    guild_id, forum_chan_id = _resolve_club_channel(campaign, "campaigns_forum_id")
+    if not (guild_id and forum_chan_id and _bot_bridge_enabled()):
+        return None
+
+    frontend_url = (os.environ.get("FRONTEND_URL") or "https://app.gametablesync.com").rstrip("/")
+    thread_name = f"📜 {campaign.name} ({campaign.system})"[:100]
+    embed = {
+        "title": f"📜 {campaign.name}",
+        "url": f"{frontend_url}/de/campaigns/{campaign.id}",
+        "description": (campaign.description or f"{campaign.system} • {campaign.campaign_type}")[:1800],
+        "color": 0x7C3AED,
+        "fields": [
+            {"name": "System", "value": str(campaign.system), "inline": True},
+            {"name": "Archetyp / Typ", "value": str(campaign.campaign_type or "Narrative"), "inline": True},
+            {"name": "Spieler", "value": f"{campaign.participants.count()} / {campaign.max_players}", "inline": True},
+        ],
+    }
+    status, res = bot_create_thread(
+        guild_id,
+        forum_chan_id,
+        name=thread_name,
+        embed=embed,
+        tag_names=[campaign.system],
+    )
+    thread_id = res.get("thread_id") or res.get("id")
+    if status in (200, 201) and thread_id:
+        campaign.discord_thread_id = str(thread_id)
+        return campaign.discord_thread_id
     return None
 
 def build_match_widget_embed(match, tournament, table_number=1):

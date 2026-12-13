@@ -90,6 +90,34 @@ class MirrorCog(commands.Cog):
     async def on_message(self, message: discord.Message) -> None:
         if not _should_forward_message(message):
             return
+
+        # Enforce per-match-thread write rights inside restricted pickup-games forums:
+        # if @everyone cannot write in threads of this parent forum, only joined members
+        # of THIS specific thread (or server moderators) may post here.
+        if (
+            isinstance(message.channel, discord.Thread)
+            and isinstance(message.channel.parent, discord.ForumChannel)
+            and message.guild is not None
+            and isinstance(message.author, discord.Member)
+        ):
+            parent = message.channel.parent
+            everyone_ow = parent.overwrites_for(message.guild.default_role)
+            if everyone_ow.send_messages_in_threads is False:
+                perms = message.author.guild_permissions
+                is_mod = bool(perms.administrator or perms.manage_threads or perms.manage_messages)
+                if not is_mod:
+                    try:
+                        members = await message.channel.fetch_members()
+                        is_joined = any(m.id == message.author.id for m in members)
+                    except Exception:
+                        is_joined = True
+                    if not is_joined:
+                        try:
+                            await message.delete()
+                        except Exception:
+                            pass
+                        return
+
         backend = getattr(self.bot, "backend")
         await backend.notify_discord_hook("message_created", _serialize_message(message))
 

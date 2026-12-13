@@ -29,12 +29,15 @@ from .club import find_available_club_tables
 from .utils import log, is_banned_from_club, is_club_keymaster
 from services.discord import (
     bot_list_channels,
+    bot_list_guilds,
     bot_list_roles,
+    bot_provision_guild,
     bot_create_role,
     bot_assign_role,
     bot_create_channel,
     bot_move_players,
     bot_set_locale,
+    club_has_active_subscription,
     create_game_webhook,
     update_game_webhook,
     update_event_webhook,
@@ -60,6 +63,39 @@ def _require_bot_service_token(fn):
 
 def _resolve_club_by_guild(guild_id: str) -> Club | None:
     return Club.query.filter_by(discord_guild_id=str(guild_id)).first()
+
+
+def _require_active_club_for_guild(guild_id: str) -> tuple[Club | None, tuple | None]:
+    """Resolves the club linked to guild_id and enforces an active subscription."""
+    club = _resolve_club_by_guild(guild_id)
+    if not club:
+        return None, (
+            jsonify({
+                "msg": "No club linked to this Discord server. Link it in GameTableSync -> My Store / Club -> Discord."
+            }),
+            404,
+        )
+    if not club_has_active_subscription(club):
+        return None, (
+            jsonify({
+                "msg": f"{club.name} requires an active GameTableSync subscription to use the Discord bot."
+            }),
+            403,
+        )
+    return club, None
+
+
+def _bot_install_url(client_id_override: str | None = None) -> str | None:
+    explicit = (os.environ.get("DISCORD_BOT_INVITE_URL") or "").strip()
+    if explicit:
+        return explicit
+    client_id = (client_id_override or os.environ.get("DISCORD_CLIENT_ID") or "").strip()
+    if not client_id:
+        return None
+    return (
+        f"https://discord.com/oauth2/authorize?client_id={client_id}"
+        "&permissions=327240739856&scope=bot%20applications.commands"
+    )
 
 
 def _resolve_user_by_discord_id(discord_user_id: str) -> User | None:
@@ -106,9 +142,42 @@ def bot_get_guild_club(guild_id):
         "name": club.name,
         "slug": club.slug,
         "tier": club.tier,
+        "subscription_active": club_has_active_subscription(club),
         "discord_bot_access_level": club.tier_limits.get("discord_bot_access_level", "basic"),
         "discord_config": club.discord_config or {},
     }), 200
+
+
+@bot_bp.route("/api/bot/guilds/<string:guild_id>/sync-structure", methods=["POST"])
+@_require_bot_service_token
+def bot_sync_guild_structure(guild_id):
+    """Persists channel/forum IDs auto-provisioned by /update into club.discord_config."""
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
+
+    data = request.get_json(silent=True) or {}
+    updates = data.get("config_updates") or {}
+    if isinstance(updates, dict) and updates:
+        cfg = dict(club.discord_config or {})
+        allowed = (
+            "gts_category_id",
+            "gts_channel_id",
+            "gamefinder_forum_id",
+            "gamefinder_panel_channel_id",
+            "announcements_channel_id",
+            "events_channel_id",
+            "tournaments_forum_id",
+            "forum_channel_id",
+            "campaigns_forum_id",
+        )
+        for k in allowed:
+            if k in updates and updates[k]:
+                cfg[k] = str(updates[k])
+        club.discord_config = cfg
+        db.session.commit()
+
+    return jsonify({"synced": True, "discord_config": club.discord_config or {}}), 200
 
 
 @bot_bp.route("/api/bot/guilds/<string:guild_id>/link", methods=["POST"])
@@ -137,6 +206,9 @@ def bot_link_guild_to_club(guild_id):
     if not is_club_keymaster(user.id, club.id):
         return jsonify({"msg": "Only the club owner or a keymaster can link this Discord server."}), 403
 
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": f"{club.name} requires an active subscription to connect the Discord bot."}), 403
+
     club.discord_guild_id = str(guild_id)
     db.session.commit()
     return jsonify({
@@ -149,9 +221,9 @@ def bot_link_guild_to_club(guild_id):
 @bot_bp.route("/api/bot/guilds/<string:guild_id>/games", methods=["GET"])
 @_require_bot_service_token
 def bot_list_guild_games(guild_id):
-    club = _resolve_club_by_guild(guild_id)
-    if not club:
-        return jsonify({"msg": "No club linked to this Discord server. Use `/link-club` first."}), 404
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
 
     now = datetime.utcnow()
     games = (
@@ -167,9 +239,9 @@ def bot_list_guild_games(guild_id):
 @_require_bot_service_token
 def bot_create_guild_game(guild_id):
     """Creates a Pick-Up Game from the Discord interactive wizard and opens its Forum Post."""
-    club = _resolve_club_by_guild(guild_id)
-    if not club:
-        return jsonify({"msg": "No club linked to this Discord server. Use `/link-club` first."}), 404
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
 
     data = request.get_json() or {}
     user = _resolve_user_by_discord_id(str(data.get("discord_user_id") or ""))
@@ -255,6 +327,9 @@ def bot_toggle_game_join(game_id):
     if not game:
         return jsonify({"msg": "Game not found."}), 404
 
+    if game.club and not club_has_active_subscription(game.club):
+        return jsonify({"msg": f"{game.club.name} requires an active subscription to use the Discord bot."}), 403
+
     if game.club_id and is_banned_from_club(user.id, game.club_id):
         return jsonify({"msg": "You are banned from this club."}), 403
 
@@ -267,7 +342,8 @@ def bot_toggle_game_join(game_id):
             game.status = GameStatus.OPEN.value
             game.table_id = None
         db.session.commit()
-        update_game_webhook(game)
+        removed_ids = [user.discord_id] if user.discord_id else None
+        update_game_webhook(game, removed_discord_ids=removed_ids)
         return jsonify({"msg": "Left the game.", "joined": False, "game": _serialize_bot_game(game)}), 200
 
     max_players = 4 if game.format_type == GameFormat.TWO_VS_TWO.value else 2
@@ -299,9 +375,9 @@ def bot_toggle_game_join(game_id):
 @bot_bp.route("/api/bot/guilds/<string:guild_id>/events", methods=["GET"])
 @_require_bot_service_token
 def bot_list_guild_events(guild_id):
-    club = _resolve_club_by_guild(guild_id)
-    if not club:
-        return jsonify({"msg": "No club linked to this Discord server. Use `/link-club` first."}), 404
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
 
     now = datetime.utcnow()
     events = (
@@ -339,6 +415,9 @@ def bot_toggle_event_attend(event_id):
     if not event:
         return jsonify({"msg": "Event not found."}), 404
 
+    if event.club and not club_has_active_subscription(event.club):
+        return jsonify({"msg": f"{event.club.name} requires an active subscription to use the Discord bot."}), 403
+
     if is_banned_from_club(user.id, event.club_id):
         return jsonify({"msg": "You are banned from this club."}), 403
 
@@ -359,9 +438,9 @@ def bot_toggle_event_attend(event_id):
 @bot_bp.route("/api/bot/guilds/<string:guild_id>/tables/availability", methods=["GET"])
 @_require_bot_service_token
 def bot_table_availability(guild_id):
-    club = _resolve_club_by_guild(guild_id)
-    if not club:
-        return jsonify({"msg": "No club linked to this Discord server."}), 404
+    club, err = _require_active_club_for_guild(guild_id)
+    if err:
+        return err
 
     start_str = request.args.get("start_time")
     duration_minutes = int(request.args.get("duration_minutes", 180))
@@ -393,6 +472,8 @@ def bot_tournament_match_hand_in(match_id):
     match = db.session.get(TournamentMatch, match_id)
     if not match:
         return jsonify({"msg": "Match not found."}), 404
+    if match.tournament and match.tournament.club and not club_has_active_subscription(match.tournament.club):
+        return jsonify({"msg": f"{match.tournament.club.name} requires an active subscription to use the Discord bot."}), 403
     if user.id not in (match.player1_id, match.player2_id):
         return jsonify({"msg": "You are not a participant of this match."}), 403
     if match.status in (MatchStatus.COMPLETED.value, MatchStatus.DISQUALIFIED.value):
@@ -482,6 +563,8 @@ def bot_receive_discord_hook():
         entity_type, entity, club = _resolve_entity_by_thread_id(channel_id)
         if not entity or not message_id:
             return jsonify({"received": True, "mirrored": False}), 200
+        if club and not club_has_active_subscription(club):
+            return jsonify({"received": True, "mirrored": False, "reason": "subscription_inactive"}), 200
 
         existing = MirroredComment.query.filter_by(discord_message_id=message_id).first()
         if existing:
@@ -553,19 +636,28 @@ def club_discord_config(club_id):
     if request.method == "GET":
         return jsonify({
             "club_id": club.id,
+            "subscription_active": club_has_active_subscription(club),
+            "tier": club.tier,
+            "bot_invite_url": _bot_install_url(),
             "discord_guild_id": club.discord_guild_id,
             "discord_invite_url": club.discord_invite_url,
             "discord_config": club.discord_config or {},
         }), 200
 
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist erforderlich, um die Discord-Integration zu konfigurieren."}), 403
+
     data = request.get_json(silent=True) or {}
     cfg = dict(club.discord_config or {})
     allowed_keys = (
+        "gts_category_id",
+        "gts_channel_id",
         "gamefinder_forum_id",
         "gamefinder_channel_id",
         "gamefinder_panel_channel_id",
         "announcements_channel_id",
         "events_channel_id",
+        "tournaments_forum_id",
         "forum_channel_id",
         "campaigns_forum_id",
         "staff_channel_id",
@@ -577,6 +669,8 @@ def club_discord_config(club_id):
     for k in allowed_keys:
         if k in data:
             cfg[k] = data[k]
+    if cfg.get("tournaments_forum_id") and not cfg.get("forum_channel_id"):
+        cfg["forum_channel_id"] = cfg["tournaments_forum_id"]
 
     club.discord_config = cfg
     if "discord_invite_url" in data:
@@ -593,6 +687,125 @@ def club_discord_config(club_id):
     }), 200
 
 
+@bot_bp.route("/api/clubs/<string:club_id>/discord/available-guilds", methods=["GET"])
+@jwt_required()
+def club_list_available_discord_guilds(club_id):
+    """Lists Discord servers where the GTS bot is installed so the club owner can link via the frontend."""
+    user_id = get_jwt_identity()
+    if not is_club_keymaster(user_id, club_id):
+        return jsonify({"msg": "Keine Berechtigung."}), 403
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"msg": "Club nicht gefunden."}), 404
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist für die Discord-Bot-Verknüpfung erforderlich."}), 403
+
+    user = db.session.get(User, user_id)
+    status, res = bot_list_guilds(user.discord_id if user and user.discord_id else None)
+    if status >= 400:
+        return jsonify(res), status
+
+    taken_guild_ids = {
+        str(c.discord_guild_id)
+        for c in Club.query.filter(Club.discord_guild_id.isnot(None), Club.id != club.id).all()
+    }
+    guilds = [
+        g for g in (res.get("guilds") or [])
+        if str(g.get("id")) not in taken_guild_ids
+    ]
+    return jsonify({
+        "guilds": guilds,
+        "user_has_discord_id": bool(user and user.discord_id),
+        "bot_invite_url": _bot_install_url(res.get("bot_client_id")),
+    }), 200
+
+
+@bot_bp.route("/api/clubs/<string:club_id>/discord/link", methods=["POST", "DELETE"])
+@jwt_required()
+def club_link_or_unlink_discord_guild(club_id):
+    """Links (or unlinks) a Discord server directly from the web frontend, requiring an active subscription."""
+    user_id = get_jwt_identity()
+    if not is_club_keymaster(user_id, club_id):
+        return jsonify({"msg": "Keine Berechtigung."}), 403
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"msg": "Club nicht gefunden."}), 404
+
+    if request.method == "DELETE":
+        club.discord_guild_id = None
+        db.session.commit()
+        return jsonify({"msg": "Discord-Server getrennt.", "discord_guild_id": None}), 200
+
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist erforderlich, um einen Discord-Server zu verknüpfen."}), 403
+
+    data = request.get_json(silent=True) or {}
+    guild_id = str(data.get("discord_guild_id") or "").strip()
+    if not guild_id or not guild_id.isdigit():
+        return jsonify({"msg": "Bitte wähle einen gültigen Discord-Server (numerische Server-ID) aus."}), 400
+
+    existing_other = Club.query.filter(
+        Club.discord_guild_id == guild_id, Club.id != club.id
+    ).first()
+    if existing_other:
+        return jsonify({"msg": f"Dieser Discord-Server ist bereits mit '{existing_other.name}' verknüpft."}), 409
+
+    club.discord_guild_id = guild_id
+    db.session.commit()
+
+    provision_result = None
+    if data.get("auto_setup", True):
+        p_status, p_res = bot_provision_guild(guild_id, club.discord_config or {})
+        if p_status < 400 and isinstance(p_res, dict):
+            provision_result = p_res
+            updates = p_res.get("config_updates") or {}
+            if updates:
+                cfg = dict(club.discord_config or {})
+                cfg.update(updates)
+                club.discord_config = cfg
+                db.session.commit()
+
+    return jsonify({
+        "msg": "Discord-Server verknüpft!",
+        "discord_guild_id": club.discord_guild_id,
+        "discord_config": club.discord_config or {},
+        "provision": provision_result,
+    }), 200
+
+
+@bot_bp.route("/api/clubs/<string:club_id>/discord/setup", methods=["POST"])
+@jwt_required()
+def club_provision_discord_structure(club_id):
+    """Triggers the bot to verify & auto-create the GTS category, main hub channel & dedicated forums."""
+    user_id = get_jwt_identity()
+    if not is_club_keymaster(user_id, club_id):
+        return jsonify({"msg": "Keine Berechtigung."}), 403
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"msg": "Club nicht gefunden."}), 404
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist erforderlich."}), 403
+    if not club.discord_guild_id:
+        return jsonify({"msg": "Kein Discord-Server mit diesem Club verknüpft."}), 400
+
+    status, res = bot_provision_guild(club.discord_guild_id, club.discord_config or {})
+    if status >= 400:
+        return jsonify(res), status
+
+    updates = res.get("config_updates") or {}
+    if updates:
+        cfg = dict(club.discord_config or {})
+        cfg.update(updates)
+        club.discord_config = cfg
+        db.session.commit()
+
+    return jsonify({
+        "msg": "Server-Setup geprüft & synchronisiert!",
+        "provision": res,
+        "discord_config": club.discord_config or {},
+    }), 200
+
+
 # ==========================================
 # BACKEND -> DISCORD BOT CONTROL PROXIES (STAFF / KEYMASTER)
 # ==========================================
@@ -606,6 +819,8 @@ def club_list_discord_channels(club_id):
     club = db.session.get(Club, club_id)
     if not club or not club.discord_guild_id:
         return jsonify({"msg": "Kein Discord-Server mit diesem Club verknüpft."}), 400
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist erforderlich."}), 403
     status, res = bot_list_channels(club.discord_guild_id)
     return jsonify(res), status
 
@@ -619,6 +834,8 @@ def club_list_discord_roles(club_id):
     club = db.session.get(Club, club_id)
     if not club or not club.discord_guild_id:
         return jsonify({"msg": "Kein Discord-Server mit diesem Club verknüpft."}), 400
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist erforderlich."}), 403
     status, res = bot_list_roles(club.discord_guild_id)
     return jsonify(res), status
 
@@ -633,6 +850,8 @@ def club_provision_discord_match(club_id):
     club = db.session.get(Club, club_id)
     if not club or not club.discord_guild_id:
         return jsonify({"msg": "Kein Discord-Server mit diesem Club verknüpft."}), 400
+    if not club_has_active_subscription(club):
+        return jsonify({"msg": "Ein aktives Abo ist erforderlich."}), 403
 
     data = request.get_json() or {}
     room_name = (data.get("name") or "GTS-Match").strip()[:80]

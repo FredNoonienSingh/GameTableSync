@@ -10,6 +10,8 @@ from discord.ext import commands
 import ops
 from i18n import SUPPORTED_LOCALES, t, translator
 from ui import (
+    build_gamefinder_panel_embed,
+    build_gamefinder_panel_view,
     build_language_picker_view,
     build_status_embed,
     build_welcome_setup_embed,
@@ -130,27 +132,107 @@ class SetupCog(commands.Cog):
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     @app_commands.command(
-        name="link-club", description="Link this Discord server to your GameTableSync club"
+        name="link-club", description="Info on how to link this Discord server to your GameTableSync club"
     )
-    @app_commands.describe(club_slug_or_id="Your Club/Store slug or UUID in GameTableSync")
-    async def slash_link_club(
-        self, interaction: discord.Interaction, club_slug_or_id: str
-    ) -> None:
+    async def slash_link_club(self, interaction: discord.Interaction) -> None:
         if not interaction.guild_id:
             await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
             return
-        await interaction.response.defer(ephemeral=True)
-        backend = getattr(self.bot, "backend")
-        status, payload = await backend.link_club_to_guild(
-            interaction.guild_id, interaction.user.id, club_slug_or_id.strip()
-        )
-        await interaction.followup.send(
-            payload.get(
-                "msg",
-                t(interaction.guild_id, "common.error_generic", status=status, msg="Error"),
-            ),
+        await interaction.response.send_message(
+            t(interaction.guild_id, "setup.link_via_frontend", guild_id=str(interaction.guild_id)),
             ephemeral=True,
         )
+
+    @app_commands.command(
+        name="update",
+        description="Check & auto-setup all GameTableSync channels, forums, permissions & subscription",
+    )
+    @app_commands.checks.has_permissions(manage_guild=True)
+    async def slash_update(self, interaction: discord.Interaction) -> None:
+        if not interaction.guild:
+            await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
+            return
+        await interaction.response.defer(ephemeral=True)
+
+        guild_id = interaction.guild.id
+        backend = getattr(self.bot, "backend")
+        g_status, g_data = await backend.get_guild_club(guild_id)
+
+        if g_status != 200:
+            await interaction.followup.send(
+                t(guild_id, "setup.update_not_linked", guild_id=str(guild_id)),
+                ephemeral=True,
+            )
+            return
+
+        if not g_data.get("subscription_active"):
+            await interaction.followup.send(
+                t(guild_id, "setup.subscription_required", club_name=g_data.get("name", "Club")),
+                ephemeral=True,
+            )
+            return
+
+        result = await ops.ensure_server_structure(
+            self.bot,
+            guild_id,
+            g_data.get("discord_config") or {},
+            panel_embed=build_gamefinder_panel_embed(guild_id),
+            panel_view=build_gamefinder_panel_view(guild_id),
+        )
+
+        if result.get("config_updates"):
+            await backend.sync_guild_structure(guild_id, result["config_updates"])
+
+        all_ready = bool(result.get("all_ready"))
+        embed = discord.Embed(
+            title=t(guild_id, "setup.update_title"),
+            description=t(
+                guild_id,
+                "setup.update_all_ok" if all_ready else "setup.update_action_needed",
+                club_name=g_data.get("name", "Club"),
+            ),
+            color=0x22C55E if all_ready else 0xF59F00,
+        )
+
+        status_icons = {"ok": "✅", "created": "🛠️", "missing": "❌", "error": "❌"}
+        check_lines = []
+        for chk in result.get("checks", []):
+            icon = status_icons.get(chk["status"], "ℹ️")
+            label = t(guild_id, f"setup.check_{chk['key']}")
+            name = chk.get("name", "")
+            detail = f" — *{chk['detail']}*" if chk.get("detail") else ""
+            state_txt = t(guild_id, f"setup.state_{chk['status']}")
+            check_lines.append(f"{icon} **{label}**: `{name}` ({state_txt}){detail}")
+
+        embed.add_field(
+            name=t(guild_id, "setup.update_field_structure"),
+            value="\n".join(check_lines) or "-",
+            inline=False,
+        )
+
+        perm_audit = result.get("permissions") or {}
+        perm_lines = [
+            t(guild_id, "setup.perm_ok" if p["granted"] else "setup.perm_missing", perm=p["label"])
+            for p in perm_audit.get("permissions", [])
+        ]
+        embed.add_field(
+            name=t(guild_id, "setup.status_field_perms"),
+            value="\n".join(perm_lines) or "-",
+            inline=False,
+        )
+
+        embed.add_field(
+            name=t(guild_id, "setup.update_field_subscription"),
+            value=t(guild_id, "setup.subscription_active_badge", tier=str(g_data.get("tier") or "")),
+            inline=True,
+        )
+        embed.add_field(
+            name=t(guild_id, "setup.status_field_lang"),
+            value=translator.get_guild_locale(guild_id).upper(),
+            inline=True,
+        )
+
+        await interaction.followup.send(embed=embed, ephemeral=True)
 
 
 async def setup(bot: commands.Bot) -> None:

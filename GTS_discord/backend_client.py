@@ -58,6 +58,15 @@ class BackendClient:
     async def get_guild_club(self, guild_id: int | str) -> tuple[int, dict[str, Any]]:
         return await self.request("GET", f"/api/bot/guilds/{guild_id}")
 
+    async def sync_guild_structure(
+        self, guild_id: int | str, config_updates: dict[str, Any]
+    ) -> tuple[int, dict[str, Any]]:
+        return await self.request(
+            "POST",
+            f"/api/bot/guilds/{guild_id}/sync-structure",
+            json={"config_updates": config_updates},
+        )
+
     async def link_club_to_guild(
         self, guild_id: int | str, discord_user_id: int | str, club_slug_or_id: str
     ) -> tuple[int, dict[str, Any]]:
