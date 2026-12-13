@@ -47,6 +47,11 @@
       "imprint": "Nota prawna",
       "privacy": "Polityka prywatności",
       "terms": "Regulamin"
+    },
+    "demoWatermark": {
+      "badge": "TRYB DEMO",
+      "watermarkText": "DEMO",
+      "hint": "Dane testowe · Login: demo@demo.de / demo"
     }
   },
   "Games": {

@@ -15,6 +15,10 @@ export {
   usePlatformBaseUrl,
   getDemoPlatformBaseUrl,
   useDemoPlatformBaseUrl,
+  getActivePlatformBaseUrl,
+  useActivePlatformBaseUrl,
+  isDemoHost,
+  useIsDemoInstance,
   isPreLaunch,
   LAUNCH_DATE_UTC_MS,
   type NativePlatform,
@@ -79,6 +83,10 @@ export {
   type AppHeaderLabels,
   type AppHeaderClubRole,
 } from './components/app/AppHeader';
+export {
+  DemoWatermark,
+  type DemoWatermarkProps,
+} from './components/app/DemoWatermark';
 export {
   DashboardFeed,
   type DashboardFeedProps,

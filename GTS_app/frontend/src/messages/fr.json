@@ -47,6 +47,11 @@
       "imprint": "Mentions légales",
       "privacy": "Confidentialité",
       "terms": "CGU"
+    },
+    "demoWatermark": {
+      "badge": "MODE DÉMO",
+      "watermarkText": "DÉMO",
+      "hint": "Données de test · Connexion : demo@demo.de / demo"
     }
   },
   "Games": {
