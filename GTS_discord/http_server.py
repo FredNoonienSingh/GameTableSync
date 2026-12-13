@@ -294,6 +294,7 @@ def create_bot_http_app(bot: discord.Client) -> web.Application:
             existing_cfg,
             panel_embed=build_gamefinder_panel_embed(guild_id),
             panel_view=build_gamefinder_panel_view(guild_id),
+            backend=getattr(bot, "backend", None),
         )
         return web.json_response(res)
 

@@ -55,7 +55,9 @@
     "state_ok": "OK",
     "state_created": "Created",
     "state_missing": "Missing",
-    "state_error": "Error"
+    "state_error": "Error",
+    "check_announcements_channel": "Top-Level Announcements",
+    "check_linked_role": "GTS-Linked Role"
   },
   "games": {
     "no_upcoming": "No upcoming challenges for this club.",
@@ -143,5 +145,24 @@
   },
   "legacy": {
     "sync_online": "GameTableSync Tactical Link: **ONLINE**"
+  },
+  "provision": {
+    "hub_topic": "GameTableSync Command Hub — Pick-Up Game Finder, controls & server status.",
+    "announcements_topic": "Official club announcements & news, automatically synced from GameTableSync.",
+    "linked_role_stats": "{linked}/{scanned} members linked on GTS (+{assigned} newly assigned)",
+    "pickup_guidelines": "🎲 **Pick-Up Games (Automatically managed by GameTableSync)**\n• Manual post creation is disabled.\n• To create a match, click **Create Pick-Up Game** in **#gts-hub** or on the GameTableSync web app.\n• Only players who join a match receive write permissions in that match's thread.\n• Messages are mirrored live with the GameTableSync app.",
+    "tournaments_guidelines": "🏆 **Club Tournaments (Automatically managed by GameTableSync)**\n• Manual post creation is disabled — every club tournament automatically gets its own thread.\n• Round pairings, schedules, and score submission buttons appear directly inside each thread.\n• Use each tournament thread for coordination, judge questions, and match updates.",
+    "campaigns_guidelines": "🗺️ **Campaigns & Chronicles (Automatically managed by GameTableSync)**\n• Manual post creation is disabled — every club campaign automatically gets its own thread.\n• Use each thread for battle reports, mission logs, scheduling, and in-character roleplay.",
+    "tag_open": "Open",
+    "tag_matched": "Matched",
+    "tag_wargaming": "Wargaming",
+    "tag_tcg": "TCG",
+    "tag_online": "Online",
+    "tag_in_person": "In-Person",
+    "tag_registration": "Registration",
+    "tag_live": "Live",
+    "tag_completed": "Completed",
+    "tag_active": "Active",
+    "tag_narrative": "Narrative"
   }
 }

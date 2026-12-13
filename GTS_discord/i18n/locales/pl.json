@@ -55,7 +55,9 @@
     "state_ok": "OK",
     "state_created": "Utworzono",
     "state_missing": "Brak",
-    "state_error": "Błąd"
+    "state_error": "Błąd",
+    "check_announcements_channel": "Ogłoszenia (główny poziom)",
+    "check_linked_role": "Rola GTS-Linked"
   },
   "games": {
     "no_upcoming": "Brak nadchodzących gier dla tego klubu.",
@@ -143,5 +145,24 @@
   },
   "legacy": {
     "sync_online": "GameTableSync Tactical Link: **ONLINE**"
+  },
+  "provision": {
+    "hub_topic": "Centrum dowodzenia GameTableSync — Wyszukiwarka gier, sterowanie i status.",
+    "announcements_topic": "Oficjalne ogłoszenia klubu synchronizowane automatycznie z GameTableSync.",
+    "linked_role_stats": "{linked}/{scanned} członków połączonych na GTS (+{assigned} nowo nadanych)",
+    "pickup_guidelines": "🎲 **Gry Pick-Up (Zarządzane automatycznie przez GameTableSync)**\n• Ręczne tworzenie postów jest wyłączone.\n• Aby utworzyć mecz, kliknij **Utwórz grę** w kanale **#gts-hub** lub w aplikacji GameTableSync.\n• Tylko gracze, którzy dołączą do meczu, otrzymują prawo pisania w jego wątku.\n• Wiadomości są na żywo synchronizowane z aplikacją GameTableSync.",
+    "tournaments_guidelines": "🏆 **Turnieje klubowe (Zarządzane automatycznie przez GameTableSync)**\n• Ręczne tworzenie postów jest wyłączone — każdy turniej automatycznie tworzy własny wątek.\n• Parowania rund, harmonogramy i przyciski wyników pojawiają się bezpośrednio w wątku.\n• Korzystaj z wątku do ustaleń, pytań do sędziów i raportów z rund.",
+    "campaigns_guidelines": "🗺️ **Kampanie i Kroniki (Zarządzane automatycznie przez GameTableSync)**\n• Ręczne tworzenie postów jest wyłączone — każda kampania automatycznie tworzy własny wątek.\n• Idealne miejsce na raporty bitewne, dzienniki misji i umawianie kolejnych sesji.",
+    "tag_open": "Otwarte",
+    "tag_matched": "Pełne",
+    "tag_wargaming": "Wargaming",
+    "tag_tcg": "TCG",
+    "tag_online": "Online",
+    "tag_in_person": "Na miejscu",
+    "tag_registration": "Zapisy",
+    "tag_live": "Trwa",
+    "tag_completed": "Zakończone",
+    "tag_active": "Aktywna",
+    "tag_narrative": "Narracyjna"
   }
 }

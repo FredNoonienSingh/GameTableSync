@@ -364,6 +364,8 @@
     "saveBtn": "Zapisz konfigurację",
     "customBotNameLabel": "Własna nazwa bota (Pseudonim na serwerze)",
     "customBotNameDesc": "Zmienia wyświetlaną nazwę bota GTS na Twoim serwerze Discord (maks. 32 znaki, pozostaw puste dla domyślnej).",
-    "customBotNamePlaceholder": "np. ServoSkull"
+    "customBotNamePlaceholder": "np. ServoSkull",
+    "checkAnnouncementsChannel": "Ogłoszenia na górze serwera (#gts-announcements)",
+    "checkLinkedRole": "Rola GTS-Linked i skanowanie członków (@GTS-Linked)"
   }
 }

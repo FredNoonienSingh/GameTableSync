@@ -55,7 +55,9 @@
     "state_ok": "OK",
     "state_created": "Créé",
     "state_missing": "Manquant",
-    "state_error": "Erreur"
+    "state_error": "Erreur",
+    "check_announcements_channel": "Annonces (niveau supérieur)",
+    "check_linked_role": "Rôle GTS-Linked"
   },
   "games": {
     "no_upcoming": "Aucune partie ouverte pour ce club.",
@@ -143,5 +145,24 @@
   },
   "legacy": {
     "sync_online": "GameTableSync Tactical Link : **EN LIGNE**"
+  },
+  "provision": {
+    "hub_topic": "Centre de commande GameTableSync — Recherche de parties, contrôles & statut.",
+    "announcements_topic": "Annonces officielles du club synchronisées automatiquement avec GameTableSync.",
+    "linked_role_stats": "{linked}/{scanned} membres liés sur GTS (+{assigned} attribués)",
+    "pickup_guidelines": "🎲 **Parties Pick-Up (Gérées automatiquement par GameTableSync)**\n• La création manuelle de posts est désactivée.\n• Pour créer une partie, cliquez sur **Créer une partie** dans **#gts-hub** ou sur GameTableSync.\n• Seuls les joueurs qui rejoignent une partie obtiennent le droit d'écrire dans son fil.\n• Les messages sont synchronisés en direct avec l'application GameTableSync.",
+    "tournaments_guidelines": "🏆 **Tournois du club (Gérés automatiquement par GameTableSync)**\n• La création manuelle de posts est désactivée — chaque tournoi crée automatiquement son propre fil.\n• Les appariements, horaires et boutons de score apparaissent directement dans le fil.\n• Utilisez le fil pour vous organiser et contacter les arbitres.",
+    "campaigns_guidelines": "🗺️ **Campagnes & Chroniques (Gérées automatiquement par GameTableSync)**\n• La création manuelle de posts est désactivée — chaque campagne crée automatiquement son propre fil.\n• Idéal pour les rapports de bataille, journaux de mission et la planification des sessions.",
+    "tag_open": "Ouvert",
+    "tag_matched": "Complet",
+    "tag_wargaming": "Wargaming",
+    "tag_tcg": "TCG",
+    "tag_online": "En ligne",
+    "tag_in_person": "Sur place",
+    "tag_registration": "Inscription",
+    "tag_live": "En cours",
+    "tag_completed": "Terminé",
+    "tag_active": "Actif",
+    "tag_narrative": "Narratif"
   }
 }

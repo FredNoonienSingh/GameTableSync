@@ -330,14 +330,21 @@ export default function ClubDiscordSettingsPage() {
 
   const getCheckLabel = (key: string): string => {
     switch (key) {
+      case 'community':
       case 'community_mode':
         return t('checkCommunity');
       case 'permissions':
         return t('checkPermissions');
       case 'category':
         return t('checkCategory');
+      case 'announcements_channel':
+        return t('checkAnnouncementsChannel');
+      case 'hub_channel':
       case 'gts_channel':
         return t('checkGtsChannel');
+      case 'linked_role':
+        return t('checkLinkedRole');
+      case 'pickup_forum':
       case 'pickup_games_forum':
         return t('checkPickupForum');
       case 'tournaments_forum':
