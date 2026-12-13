@@ -52,6 +52,46 @@
       "badge": "TRYB DEMO",
       "watermarkText": "DEMO",
       "hint": "Dane testowe · Login: demo@demo.de / demo"
+    },
+    "onboardingTour": {
+      "stepOf": "Krok {current} / {total}",
+      "skip": "Pomiń",
+      "back": "Wstecz",
+      "next": "Dalej",
+      "finish": "Zaczynamy",
+      "closeAria": "Zamknij przewodnik",
+      "steps": {
+        "welcome": {
+          "badge": "WITAMY",
+          "title": "Witaj w Command Hub GameTableSync!",
+          "description": "Twoje konto jest gotowe. Ta krótka 30-sekundowa wycieczka pokaże Ci gry otwarte, turnieje, kampanie, lokalne sklepy oraz Twoje studia towarzyszące."
+        },
+        "dashboard": {
+          "badge": "DASHBOARD",
+          "title": "Twój Feed na żywo i Hub Ról",
+          "description": "Śledź ogłoszenia, wydarzenia, turnieje, kampanie i otwarte gry ze swoich połączonych sklepów oraz korzystaj z Huba Gracza, rankingów ELO i narzędzi klubu."
+        },
+        "games": {
+          "badge": "GRY OTWARTE",
+          "title": "Znajdź mecze i rezerwuj stoły",
+          "description": "Twórz ogłoszenia dla 24 systemów Wargaming, TCG i RPG (na miejscu lub online), dołączaj jednym kliknięciem i rezerwuj wolne stoły w sklepach."
+        },
+        "tournaments": {
+          "badge": "ORGANIZED PLAY",
+          "title": "Turnieje i Kroniki Kampanii",
+          "description": "Bierz udział w turniejach Swiss, pucharowych i ligach, rozwijaj ranking ELO i prowadź narracyjne kampanie we wszystkich 5 archetypach z ilustrowanym dziennikiem."
+        },
+        "locations": {
+          "badge": "LOKALIZACJE",
+          "title": "Odkryj lokalne Sklepy i Kluby",
+          "description": "Przeglądaj pobliskie Local Game Stores i kluby hobbystyczne, dołączaj do społeczności i synchronizuj ich ogłoszenia oraz stoły ze swoim Feedem."
+        },
+        "account": {
+          "badge": "KONTO I STUDIA",
+          "title": "Twoje Rozpiski, Talie, Postacie i Discord",
+          "description": "Otwórz menu konta, aby uruchomić studia Necromunda i Wargaming, Deckbuilder TCG (7 systemów), Studio Kart RPG (6 systemów), import NewRecruit oraz integrację Discord."
+        }
+      }
     }
   },
   "Games": {

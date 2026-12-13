@@ -174,6 +174,18 @@
     "deleteSuccess": "Deleted successfully.",
     "deleteError": "Deletion failed."
   },
+  "onboardingTour": {
+    "title": "NEW-ACCOUNT HINT TOUR (ONBOARDING)",
+    "description": "Shows newly registered users an interactive step-by-step walkthrough of the Dashboard, Pickup Games, Tournaments, Campaigns, Locations, and Account Studios right after signup.",
+    "statusOn": "ENABLED",
+    "statusOff": "DISABLED",
+    "switchOn": "Tour enabled",
+    "switchOff": "Tour disabled",
+    "previewCta": "Preview tour",
+    "savedEnabled": "Onboarding hint tour has been enabled globally.",
+    "savedDisabled": "Onboarding hint tour has been disabled globally.",
+    "saveError": "Failed to save setting."
+  },
   "deleteModal": {
     "title": "Sudo Confirmation: Delete User Globally",
     "body": "Are you sure you want to permanently delete the account {name} ({email}) from the entire database?",

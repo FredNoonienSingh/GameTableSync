@@ -15,6 +15,7 @@ from models import (
     ClubTable,
     Event,
     Game,
+    PlatformSetting,
     Tournament,
     User,
     get_all_tiers,
@@ -492,4 +493,42 @@ def sudo_platform_stats():
             {"tier": k, "label": _tier_name(tiers, k), "count": licenses_by_tier.get(k, 0)}
             for k in tiers.keys()
         ],
+    }), 200
+
+
+@admin_bp.route("/api/platform/features", methods=["GET"])
+def get_public_platform_features():
+    """Public lightweight feature-flag read used by the web app (e.g. onboarding hint tour toggle)."""
+    return jsonify({
+        "onboarding_tour_enabled": PlatformSetting.get_bool("onboarding_tour_enabled", default=True),
+    }), 200
+
+
+@admin_bp.route("/api/admin/settings", methods=["GET"])
+@jwt_required()
+def sudo_get_platform_settings():
+    """Returns global Sudo-Admin platform toggles."""
+    if not is_app_admin():
+        return jsonify({"msg": "Sudo-Zugriff verweigert (Nur AppAdmin)."}), 403
+    return jsonify({
+        "onboarding_tour_enabled": PlatformSetting.get_bool("onboarding_tour_enabled", default=True),
+    }), 200
+
+
+@admin_bp.route("/api/admin/settings", methods=["PUT"])
+@jwt_required()
+def sudo_update_platform_settings():
+    """Updates global Sudo-Admin platform toggles (e.g. onboarding hint tour on/off)."""
+    if not is_app_admin():
+        return jsonify({"msg": "Sudo-Zugriff verweigert (Nur AppAdmin)."}), 403
+
+    data = request.get_json(silent=True) or {}
+    if "onboarding_tour_enabled" in data:
+        PlatformSetting.set_value(
+            "onboarding_tour_enabled", bool(data["onboarding_tour_enabled"])
+        )
+    db.session.commit()
+
+    return jsonify({
+        "onboarding_tour_enabled": PlatformSetting.get_bool("onboarding_tour_enabled", default=True),
     }), 200

@@ -52,6 +52,46 @@
       "badge": "DEMO MODE",
       "watermarkText": "DEMO",
       "hint": "Sample data · Login: demo@demo.de / demo"
+    },
+    "onboardingTour": {
+      "stepOf": "Step {current} / {total}",
+      "skip": "Skip",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Get started",
+      "closeAria": "Close tour",
+      "steps": {
+        "welcome": {
+          "badge": "WELCOME",
+          "title": "Welcome to the GameTableSync Command Hub!",
+          "description": "Your account is ready. This quick 30-second tour highlights where to find pickup games, tournaments, campaigns, local stores, and your companion studios."
+        },
+        "dashboard": {
+          "badge": "DASHBOARD",
+          "title": "Your Live Feed & Role Hub",
+          "description": "See announcements, events, tournaments, campaigns, and open games from your connected stores, plus your Player Hub, ELO leaderboards, and club tools."
+        },
+        "games": {
+          "badge": "PICKUP GAMES",
+          "title": "Find Matches & Reserve Tables",
+          "description": "Post match requests across 24 Wargaming, TCG, and RPG systems (in-store or online), join open games in one click, and book available gaming tables."
+        },
+        "tournaments": {
+          "badge": "ORGANIZED PLAY",
+          "title": "Tournaments & Campaign Chronicles",
+          "description": "Join Swiss, Elimination, or League tournaments, track your system ELO, and run narrative campaigns across all 5 archetypes with illustrated journals."
+        },
+        "locations": {
+          "badge": "LOCATIONS",
+          "title": "Discover Local Stores & Clubs",
+          "description": "Browse nearby Local Game Stores and tabletop clubs, join their communities, and sync their announcements, tables, and events straight into your feed."
+        },
+        "account": {
+          "badge": "ACCOUNT & STUDIOS",
+          "title": "Your Rosters, Decks, Characters & Discord",
+          "description": "Open your account menu to launch the Necromunda & Wargaming Studios, 7-system TCG Deckbuilder, 6-system RPG Sheet Studio, NewRecruit imports, and Discord settings."
+        }
+      }
     }
   },
   "Games": {

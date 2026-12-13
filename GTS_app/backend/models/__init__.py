@@ -11,6 +11,7 @@ from .enums import (
     TournamentStatus,
 )
 from .user import User, UserSystemElo
+from .platform_setting import PlatformSetting
 from .faction import FactionCategory, Faction
 from .armylist import ArmyList
 from .base import event_attendees

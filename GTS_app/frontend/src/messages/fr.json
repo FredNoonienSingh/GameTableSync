@@ -52,6 +52,46 @@
       "badge": "MODE DÉMO",
       "watermarkText": "DÉMO",
       "hint": "Données de test · Connexion : demo@demo.de / demo"
+    },
+    "onboardingTour": {
+      "stepOf": "Étape {current} / {total}",
+      "skip": "Passer",
+      "back": "Retour",
+      "next": "Suivant",
+      "finish": "C'est parti",
+      "closeAria": "Fermer la visite",
+      "steps": {
+        "welcome": {
+          "badge": "BIENVENUE",
+          "title": "Bienvenue dans le Command Hub GameTableSync !",
+          "description": "Votre compte est prêt. Cette visite rapide de 30 secondes vous présente les espaces clés pour vos parties, tournois, campagnes, boutiques locales et studios compagnons."
+        },
+        "dashboard": {
+          "badge": "DASHBOARD",
+          "title": "Votre Fil en direct & Hub de rôles",
+          "description": "Retrouvez les annonces, événements, tournois, campagnes et parties de vos lieux connectés, ainsi que votre Hub Joueur, classements ELO et outils de club."
+        },
+        "games": {
+          "badge": "PARTIES LIBRES",
+          "title": "Trouver des parties & réserver une table",
+          "description": "Publiez des recherches sur 24 systèmes Wargaming, TCG et JDR (en boutique ou en ligne), rejoignez des parties en un clic et réservez une table libre."
+        },
+        "tournaments": {
+          "badge": "ORGANIZED PLAY",
+          "title": "Tournois & Chroniques de Campagne",
+          "description": "Participez aux tournois Suisse, Élimination ou Ligue, suivez votre classement ELO et jouez vos campagnes sur nos 5 archétypes avec journal illustré."
+        },
+        "locations": {
+          "badge": "LIEUX",
+          "title": "Découvrir vos Boutiques & Clubs locaux",
+          "description": "Explorez les boutiques de jeu et associations près de chez vous, rejoignez leurs communautés et synchronisez leurs tables et événements dans votre fil."
+        },
+        "account": {
+          "badge": "COMPTE & STUDIOS",
+          "title": "Vos Listes, Decks, Personnages & Discord",
+          "description": "Ouvrez votre menu profil pour accéder aux studios Necromunda & Wargaming, au Deckbuilder TCG (7 systèmes), au studio JDR (6 systèmes), aux imports NewRecruit et à Discord."
+        }
+      }
     }
   },
   "Games": {

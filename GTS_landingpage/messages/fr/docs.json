@@ -1,0 +1,220 @@
+{
+  "shell": {
+    "navTitle": "DOCUMENTATION",
+    "mobileMenu": "Chapitres",
+    "overview": "Vue d'ensemble",
+    "readMore": "Ouvrir le guide",
+    "prevLabel": "Chapitre précédent",
+    "nextLabel": "Chapitre suivant"
+  },
+  "nav": {
+    "gettingStarted": {
+      "label": "Premiers pas (Joueurs)",
+      "badge": "B2C • GRATUIT",
+      "description": "Créer votre compte, lier Discord, configurer vos systèmes de jeu, trouver des parties et réserver des tables."
+    },
+    "clubSetup": {
+      "label": "Configurer un Club / Boutique",
+      "badge": "B2B • GESTION",
+      "description": "Créer votre association ou boutique de jeu, gérer vos tables, horaires, plannings d'équipe et vitrine publique."
+    },
+    "discordBot": {
+      "label": "Bot Discord & Liaison",
+      "badge": "BOT • SYNC",
+      "description": "Guide pas à pas : inviter le bot, régler la hiérarchie des rôles, lier votre club avec /link-club et maîtriser les commandes."
+    },
+    "features": {
+      "label": "Toutes les fonctionnalités",
+      "badge": "24 SYSTÈMES",
+      "description": "Tour complet des parties libres, tournois, 5 archétypes de campagne et compagnons Necromunda, Wargaming, TCG & JDR."
+    }
+  },
+  "hub": {
+    "badge": "MANUEL GAMETABLESYNC",
+    "title": "DOCUMENTATION UTILISATEUR",
+    "subtitle": "Tout ce dont les joueurs, clubs, boutiques et organisateurs de tournois ont besoin pour configurer GameTableSync en quelques minutes.",
+    "calloutTitle": "Gratuit à vie pour les joueurs",
+    "calloutBody": "Toutes les fonctionnalités joueur — compte, parties libres, tournois, classements ELO, visionneuse d'armée, studios Necromunda/Wargaming, deckbuilder TCG 7 systèmes et fiches JDR 6 systèmes — sont 100 % gratuites à vie."
+  },
+  "gettingStarted": {
+    "badge": "GUIDE JOUEUR",
+    "title": "DÉMARRER SUR GAMETABLESYNC",
+    "subtitle": "En 5 étapes simples, de votre première connexion jusqu'à votre première partie, tournoi ou campagne.",
+    "steps": {
+      "s1Title": "Créer un compte ou se connecter avec Discord",
+      "s1Body": "Inscrivez-vous par e-mail et mot de passe ou cliquez directement sur 'Se connecter avec Discord'. Pour utiliser les commandes Discord comme /link-club ou l'inscription rapide aux parties, votre compte GTS doit être lié à Discord.",
+      "s1Tip": "Vous pouvez également associer votre compte Discord à tout moment dans Compte -> Paramètres.",
+      "s2Title": "Rejoindre vos boutiques et clubs locaux",
+      "s2Body": "Ouvrez 'Locations' dans la navigation, filtrez par ville ou système de jeu et rejoignez vos clubs ou boutiques locales. Leurs annonces, événements, tournois et parties ouvertes apparaissent aussitôt dans votre fil Dashboard.",
+      "s3Title": "Configurer vos systèmes, listes d'armée, decks et personnages",
+      "s3Body": "Dans Compte -> Systèmes, accédez aux espaces dédiés au Wargaming (import JSON NewRecruit, studio Necromunda et studio Campagne Wargaming), aux TCG (Deckbuilder 7 systèmes) et au JDR (Studio de fiches 6 systèmes).",
+      "s4Title": "Trouver des parties libres et réserver une table",
+      "s4Body": "Ouvrez 'Pickup Games' pour publier une recherche de partie sur l'un des 24 systèmes pris en charge (en boutique, au club ou en ligne) ou rejoignez une partie en un clic. Chez les lieux connectés, vous pouvez réserver une table libre simultanément.",
+      "s5Title": "Saisir vos résultats et suivre votre ELO",
+      "s5Body": "Après un tournoi ou une partie classée, enregistrez directement votre score. Votre classement ELO par système (Warhammer 40k, MTG, Age of Sigmar, etc.) est mis à jour automatiquement."
+    },
+    "calloutTitle": "Onglets du tableau de bord selon vos rôles",
+    "calloutBody": "Utilisez les onglets en haut du Dashboard (Fil, Hub Joueur, Classements, Mon Store / Club, Mes Plannings, Arbitrage, Campagnes MJ) pour retrouver en un clic tout ce qui correspond à vos rôles."
+  },
+  "clubSetup": {
+    "badge": "GUIDE CLUB & BOUTIQUE",
+    "title": "CRÉER ET GÉRER VOTRE CLUB OU BOUTIQUE",
+    "subtitle": "Comment lancer votre association de figurines, votre boutique locale ou votre réseau multi-boutiques sur GameTableSync.",
+    "steps": {
+      "s1Title": "Choisir votre licence et créer votre lieu",
+      "s1Body": "Quatre formules s'adaptent à chaque structure : Outpost (associations), Stronghold (boutiques locales), Citadel (boutiques phares avec sous-domaine personnalisé et gestion d'équipe) et Fortress of Terra (chaînes multi-boutiques incluant 3 lieux). Créez ensuite votre boutique avec son nom, adresse et slug unique (ex. iron-bastion).",
+      "s1Tip": "Votre slug devient votre URL publique (ex. iron-bastion.gametablesync.com) et sert aussi pour la commande Discord /link-club.",
+      "s2Title": "Configurer les tables de jeu, dimensions et horaires",
+      "s2Body": "Dans Mon Store / Club -> Tables, ajoutez vos tables physiques (tables wargaming 44x60 pouces, pods Commander TCG, salles JDR) et définissez vos horaires hebdomadaires pour activer les réservations sans conflit.",
+      "s3Title": "Gérer les membres, Keymasters et plannings d'équipe",
+      "s3Body": "Pour les clubs privés, validez les demandes d'adhésion dans Membres. Dans Équipe, attribuez les rôles Keymaster, tournois et événements et planifiez les créneaux — votre équipe les consulte directement dans le portail Staff.",
+      "s4Title": "Personnaliser votre vitrine, événements et annonces",
+      "s4Body": "Dans Page publique, importez votre logo et bannière, renseignez vos systèmes de jeu et votre lien d'invitation Discord. Publiez des annonces (épinglables) et événements diffusés immédiatement à tous vos membres.",
+      "s5Title": "Lancer des tournois, campagnes, catalogue et caisse (POS)",
+      "s5Body": "Organisez des tournois avec appariements automatiques (Suisse, Élimination ou Round-Robin), animez des campagnes narratives de club et gérez en option votre catalogue local et votre caisse."
+    },
+    "calloutTitle": "Gestion multi-boutiques avec Fortress of Terra",
+    "calloutBody": "Vous gérez plusieurs adresses ? Basculez entre toutes vos boutiques en un clic depuis le sélecteur en haut à gauche tout en centralisant licences et plannings."
+  },
+  "discordBot": {
+    "badge": "MANUEL BOT DISCORD",
+    "title": "INSTALLER ET UTILISER LE BOT DISCORD",
+    "subtitle": "Reliez votre serveur Discord à votre club ou boutique en quelques minutes pour les panneaux Game Finder, RSVP d'événements, salons vocaux de match et miroir de commentaires bidirectionnel.",
+    "setupHeading": "INSTALLATION ÉTAPE PAR ÉTAPE",
+    "commandsHeading": "RÉFÉRENCE DES COMMANDES SLASH",
+    "syncHeading": "SYNCHRONISATION BIDIRECTIONNELLE",
+    "steps": {
+      "s1Title": "Inviter le bot avec le lien officiel d'installation",
+      "s1Body": "Ouvrez le lien d'invitation officiel GameTableSync, sélectionnez votre serveur Discord et validez les permissions demandées (Gérer salons, rôles, fils, webhooks, envoyer messages, historique et déplacer membres).",
+      "s1Tip": "Il faut être administrateur ou disposer de la permission 'Gérer le serveur' sur Discord.",
+      "s2Title": "IMPORTANT : Placer le rôle du bot au-dessus des rôles gérés",
+      "s2Body": "Dans Paramètres du serveur -> Rôles, faites glisser le rôle 'GameTableSync' AU-DESSUS de tous les rôles de membres, systèmes de jeu ou tournois que le bot doit attribuer ou retirer.",
+      "s2Tip": "Discord bloque strictement l'attribution d'un rôle situé au-dessus du rôle le plus élevé du bot.",
+      "s3Title": "Choisir la langue et vérifier les permissions",
+      "s3Body": "Dès son arrivée, le bot propose un sélecteur de langue (DE / EN / FR / PL). Vous pouvez changer la langue à tout moment et lancer /gts-status pour contrôler les 10 permissions requises et la hiérarchie des rôles.",
+      "s3Code": "/set-language language:Français (fr)\n/gts-status\n/gts-ping",
+      "s4Title": "Lier votre serveur Discord à votre club GTS",
+      "s4Body": "Vérifiez que votre compte personnel GTS est lié à Discord et que vous êtes propriétaire du club, puis lancez /link-club avec le slug de votre boutique.",
+      "s4Code": "/link-club club_slug_or_id:votre-slug-boutique",
+      "s5Title": "Associer les salons dans GTS et publier le panneau Game Finder",
+      "s5Body": "Dans GameTableSync, ouvrez Mon Store / Club -> Discord pour sélectionner vos salons Forum/Annonces et enregistrer votre lien d'invitation. Dans Discord, lancez /setup-gamefinder-panel dans votre salon dédié afin que les joueurs créent des parties directement depuis Discord.",
+      "s5Code": "/setup-gamefinder-panel"
+    },
+    "warningTitle": "Prérequis avant /link-club",
+    "warningBody": "Votre compte utilisateur GameTableSync doit d'abord être lié à votre identité Discord (via 'Se connecter avec Discord' ou Compte -> Paramètres). Seul le propriétaire du club peut effectuer la liaison.",
+    "tableHeaders": {
+      "command": "Commande",
+      "permission": "Permission",
+      "description": "Action"
+    },
+    "commands": {
+      "linkClub": {
+        "cmd": "/link-club <club_slug_or_id>",
+        "perm": "Propriétaire du club",
+        "desc": "Lie durablement ce serveur Discord à votre club ou boutique dans GameTableSync."
+      },
+      "setLanguage": {
+        "cmd": "/set-language <de|en|fr|pl>",
+        "perm": "Gérer le serveur",
+        "desc": "Définit la langue des réponses et embeds du bot sur ce serveur (DE, EN, FR ou PL)."
+      },
+      "gtsStatus": {
+        "cmd": "/gts-status",
+        "perm": "Tous",
+        "desc": "Audite les 10 permissions requises, la hiérarchie des rôles, la langue et le club associé."
+      },
+      "gtsPing": {
+        "cmd": "/gts-ping",
+        "perm": "Tous",
+        "desc": "Vérifie la connexion bidirectionnelle et la latence vers le backend GameTableSync."
+      },
+      "setupPanel": {
+        "cmd": "/setup-gamefinder-panel",
+        "perm": "Gérer les salons",
+        "desc": "Publie le panneau permanent Pick-Up Game Finder avec bouton de création de partie."
+      },
+      "games": {
+        "cmd": "/games",
+        "perm": "Tous",
+        "desc": "Affiche les parties libres ouvertes de votre club avec un bouton Rejoindre en un clic."
+      },
+      "tables": {
+        "cmd": "/tables [category] [duration_minutes]",
+        "perm": "Tous",
+        "desc": "Vérifie en direct quelles tables wargaming, TCG ou JDR sont disponibles dans votre lieu."
+      },
+      "matchRoom": {
+        "cmd": "/match-room <name> <player1> <player2>",
+        "perm": "Salons, rôles & déplacer",
+        "desc": "Crée un rôle de match + salon vocal privé et y déplace automatiquement les deux joueurs."
+      },
+      "events": {
+        "cmd": "/events",
+        "perm": "Tous",
+        "desc": "Liste les prochains événements du club avec boutons RSVP persistants."
+      }
+    },
+    "syncBody": "Les commentaires publiés sur les annonces, événements, tournois, campagnes et parties libres GTS sont répliqués automatiquement par webhook dans le fil Discord lié (avec pseudo et avatar) — et les réponses publiées dans Discord apparaissent en temps réel dans GameTableSync. Tous les boutons restent actifs après redémarrage du bot."
+  },
+  "features": {
+    "badge": "APERÇU DES FONCTIONNALITÉS",
+    "title": "TOUTES LES FONCTIONNALITÉS GAMETABLESYNC",
+    "subtitle": "Une plateforme unique pour le Wargaming, les Trading Card Games, le Jeu de Rôle et la gestion professionnelle de clubs et boutiques.",
+    "cards": {
+      "pickup": {
+        "badge": "24 SYSTÈMES DE JEU",
+        "title": "Parties libres & Réservation de tables",
+        "description": "Trouvez des adversaires en quelques secondes — en boutique, en club ou en ligne.",
+        "b1": "Couvre 11 systèmes Wargaming, 7 TCG et 6 JDR avec filtres dédiés",
+        "b2": "Réservation directe de table chez les boutiques connectées sans double réservation",
+        "b3": "Association directe de vos listes d'armée, decks ou fiches de personnage à la partie",
+        "b4": "Discussion synchronisée dans les deux sens entre le web et Discord"
+      },
+      "tournaments": {
+        "badge": "ORGANIZED PLAY",
+        "title": "Tournois, Portail Arbitre & ELO Multi-Jeux",
+        "description": "Du Friday Night Magic convivial aux Grands Tournois de 64 joueurs — automatisé de l'inscription au podium.",
+        "b1": "Appariements Suisse, Élimination directe et Round-Robin (synchrone sur place ou ligue asynchrone)",
+        "b2": "Portail Arbitre dédié pour les litiges, chronomètres de ronde et corrections de score",
+        "b3": "Dépôt intégré des listes d'armée et decklists avec date limite",
+        "b4": "Classements ELO séparés par système et historique complet sur chaque profil"
+      },
+      "campaigns": {
+        "badge": "5 ARCHÉTYPES",
+        "title": "Moteur de Campagne & Chroniques Illustrées",
+        "description": "Chaque jeu a sa propre structure de campagne — GameTableSync prend en charge les 5 archétypes majeurs.",
+        "b1": "Territoires & Stash (Necromunda), Ligue Escarmouche (Kill Team, Blood Bowl), Narratif d'Armée (40K Crusade, AoS Path to Glory, 30K, Old World)",
+        "b2": "Arbre de Missions (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol) et progression JDR par jalons",
+        "b3": "Tableau de commandement interactif par campagne (territoires, manches, factions et objectifs)",
+        "b4": "Journal de campagne illustré partagé entre MJ et joueurs avec photos de figurines"
+      },
+      "wargamingCompanions": {
+        "badge": "STUDIOS WARGAMING",
+        "title": "Compagnons Necromunda, Wargaming & Listes",
+        "description": "Des studios pensés pour la préparation chez soi et le suivi rapide en direct à la table.",
+        "b1": "Compagnon Necromunda : gang, XP des combattants, blessures durables (D66), Stash/Vault, portraits, historiques et suivi en partie",
+        "b2": "Studio Campagne Wargaming pour 9 autres systèmes avec XP d'unité, honneurs, cicatrices et compagnon live",
+        "b3": "Import JSON NewRecruit : consultez vos listes 40K & AoS et utilisez-les comme base de campagne",
+        "b4": "Compagnon de bataille 40K interactif avec suivi des tours, points de victoire et PC"
+      },
+      "tcgCompanions": {
+        "badge": "7 SYSTÈMES TCG",
+        "title": "Deckbuilder TCG & Compagnon Live",
+        "description": "Construisez, validez et testez vos decks pour Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Flesh & Blood et Star Wars: Unlimited.",
+        "b1": "Recherche de cartes en direct avec courbe de mana, répartition, réserve et vérification de légalité/banlist",
+        "b2": "Import et export des formats courants directement dans votre bibliothèque",
+        "b3": "Compagnon MTG Live pour pods Commander à 4 joueurs et 1v1 (dégâts de commandant, poison, points de vie)",
+        "b4": "Soumission en un clic de vos decks pour les tournois en boutique"
+      },
+      "rpgCompanions": {
+        "badge": "6 SYSTÈMES JDR",
+        "title": "Studio de Fiches JDR & Plateau de Dés",
+        "description": "Fiches numériques pour D&D 5e, Pathfinder 2e, L'Appel de Cthulhu, L'Œil Noir 5 (DSA), Warhammer Fantasy JDR et Shadowrun 6.",
+        "b1": "Attributs, compétences, sorts, équipement, notes, portraits et historiques complets",
+        "b2": "Lanceur de dés adapté à chaque système (d20, d100, 3d20 DSA, pools de d6 Shadowrun avec succès et complications)",
+        "b3": "Import de fiches existantes en JSON ou PDF",
+        "b4": "Liaison directe de votre personnage aux campagnes JDR et journaux de session"
+      }
+    }
+  }
+}

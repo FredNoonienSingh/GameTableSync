@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 from backend_client import BackendClient
 from cogs import EXTENSIONS
 from http_server import create_bot_http_app
+from i18n import t
 from ui import register_persistent_items
 
 load_dotenv()
@@ -35,6 +36,20 @@ class GameTableSyncBot(commands.Bot):
 
         self.backend = BackendClient()
         self._http_runner: Optional[web.AppRunner] = None
+        self.tree.on_error = self.on_app_command_error
+
+    async def on_app_command_error(
+        self, interaction: discord.Interaction, error: discord.app_commands.AppCommandError
+    ) -> None:
+        log.exception("Slash command error in /%s: %s", interaction.command.name if interaction.command else "unknown", error)
+        msg = t(interaction.guild_id, "common.error_generic", status=500, msg=str(error))
+        try:
+            if interaction.response.is_done():
+                await interaction.followup.send(msg, ephemeral=True)
+            else:
+                await interaction.response.send_message(msg, ephemeral=True)
+        except Exception as send_exc:
+            log.warning("Failed sending slash error response: %s", send_exc)
 
     async def setup_hook(self) -> None:
         register_persistent_items(self)

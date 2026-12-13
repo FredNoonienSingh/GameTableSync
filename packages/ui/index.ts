@@ -88,6 +88,44 @@ export {
   type DemoWatermarkProps,
 } from './components/app/DemoWatermark';
 export {
+  OnboardingTour,
+  ONBOARDING_TOUR_PENDING_KEY,
+  ONBOARDING_TOUR_PREVIEW_EVENT,
+  markOnboardingTourPending,
+  triggerOnboardingTourPreview,
+  type OnboardingTourProps,
+  type OnboardingTourStep,
+  type OnboardingTourLabels,
+} from './components/app/OnboardingTour';
+export {
+  DocsShell,
+  type DocsShellProps,
+} from './components/docs/DocsShell';
+export {
+  DocsSectionHeader,
+  DocsHubGrid,
+  DocsStepList,
+  DocsCallout,
+  DocsCommandTable,
+  DocsFeatureGrid,
+  DocsPrevNextNav,
+  type DocsSectionHeaderProps,
+  type DocsHubGridProps,
+  type DocsStepListProps,
+  type DocsCalloutProps,
+  type DocsCommandTableProps,
+  type DocsFeatureGridProps,
+  type DocsPrevNextNavProps,
+} from './components/docs/DocsComponents';
+export type {
+  DocsNavItem,
+  DocsStepItem,
+  DocsCommandItem,
+  DocsFeatureCardItem,
+  DocsCalloutTone,
+  DocsPrevNextLink,
+} from './components/docs/types';
+export {
   DashboardFeed,
   type DashboardFeedProps,
   type DashboardFeedItem,

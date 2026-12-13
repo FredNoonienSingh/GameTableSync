@@ -14,6 +14,7 @@ import {
   Progress,
   SimpleGrid,
   Stack,
+  Switch,
   Table,
   Text,
   TextInput,
@@ -24,9 +25,11 @@ import {
   IconCheck,
   IconPlus,
   IconRefresh,
+  IconSparkles,
   IconTrash,
   IconWorldDownload,
 } from '@tabler/icons-react';
+import { triggerOnboardingTourPreview } from '@gts/ui';
 
 interface CatalogSystemRow {
   id: string;
@@ -62,20 +65,53 @@ export default function SudoAdminSystemPage() {
   const [newName, setNewName] = useState('');
   const [newRepo, setNewRepo] = useState('');
   const [banner, setBanner] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
+  const [tourEnabled, setTourEnabled] = useState<boolean>(true);
+  const [savingTour, setSavingTour] = useState<boolean>(false);
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
     try {
-      const [sysRes, stRes] = await Promise.all([
+      const [sysRes, stRes, settingsRes] = await Promise.all([
         fetch('/api/catalog/systems'),
         fetch('/api/catalog/sync-status'),
+        fetch('/api/admin/settings', { headers: getAuthJsonHeaders() }),
       ]);
       if (sysRes.ok) setSystems(await sysRes.json());
       if (stRes.ok) setSyncStatus(await stRes.json());
+      if (settingsRes.ok) {
+        const sData = await settingsRes.json();
+        setTourEnabled(Boolean(sData.onboarding_tour_enabled));
+      }
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const handleToggleOnboardingTour = async (nextValue: boolean) => {
+    setSavingTour(true);
+    setBanner(null);
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: getAuthJsonHeaders(),
+        body: JSON.stringify({ onboarding_tour_enabled: nextValue }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setTourEnabled(Boolean(data.onboarding_tour_enabled));
+        setBanner({
+          type: 'success',
+          msg: nextValue ? t('onboardingTour.savedEnabled') : t('onboardingTour.savedDisabled'),
+        });
+      } else {
+        setBanner({ type: 'error', msg: data.msg || t('onboardingTour.saveError') });
+      }
+    } catch {
+      setBanner({ type: 'error', msg: t('onboardingTour.saveError') });
+    } finally {
+      setSavingTour(false);
+    }
+  };
 
   useEffect(() => {
     loadCatalog();
@@ -187,6 +223,49 @@ export default function SudoAdminSystemPage() {
           {banner.msg}
         </Alert>
       )}
+
+      {/* Platform Feature Toggle: New-Account Hint Tour */}
+      <Paper p="lg" radius="md" className="gts-panel-card">
+        <Group justify="space-between" align="center" wrap="wrap" gap="md">
+          <Stack gap={4}>
+            <Group gap="xs" wrap="wrap">
+              <Title order={4} className="brand-logo gts-section-heading">
+                {t('onboardingTour.title')}
+              </Title>
+              <Badge
+                variant="outline"
+                size="xs"
+                className="gts-status-badge"
+                data-tone={tourEnabled ? 'success' : 'neutral'}
+              >
+                {tourEnabled ? t('onboardingTour.statusOn') : t('onboardingTour.statusOff')}
+              </Badge>
+            </Group>
+            <Text size="sm" className="gts-text-muted">
+              {t('onboardingTour.description')}
+            </Text>
+          </Stack>
+
+          <Group gap="md" wrap="wrap">
+            <Button
+              size="xs"
+              variant="default"
+              className="gts-btn-secondary"
+              leftSection={<IconSparkles size={14} />}
+              onClick={triggerOnboardingTourPreview}
+            >
+              {t('onboardingTour.previewCta')}
+            </Button>
+            <Switch
+              checked={tourEnabled}
+              disabled={savingTour}
+              size="md"
+              label={tourEnabled ? t('onboardingTour.switchOn') : t('onboardingTour.switchOff')}
+              onChange={(event) => handleToggleOnboardingTour(event.currentTarget.checked)}
+            />
+          </Group>
+        </Group>
+      </Paper>
 
       {syncStatus && (
         <Paper p="md" radius="md" className="gts-panel-card">

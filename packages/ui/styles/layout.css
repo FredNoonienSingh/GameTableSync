@@ -631,3 +631,83 @@
   }
 }
 
+/* ==========================================================================
+   20. GUIDED ONBOARDING HINT TOUR
+   ========================================================================== */
+.gts-tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  pointer-events: auto;
+}
+
+.gts-tour-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(4, 8, 18, 0.74);
+  backdrop-filter: blur(3px);
+}
+
+.gts-tour-click-shield {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+}
+
+.gts-tour-spotlight {
+  position: fixed;
+  top: var(--tour-top, 0px);
+  left: var(--tour-left, 0px);
+  width: var(--tour-width, 0px);
+  height: var(--tour-height, 0px);
+  border-radius: 10px;
+  border: 2px solid var(--gts-accent);
+  box-shadow:
+    0 0 0 9999px rgba(4, 8, 18, 0.74),
+    0 0 24px color-mix(in srgb, var(--gts-accent) 55%, transparent);
+  pointer-events: none;
+  transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease;
+}
+
+.gts-tour-card {
+  position: fixed;
+  width: min(400px, calc(100vw - 32px));
+  z-index: 1260;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 55%, var(--gts-border-subtle));
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+}
+
+.gts-tour-card-centered {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.gts-tour-card-anchored {
+  top: var(--tour-card-top, 50%);
+  left: var(--tour-card-left, 50%);
+  transition: top 0.22s ease, left 0.22s ease;
+}
+
+.gts-tour-icon {
+  background-color: color-mix(in srgb, var(--gts-primary) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 45%, transparent);
+  color: var(--gts-accent);
+}
+
+.gts-tour-progress {
+  background-color: var(--gts-bg-subcard);
+}
+
+.gts-tour-title {
+  font-size: 1.05rem;
+  color: var(--gts-text-heading);
+  line-height: 1.25;
+}
+
+.gts-tour-description {
+  color: var(--gts-text-secondary);
+  line-height: 1.6;
+}
+
