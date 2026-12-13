@@ -3,7 +3,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { LoginModal, isDemoHost, isPreLaunch, type AuthModalMode } from '@gts/ui';
+import {
+  LoginModal,
+  isDemoHost,
+  isPreLaunch,
+  markOnboardingTourPending,
+  type AuthModalMode,
+} from '@gts/ui';
 
 function stripLocalePrefix(pathname: string): string {
   const cleaned = (pathname || '/').replace(/^\/(de|en|fr|pl)(?=\/|$)/, '');
@@ -268,6 +274,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
       setSuccessMsg(data.msg || tAuth('registerSuccess'));
+      markOnboardingTourPending();
       await handleApiLogin({ email: payload.email, password: payload.password });
     } catch {
       setErrorMsg(tAuth('serverUnreachable'));

@@ -19,24 +19,26 @@ class EventsCog(commands.Cog):
         if not interaction.guild_id:
             await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
             return
+        await interaction.response.defer(ephemeral=True)
         backend = getattr(self.bot, "backend")
         status, payload = await backend.list_guild_events(interaction.guild_id)
         if status >= 400:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 payload.get("msg", t(interaction.guild_id, "events.error_loading")),
                 ephemeral=True,
             )
             return
         events = payload.get("events") or []
         if not events:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 t(interaction.guild_id, "events.no_upcoming"), ephemeral=True
             )
             return
         ev = events[0]
-        await interaction.response.send_message(
+        await interaction.followup.send(
             embed=build_event_embed(ev, interaction.guild_id),
             view=build_event_control_view(str(ev["id"]), interaction.guild_id),
+            ephemeral=True,
         )
 
 

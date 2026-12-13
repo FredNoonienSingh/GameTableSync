@@ -10,6 +10,7 @@ import { notFound } from 'next/navigation';
 import { Orbitron } from 'next/font/google';
 import { routing } from '../../i18n/routing';
 import { AuthProvider } from '../../context/AuthContext';
+import { OnboardingTourHost } from '../../components/OnboardingTourHost';
 import { getLegalPageUrl } from '../../lib/legalUrl';
 
 const orbitron = Orbitron({
@@ -74,6 +75,7 @@ export default async function LocaleLayout({
                   watermarkText={tApp('demoWatermark.watermarkText')}
                   hint={tApp('demoWatermark.hint')}
                 />
+                <OnboardingTourHost />
                 <div className="gts-app-frame-main">{children}</div>
                 <Footer
                   imprintHref={getLegalPageUrl(locale, 'imprint')}

@@ -33,16 +33,21 @@ class BackendClient:
         params: dict[str, Any] | None = None,
     ) -> tuple[int, dict[str, Any]]:
         url = f"{self.base_url}{path}"
-        async with httpx.AsyncClient(timeout=self.timeout) as client:
-            resp = await client.request(
-                method,
-                url,
-                headers=self._headers(),
-                json=json,
-                params=params,
-            )
         try:
-            payload = resp.json()
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                resp = await client.request(
+                    method,
+                    url,
+                    headers=self._headers(),
+                    json=json,
+                    params=params,
+                )
+        except httpx.HTTPError as exc:
+            return 503, {"status": "unreachable", "msg": f"Backend unreachable ({url}): {exc}"}
+
+        try:
+            parsed = resp.json()
+            payload = parsed if isinstance(parsed, dict) else {"data": parsed}
         except Exception:
             payload = {"raw": resp.text}
         return resp.status_code, payload

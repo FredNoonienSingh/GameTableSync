@@ -87,6 +87,7 @@ class SetupCog(commands.Cog):
         name="gts-ping", description="Check bidirectional connection to GTS backend"
     )
     async def slash_ping(self, interaction: discord.Interaction) -> None:
+        await interaction.response.defer(ephemeral=True)
         backend = getattr(self.bot, "backend")
         status, payload = await backend.health()
         club_info = t(interaction.guild_id, "setup.not_linked_label")
@@ -96,7 +97,7 @@ class SetupCog(commands.Cog):
                 club_info = f"{g_data.get('name')} ({g_data.get('tier')})"
 
         lang = translator.get_guild_locale(interaction.guild_id)
-        await interaction.response.send_message(
+        await interaction.followup.send(
             t(
                 interaction.guild_id,
                 "setup.ping_response",
@@ -117,6 +118,7 @@ class SetupCog(commands.Cog):
         if not interaction.guild:
             await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
             return
+        await interaction.response.defer(ephemeral=True)
         backend = getattr(self.bot, "backend")
         club_info = t(interaction.guild_id, "setup.not_linked_label")
         g_status, g_data = await backend.get_guild_club(interaction.guild.id)
@@ -125,7 +127,7 @@ class SetupCog(commands.Cog):
 
         audit = ops.audit_guild_permissions(interaction.guild)
         embed = build_status_embed(interaction.guild.id, audit, club_info)
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+        await interaction.followup.send(embed=embed, ephemeral=True)
 
     @app_commands.command(
         name="link-club", description="Link this Discord server to your GameTableSync club"
@@ -137,11 +139,12 @@ class SetupCog(commands.Cog):
         if not interaction.guild_id:
             await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
             return
+        await interaction.response.defer(ephemeral=True)
         backend = getattr(self.bot, "backend")
         status, payload = await backend.link_club_to_guild(
             interaction.guild_id, interaction.user.id, club_slug_or_id.strip()
         )
-        await interaction.response.send_message(
+        await interaction.followup.send(
             payload.get(
                 "msg",
                 t(interaction.guild_id, "common.error_generic", status=status, msg="Error"),

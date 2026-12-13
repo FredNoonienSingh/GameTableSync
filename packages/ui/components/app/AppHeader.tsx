@@ -37,6 +37,7 @@ import defaultPureLogo from '../../assets/gametablesync_pure.png';
 import { LoginModal } from '@gts/ui';
 import { ThemeToggle } from '@gts/ui';
 import { LanguageSwitcher } from '@gts/ui';
+import { markOnboardingTourPending } from './OnboardingTour';
 
 export interface AppHeaderClubRole {
   club_id: string;
@@ -344,6 +345,7 @@ export function AppHeader({
         return;
       }
       setAuthSuccess(data.msg || tr('Auth.registerSuccess', 'registerSuccess'));
+      markOnboardingTourPending();
       await handleLoginSubmit({ email: payload.email, password: payload.password });
     } catch {
       setAuthError(tr('Auth.serverUnreachable', 'serverUnreachable'));
@@ -448,6 +450,7 @@ export function AppHeader({
                     <Menu.Target>
                       <UnstyledButton
                         className="gts-nav-link gts-nav-menu-btn"
+                        data-tour={`nav-${item.key}`}
                         data-active={item.active ? 'true' : undefined}
                         c={item.active ? 'brandBlue.4' : undefined}
                         fw={item.active ? 700 : undefined}
@@ -479,6 +482,7 @@ export function AppHeader({
                     component={Link}
                     href={item.href}
                     className="gts-nav-link"
+                    data-tour={`nav-${item.key}`}
                     data-active={item.active ? 'true' : undefined}
                     aria-current={item.active ? 'page' : undefined}
                     c={item.active ? 'brandBlue.4' : undefined}
@@ -518,6 +522,7 @@ export function AppHeader({
                     radius="md"
                     p={0}
                     className="gts-theme-toggle-btn"
+                    data-tour="nav-account"
                     title={userDisplayName ? `${userDisplayName} (${t.account})` : t.account}
                     aria-label={t.account}
                   >

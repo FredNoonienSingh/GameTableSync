@@ -50,24 +50,26 @@ class GamesCog(commands.Cog):
         if not interaction.guild_id:
             await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
             return
+        await interaction.response.defer(ephemeral=True)
         backend = getattr(self.bot, "backend")
         status, payload = await backend.list_guild_games(interaction.guild_id)
         if status >= 400:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 payload.get("msg", t(interaction.guild_id, "games.error_loading")),
                 ephemeral=True,
             )
             return
         games = payload.get("games") or []
         if not games:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 t(interaction.guild_id, "games.no_upcoming"), ephemeral=True
             )
             return
         first = games[0]
-        await interaction.response.send_message(
+        await interaction.followup.send(
             embed=build_game_embed(first, interaction.guild_id),
             view=build_game_control_view(str(first["id"]), interaction.guild_id),
+            ephemeral=True,
         )
 
     @app_commands.command(
@@ -85,26 +87,27 @@ class GamesCog(commands.Cog):
         if not interaction.guild_id:
             await interaction.response.send_message(t(None, "common.guild_only"), ephemeral=True)
             return
+        await interaction.response.defer(ephemeral=True)
         backend = getattr(self.bot, "backend")
         status, payload = await backend.get_table_availability(
             interaction.guild_id, duration_minutes=duration_minutes, category=category
         )
         if status >= 400:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 payload.get("msg", t(interaction.guild_id, "tables.error_loading")),
                 ephemeral=True,
             )
             return
         tables = payload.get("available_tables") or []
         if not tables:
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 t(interaction.guild_id, "tables.none_available"), ephemeral=True
             )
             return
         default_dim = t(interaction.guild_id, "tables.default_dimensions")
         lines = [f"• **{tbl['name']}** ({tbl.get('dimensions') or default_dim})" for tbl in tables[:15]]
         header = t(interaction.guild_id, "tables.available_header", count=len(tables))
-        await interaction.response.send_message(f"{header}\n" + "\n".join(lines), ephemeral=True)
+        await interaction.followup.send(f"{header}\n" + "\n".join(lines), ephemeral=True)
 
     @app_commands.command(
         name="match-room",

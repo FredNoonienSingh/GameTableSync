@@ -1,0 +1,220 @@
+{
+  "shell": {
+    "navTitle": "DOCUMENTATION",
+    "mobileMenu": "Chapters",
+    "overview": "Overview",
+    "readMore": "Open guide",
+    "prevLabel": "Previous chapter",
+    "nextLabel": "Next chapter"
+  },
+  "nav": {
+    "gettingStarted": {
+      "label": "Getting Started (Players)",
+      "badge": "B2C • FREE",
+      "description": "Create your account, link Discord, set up your game systems, find pickup games, and reserve gaming tables."
+    },
+    "clubSetup": {
+      "label": "Club & Store Setup",
+      "badge": "B2B • MANAGEMENT",
+      "description": "Create your tabletop club or Local Game Store, configure tables & schedules, manage staff shifts, and launch your storefront."
+    },
+    "discordBot": {
+      "label": "Discord Bot & Linking",
+      "badge": "BOT • SYNC",
+      "description": "Step-by-step setup: invite the bot, configure role hierarchy, link your club with /link-club, and use every slash command."
+    },
+    "features": {
+      "label": "All Platform Features",
+      "badge": "24 SYSTEMS",
+      "description": "Complete guide to Pickup Games, Tournaments, all 5 Campaign Archetypes, and our Necromunda, Wargaming, TCG & RPG companions."
+    }
+  },
+  "hub": {
+    "badge": "GAMETABLESYNC HANDBOOK",
+    "title": "USER DOCUMENTATION",
+    "subtitle": "Everything players, club organizers, store owners, and tournament judges need to get up and running on GameTableSync in minutes.",
+    "calloutTitle": "Free forever for players",
+    "calloutBody": "Every player feature — account, pickup games, tournament entry, ELO leaderboards, army list viewer, Necromunda/Wargaming studios, 7-system TCG deckbuilder, and 6-system RPG character sheets — is 100% free forever."
+  },
+  "gettingStarted": {
+    "badge": "PLAYER GUIDE",
+    "title": "GETTING STARTED WITH GAMETABLESYNC",
+    "subtitle": "From your first sign-in to your first match, tournament, or campaign session in 5 quick steps.",
+    "steps": {
+      "s1Title": "Create an account or sign in directly with Discord",
+      "s1Body": "Register with email and password or click 'Sign in with Discord'. If you plan to use Discord bot commands like /link-club or quick match sign-ups, your GTS account must be linked to Discord.",
+      "s1Tip": "You can also connect your Discord account at any time later under Account -> Settings.",
+      "s2Title": "Connect with your local stores & clubs",
+      "s2Body": "Open 'Locations' in the navigation bar, filter by city or game system, and join your local tabletop clubs or Local Game Stores. Once connected, their announcements, events, tournaments, and open games appear directly in your Dashboard Feed.",
+      "s3Title": "Set up your game systems, rosters, decks & characters",
+      "s3Body": "Under Account -> Systems you get dedicated hubs for Wargaming (including NewRecruit JSON upload, Necromunda Gang Studio & Wargaming Campaign Studio), TCG (7-system Deckbuilder), and RPG (6-system Character Sheet Studio).",
+      "s4Title": "Find pickup games & reserve tables",
+      "s4Body": "Open 'Pickup Games' to post a new match request for any of our 24 supported systems (in-store or online/virtual) or join open challenges in one click. At connected venues, you can book a free gaming table at the same time.",
+      "s5Title": "Submit match results & climb ELO leaderboards",
+      "s5Body": "After tournament rounds or rated games, submit your score directly in GTS. Your system-specific ELO rating (tracked separately for Warhammer 40k, MTG, Age of Sigmar, and more) updates automatically on the leaderboards."
+    },
+    "calloutTitle": "Role-based Dashboard tabs",
+    "calloutBody": "Use the tabs at the top of your Dashboard (Feed, Player Hub, Leaderboards, My Store / Club, My Shifts, Judge Duties, DM Campaigns) to jump straight to every task relevant to your active roles."
+  },
+  "clubSetup": {
+    "badge": "CLUB & STORE GUIDE",
+    "title": "SETTING UP & MANAGING YOUR CLUB OR STORE",
+    "subtitle": "How to launch your non-profit tabletop club, local hobby venue, or multi-store retail chain on GameTableSync.",
+    "steps": {
+      "s1Title": "Pick a license tier & create your store slot",
+      "s1Body": "Four tiers fit every community size: Outpost (non-profit clubs), Stronghold (Local Game Stores), Citadel (flagship stores with custom subdomain & staff scheduling), and Fortress of Terra (multi-store chains including 3 locations). After activation, create your store with its name, address, and unique slug (e.g. iron-bastion).",
+      "s1Tip": "Your store slug becomes your public storefront URL (e.g. iron-bastion.gametablesync.com) and is used for the Discord /link-club command.",
+      "s2Title": "Configure gaming tables, dimensions & opening hours",
+      "s2Body": "Under My Store / Club -> Tables, add your physical tables (such as 44x60 inch wargaming boards, TCG Commander pods, or RPG rooms) and set weekly opening hours. Players can then request collision-free table reservations automatically.",
+      "s3Title": "Manage members, Keymasters & staff shifts",
+      "s3Body": "For private clubs, approve membership applications under Members. Under Staff, grant Keymaster, tournament, and event permissions and schedule shifts on the calendar — your team sees upcoming shifts right in the Staff Portal.",
+      "s4Title": "Customize your public storefront, events & announcements",
+      "s4Body": "Under Public Page, upload your logo and banner, list supported game systems, and add your Discord invite link. Publish pinned announcements and events that immediately reach all connected members in their Dashboard Feed.",
+      "s5Title": "Run tournaments, campaigns, product catalog & POS",
+      "s5Body": "Launch tournaments with automated pairings (Swiss, Elimination, or Round-Robin), host narrative club campaigns, and optionally manage your store's product catalog and point-of-sale."
+    },
+    "calloutTitle": "Multi-store control with Fortress of Terra",
+    "calloutBody": "Running multiple locations? Switch between all your venues from the top-left selector in Club Management while keeping billing, licenses, and staff oversight centralized."
+  },
+  "discordBot": {
+    "badge": "DISCORD BOT HANDBOOK",
+    "title": "SETTING UP & USING THE DISCORD BOT",
+    "subtitle": "Connect your Discord server to your club or store in minutes for interactive Game Finder panels, event RSVPs, match voice rooms, and two-way comment mirroring.",
+    "setupHeading": "STEP-BY-STEP SETUP",
+    "commandsHeading": "SLASH COMMAND REFERENCE",
+    "syncHeading": "TWO-WAY SYNC & AUTOMATION",
+    "steps": {
+      "s1Title": "Invite the bot using the official install link",
+      "s1Body": "Open the official GameTableSync bot invite link, pick your Discord server, and approve the requested permissions (Manage Channels, Roles, Threads, Webhooks, Send Messages, Read History, and Move Members).",
+      "s1Tip": "You need Server Administrator or Manage Server permission in Discord to add the bot.",
+      "s2Title": "IMPORTANT: Move the bot role above managed roles",
+      "s2Body": "Open your Discord Server Settings -> Roles and drag the 'GameTableSync' role ABOVE any member, game-system, or tournament roles the bot should assign or remove.",
+      "s2Tip": "Discord enforces role hierarchy strictly — if the bot role sits below a target role, Discord blocks role assignments.",
+      "s3Title": "Pick your server language & audit permissions",
+      "s3Body": "When joining, the bot posts a quick language picker (DE / EN / FR / PL). You can change the language anytime via slash command and run /gts-status to verify all 10 required permissions and role hierarchy.",
+      "s3Code": "/set-language language:English (en)\n/gts-status\n/gts-ping",
+      "s4Title": "Link your Discord server to your GTS club",
+      "s4Body": "Make sure your personal GTS account is linked to Discord and that you are the club owner. Then run /link-club with your store's slug inside your Discord server.",
+      "s4Code": "/link-club club_slug_or_id:your-store-slug",
+      "s5Title": "Assign channels in GTS & post the Game Finder panel",
+      "s5Body": "In GameTableSync, open My Store / Club -> Discord to select your Forum/Announcement channels and save your Discord invite URL. Inside Discord, run /setup-gamefinder-panel in your matchmaking channel so players can create pickup games without leaving Discord.",
+      "s5Code": "/setup-gamefinder-panel"
+    },
+    "warningTitle": "Requirement before running /link-club",
+    "warningBody": "Your GameTableSync user account must be linked to your Discord identity first (via 'Sign in with Discord' or Account -> Settings). Only the club owner can link a Discord server to a club.",
+    "tableHeaders": {
+      "command": "Command",
+      "permission": "Permission",
+      "description": "What it does"
+    },
+    "commands": {
+      "linkClub": {
+        "cmd": "/link-club <club_slug_or_id>",
+        "perm": "Club Owner",
+        "desc": "Links this Discord server permanently to your club or store in GameTableSync."
+      },
+      "setLanguage": {
+        "cmd": "/set-language <de|en|fr|pl>",
+        "perm": "Manage Server",
+        "desc": "Sets the bot's reply and embed language for this Discord server (DE, EN, FR, or PL)."
+      },
+      "gtsStatus": {
+        "cmd": "/gts-status",
+        "perm": "Everyone",
+        "desc": "Audits all 10 required bot permissions, role hierarchy position, language, and linked club."
+      },
+      "gtsPing": {
+        "cmd": "/gts-ping",
+        "perm": "Everyone",
+        "desc": "Checks live bidirectional connectivity and latency to the GameTableSync backend."
+      },
+      "setupPanel": {
+        "cmd": "/setup-gamefinder-panel",
+        "perm": "Manage Channels",
+        "desc": "Posts the permanent interactive Pick-Up Game Finder control panel with a Create Game button."
+      },
+      "games": {
+        "cmd": "/games",
+        "perm": "Everyone",
+        "desc": "Lists open pickup game challenges for your server's club with a one-click Join button."
+      },
+      "tables": {
+        "cmd": "/tables [category] [duration_minutes]",
+        "perm": "Everyone",
+        "desc": "Checks which wargaming, TCG, or RPG tables are currently available at your venue."
+      },
+      "matchRoom": {
+        "cmd": "/match-room <name> <player1> <player2>",
+        "perm": "Manage Channels, Roles & Move",
+        "desc": "Creates a dedicated match role + private voice room and moves both players into it."
+      },
+      "events": {
+        "cmd": "/events",
+        "perm": "Everyone",
+        "desc": "Displays upcoming club events with persistent one-click RSVP buttons."
+      }
+    },
+    "syncBody": "Comments posted on GTS announcements, events, tournaments, campaigns, and pickup games are mirrored automatically into the linked Discord thread via webhook (preserving player name and avatar) — and replies in that Discord thread appear right back inside GameTableSync in real time. All interactive buttons stay active across bot restarts."
+  },
+  "features": {
+    "badge": "FEATURE OVERVIEW",
+    "title": "ALL GAMETABLESYNC FEATURES",
+    "subtitle": "One unified platform for Wargaming, Trading Card Games, Tabletop RPGs, and professional club & store operations.",
+    "cards": {
+      "pickup": {
+        "badge": "24 GAME SYSTEMS",
+        "title": "Pickup Games & Live Table Reservations",
+        "description": "Find opponents for your favorite game system in seconds — in-store, at your club, or online.",
+        "b1": "Covers 11 Wargaming, 7 TCG, and 6 RPG systems with tailored system filters",
+        "b2": "Direct table booking at connected stores with automatic conflict detection",
+        "b3": "Attach uploaded army lists, decks, or character sheets straight to your match",
+        "b4": "Two-way discussion mirrored between the web app and Discord threads"
+      },
+      "tournaments": {
+        "badge": "ORGANIZED PLAY",
+        "title": "Tournaments, Judge Portal & Multi-Game ELO",
+        "description": "From casual Friday Night Magic to 64-player Grand Tournaments — automated from check-in to final standings.",
+        "b1": "Swiss, Single Elimination, and Round-Robin pairings (live sync events or async leagues)",
+        "b2": "Dedicated Judge portal for disputes, round timers, and score overrides",
+        "b3": "Integrated army list and decklist submission with lock deadlines",
+        "b4": "Per-system ELO leaderboards and full match history on every player profile"
+      },
+      "campaigns": {
+        "badge": "5 ARCHETYPES",
+        "title": "Campaign Engine & Illustrated Chronicles",
+        "description": "Every tabletop and RPG system runs campaigns differently — GameTableSync adapts to all 5 campaign archetypes.",
+        "b1": "Territory & Stash (Necromunda), Skirmish League (Kill Team, Blood Bowl), Army Narrative (40K Crusade, AoS Path to Glory, 30K, Old World)",
+        "b2": "Mission Tree campaigns (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol) plus RPG milestone progression",
+        "b3": "Interactive Command Board per campaign (territories, rounds, faction standings & objectives)",
+        "b4": "Shared Illustrated Campaign Journal where GMs and players write chapter logs with model photos"
+      },
+      "wargamingCompanions": {
+        "badge": "WARGAMING STUDIOS",
+        "title": "Necromunda, Wargaming & Army List Tools",
+        "description": "Purpose-built companion studios for list prep at home and fast tracking live at the gaming table.",
+        "b1": "Necromunda Companion: gang roster, fighter XP, lasting injuries (D66), Stash/Vault, fighter portraits, backstories & live battle tracker",
+        "b2": "Wargaming Campaign Studio for 9 more systems with unit XP, honours, battle scars, and live tabletop companion",
+        "b3": "NewRecruit JSON import: browse 40K & AoS rosters cleanly and use uploaded lists as a campaign starting point",
+        "b4": "Interactive 40K Battle Companion with turn tracker, VP scoring, and CP counter"
+      },
+      "tcgCompanions": {
+        "badge": "7 TCG SYSTEMS",
+        "title": "TCG Deckbuilder & Live Companion",
+        "description": "Build, validate, and test decks for Magic: The Gathering, Pokémon, Yu-Gi-Oh!, Disney Lorcana, One Piece, Flesh & Blood, and Star Wars: Unlimited.",
+        "b1": "Live card search with mana curve, type breakdown, sideboard, and real-time format/banlist legality checks",
+        "b2": "Import and export popular decklist formats straight into your account library",
+        "b3": "Live MTG Companion for 4-player Commander pods and 1v1 with commander damage, poison, and life tracking",
+        "b4": "One-click deck submission for store tournaments"
+      },
+      "rpgCompanions": {
+        "badge": "6 RPG SYSTEMS",
+        "title": "RPG Character Studio & Dice Tray",
+        "description": "Digital character sheets for D&D 5e, Pathfinder 2e, Call of Cthulhu, The Dark Eye 5 (DSA), Warhammer Fantasy RPG, and Shadowrun 6e.",
+        "b1": "Full attributes, skills, spells, equipment, notes, character portraits, and backstories",
+        "b2": "Built-in system dice tray (d20 checks, d100 percentiles, 3d20 DSA skill tests, Shadowrun d6 hit/glitch pools)",
+        "b3": "Import existing character sheets from JSON or PDF",
+        "b4": "Link characters directly to active RPG campaigns and session chronicles"
+      }
+    }
+  }
+}

@@ -52,6 +52,46 @@
       "badge": "DEMO-MODUS",
       "watermarkText": "DEMO",
       "hint": "Test-Daten · Login: demo@demo.de / demo"
+    },
+    "onboardingTour": {
+      "stepOf": "Schritt {current} / {total}",
+      "skip": "Überspringen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "finish": "Loslegen",
+      "closeAria": "Tour schließen",
+      "steps": {
+        "welcome": {
+          "badge": "WILLKOMMEN",
+          "title": "Willkommen im GameTableSync Command Hub!",
+          "description": "Dein Account ist startklar. Diese kurze 30-Sekunden-Tour zeigt dir die wichtigsten Bereiche für Matches, Turniere, Kampagnen, lokale Stores und deine Spielsystem-Studios."
+        },
+        "dashboard": {
+          "badge": "DASHBOARD",
+          "title": "Dein Live-Feed & Rollen-Hub",
+          "description": "Hier findest du alle Ankündigungen, Events, Turniere, Kampagnen und Pickup Games deiner verbundenen Stores sowie dein Spieler-Hub, ELO-Ranglisten und Club-Aufgaben."
+        },
+        "games": {
+          "badge": "PICKUP GAMES",
+          "title": "Matches finden & Spieltische buchen",
+          "description": "Erstelle Spielsuchen für 24 Wargaming-, TCG- und RPG-Systeme (vor Ort oder online), tritt offenen Spielen bei und reserviere direkt freie Tische in verbundenen Stores."
+        },
+        "tournaments": {
+          "badge": "ORGANIZED PLAY",
+          "title": "Turniere & Kampagnen-Chroniken",
+          "description": "Nimm an Swiss-, K.O.- oder Liga-Turnieren teil, verfolge dein ELO-Rating und spiele narrative Kampagnen über alle 5 Archetypen inklusive illustriertem Kampagnen-Journal."
+        },
+        "locations": {
+          "badge": "LOCATIONS",
+          "title": "Vereine & Local Game Stores entdecken",
+          "description": "Suche nach Hobbyläden und Tabletop-Vereinen in deiner Nähe, tritt ihnen bei und verbinde ihre Feeds, Tische und Discord-Communitys direkt mit deinem Dashboard."
+        },
+        "account": {
+          "badge": "ACCOUNT & STUDIOS",
+          "title": "Deine Armeelisten, Decks, Charaktere & Discord",
+          "description": "Öffne hier dein Profil für das Necromunda- & Wargaming-Studio, den 7-System-TCG-Deckbuilder, das 6-System-RPG-Studio, NewRecruit-Imports sowie deine Discord-Verknüpfung."
+        }
+      }
     }
   },
   "Games": {
