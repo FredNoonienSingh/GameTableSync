@@ -40,7 +40,14 @@
     "loginSubtitle": "Zugang für Club-Besitzer (Store Owners), Keymaster und Mitarbeiter",
     "emailLabel": "Club-Owner / Staff E-Mail",
     "passwordLabel": "Passwort",
-    "openCommandCenterBtn": "Club-Kommandozentrale öffnen"
+    "openCommandCenterBtn": "Club-Kommandozentrale öffnen",
+    "loginWithDiscordBtn": "Mit Discord anmelden",
+    "orEmailDivider": "oder per E-Mail",
+    "noClubAccessTitle": "KEIN CLUB-ZUGANG",
+    "noClubAccessDesc": "Du bist als {account} angemeldet, hast aber aktuell keine Club-Besitzer-, Mitarbeiter-Rolle oder aktive Club-Lizenz.",
+    "backToDashboardBtn": "Zurück zum Dashboard",
+    "openAccountBtn": "Mein Account öffnen",
+    "switchAccountBtn": "Abmelden / anderes Konto nutzen"
   },
   "overview": {
     "onboardingBadge": "STORE ONBOARDING",

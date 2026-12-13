@@ -10,6 +10,7 @@ import {
   Button,
   Center,
   Container,
+  Divider,
   Loader,
   Paper,
   PasswordInput,
@@ -20,6 +21,7 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
+  IconBrandDiscord,
   IconBuildingStore,
   IconChartBar,
   IconDatabase,
@@ -199,6 +201,18 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
                   className="gts-btn-primary"
                 >
                   {t('login.submit')}
+                </Button>
+                <Divider label={t('login.orDivider')} labelPosition="center" className="gts-divider" />
+                <Button
+                  fullWidth
+                  variant="default"
+                  className="gts-btn-discord"
+                  leftSection={<IconBrandDiscord size={18} />}
+                  onClick={() => {
+                    window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
+                  }}
+                >
+                  {t('login.discordBtn')}
                 </Button>
               </Stack>
             </form>

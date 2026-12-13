@@ -8,6 +8,7 @@ import React, {
   useCallback,
   useMemo,
 } from 'react';
+import { getAuthToken } from '../lib/apiClient';
 
 export interface TierConfig {
   key?: string;
@@ -169,11 +170,7 @@ export interface ClubLicenseDto {
 }
 
 export function getClubAuthHeaders(): HeadersInit {
-  if (typeof window === 'undefined') return {};
-  const token =
-    localStorage.getItem('token') ||
-    localStorage.getItem('access_token') ||
-    localStorage.getItem('gts_token');
+  const token = getAuthToken();
   return token
     ? {
         Authorization: `Bearer ${token}`,
@@ -182,8 +179,12 @@ export function getClubAuthHeaders(): HeadersInit {
     : { 'Content-Type': 'application/json' };
 }
 
+export type ClubAuthState = 'loading' | 'unauthenticated' | 'no_club_access' | 'authorized';
+
 interface ClubManagementContextType {
   authorized: boolean | null;
+  authState: ClubAuthState;
+  currentUser: { username?: string; email?: string } | null;
   isAppAdmin: boolean;
   clubRoles: ClubRoleSummary[];
   selectedClubId: string | null;
@@ -204,7 +205,8 @@ interface ClubManagementContextType {
 const ClubManagementContext = createContext<ClubManagementContextType | undefined>(undefined);
 
 export function ClubManagementProvider({ children }: { children: React.ReactNode }) {
-  const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [authState, setAuthState] = useState<ClubAuthState>('loading');
+  const [currentUser, setCurrentUser] = useState<{ username?: string; email?: string } | null>(null);
   const [isAppAdmin, setIsAppAdmin] = useState(false);
   const [clubRoles, setClubRoles] = useState<ClubRoleSummary[]>([]);
   const [selectedClubId, setSelectedClubIdState] = useState<string | null>(null);
@@ -247,11 +249,13 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
       }
 
       if (!meRes.ok) {
-        setAuthorized(false);
+        setCurrentUser(null);
+        setAuthState('unauthenticated');
         return;
       }
 
       const data = await meRes.json();
+      setCurrentUser(data.user ? { username: data.user.username, email: data.user.email } : null);
       const roles: ClubRoleSummary[] = Array.isArray(data.club_roles) ? data.club_roles : [];
       const appAdmin = Boolean(data.user?.is_app_admin);
 
@@ -264,7 +268,7 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
       );
 
       if (roles.length === 0 && !appAdmin && !hasActiveLicense) {
-        setAuthorized(false);
+        setAuthState('no_club_access');
         return;
       }
 
@@ -272,11 +276,10 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
         localStorage.setItem('gts_user', JSON.stringify(data.user));
       }
       localStorage.setItem('gts_club_roles', JSON.stringify(roles));
-      window.dispatchEvent(new Event('gts-user-updated'));
 
       setIsAppAdmin(appAdmin);
       setClubRoles(roles);
-      setAuthorized(true);
+      setAuthState('authorized');
 
       const savedClubId = localStorage.getItem('gts_selected_club_id');
       const targetClubId =
@@ -291,12 +294,17 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
         setClubDetail(null);
       }
     } catch {
-      setAuthorized(false);
+      setAuthState('unauthenticated');
     }
   }, [loadClubDetail]);
 
   useEffect(() => {
     refreshSession();
+    const onUserUpdated = () => {
+      refreshSession();
+    };
+    window.addEventListener('gts-user-updated', onUserUpdated);
+    return () => window.removeEventListener('gts-user-updated', onUserUpdated);
   }, [refreshSession]);
 
   const setSelectedClubId = useCallback(
@@ -326,10 +334,14 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
   const canManageTournaments = Boolean(isKeymaster || activeRole?.can_manage_tournaments);
   const canManageEvents = Boolean(isKeymaster || activeRole?.can_manage_events);
 
+  const authorized = authState === 'loading' ? null : authState === 'authorized';
+
   return (
     <ClubManagementContext.Provider
       value={{
         authorized,
+        authState,
+        currentUser,
         isAppAdmin,
         clubRoles,
         selectedClubId,

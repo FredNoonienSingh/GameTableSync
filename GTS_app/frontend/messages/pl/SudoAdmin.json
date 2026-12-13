@@ -10,7 +10,9 @@
     "submit": "Odblokuj konsolę Sudo",
     "errorFailed": "Logowanie nie powiodło się.",
     "errorDenied": "Odmowa dostępu: to konto nie posiada uprawnień AppAdmin (Sudo).",
-    "errorUnreachable": "Backend jest nieosiągalny."
+    "errorUnreachable": "Backend jest nieosiągalny.",
+    "orDivider": "lub",
+    "discordBtn": "Kontynuuj z Discordem"
   },
   "header": {
     "title": "SUDO ADMIN CONSOLE",

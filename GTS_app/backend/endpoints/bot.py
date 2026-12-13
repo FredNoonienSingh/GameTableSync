@@ -346,6 +346,13 @@ def bot_guild_game_options(guild_id):
                 "points": al.points,
             })
 
+    wargaming_systems = [s for s in selected_systems if s["category"] == "wargaming"][:25]
+    tcg_systems = [s for s in selected_systems if s["category"] == "tcg"][:25]
+    other_systems = [
+        s for s in selected_systems if s["category"] not in ("wargaming", "tcg")
+    ][:25]
+    grouped_systems = wargaming_systems + tcg_systems + other_systems
+
     return jsonify({
         "club": {
             "id": club.id,
@@ -354,7 +361,7 @@ def bot_guild_game_options(guild_id):
             "categories": list(club.categories or []),
             "game_systems": list(club.game_systems or []),
         },
-        "systems": selected_systems[:25],
+        "systems": grouped_systems,
         "user_linked": bool(user),
         "user_lists": user_lists,
     }), 200

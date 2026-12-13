@@ -124,6 +124,7 @@ services:
     environment:
       GIT_COMMIT_HASH: ${GIT_COMMIT_HASH:-unknown}
       SEED_MOCK_DATA: "false"
+      IS_DEMO_INSTANCE: "false"
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379/0
       GUNICORN_WORKERS: "4"
@@ -192,6 +193,7 @@ services:
     environment:
       GIT_COMMIT_HASH: ${GIT_COMMIT_HASH:-unknown}
       SEED_MOCK_DATA: "true"
+      IS_DEMO_INSTANCE: "true"
       FRONTEND_URL: https://demo.gametablesync.com
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@demo-db:5432/gts_demo
       REDIS_URL: redis://redis:6379/1
