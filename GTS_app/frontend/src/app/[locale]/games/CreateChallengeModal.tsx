@@ -69,16 +69,20 @@ export function CreateChallengeModal({
   const [availableTablesCount, setAvailableTablesCount] = useState<number | null>(null);
   const [checkingTables, setCheckingTables] = useState(false);
   const [creatingGame, setCreatingGame] = useState(false);
+  const [createVirtualClubId, setCreateVirtualClubId] = useState<string | null>(null);
+
+  const physicalClubs = useMemo(() => clubs.filter((c) => !c.is_virtual), [clubs]);
+  const virtualClubs = useMemo(() => clubs.filter((c) => Boolean(c.is_virtual)), [clubs]);
 
   useEffect(() => {
     if (!opened) return;
     if (category) {
       setCreateCategory(category);
     }
-    if (!createClubId && clubs.length > 0) {
-      setCreateClubId(clubs[0].id);
+    if (!createClubId && physicalClubs.length > 0) {
+      setCreateClubId(physicalClubs[0].id);
     }
-  }, [opened, category, clubs, createClubId]);
+  }, [opened, category, physicalClubs, createClubId]);
 
   const activeSystemConfig = useMemo(
     () => systemConfigs.find((s) => s.name === createSystem) || null,
@@ -184,7 +188,7 @@ export function CreateChallengeModal({
         system: createSystem,
         required_table_type: activeSystemConfig?.category || createCategory,
         is_virtual: createVenueMode === 'virtual',
-        club_id: createVenueMode === 'venue' ? createClubId : null,
+        club_id: createVenueMode === 'venue' ? createClubId : createVirtualClubId || null,
         format_type: createFormat,
         team: createFormat === '2v2' ? createTeam : null,
         points: usesPoints ? createPoints : null,
@@ -272,7 +276,7 @@ export function CreateChallengeModal({
               searchable
               value={createClubId}
               onChange={setCreateClubId}
-              data={clubs.map((c) => {
+              data={physicalClubs.map((c) => {
                 const isClub = Boolean(c.is_private || c.is_outpost || c.tier === 'tier_1');
                 const tag = isClub ? t('badges.membersOnlyClub') : t('badges.publicStore');
                 return {
@@ -280,6 +284,21 @@ export function CreateChallengeModal({
                   label: `${c.name} (${tag})`,
                 };
               })}
+            />
+          )}
+
+          {createVenueMode === 'virtual' && virtualClubs.length > 0 && (
+            <Select
+              label={t('createModal.virtualClubLabel')}
+              placeholder={t('createModal.virtualClubPlaceholder')}
+              clearable
+              searchable
+              value={createVirtualClubId}
+              onChange={setCreateVirtualClubId}
+              data={virtualClubs.map((c) => ({
+                value: c.id,
+                label: c.name,
+              }))}
             />
           )}
 

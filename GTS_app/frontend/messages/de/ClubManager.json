@@ -120,7 +120,13 @@
     "inviteLinkLabel": "Invite-Link",
     "discordUpgradeNotice": "Forum-Threads & Custom Bot-Name ab Stronghold (Tier 2).",
     "forumChannelLabel": "Turnier-Forum Channel ID",
-    "customBotNameLabel": "Custom Bot-Name"
+    "customBotNameLabel": "Custom Bot-Name",
+    "virtualSwitchLabel": "Virtueller Club (Online / TTS / Foundry / Discord)",
+    "virtualSwitchDesc": "Kein physischer Standort, keine Öffnungszeiten und keine Tischbuchung — alle Spiele, Turniere & Kampagnen laufen online.",
+    "virtualBadge": "ONLINE / VIRTUELL",
+    "onlineContactDivider": "Kontakt & Online-Links",
+    "discordSettingsMovedDesc": "Alle Discord-Bot-, Server- und Kanal-Einstellungen werden zentral im Bereich Discord Integration verwaltet.",
+    "openDiscordSettingsBtn": "Discord Integration öffnen"
   },
   "employees": {
     "pageTitle": "MITARBEITER & MONATSPLANER",
@@ -348,6 +354,9 @@
     "memberRoleLabel": "Club-Mitglieder Rolle (optional)",
     "allowUnlinkedChatLabel": "Nicht verknüpfte Discord-Mitglieder in gespiegelten Threads chatten lassen",
     "allowUnlinkedChatDesc": "Steuerungs-Buttons (Spiel erstellen, Beitreten, Score melden) erfordern immer einen verknüpften GTS-Account.",
-    "saveBtn": "Konfiguration speichern"
+    "saveBtn": "Konfiguration speichern",
+    "customBotNameLabel": "Custom Bot-Name (Server-Nickname)",
+    "customBotNameDesc": "Ändert den angezeigten Namen des GTS-Bots auf deinem Discord-Server (max. 32 Zeichen, leer lassen für Standardnamen).",
+    "customBotNamePlaceholder": "z. B. ServoSkull"
   }
 }

@@ -82,6 +82,16 @@ class BackendClient:
     async def list_guild_games(self, guild_id: int | str) -> tuple[int, dict[str, Any]]:
         return await self.request("GET", f"/api/bot/guilds/{guild_id}/games")
 
+    async def get_guild_game_options(
+        self, guild_id: int | str, discord_user_id: int | str | None = None
+    ) -> tuple[int, dict[str, Any]]:
+        params: dict[str, Any] = {}
+        if discord_user_id is not None:
+            params["discord_user_id"] = str(discord_user_id)
+        return await self.request(
+            "GET", f"/api/bot/guilds/{guild_id}/game-options", params=params
+        )
+
     async def create_guild_game(
         self,
         guild_id: int | str,
@@ -91,19 +101,35 @@ class BackendClient:
         format_type: str,
         points: int | None = None,
         start_time: str | None = None,
+        duration_minutes: int = 180,
         description: str | None = None,
+        required_table_type: str | None = None,
+        is_virtual: bool = False,
+        army: str | None = None,
+        army_list_id: str | None = None,
+        is_open_list: bool = False,
     ) -> tuple[int, dict[str, Any]]:
+        payload: dict[str, Any] = {
+            "discord_user_id": str(discord_user_id),
+            "system": system,
+            "format_type": format_type,
+            "points": points,
+            "start_time": start_time,
+            "duration_minutes": duration_minutes,
+            "description": description,
+            "is_virtual": is_virtual,
+            "is_open_list": is_open_list,
+        }
+        if required_table_type:
+            payload["required_table_type"] = required_table_type
+        if army:
+            payload["army"] = army
+        if army_list_id:
+            payload["army_list_id"] = army_list_id
         return await self.request(
             "POST",
             f"/api/bot/guilds/{guild_id}/games",
-            json={
-                "discord_user_id": str(discord_user_id),
-                "system": system,
-                "format_type": format_type,
-                "points": points,
-                "start_time": start_time,
-                "description": description,
-            },
+            json=payload,
         )
 
     async def toggle_game_join(

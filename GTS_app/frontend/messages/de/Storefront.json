@@ -42,7 +42,8 @@
     "leaveBtn": "Verlassen",
     "pendingApprovalBadge": "Beitrittsanfrage wartet auf Freigabe",
     "requestJoinBtn": "Beitritt anfragen",
-    "connectStoreBtn": "Mit Store verbinden"
+    "connectStoreBtn": "Mit Store verbinden",
+    "virtualBadge": "ONLINE / VIRTUELLER CLUB"
   },
   "restricted": {
     "privateTitle": "DIESE SEITE IST PRIVAT",
@@ -54,7 +55,8 @@
     "sectionTitle": "STANDORT & KONTAKT",
     "openWebsite": "Website öffnen",
     "onlineShopBtn": "Zum Online-Shop",
-    "joinDiscordBtn": "Discord beitreten"
+    "joinDiscordBtn": "Discord beitreten",
+    "onlineSectionTitle": "KONTAKT & ONLINE-LINKS"
   },
   "hours": {
     "sectionTitle": "ÖFFNUNGSZEITEN",

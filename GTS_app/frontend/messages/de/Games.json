@@ -78,6 +78,8 @@
     "campaignPlaceholder": "z.B. One-Shot / Kampagne",
     "openListToggle": "Open List (Beide Spieler müssen eine hochgeladene Armeeliste verknüpfen)",
     "descriptionLabel": "Kurzbeschreibung / Notiz (Optional)",
-    "submit": "Herausforderung starten"
+    "submit": "Herausforderung starten",
+    "virtualClubLabel": "Virtueller Club (optional)",
+    "virtualClubPlaceholder": "Offen für alle oder Virtuellen Club wählen..."
   }
 }

@@ -310,9 +310,16 @@ def create_bot_http_app(bot: discord.Client) -> web.Application:
         )
         return web.json_response(res)
 
+    async def handle_set_nickname(request: web.Request) -> web.Response:
+        guild_id = int(request.match_info["guild_id"])
+        data = await request.json()
+        res = await ops.set_bot_nickname(bot, guild_id, data.get("nickname"))
+        return web.json_response(res)
+
     app.router.add_get("/health", handle_health)
     app.router.add_get("/guilds", handle_list_guilds)
     app.router.add_post("/guilds/{guild_id}/provision", handle_provision_guild)
+    app.router.add_put("/guilds/{guild_id}/nickname", handle_set_nickname)
     app.router.add_post(
         "/guilds/{guild_id}/threads/{thread_id}/participants", handle_sync_thread_participants
     )

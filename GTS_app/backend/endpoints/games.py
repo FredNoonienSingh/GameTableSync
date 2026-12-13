@@ -908,7 +908,7 @@ def get_games():
         club_only = is_club_only_venue(club)
 
         # Hide challenges tied to a Club (Outpost tier_1 or is_private) unless viewer is member/staff or participant
-        if not g.is_virtual and club and club_only:
+        if club and club_only:
             is_participant = bool(
                 viewer_id
                 and (
@@ -1041,15 +1041,11 @@ def create_game():
         return jsonify({"msg": "Sitzung ungültig."}), 401
 
     is_virtual = bool(data.get("is_virtual", False))
-    club_id = data.get("club_id") if not is_virtual else None
+    raw_club_id = (data.get("club_id") or "").strip() or None
     club = None
 
-    if not is_virtual:
-        if not club_id:
-            return jsonify({
-                "msg": "Bitte wähle einen Store oder Club für ein Vor-Ort-Spiel aus."
-            }), 400
-        club = db.session.get(Club, str(club_id))
+    if raw_club_id:
+        club = db.session.get(Club, str(raw_club_id))
         if not club:
             return jsonify({"msg": "Ausgewählter Store oder Club wurde nicht gefunden."}), 404
 
@@ -1060,6 +1056,13 @@ def create_game():
             return jsonify({
                 "msg": "Herausforderungen in diesem Vereins-Club können nur von bestätigten Mitgliedern erstellt werden."
             }), 403
+
+        if getattr(club, "is_virtual", False):
+            is_virtual = True
+    elif not is_virtual:
+        return jsonify({
+            "msg": "Bitte wähle einen Store oder Club für ein Vor-Ort-Spiel aus."
+        }), 400
 
     try:
         start_time = datetime.fromisoformat(data["start_time"])

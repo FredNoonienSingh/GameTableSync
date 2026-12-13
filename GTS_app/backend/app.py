@@ -131,10 +131,22 @@ def init_factions():
     log("🎲 Fraktionen aus factions.json erfolgreich synchronisiert.")
 
 
+def _ensure_club_columns():
+    try:
+        db.session.execute(
+            db.text("ALTER TABLE clubs ADD COLUMN IF NOT EXISTS is_virtual BOOLEAN NOT NULL DEFAULT FALSE")
+        )
+        db.session.commit()
+    except Exception as exc:
+        db.session.rollback()
+        log(f"⚠️ _ensure_club_columns skipped: {exc}")
+
+
 def init_db_and_admin():
     with app.app_context():
         db.create_all()
         _ensure_user_profile_columns()
+        _ensure_club_columns()
         init_factions()
 
         admin_username = os.environ.get("ADMIN_USERNAME")

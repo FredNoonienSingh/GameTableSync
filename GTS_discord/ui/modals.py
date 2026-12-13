@@ -63,19 +63,19 @@ class GameNotesModal(discord.ui.Modal):
         self,
         guild_id: int | None,
         *,
-        initial_title: str = "",
+        initial_army: str = "",
         initial_body: str = "",
         on_save: Callable[[discord.Interaction, str, str], Awaitable[None]],
     ) -> None:
         super().__init__(title=t(guild_id, "games.wizard_notes_modal_title"))
         self._on_save = on_save
 
-        self.game_title = discord.ui.TextInput(
-            label=t(guild_id, "games.wizard_notes_title_label"),
-            placeholder=t(guild_id, "games.wizard_notes_title_placeholder"),
-            default=initial_title,
+        self.army_input = discord.ui.TextInput(
+            label=t(guild_id, "games.wizard_army_label"),
+            placeholder=t(guild_id, "games.wizard_army_placeholder"),
+            default=initial_army,
             required=False,
-            max_length=100,
+            max_length=120,
         )
         self.game_body = discord.ui.TextInput(
             label=t(guild_id, "games.wizard_notes_body_label"),
@@ -85,12 +85,12 @@ class GameNotesModal(discord.ui.Modal):
             required=False,
             max_length=500,
         )
-        self.add_item(self.game_title)
+        self.add_item(self.army_input)
         self.add_item(self.game_body)
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         await self._on_save(
             interaction,
-            self.game_title.value.strip(),
+            self.army_input.value.strip(),
             self.game_body.value.strip(),
         )

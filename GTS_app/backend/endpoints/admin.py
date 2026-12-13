@@ -188,6 +188,7 @@ def sudo_get_all_clubs():
             "owner_id": c.owner_id,
             "owner_name": c.owner.display_name if c.owner else None,
             "tier": c.tier,
+            "is_virtual": bool(getattr(c, "is_virtual", False)),
             "tables_count": c.tables.count(),
             "employees_count": c.employees.count(),
             "bans_count": c.bans.count(),
@@ -232,6 +233,31 @@ def sudo_override_club_tier(club_id):
     db.session.commit()
     tier_name = (tiers.get(tier) or {}).get("name") or tier
     return jsonify({"msg": f"Club '{club.name}' durch AppAdmin auf '{tier_name}' gesetzt!"}), 200
+
+
+@admin_bp.route("/api/admin/clubs/<string:club_id>/virtual", methods=["PUT"])
+@jwt_required()
+def sudo_toggle_club_virtual(club_id):
+    """Allows AppAdmin to toggle a Club's virtual/online mode."""
+    if not is_app_admin():
+        return jsonify({"msg": "Sudo-Zugriff verweigert."}), 403
+
+    club = db.session.get(Club, club_id)
+    if not club:
+        return jsonify({"msg": "Club nicht gefunden."}), 404
+
+    data = request.get_json() or {}
+    is_virtual = bool(data.get("is_virtual", not getattr(club, "is_virtual", False)))
+    club.is_virtual = is_virtual
+    if is_virtual:
+        club.latitude = None
+        club.longitude = None
+        club.geocoded_at = None
+    db.session.commit()
+    return jsonify({
+        "msg": f"Club '{club.name}' ist jetzt {'virtuell (Online)' if is_virtual else 'physisch (Vor Ort)'}.",
+        "is_virtual": club.is_virtual,
+    }), 200
 
 
 @admin_bp.route("/api/admin/clubs/<string:club_id>", methods=["DELETE"])

@@ -78,6 +78,8 @@
     "campaignPlaceholder": "e.g. One-Shot / Campaign",
     "openListToggle": "Open List (Both players must attach an uploaded army list)",
     "descriptionLabel": "Short Description / Note (Optional)",
-    "submit": "Launch Challenge"
+    "submit": "Launch Challenge",
+    "virtualClubLabel": "Virtual Club (optional)",
+    "virtualClubPlaceholder": "Open to everyone or pick a Virtual Club..."
   }
 }

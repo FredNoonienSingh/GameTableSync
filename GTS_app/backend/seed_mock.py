@@ -136,14 +136,15 @@ def _get_or_create_club(
     license_obj: ClubLicense,
     description: str,
     is_private: bool,
-    street: str,
-    city: str,
-    postal_code: str,
-    lat: float,
-    lng: float,
+    street: str | None = None,
+    city: str | None = None,
+    postal_code: str | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
     categories: list[str],
     game_systems: list[str],
     contact_email: str,
+    is_virtual: bool = False,
 ) -> Club:
     club = Club.query.filter_by(slug=slug).first()
     if club:
@@ -155,18 +156,21 @@ def _get_or_create_club(
         slug=slug,
         description=description,
         is_private=is_private,
-        address_street=street,
-        address_city=city,
-        address_postal_code=postal_code,
-        address_country="DE",
-        latitude=lat,
-        longitude=lng,
-        geocoded_at=datetime.utcnow(),
+        is_virtual=is_virtual,
+        address_street=None if is_virtual else street,
+        address_city=None if is_virtual else city,
+        address_postal_code=None if is_virtual else postal_code,
+        address_country=None if is_virtual else "DE",
+        latitude=None if is_virtual else lat,
+        longitude=None if is_virtual else lng,
+        geocoded_at=None if is_virtual else datetime.utcnow(),
         categories=categories,
         game_systems=game_systems,
         contact_email=contact_email,
         website_url=f"https://{slug}.gametablesync.com",
     )
+    if is_virtual:
+        club.opening_hours = None
     db.session.add(club)
     db.session.flush()
     return club
@@ -727,6 +731,48 @@ def seed_mock_data() -> dict:
         contact_email="kontakt@spreewuerfel.de",
     )
 
+    # Virtual / Online-Only Clubs (TTS, Foundry VTT, SpellTable, Discord)
+    virtual_lic_warp = _get_or_create_license(
+        owner=users["CommanderVex"],
+        sub_id="sub_mock_virtual_warprift",
+        tier=LicenseTier.STRONGHOLD.value,
+        license_type=LicenseType.SINGLE_COMMERCIAL.value,
+        included_stores=1,
+        price_eur=41.65,
+    )
+    virtual_lic_spell = _get_or_create_license(
+        owner=users["ManaWeaver"],
+        sub_id="sub_mock_virtual_spelltable",
+        tier=LicenseTier.OUTPOST.value,
+        license_type=LicenseType.NON_PROFIT.value,
+        included_stores=1,
+        price_eur=12.75,
+    )
+    warp_rift_online = _get_or_create_club(
+        slug="warp-rift-online",
+        name="Warp-Rift Online Tabletop",
+        owner=users["CommanderVex"],
+        license_obj=virtual_lic_warp,
+        description="Internationale Online-Community für Tabletop Simulator (40k, AoS, Kill Team) & Foundry VTT Rollenspiel-Kampagnen über Discord.",
+        is_private=False,
+        is_virtual=True,
+        categories=["wargaming", "rpg"],
+        game_systems=["Warhammer 40k", "Age of Sigmar", "Kill Team", "Dungeons & Dragons 5e"],
+        contact_email="dispatch@warprift-online.de",
+    )
+    spelltable_guild = _get_or_create_club(
+        slug="spelltable-commander-guild",
+        name="SpellTable Commander Guild",
+        owner=users["ManaWeaver"],
+        license_obj=virtual_lic_spell,
+        description="Virtueller Commander- & MTG-Arena-Club für abendliche Webcam-Pods, Online-Ligen und Deck-Tech-Sessions.",
+        is_private=False,
+        is_virtual=True,
+        categories=["tcg"],
+        game_systems=["Magic: The Gathering", "Yu-Gi-Oh!"],
+        contact_email="pods@spelltable-guild.de",
+    )
+
     all_public_stores = [
         iron_bastion,
         citadel_berlin,
@@ -737,6 +783,8 @@ def seed_mock_data() -> dict:
         leipzig_spellforge,
         franken_hub,
         black_forest,
+        warp_rift_online,
+        spelltable_guild,
     ]
 
     # =========================================================================

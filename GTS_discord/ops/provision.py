@@ -310,6 +310,17 @@ async def ensure_server_structure(
         c["status"] in ("ok", "created") for c in checks
     )
 
+    custom_nick = (
+        (existing_config.get("custom_bot_name") or "").strip()
+        if isinstance(existing_config, dict)
+        else ""
+    )
+    if custom_nick:
+        try:
+            await set_bot_nickname(bot, guild_id, custom_nick)
+        except Exception:
+            pass
+
     return {
         "guild_id": str(guild.id),
         "guild_name": guild.name,
@@ -319,6 +330,27 @@ async def ensure_server_structure(
         "checks": checks,
         "config_updates": config_updates,
     }
+
+
+async def set_bot_nickname(
+    bot: discord.Client, guild_id: int, nickname: str | None
+) -> dict[str, Any]:
+    """Sets (or resets) the bot's server nickname in a guild."""
+    guild = get_guild(bot, guild_id)
+    me = guild.me
+    if me is None:
+        raise DiscordOpError(503, "Bot member is not cached in this guild yet.")
+    clean = (nickname or "").strip()[:32] or None
+    try:
+        await me.edit(nick=clean, reason="GameTableSync: custom bot nickname updated")
+    except discord.Forbidden as exc:
+        raise DiscordOpError(
+            403,
+            "Bot lacks 'Change Nickname' permission on this server.",
+        ) from exc
+    except discord.HTTPException as exc:
+        raise DiscordOpError(400, f"Discord rejected nickname: {exc.text}") from exc
+    return {"guild_id": str(guild.id), "nickname": clean}
 
 
 async def sync_thread_participants(

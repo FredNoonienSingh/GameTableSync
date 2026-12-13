@@ -47,6 +47,7 @@ export interface ClubDirectoryItem {
   slug: string;
   tier: string;
   is_private?: boolean;
+  is_virtual?: boolean;
   is_outpost?: boolean;
   categories?: string[];
   membership_status?: 'Pending' | 'Approved' | null;

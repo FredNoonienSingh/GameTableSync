@@ -78,6 +78,8 @@
     "campaignPlaceholder": "ex. One-Shot / Campagne",
     "openListToggle": "Liste ouverte (Les deux joueurs doivent lier une liste d'armée)",
     "descriptionLabel": "Description courte / Note (Optionnel)",
-    "submit": "Lancer le défi"
+    "submit": "Lancer le défi",
+    "virtualClubLabel": "Club virtuel (optionnel)",
+    "virtualClubPlaceholder": "Ouvert à tous ou choisir un club virtuel..."
   }
 }

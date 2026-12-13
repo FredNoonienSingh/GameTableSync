@@ -42,7 +42,8 @@
     "leaveBtn": "Leave",
     "pendingApprovalBadge": "Join request awaiting approval",
     "requestJoinBtn": "Request to Join",
-    "connectStoreBtn": "Connect to Store"
+    "connectStoreBtn": "Connect to Store",
+    "virtualBadge": "ONLINE / VIRTUAL CLUB"
   },
   "restricted": {
     "privateTitle": "THIS PAGE IS PRIVATE",
@@ -54,7 +55,8 @@
     "sectionTitle": "LOCATION & CONTACT",
     "openWebsite": "Open website",
     "onlineShopBtn": "Visit Online Shop",
-    "joinDiscordBtn": "Join Discord"
+    "joinDiscordBtn": "Join Discord",
+    "onlineSectionTitle": "CONTACT & ONLINE LINKS"
   },
   "hours": {
     "sectionTitle": "OPENING HOURS",

@@ -43,6 +43,7 @@ import {
   IconUsers,
   IconExternalLink,
   IconUpload,
+  IconDeviceDesktop,
 } from '@tabler/icons-react';
 import { TacticalTableGrid, type TacticalTableProps } from '@gts/ui';
 import {
@@ -126,6 +127,7 @@ export default function ClubOverviewPage() {
   // Create Club Form (when user has an available license slot)
   const [newClubName, setNewClubName] = useState('');
   const [newClubCity, setNewClubCity] = useState('');
+  const [newClubIsVirtual, setNewClubIsVirtual] = useState(false);
   const [newClubCategories, setNewClubCategories] = useState<GameCategory[]>([]);
   const [newClubSystems, setNewClubSystems] = useState<string[]>([]);
   const [selectedLicenseId, setSelectedLicenseId] = useState<string | null>(null);
@@ -137,6 +139,7 @@ export default function ClubOverviewPage() {
   const [editCategories, setEditCategories] = useState<GameCategory[]>([]);
   const [editSystems, setEditSystems] = useState<string[]>([]);
   const [editIsPrivate, setEditIsPrivate] = useState(false);
+  const [editIsVirtual, setEditIsVirtual] = useState(false);
   const [editStreet, setEditStreet] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editZip, setEditZip] = useState('');
@@ -145,10 +148,6 @@ export default function ClubOverviewPage() {
   const [editPhone, setEditPhone] = useState('');
   const [editWebsite, setEditWebsite] = useState('');
   const [editStoreUrl, setEditStoreUrl] = useState('');
-  const [editGuildId, setEditGuildId] = useState('');
-  const [editInviteUrl, setEditInviteUrl] = useState('');
-  const [editForumChannelId, setEditForumChannelId] = useState('');
-  const [editCustomBotName, setEditCustomBotName] = useState('');
   const [openingHours, setOpeningHours] = useState<
     Record<string, { is_open: boolean; open: string; close: string }>
   >(DEFAULT_OPENING_HOURS);
@@ -188,6 +187,7 @@ export default function ClubOverviewPage() {
       setEditCategories((clubDetail.categories as GameCategory[]) || []);
       setEditSystems(clubDetail.game_systems || []);
       setEditIsPrivate(Boolean(clubDetail.is_private));
+      setEditIsVirtual(Boolean(clubDetail.is_virtual));
       setEditStreet(clubDetail.address?.street || '');
       setEditCity(clubDetail.address?.city || '');
       setEditZip(clubDetail.address?.postal_code || '');
@@ -196,10 +196,6 @@ export default function ClubOverviewPage() {
       setEditPhone(clubDetail.contact?.phone || '');
       setEditWebsite(clubDetail.contact?.website_url || '');
       setEditStoreUrl(clubDetail.contact?.online_store_url || '');
-      setEditGuildId(clubDetail.discord?.guild_id || '');
-      setEditInviteUrl(clubDetail.discord?.invite_url || '');
-      setEditForumChannelId(clubDetail.discord?.config?.forum_channel_id || '');
-      setEditCustomBotName(clubDetail.discord?.config?.custom_bot_name || '');
       setOpeningHours({
         ...DEFAULT_OPENING_HOURS,
         ...(clubDetail.opening_hours || {}),
@@ -254,7 +250,8 @@ export default function ClubOverviewPage() {
         headers: getClubAuthHeaders(),
         body: JSON.stringify({
           name: newClubName.trim(),
-          address_city: newClubCity.trim() || null,
+          is_virtual: newClubIsVirtual,
+          address_city: newClubIsVirtual ? null : newClubCity.trim() || null,
           categories: newClubCategories,
           game_systems: newClubSystems,
           license_id: selectedLicenseId || availableLicenses[0]?.id || undefined,
@@ -268,6 +265,7 @@ export default function ClubOverviewPage() {
       setStatusBanner({ type: 'success', msg: data.msg });
       setNewClubName('');
       setNewClubCity('');
+      setNewClubIsVirtual(false);
       await refreshSession();
     } finally {
       setCreatingClub(false);
@@ -311,13 +309,6 @@ export default function ClubOverviewPage() {
     setSavingSettings(true);
     setStatusBanner(null);
 
-    const botLevel = clubDetail?.tier_limits?.discord_bot_access_level || 'basic';
-    const discordConfigPayload: Record<string, any> = {};
-    if (botLevel !== 'basic') {
-      discordConfigPayload.forum_channel_id = editForumChannelId.trim() || null;
-      discordConfigPayload.custom_bot_name = editCustomBotName.trim() || null;
-    }
-
     try {
       const res = await fetch(`/api/clubs/${selectedClubId}`, {
         method: 'PUT',
@@ -328,20 +319,16 @@ export default function ClubOverviewPage() {
           categories: editCategories,
           game_systems: editSystems,
           is_private: editIsPrivate,
-          address_street: editStreet.trim(),
-          address_city: editCity.trim(),
-          address_postal_code: editZip.trim(),
-          address_country: editCountry.trim(),
+          is_virtual: editIsVirtual,
+          address_street: editIsVirtual ? null : editStreet.trim(),
+          address_city: editIsVirtual ? null : editCity.trim(),
+          address_postal_code: editIsVirtual ? null : editZip.trim(),
+          address_country: editIsVirtual ? null : editCountry.trim(),
           contact_email: editEmail.trim(),
           contact_phone: editPhone.trim(),
           website_url: editWebsite.trim(),
           online_store_url: editStoreUrl.trim(),
-          discord_guild_id: editGuildId.trim() || null,
-          discord_invite_url: editInviteUrl.trim() || null,
-          opening_hours: openingHours,
-          ...(Object.keys(discordConfigPayload).length > 0
-            ? { discord_config: discordConfigPayload }
-            : {}),
+          opening_hours: editIsVirtual ? null : openingHours,
         }),
       });
       const data = await res.json();
@@ -543,6 +530,15 @@ export default function ClubOverviewPage() {
           )}
 
           <form onSubmit={handleCreateClub}>
+            <Group mb="sm">
+              <Switch
+                size="sm"
+                label={tMgr('overview.virtualSwitchLabel')}
+                description={tMgr('overview.virtualSwitchDesc')}
+                checked={newClubIsVirtual}
+                onChange={(e) => setNewClubIsVirtual(e.currentTarget.checked)}
+              />
+            </Group>
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md" mb="md" className="gts-align-end">
               <TextInput
                 label={tMgr('overview.nameLabel')}
@@ -551,12 +547,14 @@ export default function ClubOverviewPage() {
                 value={newClubName}
                 onChange={(e) => setNewClubName(e.currentTarget.value)}
               />
-              <TextInput
-                label={tMgr('overview.cityLabel')}
-                placeholder={tMgr('overview.cityPlaceholder')}
-                value={newClubCity}
-                onChange={(e) => setNewClubCity(e.currentTarget.value)}
-              />
+              {!newClubIsVirtual && (
+                <TextInput
+                  label={tMgr('overview.cityLabel')}
+                  placeholder={tMgr('overview.cityPlaceholder')}
+                  value={newClubCity}
+                  onChange={(e) => setNewClubCity(e.currentTarget.value)}
+                />
+              )}
               {availableLicenses.length > 0 && (
                 <Select
                   label={tMgr('overview.licenseLabel')}
@@ -609,7 +607,6 @@ export default function ClubOverviewPage() {
   const currentTablesCount = clubDetail.tables?.length || 0;
   const maxTables = tierLimits?.max_tables ?? 4;
   const isAtTableLimit = currentTablesCount >= maxTables;
-  const botAccessLevel = tierLimits?.discord_bot_access_level || 'basic';
   const isCitadelOrAbove =
     clubDetail.tier === 'tier_3' ||
     clubDetail.tier === 'tier_4' ||
@@ -656,17 +653,29 @@ export default function ClubOverviewPage() {
             <Badge variant="outline" size="sm" className="brand-logo gts-tier-badge">
               {tierLimits?.display_label || clubDetail.tier}
             </Badge>
-            <Badge
-              variant="outline"
-              size="sm"
-              className="gts-status-badge"
-              data-tone={isAtTableLimit ? 'danger' : 'success'}
-            >
-              {tMgr('overview.tablesCountBadge', {
-                current: currentTablesCount,
-                max: maxTables,
-              })}
-            </Badge>
+            {clubDetail.is_virtual ? (
+              <Badge
+                variant="outline"
+                size="sm"
+                className="gts-status-badge"
+                data-tone="accent"
+                leftSection={<IconDeviceDesktop size={12} />}
+              >
+                {tMgr('overview.virtualBadge')}
+              </Badge>
+            ) : (
+              <Badge
+                variant="outline"
+                size="sm"
+                className="gts-status-badge"
+                data-tone={isAtTableLimit ? 'danger' : 'success'}
+              >
+                {tMgr('overview.tablesCountBadge', {
+                  current: currentTablesCount,
+                  max: maxTables,
+                })}
+              </Badge>
+            )}
             {clubDetail.is_private && (
               <Badge variant="outline" className="gts-status-badge" data-tone="muted">
                 {tMgr('overview.privateBadge')}
@@ -722,14 +731,30 @@ export default function ClubOverviewPage() {
         </Alert>
       )}
 
-      <Tabs defaultValue="planner" variant="pills" className="gts-pill-tabs" radius="md">
+      <Tabs
+        key={`${clubDetail.id}-${clubDetail.is_virtual ? 'virtual' : 'physical'}`}
+        defaultValue={
+          clubDetail.is_virtual
+            ? isKeymaster
+              ? 'members'
+              : 'settings'
+            : 'planner'
+        }
+        variant="pills"
+        className="gts-pill-tabs"
+        radius="md"
+      >
         <Tabs.List mb="md">
-          <Tabs.Tab value="planner" leftSection={<IconCalendarEvent size={16} />}>
-            {tMgr('overview.tabPlanner')}
-          </Tabs.Tab>
-          <Tabs.Tab value="tables" leftSection={<IconLayoutGrid size={16} />}>
-            {tMgr('overview.tabTables', { current: currentTablesCount, max: maxTables })}
-          </Tabs.Tab>
+          {!clubDetail.is_virtual && (
+            <Tabs.Tab value="planner" leftSection={<IconCalendarEvent size={16} />}>
+              {tMgr('overview.tabPlanner')}
+            </Tabs.Tab>
+          )}
+          {!clubDetail.is_virtual && (
+            <Tabs.Tab value="tables" leftSection={<IconLayoutGrid size={16} />}>
+              {tMgr('overview.tabTables', { current: currentTablesCount, max: maxTables })}
+            </Tabs.Tab>
+          )}
           {isKeymaster && (
             <Tabs.Tab value="members" leftSection={<IconUsers size={16} />}>
               {tMgr('overview.tabMembers', { count: members.length })}
@@ -1315,14 +1340,20 @@ export default function ClubOverviewPage() {
               className="gts-panel-card gts-form"
             >
               <Stack gap="md">
-                {/* Privacy Toggle & Public Subdomain / URL */}
+                {/* Privacy & Virtual Club Toggles + Public Subdomain / URL */}
                 <Group justify="space-between" align="center" wrap="wrap">
-                  <Group gap="md">
+                  <Group gap="md" wrap="wrap">
                     <Switch
                       size="sm"
                       label={tMgr('overview.privateSwitchLabel')}
                       checked={editIsPrivate}
                       onChange={(e) => setEditIsPrivate(e.currentTarget.checked)}
+                    />
+                    <Switch
+                      size="sm"
+                      label={tMgr('overview.virtualSwitchLabel')}
+                      checked={editIsVirtual}
+                      onChange={(e) => setEditIsVirtual(e.currentTarget.checked)}
                     />
                   </Group>
                   <Badge
@@ -1414,101 +1445,111 @@ export default function ClubOverviewPage() {
                   onSystemsChange={setEditSystems}
                 />
 
+                {!editIsVirtual && (
+                  <>
+                    <Divider
+                      className="gts-divider"
+                      label={tMgr('overview.openingHoursDivider')}
+                      labelPosition="left"
+                    />
+
+                    <Stack gap="xs">
+                      {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
+                        const cfg = openingHours[dayKey] || {
+                          is_open: true,
+                          open: '14:00',
+                          close: '22:00',
+                        };
+                        return (
+                          <SimpleGrid
+                            key={dayKey}
+                            cols={{ base: 1, sm: 4 }}
+                            spacing="sm"
+                            className="gts-subcard gts-hours-row gts-align-center"
+                            data-closed={!cfg.is_open}
+                          >
+                            <Text size="xs" fw={700} className="gts-text-heading">
+                              {tMgr(`weekdaysLong.${dayKey}`)}
+                            </Text>
+                            <Switch
+                              size="xs"
+                              label={cfg.is_open ? tMgr('common.open') : tMgr('common.closed')}
+                              checked={cfg.is_open}
+                              onChange={(e) => {
+                                const checked = e.currentTarget.checked;
+                                setOpeningHours((prev) => ({
+                                  ...prev,
+                                  [dayKey]: { ...cfg, is_open: checked },
+                                }));
+                              }}
+                            />
+                            <TextInput
+                              size="xs"
+                              type="time"
+                              disabled={!cfg.is_open}
+                              value={cfg.open}
+                              onChange={(e) => {
+                                const val = e.currentTarget.value;
+                                setOpeningHours((prev) => ({
+                                  ...prev,
+                                  [dayKey]: { ...cfg, open: val },
+                                }));
+                              }}
+                            />
+                            <TextInput
+                              size="xs"
+                              type="time"
+                              disabled={!cfg.is_open}
+                              value={cfg.close}
+                              onChange={(e) => {
+                                const val = e.currentTarget.value;
+                                setOpeningHours((prev) => ({
+                                  ...prev,
+                                  [dayKey]: { ...cfg, close: val },
+                                }));
+                              }}
+                            />
+                          </SimpleGrid>
+                        );
+                      })}
+                    </Stack>
+                  </>
+                )}
+
                 <Divider
                   className="gts-divider"
-                  label={tMgr('overview.openingHoursDivider')}
+                  label={
+                    editIsVirtual
+                      ? tMgr('overview.onlineContactDivider')
+                      : tMgr('overview.addressContactDivider')
+                  }
                   labelPosition="left"
                 />
 
-                <Stack gap="xs">
-                  {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
-                    const cfg = openingHours[dayKey] || {
-                      is_open: true,
-                      open: '14:00',
-                      close: '22:00',
-                    };
-                    return (
-                      <SimpleGrid
-                        key={dayKey}
-                        cols={{ base: 1, sm: 4 }}
-                        spacing="sm"
-                        className="gts-subcard gts-hours-row gts-align-center"
-                        data-closed={!cfg.is_open}
-                      >
-                        <Text size="xs" fw={700} className="gts-text-heading">
-                          {tMgr(`weekdaysLong.${dayKey}`)}
-                        </Text>
-                        <Switch
-                          size="xs"
-                          label={cfg.is_open ? tMgr('common.open') : tMgr('common.closed')}
-                          checked={cfg.is_open}
-                          onChange={(e) => {
-                            const checked = e.currentTarget.checked;
-                            setOpeningHours((prev) => ({
-                              ...prev,
-                              [dayKey]: { ...cfg, is_open: checked },
-                            }));
-                          }}
-                        />
-                        <TextInput
-                          size="xs"
-                          type="time"
-                          disabled={!cfg.is_open}
-                          value={cfg.open}
-                          onChange={(e) => {
-                            const val = e.currentTarget.value;
-                            setOpeningHours((prev) => ({
-                              ...prev,
-                              [dayKey]: { ...cfg, open: val },
-                            }));
-                          }}
-                        />
-                        <TextInput
-                          size="xs"
-                          type="time"
-                          disabled={!cfg.is_open}
-                          value={cfg.close}
-                          onChange={(e) => {
-                            const val = e.currentTarget.value;
-                            setOpeningHours((prev) => ({
-                              ...prev,
-                              [dayKey]: { ...cfg, close: val },
-                            }));
-                          }}
-                        />
-                      </SimpleGrid>
-                    );
-                  })}
-                </Stack>
-
-                <Divider
-                  className="gts-divider"
-                  label={tMgr('overview.addressContactDivider')}
-                  labelPosition="left"
-                />
-
-                <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md">
-                  <TextInput
-                    label={tMgr('overview.streetLabel')}
-                    value={editStreet}
-                    onChange={(e) => setEditStreet(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label={tMgr('overview.zipLabel')}
-                    value={editZip}
-                    onChange={(e) => setEditZip(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label={tMgr('overview.cityLabel')}
-                    value={editCity}
-                    onChange={(e) => setEditCity(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label={tMgr('overview.countryLabel')}
-                    value={editCountry}
-                    onChange={(e) => setEditCountry(e.currentTarget.value)}
-                  />
-                </SimpleGrid>
+                {!editIsVirtual && (
+                  <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md">
+                    <TextInput
+                      label={tMgr('overview.streetLabel')}
+                      value={editStreet}
+                      onChange={(e) => setEditStreet(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      label={tMgr('overview.zipLabel')}
+                      value={editZip}
+                      onChange={(e) => setEditZip(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      label={tMgr('overview.cityLabel')}
+                      value={editCity}
+                      onChange={(e) => setEditCity(e.currentTarget.value)}
+                    />
+                    <TextInput
+                      label={tMgr('overview.countryLabel')}
+                      value={editCountry}
+                      onChange={(e) => setEditCountry(e.currentTarget.value)}
+                    />
+                  </SimpleGrid>
+                )}
 
                 <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="md">
                   <TextInput
@@ -1535,42 +1576,28 @@ export default function ClubOverviewPage() {
 
                 <Divider
                   className="gts-divider"
-                  label={`Discord (${botAccessLevel.toUpperCase()})`}
+                  label={tMgr('discord.pageTitle')}
                   labelPosition="left"
                 />
 
-                <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                  <TextInput
-                    label={tMgr('overview.guildIdLabel')}
-                    value={editGuildId}
-                    onChange={(e) => setEditGuildId(e.currentTarget.value)}
-                  />
-                  <TextInput
-                    label={tMgr('overview.inviteLinkLabel')}
-                    value={editInviteUrl}
-                    onChange={(e) => setEditInviteUrl(e.currentTarget.value)}
-                  />
-                </SimpleGrid>
-
-                {botAccessLevel === 'basic' ? (
-                  <Alert className="gts-alert" data-tone="warning" icon={<IconLock size={16} />}>
-                    <Text size="xs">{tMgr('overview.discordUpgradeNotice')}</Text>
-                  </Alert>
-                ) : (
-                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-                    <TextInput
-                      label={tMgr('overview.forumChannelLabel')}
-                      leftSection={<IconBrandDiscord size={16} />}
-                      value={editForumChannelId}
-                      onChange={(e) => setEditForumChannelId(e.currentTarget.value)}
-                    />
-                    <TextInput
-                      label={tMgr('overview.customBotNameLabel')}
-                      value={editCustomBotName}
-                      onChange={(e) => setEditCustomBotName(e.currentTarget.value)}
-                    />
-                  </SimpleGrid>
-                )}
+                <Group justify="space-between" align="center" wrap="wrap" className="gts-subcard">
+                  <Group gap="xs">
+                    <IconBrandDiscord size={18} className="gts-section-icon" />
+                    <Text size="xs" className="gts-text-secondary">
+                      {tMgr('overview.discordSettingsMovedDesc')}
+                    </Text>
+                  </Group>
+                  <Button
+                    component={Link}
+                    href={`/${locale}/club/discord`}
+                    size="xs"
+                    variant="default"
+                    className="gts-btn-secondary"
+                    rightSection={<IconExternalLink size={14} />}
+                  >
+                    {tMgr('overview.openDiscordSettingsBtn')}
+                  </Button>
+                </Group>
 
                 <Group justify="flex-end">
                   <Button

@@ -120,7 +120,13 @@
     "inviteLinkLabel": "Invite Link",
     "discordUpgradeNotice": "Forum threads & custom bot name available from Stronghold (Tier 2).",
     "forumChannelLabel": "Tournament Forum Channel ID",
-    "customBotNameLabel": "Custom Bot Name"
+    "customBotNameLabel": "Custom Bot Name",
+    "virtualSwitchLabel": "Virtual Club (Online / TTS / Foundry / Discord)",
+    "virtualSwitchDesc": "No physical address, opening hours, or table booking — all pickup games, tournaments & campaigns run online.",
+    "virtualBadge": "ONLINE / VIRTUAL",
+    "onlineContactDivider": "Contact & Online Links",
+    "discordSettingsMovedDesc": "All Discord bot, server, and channel settings are managed centrally under Discord Integration.",
+    "openDiscordSettingsBtn": "Open Discord Integration"
   },
   "employees": {
     "pageTitle": "STAFF & MONTHLY PLANNER",
@@ -348,6 +354,9 @@
     "memberRoleLabel": "Club Member Role (optional)",
     "allowUnlinkedChatLabel": "Allow unlinked Discord members to chat in mirrored threads",
     "allowUnlinkedChatDesc": "Control buttons (Create Game, Join, Report Score) always require a linked GTS account.",
-    "saveBtn": "Save Configuration"
+    "saveBtn": "Save Configuration",
+    "customBotNameLabel": "Custom Bot Name (Server Nickname)",
+    "customBotNameDesc": "Changes the displayed nickname of the GTS bot on your Discord server (max 32 chars, leave empty for default).",
+    "customBotNamePlaceholder": "e.g. ServoSkull"
   }
 }

@@ -452,16 +452,17 @@ def create_campaign():
     if category not in VALID_CAMPAIGN_CATEGORIES:
         return jsonify({"msg": "Ungültige Kategorie (erlaubt: wargaming, rpg)."}), 400
 
-    if not is_virtual:
-        if not club_id:
-            return jsonify({"msg": "Bitte Store/Club wählen oder virtuell aktivieren."}), 400
+    club = None
+    if club_id:
         club = db.session.get(Club, club_id)
         if not club:
             return jsonify({"msg": "Store/Club nicht gefunden."}), 404
         if not can_manage_club_tournaments(user_id, club.id):
             return jsonify({"msg": "Keine Berechtigung für Kampagnen in diesem Store/Club."}), 403
-    else:
-        club_id = None
+        if getattr(club, "is_virtual", False):
+            is_virtual = True
+    elif not is_virtual:
+        return jsonify({"msg": "Bitte Store/Club wählen oder virtuell aktivieren."}), 400
 
     raw_start = data.get("start_date")
     try:

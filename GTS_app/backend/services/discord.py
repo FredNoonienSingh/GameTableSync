@@ -214,6 +214,10 @@ def bot_set_locale(guild_id: str, locale: str) -> tuple[int, dict]:
     return _bot_request("PUT", f"/guilds/{guild_id}/locale", {"locale": locale})
 
 
+def bot_set_nickname(guild_id: str, nickname: str | None) -> tuple[int, dict]:
+    return _bot_request("PUT", f"/guilds/{guild_id}/nickname", {"nickname": nickname or ""})
+
+
 def bot_create_role(guild_id: str, *, name: str, color: str | None = None, hoist: bool = False, mentionable: bool = True) -> tuple[int, dict]:
     return _bot_request("POST", f"/guilds/{guild_id}/roles", {"name": name, "color": color, "hoist": hoist, "mentionable": mentionable})
 

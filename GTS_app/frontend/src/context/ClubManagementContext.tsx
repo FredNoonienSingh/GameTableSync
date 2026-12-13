@@ -96,6 +96,7 @@ export interface ClubManageDetailDto {
   description: string | null;
   logo_url?: string | null;
   is_private?: boolean;
+  is_virtual?: boolean;
   tier: string;
   tier_limits: TierConfig;
   address: {
@@ -103,7 +104,7 @@ export interface ClubManageDetailDto {
     city: string | null;
     postal_code: string | null;
     country: string | null;
-  };
+  } | null;
   contact: {
     email: string | null;
     phone: string | null;

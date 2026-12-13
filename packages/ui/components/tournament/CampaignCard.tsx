@@ -211,7 +211,9 @@ export function CampaignCard({
 
   const isRpg = campaign.category === 'rpg';
   const venueLabel = campaign.is_virtual
-    ? labels.venueOnline
+    ? campaign.club?.name
+      ? `${campaign.club.name} (${labels.venueOnline})`
+      : labels.venueOnline
     : campaign.club?.name || labels.venueInPerson;
   const distanceLabel =
     typeof distanceKm === 'number' && Number.isFinite(distanceKm)

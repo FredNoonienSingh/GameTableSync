@@ -218,7 +218,7 @@ export default function ClubTournamentsPage() {
         format_type: formatType.trim(),
         pairing_system: pairingSystem,
         schedule_mode: scheduleMode,
-        is_virtual: isVirtual,
+        is_virtual: Boolean(clubDetail?.is_virtual) || isVirtual,
         max_players: maxPlayers,
         round_duration_days: roundDays,
         round_duration_hours: roundHours,
@@ -592,17 +592,19 @@ export default function ClubTournamentsPage() {
                 <Switch
                   size="xs"
                   label={t('tournaments.onlineSwitch')}
-                  disabled={isAtTournamentLimit}
-                  checked={isVirtual}
+                  disabled={isAtTournamentLimit || Boolean(clubDetail?.is_virtual)}
+                  checked={Boolean(clubDetail?.is_virtual) || isVirtual}
                   onChange={(e) => setIsVirtual(e.currentTarget.checked)}
                 />
                 <Badge
                   size="xs"
                   variant="outline"
                   className="gts-status-badge"
-                  data-tone={isVirtual ? 'accent' : 'success'}
+                  data-tone={Boolean(clubDetail?.is_virtual) || isVirtual ? 'accent' : 'success'}
                 >
-                  {isVirtual ? t('tournaments.venueOnline') : t('tournaments.venueInPerson')}
+                  {Boolean(clubDetail?.is_virtual) || isVirtual
+                    ? t('tournaments.venueOnline')
+                    : t('tournaments.venueInPerson')}
                 </Badge>
               </Group>
 
