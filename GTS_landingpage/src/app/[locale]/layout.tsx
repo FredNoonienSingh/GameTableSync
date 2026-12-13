@@ -1,6 +1,6 @@
 import '@mantine/core/styles.css';
 import '@gts/ui/styles.css'; // Ensure global tokens load in SSR head, not lazily via client components
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { routing } from '@/i18n/routing';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
@@ -13,6 +13,21 @@ export const metadata: Metadata = {
   title: 'GameTableSync — Tabletop, TCG & RPG Command Hub',
   description:
     'Table management, pickup games, tournaments, and narrative campaigns for wargaming, TCG, and RPG communities.',
+  applicationName: 'GameTableSync',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'GameTableSync',
+    statusBarStyle: 'black-translucent',
+  },
+  icons: {
+    icon: [{ url: '/icon.png', sizes: '512x512', type: 'image/png' }],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#070d1a',
 };
 
 const orbitron = Orbitron({

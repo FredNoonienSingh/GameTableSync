@@ -43,8 +43,11 @@ class GameTableSyncBot(commands.Bot):
             log.info("Loaded cog extension: %s", ext)
 
         await self.start_internal_http_server()
-        synced = await self.tree.sync()
-        log.info("Synced %d application slash commands.", len(synced))
+        try:
+            synced = await self.tree.sync()
+            log.info("Synced %d application slash commands.", len(synced))
+        except Exception as exc:
+            log.warning("Slash command sync skipped/failed (bot will still run): %s", exc)
 
     async def on_ready(self) -> None:
         log.info("GTS Discord Bot online as %s across %d guild(s).", self.user, len(self.guilds))
@@ -71,15 +74,35 @@ class GameTableSyncBot(commands.Bot):
 bot = GameTableSyncBot()
 
 
-async def run_standby_http_only() -> None:
+async def run_standby_http_only(reason: str) -> None:
     await bot.start_internal_http_server()
-    log.warning("No DISCORD_BOT_TOKEN set; running internal HTTP control server in standby mode.")
+    log.warning("%s Running internal HTTP control server in standby mode (will not reconnect to Discord until restarted).", reason)
     await asyncio.Event().wait()
 
 
 if __name__ == "__main__":
+    import time
+
     token = os.getenv("DISCORD_BOT_TOKEN", "").strip()
     if not token or token == "your_discord_bot_token":
-        asyncio.run(run_standby_http_only())
+        asyncio.run(run_standby_http_only("No DISCORD_BOT_TOKEN set."))
     else:
-        bot.run(token, log_handler=None)
+        try:
+            bot.run(token, log_handler=None)
+        except discord.PrivilegedIntentsRequired:
+            log.error(
+                "FATAL: Discord rejected privileged gateway intents (Server Members Intent / Message Content Intent). "
+                "Enable BOTH in Discord Developer Portal -> Bot -> Privileged Gateway Intents, save, then restart discord-bot."
+            )
+            asyncio.run(run_standby_http_only("Privileged Gateway Intents missing."))
+        except discord.LoginFailure:
+            log.error(
+                "FATAL: Invalid or revoked DISCORD_BOT_TOKEN. "
+                "Generate a fresh token in Discord Developer Portal -> Bot, update GTS_discord/.env, then restart discord-bot."
+            )
+            asyncio.run(run_standby_http_only("Invalid DISCORD_BOT_TOKEN."))
+        except Exception as exc:
+            # Backoff before exiting so Docker restart policy can NEVER hammer Discord Gateway 1000x
+            log.exception("FATAL: Discord bot crashed unexpectedly (%s). Sleeping 60s before exit.", exc)
+            time.sleep(60)
+            raise
