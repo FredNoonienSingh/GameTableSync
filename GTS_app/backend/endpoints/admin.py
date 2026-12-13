@@ -291,6 +291,7 @@ def _serialize_admin_license(lic: ClubLicense, tiers: dict) -> dict:
         "tier_label": _tier_name(tiers, lic.tier),
         "owner_name": lic.owner.display_name if lic.owner else None,
         "owner_email": lic.owner.email if lic.owner else None,
+        "is_unlimited": bool(lic.valid_until is None or lic.billing_cycle == "unlimited"),
         "days_remaining": days_remaining,
         "clubs": [
             {"id": c.id, "name": c.name, "slug": c.slug}
@@ -334,7 +335,7 @@ def sudo_list_licenses():
 @admin_bp.route("/api/admin/licenses/trial", methods=["POST"])
 @jwt_required()
 def sudo_create_trial_license():
-    """Generates a time-limited trial license mirroring any tier's feature set."""
+    """Generates a time-limited trial license (AppAdmin/Salesman) or an unlimited lifetime license (AppAdmin/Sudo only)."""
     if not is_admin_or_salesman():
         return jsonify({"msg": "Zugriff verweigert (Nur AppAdmin oder Salesman)."}), 403
 
@@ -343,13 +344,19 @@ def sudo_create_trial_license():
     tier = (data.get("tier") or LicenseTier.STRONGHOLD.value).strip()
     club_id = (data.get("club_id") or "").strip() or None
     trial_note = (data.get("trial_note") or "").strip()[:200] or None
+    is_unlimited = bool(data.get("is_unlimited", False))
 
-    try:
-        duration_days = int(data.get("duration_days") or 30)
-    except (TypeError, ValueError):
-        return jsonify({"msg": "Ungültige Laufzeit (Tage)."}), 400
-    if duration_days < 1 or duration_days > 3650:
-        return jsonify({"msg": "Laufzeit muss zwischen 1 und 3650 Tagen liegen."}), 400
+    if is_unlimited:
+        if not is_app_admin():
+            return jsonify({"msg": "Unbegrenzte Lizenzen können nur von Sudo-Admins erstellt werden."}), 403
+        duration_days = None
+    else:
+        try:
+            duration_days = int(data.get("duration_days") or 30)
+        except (TypeError, ValueError):
+            return jsonify({"msg": "Ungültige Laufzeit (Tage)."}), 400
+        if duration_days < 1 or duration_days > 3650:
+            return jsonify({"msg": "Laufzeit muss zwischen 1 und 3650 Tagen liegen."}), 400
 
     tiers = get_all_tiers()
     if tier not in tiers:
@@ -381,15 +388,19 @@ def sudo_create_trial_license():
         license_type=lic_type,
         included_stores=int(tier_cfg.get("included_stores") or 1),
         extra_stores=0,
-        billing_cycle="trial",
+        billing_cycle="unlimited" if is_unlimited else "trial",
         discount_percent=100,
         price_eur=0.0,
-        stripe_subscription_id=f"trial_{uuid.uuid4().hex[:14]}",
-        is_mock=True,
-        is_trial=True,
+        stripe_subscription_id=(
+            f"sudo_unlimited_{uuid.uuid4().hex[:14]}"
+            if is_unlimited
+            else f"trial_{uuid.uuid4().hex[:14]}"
+        ),
+        is_mock=not is_unlimited,
+        is_trial=not is_unlimited,
         trial_note=trial_note,
         issued_at=now,
-        valid_until=now + timedelta(days=duration_days),
+        valid_until=None if is_unlimited else (now + timedelta(days=duration_days)),
     )
     db.session.add(lic)
     db.session.flush()
@@ -398,8 +409,14 @@ def sudo_create_trial_license():
         club.license_id = lic.id
 
     db.session.commit()
+    tier_name = _tier_name(tiers, tier)
+    msg = (
+        f"Unbegrenzte Lizenz ({tier_name}, ∞) für '{owner.display_name}' erstellt!"
+        if is_unlimited
+        else f"Trial-Lizenz ({tier_name}, {duration_days} Tage) für '{owner.display_name}' erstellt!"
+    )
     return jsonify({
-        "msg": f"Trial-Lizenz ({_tier_name(tiers, tier)}, {duration_days} Tage) für '{owner.display_name}' erstellt!",
+        "msg": msg,
         "license": _serialize_admin_license(lic, tiers),
     }), 201
 
@@ -420,7 +437,15 @@ def sudo_update_license(license_id):
     if "tier" in data and data["tier"] in tiers:
         lic.tier = data["tier"]
         lic.included_stores = int(tiers[lic.tier].get("included_stores") or 1)
-    if "extend_days" in data:
+    if data.get("is_unlimited") is True:
+        if not is_app_admin():
+            return jsonify({"msg": "Unbegrenzte Lizenzen können nur von Sudo-Admins gesetzt werden."}), 403
+        lic.valid_until = None
+        lic.billing_cycle = "unlimited"
+        lic.is_trial = False
+        lic.is_mock = False
+        lic.status = LicenseStatus.ACTIVE.value
+    elif "extend_days" in data:
         try:
             extra_days = int(data["extend_days"])
             if extra_days > 0:

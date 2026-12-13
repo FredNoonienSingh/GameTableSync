@@ -14,6 +14,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Switch,
   Table,
   Text,
   TextInput,
@@ -24,6 +25,7 @@ import {
   IconAlertTriangle,
   IconCheck,
   IconClockPlus,
+  IconInfinity,
   IconKey,
   IconPlus,
   IconSparkles,
@@ -40,6 +42,7 @@ export interface AdminLicenseRow {
   status: string;
   license_type?: string;
   is_trial: boolean;
+  is_unlimited?: boolean;
   trial_note?: string | null;
   is_expired?: boolean;
   days_remaining?: number | null;
@@ -50,7 +53,8 @@ export interface AdminLicenseRow {
 export interface CreateTrialLicensePayload {
   owner_id: string;
   tier: string;
-  duration_days: number;
+  duration_days?: number | null;
+  is_unlimited?: boolean;
   club_id?: string | null;
   trial_note?: string;
 }
@@ -62,6 +66,11 @@ export interface AdminTrialLicenseManagerLabels {
   ownerPlaceholder: string;
   tierLabel: string;
   durationLabel: string;
+  unlimitedToggleLabel?: string;
+  unlimitedPresetLabel?: string;
+  unlimitedBadge?: string;
+  makeUnlimitedTooltip?: string;
+  filterUnlimited?: string;
   clubOptionalLabel: string;
   clubOptionalPlaceholder: string;
   noteLabel: string;
@@ -97,12 +106,14 @@ export interface AdminTrialLicenseManagerProps {
   userOptions: Array<{ value: string; label: string }>;
   clubOptions: Array<{ value: string; label: string }>;
   tierOptions: Array<{ value: string; label: string }>;
+  canCreateUnlimited?: boolean;
   submitting?: boolean;
   statusBanner?: { type: 'success' | 'error'; msg: string } | null;
   onDismissBanner?: () => void;
   onGenerateTrial: (payload: CreateTrialLicensePayload) => Promise<boolean> | boolean;
   onUpdateStatus?: (licenseId: string, status: string) => Promise<void> | void;
   onExtendLicense: (licenseId: string, days: number) => Promise<void> | void;
+  onMakeUnlimited?: (licenseId: string) => Promise<void> | void;
   onDeleteLicense: (licenseId: string) => Promise<void> | void;
   labels: AdminTrialLicenseManagerLabels;
 }
@@ -115,35 +126,43 @@ export function AdminTrialLicenseManager({
   userOptions,
   clubOptions,
   tierOptions,
+  canCreateUnlimited = false,
   submitting = false,
   statusBanner = null,
   onDismissBanner,
   onGenerateTrial,
   onUpdateStatus,
   onExtendLicense,
+  onMakeUnlimited,
   onDeleteLicense,
   labels,
 }: AdminTrialLicenseManagerProps) {
   const [ownerId, setOwnerId] = useState<string | null>(null);
   const [tier, setTier] = useState<string>(tierOptions[1]?.value || tierOptions[0]?.value || 'tier_2');
   const [durationDays, setDurationDays] = useState<number>(30);
+  const [isUnlimited, setIsUnlimited] = useState<boolean>(false);
   const [clubId, setClubId] = useState<string | null>(null);
   const [trialNote, setTrialNote] = useState('');
-  const [filterMode, setFilterMode] = useState<'all' | 'trials' | 'paid'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'trials' | 'paid' | 'unlimited'>('all');
+
+  const isRowUnlimited = (l: AdminLicenseRow) => Boolean(l.is_unlimited || !l.valid_until);
 
   const filteredLicenses = useMemo(() => {
-    if (filterMode === 'trials') return licenses.filter((l) => l.is_trial);
-    if (filterMode === 'paid') return licenses.filter((l) => !l.is_trial);
+    if (filterMode === 'trials') return licenses.filter((l) => l.is_trial && !isRowUnlimited(l));
+    if (filterMode === 'unlimited') return licenses.filter((l) => isRowUnlimited(l));
+    if (filterMode === 'paid') return licenses.filter((l) => !l.is_trial && !isRowUnlimited(l));
     return licenses;
   }, [licenses, filterMode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ownerId || !tier) return;
+    const unlimited = canCreateUnlimited && isUnlimited;
     const ok = await onGenerateTrial({
       owner_id: ownerId,
       tier,
-      duration_days: durationDays || 30,
+      is_unlimited: unlimited,
+      duration_days: unlimited ? null : durationDays || 30,
       club_id: clubId || null,
       trial_note: trialNote.trim(),
     });
@@ -151,6 +170,7 @@ export function AdminTrialLicenseManager({
       setOwnerId(null);
       setClubId(null);
       setTrialNote('');
+      setIsUnlimited(false);
     }
   };
 
@@ -231,9 +251,10 @@ export function AdminTrialLicenseManager({
                   label={labels.durationLabel}
                   min={1}
                   max={3650}
+                  disabled={canCreateUnlimited && isUnlimited}
                   value={durationDays}
                   onChange={(v) => setDurationDays(typeof v === 'number' ? v : 30)}
-                  required
+                  required={!(canCreateUnlimited && isUnlimited)}
                   className="gts-input"
                 />
                 <Group gap={6} mt={4} wrap="wrap">
@@ -242,13 +263,38 @@ export function AdminTrialLicenseManager({
                       key={days}
                       size="xs"
                       variant="default"
-                      className={durationDays === days ? 'gts-btn-primary' : 'gts-btn-ghost'}
-                      onClick={() => setDurationDays(days)}
+                      className={
+                        !isUnlimited && durationDays === days ? 'gts-btn-primary' : 'gts-btn-ghost'
+                      }
+                      onClick={() => {
+                        setIsUnlimited(false);
+                        setDurationDays(days);
+                      }}
                     >
                       {days}d
                     </Button>
                   ))}
+                  {canCreateUnlimited && (
+                    <Button
+                      size="xs"
+                      variant="default"
+                      className={isUnlimited ? 'gts-btn-primary' : 'gts-btn-ghost'}
+                      leftSection={<IconInfinity size={14} />}
+                      onClick={() => setIsUnlimited(true)}
+                    >
+                      {labels.unlimitedPresetLabel || labels.unlimitedLabel}
+                    </Button>
+                  )}
                 </Group>
+                {canCreateUnlimited && (
+                  <Switch
+                    size="xs"
+                    mt={2}
+                    label={labels.unlimitedToggleLabel || labels.unlimitedLabel}
+                    checked={isUnlimited}
+                    onChange={(e) => setIsUnlimited(e.currentTarget.checked)}
+                  />
+                )}
               </Stack>
               <Select
                 label={labels.clubOptionalLabel}
@@ -300,11 +346,12 @@ export function AdminTrialLicenseManager({
             <SegmentedControl
               size="xs"
               value={filterMode}
-              onChange={(v) => setFilterMode(v as 'all' | 'trials' | 'paid')}
+              onChange={(v) => setFilterMode(v as 'all' | 'trials' | 'paid' | 'unlimited')}
               data={[
                 { value: 'all', label: labels.filterAll },
                 { value: 'trials', label: labels.filterTrials },
                 { value: 'paid', label: labels.filterPaid },
+                { value: 'unlimited', label: labels.filterUnlimited || labels.unlimitedLabel },
               ]}
             />
           </Group>
@@ -364,9 +411,16 @@ export function AdminTrialLicenseManager({
                             variant="outline"
                             size="xs"
                             className="gts-status-badge"
-                            data-tone={lic.is_trial ? 'accent' : 'success'}
+                            data-tone={
+                              isRowUnlimited(lic) ? 'gold' : lic.is_trial ? 'accent' : 'success'
+                            }
+                            leftSection={isRowUnlimited(lic) ? <IconInfinity size={11} /> : undefined}
                           >
-                            {lic.is_trial ? labels.trialBadge : labels.paidBadge}
+                            {isRowUnlimited(lic)
+                              ? labels.unlimitedBadge || labels.unlimitedLabel
+                              : lic.is_trial
+                                ? labels.trialBadge
+                                : labels.paidBadge}
                           </Badge>
                         </Group>
                       </Table.Td>
@@ -421,17 +475,32 @@ export function AdminTrialLicenseManager({
                       </Table.Td>
                       <Table.Td ta="right">
                         <Group gap={6} justify="flex-end" wrap="nowrap">
-                          <Tooltip label={labels.extend14Tooltip}>
-                            <ActionIcon
-                              variant="default"
-                              size="md"
-                              className="gts-btn-ghost"
-                              aria-label={labels.extend14Tooltip}
-                              onClick={() => onExtendLicense(lic.id, 14)}
-                            >
-                              <IconClockPlus size={15} />
-                            </ActionIcon>
-                          </Tooltip>
+                          {!isRowUnlimited(lic) && (
+                            <Tooltip label={labels.extend14Tooltip}>
+                              <ActionIcon
+                                variant="default"
+                                size="md"
+                                className="gts-btn-ghost"
+                                aria-label={labels.extend14Tooltip}
+                                onClick={() => onExtendLicense(lic.id, 14)}
+                              >
+                                <IconClockPlus size={15} />
+                              </ActionIcon>
+                            </Tooltip>
+                          )}
+                          {canCreateUnlimited && onMakeUnlimited && !isRowUnlimited(lic) && (
+                            <Tooltip label={labels.makeUnlimitedTooltip || labels.unlimitedLabel}>
+                              <ActionIcon
+                                variant="default"
+                                size="md"
+                                className="gts-btn-ghost"
+                                aria-label={labels.makeUnlimitedTooltip || labels.unlimitedLabel}
+                                onClick={() => onMakeUnlimited(lic.id)}
+                              >
+                                <IconInfinity size={15} />
+                              </ActionIcon>
+                            </Tooltip>
+                          )}
                           <Tooltip label={labels.deleteTooltip}>
                             <ActionIcon
                               variant="default"

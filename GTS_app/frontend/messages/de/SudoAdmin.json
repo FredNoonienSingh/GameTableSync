@@ -177,7 +177,12 @@
     "updateSuccess": "Erfolgreich aktualisiert.",
     "updateError": "Aktualisierung fehlgeschlagen.",
     "deleteSuccess": "Erfolgreich gelöscht.",
-    "deleteError": "Löschen fehlgeschlagen."
+    "deleteError": "Löschen fehlgeschlagen.",
+    "unlimitedToggleLabel": "Unbegrenzte Lizenz (läuft niemals ab — nur Sudo)",
+    "unlimitedPresetLabel": "Unbegrenzt",
+    "unlimitedBadge": "Unbegrenzt",
+    "makeUnlimitedTooltip": "Auf Unbegrenzt (∞) setzen",
+    "filterUnlimited": "Unbegrenzt"
   },
   "onboardingTour": {
     "title": "NEUKUNDEN-HINT-TOUR (ONBOARDING)",

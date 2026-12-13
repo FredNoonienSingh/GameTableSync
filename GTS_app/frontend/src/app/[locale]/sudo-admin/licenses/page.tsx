@@ -18,6 +18,7 @@ export default function SudoAdminLicensesPage() {
   const [users, setUsers] = useState<Array<{ id: string; display_name: string; email: string }>>([]);
   const [clubs, setClubs] = useState<Array<{ id: string; name: string }>>([]);
   const [tiers, setTiers] = useState<Record<string, { name?: string; display_label?: string; label?: string }>>({});
+  const [isAppAdmin, setIsAppAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [statusBanner, setStatusBanner] = useState<{
@@ -29,10 +30,11 @@ export default function SudoAdminLicensesPage() {
     setLoading(true);
     try {
       const headers = getAuthJsonHeaders();
-      const [licRes, targetsRes, tRes] = await Promise.all([
+      const [licRes, targetsRes, tRes, meRes] = await Promise.all([
         fetch('/api/admin/licenses', { headers }),
         fetch('/api/admin/license-targets', { headers }),
         fetch('/api/billing/tiers'),
+        fetch('/api/account/me', { headers }),
       ]);
       if (licRes.ok) setLicenses(await licRes.json());
       if (targetsRes.ok) {
@@ -43,6 +45,10 @@ export default function SudoAdminLicensesPage() {
       if (tRes.ok) {
         const td = await tRes.json();
         setTiers(td.tiers || td || {});
+      }
+      if (meRes.ok) {
+        const me = await meRes.json();
+        setIsAppAdmin(Boolean(me?.user?.is_app_admin));
       }
     } finally {
       setLoading(false);
@@ -119,6 +125,21 @@ export default function SudoAdminLicensesPage() {
     if (res.ok) await loadAll();
   };
 
+  const handleMakeUnlimited = async (licenseId: string) => {
+    setStatusBanner(null);
+    const res = await fetch(`/api/admin/licenses/${licenseId}`, {
+      method: 'PUT',
+      headers: getAuthJsonHeaders(),
+      body: JSON.stringify({ is_unlimited: true }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setStatusBanner({
+      type: res.ok ? 'success' : 'error',
+      msg: data.msg || (res.ok ? t('licenses.updateSuccess') : t('licenses.updateError')),
+    });
+    if (res.ok) await loadAll();
+  };
+
   const handleDeleteLicense = async (licenseId: string) => {
     setStatusBanner(null);
     const res = await fetch(`/api/admin/licenses/${licenseId}`, {
@@ -157,11 +178,13 @@ export default function SudoAdminLicensesPage() {
           userOptions={userOptions}
           clubOptions={clubOptions}
           tierOptions={tierOptions}
+          canCreateUnlimited={isAppAdmin}
           submitting={submitting}
           statusBanner={statusBanner}
           onDismissBanner={() => setStatusBanner(null)}
           onGenerateTrial={handleGenerateTrial}
           onExtendLicense={handleExtendLicense}
+          onMakeUnlimited={handleMakeUnlimited}
           onDeleteLicense={handleDeleteLicense}
           labels={{
             generatorTitle: t('licenses.generatorTitle'),
@@ -170,6 +193,11 @@ export default function SudoAdminLicensesPage() {
             ownerPlaceholder: t('licenses.ownerPlaceholder'),
             tierLabel: t('licenses.tierLabel'),
             durationLabel: t('licenses.durationLabel'),
+            unlimitedToggleLabel: t('licenses.unlimitedToggleLabel'),
+            unlimitedPresetLabel: t('licenses.unlimitedPresetLabel'),
+            unlimitedBadge: t('licenses.unlimitedBadge'),
+            makeUnlimitedTooltip: t('licenses.makeUnlimitedTooltip'),
+            filterUnlimited: t('licenses.filterUnlimited'),
             clubOptionalLabel: t('licenses.clubOptionalLabel'),
             clubOptionalPlaceholder: t('licenses.clubOptionalPlaceholder'),
             noteLabel: t('licenses.noteLabel'),
