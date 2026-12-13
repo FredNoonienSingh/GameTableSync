@@ -2,6 +2,7 @@
 Ephemeral 2-step Pick-Up Game Creation Wizard mirroring the website CreateChallengeModal.
 
 - Pulls available game systems directly from the linked Club's configuration (`GET /game-options`).
+- Sections systems by Category (Wargaming vs TCG) just like the website modal.
 - Dynamically hides Points for non-point systems (e.g. TCGs / Kill Team) and applies each system's default points.
 - Lets linked users pick a saved GTS Army List / Deck or enter custom Army & Notes.
 - Supports Duration, Venue Mode (auto-locked to Online for Virtual Clubs), and category-matched table availability.
@@ -93,35 +94,66 @@ class GameCreationWizardView(discord.ui.View):
         self.backend = backend
         self.guild_id = guild_id
         self.user_id = user_id
-        self.systems: list[dict[str, Any]] = (systems or FALLBACK_SYSTEMS)[:25]
+        self.systems: list[dict[str, Any]] = systems or FALLBACK_SYSTEMS
         self.club_info: dict[str, Any] = club_info or {}
         self.user_lists: list[dict[str, Any]] = user_lists or []
         self.step = step
 
+        # Preserve canonical category order: wargaming first, then tcg
+        seen_cats: list[str] = []
+        for cat in ("wargaming", "tcg"):
+            if any((s.get("category") or "wargaming") == cat for s in self.systems):
+                seen_cats.append(cat)
+        if not seen_cats:
+            seen_cats = ["wargaming"]
+        self.available_categories: list[str] = seen_cats
+
         if draft is not None:
             self.draft = draft
         else:
-            first_sys = self.systems[0]
+            initial_cat = self.available_categories[0]
+            cat_systems = self._systems_for_category(initial_cat)
+            first_sys = cat_systems[0] if cat_systems else self.systems[0]
             club_virtual = bool(self.club_info.get("is_virtual", False))
             default_pts = first_sys.get("default_points")
             self.draft = GameDraft(
                 system=str(first_sys["name"]),
-                category=str(first_sys.get("category") or "wargaming"),
-                uses_points=bool(first_sys.get("uses_points", True)),
-                uses_army_lists=bool(first_sys.get("uses_army_lists", True)),
+                category=initial_cat,
+                uses_points=bool(first_sys.get("uses_points", initial_cat == "wargaming")),
+                uses_army_lists=bool(first_sys.get("uses_army_lists", initial_cat == "wargaming")),
                 points=str(default_pts) if default_pts else "2000",
                 is_virtual=club_virtual,
                 club_is_virtual=club_virtual,
-                duration_minutes=180 if (first_sys.get("category") != "tcg") else 120,
+                duration_minutes=180 if initial_cat != "tcg" else 120,
             )
 
         self._build_items()
+
+    def _systems_for_category(self, category: str) -> list[dict[str, Any]]:
+        matched = [
+            s for s in self.systems if (s.get("category") or "wargaming") == category
+        ]
+        return matched[:25]
 
     def _find_system(self, name: str) -> dict[str, Any]:
         for s in self.systems:
             if s["name"] == name:
                 return s
         return self.systems[0]
+
+    def _apply_system(self, cfg: dict[str, Any]) -> None:
+        self.draft.system = str(cfg["name"])
+        self.draft.category = str(cfg.get("category") or "wargaming")
+        self.draft.uses_points = bool(cfg.get("uses_points", self.draft.category == "wargaming"))
+        self.draft.uses_army_lists = bool(
+            cfg.get("uses_army_lists", self.draft.category == "wargaming")
+        )
+        default_pts = cfg.get("default_points")
+        if self.draft.uses_points and default_pts:
+            self.draft.points = str(default_pts)
+        self.draft.duration_minutes = 180 if self.draft.category != "tcg" else 120
+        self.draft.army_list_id = None
+        self.draft.army_list_name = ""
 
     def _matching_lists(self) -> list[dict[str, Any]]:
         if not self.draft.uses_army_lists:
@@ -131,6 +163,11 @@ class GameCreationWizardView(discord.ui.View):
             al for al in self.user_lists
             if (al.get("system") or "").strip().lower() == target
         ][:24]
+
+    def _category_label(self, cat: str) -> str:
+        if cat == "tcg":
+            return t(self.guild_id, "games.category_tcg")
+        return t(self.guild_id, "games.category_wargaming")
 
     def build_embed(self) -> discord.Embed:
         desc_key = "games.wizard_step1_desc" if self.step == 1 else "games.wizard_step2_desc"
@@ -150,7 +187,7 @@ class GameCreationWizardView(discord.ui.View):
             )
         )
         points_display = (
-            self.draft.points
+            f"{self.draft.points} pts"
             if self.draft.uses_points
             else t(self.guild_id, "common.none")
         )
@@ -163,7 +200,7 @@ class GameCreationWizardView(discord.ui.View):
         summary = t(
             self.guild_id,
             "games.wizard_summary_v2",
-            system=self.draft.system,
+            system=f"{self.draft.system} ({self._category_label(self.draft.category)})",
             format_type=self.draft.format_type,
             points=points_display,
             venue=venue_text,
@@ -198,22 +235,46 @@ class GameCreationWizardView(discord.ui.View):
             self._build_step2()
 
     def _build_step1(self) -> None:
+        next_row = 0
+
+        # Row 0: Category selector (Wargaming vs TCG) — mirrors website CreateChallengeModal
+        if len(self.available_categories) > 1:
+            cat_select = discord.ui.Select(
+                placeholder=t(self.guild_id, "games.wizard_select_category"),
+                options=[
+                    discord.SelectOption(
+                        label=self._category_label(cat),
+                        value=cat,
+                        emoji="⚔️" if cat == "wargaming" else "🃏",
+                        default=(cat == self.draft.category),
+                    )
+                    for cat in self.available_categories
+                ],
+                row=next_row,
+            )
+            cat_select.callback = self._on_category_select
+            self.add_item(cat_select)
+            next_row += 1
+
+        # System selector filtered to the active category (max 25 per Discord API)
+        cat_systems = self._systems_for_category(self.draft.category) or self.systems[:25]
         sys_select = discord.ui.Select(
             placeholder=t(self.guild_id, "games.wizard_select_system"),
             options=[
                 discord.SelectOption(
                     label=str(opt["name"])[:100],
                     value=str(opt["name"]),
-                    description=(str(opt.get("category") or "")).upper() or None,
                     default=(opt["name"] == self.draft.system),
                 )
-                for opt in self.systems
+                for opt in cat_systems
             ],
-            row=0,
+            row=next_row,
         )
         sys_select.callback = self._on_system_select
         self.add_item(sys_select)
+        next_row += 1
 
+        # Format selector (1v1 / 2v2)
         fmt_select = discord.ui.Select(
             placeholder=t(self.guild_id, "games.wizard_select_format"),
             options=[
@@ -222,13 +283,14 @@ class GameCreationWizardView(discord.ui.View):
                 )
                 for opt in FORMAT_OPTIONS
             ],
-            row=1,
+            row=next_row,
         )
         fmt_select.callback = self._on_format_select
         self.add_item(fmt_select)
+        next_row += 1
 
-        next_row = 2
-        if self.draft.uses_points:
+        # Points selector (only for point-based systems like 40k / AoS / 30k / Old World)
+        if self.draft.uses_points and next_row <= 3:
             pts_opts = list(POINTS_OPTIONS)
             if self.draft.points and self.draft.points not in pts_opts:
                 pts_opts.append(self.draft.points)
@@ -248,6 +310,7 @@ class GameCreationWizardView(discord.ui.View):
             self.add_item(pts_select)
             next_row += 1
 
+        # Saved Army List selector if row space allows (e.g. single-category club or non-point list system)
         matching_lists = self._matching_lists()
         if matching_lists and next_row <= 3:
             list_options = [
@@ -445,20 +508,18 @@ class GameCreationWizardView(discord.ui.View):
         self._build_items()
         await interaction.response.edit_message(embed=self.build_embed(), view=self)
 
+    async def _on_category_select(self, interaction: discord.Interaction) -> None:
+        chosen_cat = interaction.data["values"][0]  # type: ignore[index]
+        cat_systems = self._systems_for_category(chosen_cat)
+        if cat_systems:
+            self._apply_system(cat_systems[0])
+        else:
+            self.draft.category = chosen_cat
+        await self._rerender(interaction)
+
     async def _on_system_select(self, interaction: discord.Interaction) -> None:
         chosen_name = interaction.data["values"][0]  # type: ignore[index]
-        cfg = self._find_system(chosen_name)
-        self.draft.system = str(cfg["name"])
-        self.draft.category = str(cfg.get("category") or "wargaming")
-        self.draft.uses_points = bool(cfg.get("uses_points", True))
-        self.draft.uses_army_lists = bool(cfg.get("uses_army_lists", True))
-        default_pts = cfg.get("default_points")
-        if self.draft.uses_points and default_pts:
-            self.draft.points = str(default_pts)
-        self.draft.duration_minutes = 180 if self.draft.category != "tcg" else 120
-        # Reset selected army list if it doesn't belong to the newly chosen system
-        self.draft.army_list_id = None
-        self.draft.army_list_name = ""
+        self._apply_system(self._find_system(chosen_name))
         await self._rerender(interaction)
 
     async def _on_format_select(self, interaction: discord.Interaction) -> None:

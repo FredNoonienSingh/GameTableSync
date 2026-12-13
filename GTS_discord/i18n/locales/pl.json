@@ -109,7 +109,10 @@
     "wizard_btn_switch_online": "🌐 Przełącz na Online",
     "wizard_btn_switch_in_person": "🏠 Przełącz na Na miejscu",
     "wizard_army_label": "Armia / Frakcja / Talia (opcjonalnie)",
-    "wizard_army_placeholder": "np. Space Marines, Commander (Atraxa)..."
+    "wizard_army_placeholder": "np. Space Marines, Commander (Atraxa)...",
+    "wizard_select_category": "Wybierz kategorię (Wargaming / TCG)...",
+    "category_wargaming": "Wargaming",
+    "category_tcg": "TCG (Gry karciane)"
   },
   "events": {
     "no_upcoming": "Brak nadchodzących wydarzeń klubowych.",

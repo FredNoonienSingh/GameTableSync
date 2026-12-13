@@ -202,15 +202,16 @@ def init_db_and_admin():
                 f"ℹ️ AppAdmin '{existing_admin.display_name}' ({existing_admin.email}) verified & synced (ID={existing_admin.id})."
             )
 
-        seed_flag = os.environ.get("SEED_MOCK_DATA", "true" if _is_dev_env else "false")
-        if seed_flag.strip().lower() in ("1", "true", "yes", "on"):
+        seed_flag = os.environ.get("SEED_MOCK_DATA", "false").strip().lower() in ("1", "true", "yes", "on")
+        is_demo_instance = os.environ.get("IS_DEMO_INSTANCE", "false").strip().lower() in ("1", "true", "yes", "on")
+        if seed_flag and (is_demo_instance or _is_dev_env):
             try:
                 from seed_mock import seed_mock_data
 
                 summary = seed_mock_data()
-                log(f"🌱 Dev mock data seeded: {summary}")
+                log(f"🌱 Dev/Demo mock data seeded: {summary}")
             except Exception as exc:
-                log(f"⚠️ Dev mock seeding failed: {exc}")
+                log(f"⚠️ Dev/Demo mock seeding failed: {exc}")
 
 
 @app.cli.command("init-db")
@@ -227,6 +228,99 @@ def seed_mock_command():
     with app.app_context():
         summary = seed_mock_data()
         log(f"✅ Mock data seeded: {summary}")
+
+
+@app.cli.command("purge-mock-data")
+def purge_mock_data_command():
+    """Surgically removes seeded mock/demo records from a database while preserving real users & clubs."""
+    from models import (
+        Announcement,
+        ArmyList,
+        Campaign,
+        Club,
+        ClubLicense,
+        Game,
+        Tournament,
+    )
+
+    MOCK_CLUB_SLUGS = {
+        "iron-bastion-tabletop",
+        "citadel-forge-berlin",
+        "rhinefall-wargames-cologne",
+        "elbe-mana-lounge",
+        "mainhattan-dice-decks",
+        "neckar-tabletop-arena",
+        "leipzig-spellforge",
+        "franken-warhammer-hub",
+        "black-forest-gaming-den",
+        "dice-knights",
+        "isar-tabletop-ev",
+        "spree-und-wuerfel",
+        "warp-rift-online",
+        "spelltable-commander-guild",
+    }
+    MOCK_EMAIL_DOMAINS = (
+        "@ironbastion.de",
+        "@elbemanahub.de",
+        "@elbemanaclub.de",
+        "@mainhattandice.de",
+        "@neckararena.de",
+        "@leipzigspellforge.de",
+        "@frankenhub.de",
+        "@blackforestden.de",
+        "@diceknights.de",
+        "@isartabletop.de",
+        "@spreewuerfel.de",
+        "@gts.dev",
+        "@gts-mock.de",
+        "@gametablesync.mock",
+    )
+    MOCK_EXACT_EMAILS = {"demo@demo.de"}
+
+    with app.app_context():
+        deleted_games = Game.query.filter(Game.description.like("[MOCK]%")).delete(synchronize_session=False)
+        deleted_ann = Announcement.query.filter(Announcement.title.like("[MOCK]%")).delete(synchronize_session=False)
+
+        mock_clubs = Club.query.filter(Club.slug.in_(MOCK_CLUB_SLUGS)).all()
+        deleted_clubs = len(mock_clubs)
+        for c in mock_clubs:
+            db.session.delete(c)
+        db.session.flush()
+
+        mock_licenses = ClubLicense.query.filter(
+            ClubLicense.stripe_subscription_id.like("sub_mock_%")
+        ).all()
+        deleted_licenses = len(mock_licenses)
+        for lic in mock_licenses:
+            db.session.delete(lic)
+        db.session.flush()
+
+        deleted_mock_campaigns = Campaign.query.filter(
+            Campaign.description.like("[MOCK]%")
+        ).delete(synchronize_session=False)
+        deleted_mock_tournaments = Tournament.query.filter(
+            Tournament.name.like("[MOCK]%")
+        ).delete(synchronize_session=False)
+
+        mock_users = []
+        for u in User.query.all():
+            em = (u.email or "").strip().lower()
+            if u.is_app_admin:
+                continue
+            if em in MOCK_EXACT_EMAILS or any(em.endswith(dom) for dom in MOCK_EMAIL_DOMAINS):
+                mock_users.append(u)
+
+        deleted_users = len(mock_users)
+        for u in mock_users:
+            ArmyList.query.filter_by(user_id=u.id).delete(synchronize_session=False)
+            db.session.delete(u)
+
+        db.session.commit()
+        log(
+            f"🧹 Mock data purged: clubs={deleted_clubs}, users={deleted_users}, "
+            f"licenses={deleted_licenses}, games={deleted_games}, announcements={deleted_ann}, "
+            f"campaigns={deleted_mock_campaigns}, tournaments={deleted_mock_tournaments}"
+        )
 
 
 if __name__ == "__main__":

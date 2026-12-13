@@ -10,7 +10,9 @@
     "submit": "Sudo-Konsole entsperren",
     "errorFailed": "Anmeldung fehlgeschlagen.",
     "errorDenied": "Zugriff verweigert: Dieser Account besitzt keine AppAdmin (Sudo) Berechtigung.",
-    "errorUnreachable": "Backend nicht erreichbar."
+    "errorUnreachable": "Backend nicht erreichbar.",
+    "orDivider": "oder",
+    "discordBtn": "Mit Discord anmelden"
   },
   "header": {
     "title": "SUDO ADMIN CONSOLE",

@@ -215,6 +215,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       window.sessionStorage.setItem('gts_demo_manual_logout', '1');
     }
     localStorage.removeItem('token');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('gts_token');
     localStorage.removeItem('is_admin');
     localStorage.removeItem('is_app_admin');
     localStorage.removeItem('gts_user');

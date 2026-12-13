@@ -10,7 +10,9 @@
     "submit": "Déverrouiller la console Sudo",
     "errorFailed": "Échec de la connexion.",
     "errorDenied": "Accès refusé : ce compte ne dispose pas des droits AppAdmin (Sudo).",
-    "errorUnreachable": "Backend inaccessible."
+    "errorUnreachable": "Backend inaccessible.",
+    "orDivider": "ou",
+    "discordBtn": "Continuer avec Discord"
   },
   "header": {
     "title": "SUDO ADMIN CONSOLE",

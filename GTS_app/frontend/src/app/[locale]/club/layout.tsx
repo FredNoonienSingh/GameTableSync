@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Center,
   Container,
+  Divider,
   Paper,
   Stack,
   Badge,
@@ -22,6 +24,9 @@ import {
   IconAlertTriangle,
   IconMail,
   IconLock,
+  IconBrandDiscord,
+  IconArrowLeft,
+  IconLogout,
 } from '@tabler/icons-react';
 import {
   AppHeader,
@@ -43,7 +48,8 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || `/${locale}/club`;
 
   const {
-    authorized,
+    authState,
+    currentUser,
     clubRoles,
     selectedClubId,
     setSelectedClubId,
@@ -122,7 +128,11 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
     window.location.href = `/${locale}`;
   };
 
-  if (authorized === null) {
+  const handleDiscordLogin = () => {
+    window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
+  };
+
+  if (authState === 'loading') {
     return (
       <Center mih="100vh">
         <Loader size="lg" />
@@ -130,8 +140,69 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Unlisted Login Portal when not authenticated as Club Owner / Employee
-  if (authorized === false) {
+  // Already logged in (e.g. via Discord), but no club role or active license yet — never trap in password modal!
+  if (authState === 'no_club_access') {
+    return (
+      <main className="gts-club-login-root">
+        <AppHeader locale={locale} />
+        <AnimatedBackground />
+        <Center mih="calc(100vh - 64px)" px="md" className="gts-relative-layer">
+          <Container size={460} w="100%">
+            <Paper p="xl" radius="md" className="gts-army-panel gts-panel-header">
+              <Stack align="center" gap="sm">
+                <div className="gts-club-login-icon">
+                  <IconBuildingStore size={32} className="gts-section-icon" />
+                </div>
+                <Badge variant="outline" className="gts-tier-badge">
+                  {tMgr('layout.portalBadge')}
+                </Badge>
+                <Title order={2} className="brand-logo gts-army-title" ta="center">
+                  {tMgr('layout.noClubAccessTitle')}
+                </Title>
+                <Text size="sm" ta="center" className="gts-text-muted">
+                  {tMgr('layout.noClubAccessDesc', {
+                    account: currentUser?.username || currentUser?.email || '',
+                  })}
+                </Text>
+                <Button
+                  component={Link}
+                  href={`/${locale}`}
+                  variant="default"
+                  className="gts-btn-primary"
+                  fullWidth
+                  mt="sm"
+                  leftSection={<IconArrowLeft size={16} />}
+                >
+                  {tMgr('layout.backToDashboardBtn')}
+                </Button>
+                <Button
+                  component={Link}
+                  href={`/${locale}/account`}
+                  variant="default"
+                  className="gts-btn-secondary"
+                  fullWidth
+                >
+                  {tMgr('layout.openAccountBtn')}
+                </Button>
+                <Button
+                  variant="subtle"
+                  color="red"
+                  size="xs"
+                  leftSection={<IconLogout size={14} />}
+                  onClick={handleLogout}
+                >
+                  {tMgr('layout.switchAccountBtn')}
+                </Button>
+              </Stack>
+            </Paper>
+          </Container>
+        </Center>
+      </main>
+    );
+  }
+
+  // Unlisted Login Portal when genuinely logged out — supports BOTH Discord OAuth and Email/Password
+  if (authState === 'unauthenticated') {
     return (
       <main className="gts-club-login-root">
         <AnimatedBackground />
@@ -166,36 +237,60 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
                 </Alert>
               )}
 
-              <form onSubmit={handleClubLogin}>
-                <Stack gap="sm">
-                  <TextInput
-                    label={tMgr('layout.emailLabel')}
-                    placeholder="store@gametablesync.com"
-                    leftSection={<IconMail size={16} />}
-                    required
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.currentTarget.value)}
-                  />
-                  <PasswordInput
-                    label={tMgr('layout.passwordLabel')}
-                    placeholder="••••••••"
-                    leftSection={<IconLock size={16} />}
-                    required
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.currentTarget.value)}
-                  />
-                  <Button
-                    type="submit"
-                    variant="default"
-                    className="gts-btn-primary"
-                    fullWidth
-                    mt="sm"
-                    loading={loginLoading}
-                  >
-                    {tMgr('layout.openCommandCenterBtn')}
-                  </Button>
-                </Stack>
-              </form>
+              <Stack gap="sm">
+                <Button
+                  variant="default"
+                  className="gts-btn-discord"
+                  fullWidth
+                  leftSection={<IconBrandDiscord size={18} />}
+                  onClick={handleDiscordLogin}
+                >
+                  {tMgr('layout.loginWithDiscordBtn')}
+                </Button>
+
+                <Divider label={tMgr('layout.orEmailDivider')} labelPosition="center" className="gts-divider" />
+
+                <form onSubmit={handleClubLogin}>
+                  <Stack gap="sm">
+                    <TextInput
+                      label={tMgr('layout.emailLabel')}
+                      placeholder="store@gametablesync.com"
+                      leftSection={<IconMail size={16} />}
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.currentTarget.value)}
+                    />
+                    <PasswordInput
+                      label={tMgr('layout.passwordLabel')}
+                      placeholder="••••••••"
+                      leftSection={<IconLock size={16} />}
+                      required
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.currentTarget.value)}
+                    />
+                    <Button
+                      type="submit"
+                      variant="default"
+                      className="gts-btn-primary"
+                      fullWidth
+                      mt="sm"
+                      loading={loginLoading}
+                    >
+                      {tMgr('layout.openCommandCenterBtn')}
+                    </Button>
+                  </Stack>
+                </form>
+
+                <Button
+                  component={Link}
+                  href={`/${locale}`}
+                  variant="subtle"
+                  size="xs"
+                  leftSection={<IconArrowLeft size={14} />}
+                >
+                  {tMgr('layout.backToDashboardBtn')}
+                </Button>
+              </Stack>
             </Paper>
           </Container>
         </Center>

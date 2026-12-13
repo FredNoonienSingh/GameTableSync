@@ -10,7 +10,9 @@
     "submit": "Unlock Sudo Console",
     "errorFailed": "Login failed.",
     "errorDenied": "Access denied: This account does not have AppAdmin (Sudo) privileges.",
-    "errorUnreachable": "Backend unreachable."
+    "errorUnreachable": "Backend unreachable.",
+    "orDivider": "or",
+    "discordBtn": "Continue with Discord"
   },
   "header": {
     "title": "SUDO ADMIN CONSOLE",

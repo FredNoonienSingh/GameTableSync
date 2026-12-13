@@ -40,7 +40,14 @@
     "loginSubtitle": "Dostęp dla właścicieli klubów/sklepów, Keymasterów i pracowników",
     "emailLabel": "E-mail właściciela / pracownika",
     "passwordLabel": "Hasło",
-    "openCommandCenterBtn": "Otwórz centrum dowodzenia"
+    "openCommandCenterBtn": "Otwórz centrum dowodzenia",
+    "loginWithDiscordBtn": "Kontynuuj z Discordem",
+    "orEmailDivider": "lub przez e-mail",
+    "noClubAccessTitle": "BRAK DOSTĘPU DO KLUBU",
+    "noClubAccessDesc": "Jesteś zalogowany jako {account}, ale nie masz obecnie roli właściciela/personelu klubu ani aktywnej licencji.",
+    "backToDashboardBtn": "Wróć do panelu",
+    "openAccountBtn": "Otwórz moje konto",
+    "switchAccountBtn": "Wyloguj / zmień konto"
   },
   "overview": {
     "onboardingBadge": "KONFIGURACJA SKLEPU",

@@ -40,7 +40,14 @@
     "loginSubtitle": "Access for Club / Store Owners, Keymasters, and Staff",
     "emailLabel": "Club Owner / Staff Email",
     "passwordLabel": "Password",
-    "openCommandCenterBtn": "Open Club Command Center"
+    "openCommandCenterBtn": "Open Club Command Center",
+    "loginWithDiscordBtn": "Continue with Discord",
+    "orEmailDivider": "or with email",
+    "noClubAccessTitle": "NO CLUB ACCESS",
+    "noClubAccessDesc": "You are signed in as {account}, but currently have no Club Owner/Staff role or active Club License.",
+    "backToDashboardBtn": "Back to Dashboard",
+    "openAccountBtn": "Open My Account",
+    "switchAccountBtn": "Sign out / switch account"
   },
   "overview": {
     "onboardingBadge": "STORE ONBOARDING",

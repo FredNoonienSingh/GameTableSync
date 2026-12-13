@@ -109,7 +109,10 @@
     "wizard_btn_switch_online": "🌐 Switch to Online",
     "wizard_btn_switch_in_person": "🏠 Switch to In-Person",
     "wizard_army_label": "Army / Faction / Deck (optional)",
-    "wizard_army_placeholder": "e.g. Space Marines, Commander (Atraxa)..."
+    "wizard_army_placeholder": "e.g. Space Marines, Commander (Atraxa)...",
+    "wizard_select_category": "Select category (Wargaming / TCG)...",
+    "category_wargaming": "Wargaming",
+    "category_tcg": "TCG (Trading Card Games)"
   },
   "events": {
     "no_upcoming": "No upcoming club events found.",

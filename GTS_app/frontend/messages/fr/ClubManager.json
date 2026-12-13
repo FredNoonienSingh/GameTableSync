@@ -40,7 +40,14 @@
     "loginSubtitle": "Accès réservé aux propriétaires de club/boutique, Keymasters et au personnel",
     "emailLabel": "E-mail propriétaire / personnel",
     "passwordLabel": "Mot de passe",
-    "openCommandCenterBtn": "Ouvrir le centre de commandement"
+    "openCommandCenterBtn": "Ouvrir le centre de commandement",
+    "loginWithDiscordBtn": "Continuer avec Discord",
+    "orEmailDivider": "ou par e-mail",
+    "noClubAccessTitle": "AUCUN ACCÈS CLUB",
+    "noClubAccessDesc": "Vous êtes connecté en tant que {account}, mais vous n'avez actuellement aucun rôle de club ni licence active.",
+    "backToDashboardBtn": "Retour au tableau de bord",
+    "openAccountBtn": "Ouvrir mon compte",
+    "switchAccountBtn": "Se déconnecter / changer de compte"
   },
   "overview": {
     "onboardingBadge": "CONFIGURATION BOUTIQUE",
