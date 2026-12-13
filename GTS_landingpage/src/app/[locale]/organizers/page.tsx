@@ -1,7 +1,13 @@
+'use client';
+
 import { useTranslations, useLocale } from 'next-intl';
-import { Container, Title, Text, Badge, Stack, Paper, Button } from '@mantine/core';
-import { IconArrowLeft } from '@tabler/icons-react';
-import { AnimatedBackground, LandingNavbar, SimpleHeader, Footer } from '@gts/ui';
+import {
+  AnimatedBackground,
+  LandingNavbar,
+  SimpleHeader,
+  OrganizersShowcaseView,
+  Footer,
+} from '@gts/ui';
 
 export default function OrganizersPage() {
   const t = useTranslations('Common.OrganizersPage');
@@ -9,46 +15,85 @@ export default function OrganizersPage() {
   const locale = useLocale();
 
   return (
-    <main style={{ position: 'relative', overflowX: 'hidden', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
       <SimpleHeader href={`/${locale}`} />
 
-      <Container size="md" py={{ base: 60, md: 100 }} style={{ flex: 1, position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center' }}>
-        <Paper
-          p={{ base: 'xl', sm: '3rem' }}
-          radius="md"
-          w="100%"
-          style={{
-            backgroundColor: 'rgba(15, 16, 12, 0.88)',
-            border: '1px solid rgba(24, 100, 255, 0.25)',
-            borderTop: '3px solid #1864ff',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
-          <Stack gap="lg" align="flex-start">
-            <Badge color="brandBlue.5" variant="outline" size="lg">
-              {t('badge')}
-            </Badge>
-            <Title order={1}   className="brand-logo" style={{ fontSize: 'clamp(1.6rem, 4vw, 2.5rem)' }}>
-              {t('title')}
-            </Title>
-            <Text size="lg" c="gray.3" lh={1.6}>
-              {t('description')}
-            </Text>
-            <Button
-              component="a"
-              href={`/${locale}`}
-              variant="outline"
-              color="brandBlue.5"
-              leftSection={<IconArrowLeft size={18} />}
-              mt="md"
-            >
-              {t('back')}
-            </Button>
-          </Stack>
-        </Paper>
-      </Container>
+      <OrganizersShowcaseView
+        pricingHref={`/${locale}/pricing`}
+        contactHref={`/${locale}#contact`}
+        labels={{
+          heroBadge: t('badge'),
+          heroTitle: t('title'),
+          heroSubtitle: t('description'),
+          heroCtaPricing: t('heroCtaPricing'),
+          heroCtaFounding: t('heroCtaFounding'),
+          storefront: {
+            badge: t('storefront.badge'),
+            title: t('storefront.title'),
+            description: t('storefront.description'),
+            sub1Title: t('storefront.sub1Title'),
+            sub1Description: t('storefront.sub1Description'),
+            sub2Title: t('storefront.sub2Title'),
+            sub2Description: t('storefront.sub2Description'),
+            sub3Title: t('storefront.sub3Title'),
+            sub3Description: t('storefront.sub3Description'),
+          },
+          tables: {
+            badge: t('tables.badge'),
+            title: t('tables.title'),
+            description: t('tables.description'),
+            sub1Title: t('tables.sub1Title'),
+            sub1Description: t('tables.sub1Description'),
+            sub2Title: t('tables.sub2Title'),
+            sub2Description: t('tables.sub2Description'),
+            sub3Title: t('tables.sub3Title'),
+            sub3Description: t('tables.sub3Description'),
+          },
+          tournaments: {
+            badge: t('tournaments.badge'),
+            title: t('tournaments.title'),
+            description: t('tournaments.description'),
+            sub1Title: t('tournaments.sub1Title'),
+            sub1Description: t('tournaments.sub1Description'),
+            sub2Title: t('tournaments.sub2Title'),
+            sub2Description: t('tournaments.sub2Description'),
+            sub3Title: t('tournaments.sub3Title'),
+            sub3Description: t('tournaments.sub3Description'),
+          },
+          staff: {
+            badge: t('staff.badge'),
+            title: t('staff.title'),
+            description: t('staff.description'),
+            sub1Title: t('staff.sub1Title'),
+            sub1Description: t('staff.sub1Description'),
+            sub2Title: t('staff.sub2Title'),
+            sub2Description: t('staff.sub2Description'),
+            sub3Title: t('staff.sub3Title'),
+            sub3Description: t('staff.sub3Description'),
+          },
+          discord: {
+            badge: t('discord.badge'),
+            title: t('discord.title'),
+            description: t('discord.description'),
+            sub1Title: t('discord.sub1Title'),
+            sub1Description: t('discord.sub1Description'),
+            sub2Title: t('discord.sub2Title'),
+            sub2Description: t('discord.sub2Description'),
+            sub3Title: t('discord.sub3Title'),
+            sub3Description: t('discord.sub3Description'),
+          },
+          foundingBadge: t('founding.badge'),
+          foundingTitle: t('founding.title'),
+          foundingDescription: t('founding.description'),
+          foundingBullet1: t('founding.bullet1'),
+          foundingBullet2: t('founding.bullet2'),
+          foundingBullet3: t('founding.bullet3'),
+          foundingCtaPricing: t('founding.ctaPricing'),
+          foundingCtaContact: t('founding.ctaContact'),
+        }}
+      />
 
       <Footer
         imprintHref={`/${locale}/imprint`}

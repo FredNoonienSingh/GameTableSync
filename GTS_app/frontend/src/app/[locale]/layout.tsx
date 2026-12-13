@@ -2,13 +2,14 @@ import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
 import '@gts/ui/styles.css';
 import { MantineProvider, mantineHtmlProps } from '@mantine/core';
-import { theme } from '@gts/ui';
+import { Footer, theme } from '@gts/ui';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Orbitron } from 'next/font/google';
 import { routing } from '../../i18n/routing';
 import { AuthProvider } from '../../context/AuthContext';
+import { getLegalPageUrl } from '../../lib/legalUrl';
 
 const orbitron = Orbitron({
   subsets: ['latin'],
@@ -34,14 +35,38 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const messages = await getMessages();
+  const [messages, tApp] = await Promise.all([
+    getMessages(),
+    getTranslations({ locale, namespace: 'App' }),
+  ]);
 
   return (
-    <html lang={locale} {...mantineHtmlProps} className={orbitron.variable} data-mantine-color-scheme="dark">
-      <body style={{ backgroundColor: '#0f100c', color: '#ffffff', margin: 0 }}>
+    <html
+      lang={locale}
+      {...mantineHtmlProps}
+      data-locales={routing.locales.join(',')}
+      className={orbitron.variable}
+      data-mantine-color-scheme="dark"
+    >
+      <body>
         <NextIntlClientProvider messages={messages}>
-          <MantineProvider theme={theme} defaultColorScheme="dark" forceColorScheme="dark">
-            <AuthProvider>{children}</AuthProvider>
+          <MantineProvider theme={theme} defaultColorScheme="dark">
+            <AuthProvider>
+              <div className="gts-app-frame">
+                <div className="gts-app-frame-main">{children}</div>
+                <Footer
+                  imprintHref={getLegalPageUrl(locale, 'imprint')}
+                  privacyHref={getLegalPageUrl(locale, 'privacy')}
+                  termsHref={getLegalPageUrl(locale, 'terms')}
+                  labels={{
+                    rights: tApp('footer.copyright'),
+                    imprint: tApp('footer.imprint'),
+                    privacy: tApp('footer.privacy'),
+                    terms: tApp('footer.terms'),
+                  }}
+                />
+              </div>
+            </AuthProvider>
           </MantineProvider>
         </NextIntlClientProvider>
       </body>

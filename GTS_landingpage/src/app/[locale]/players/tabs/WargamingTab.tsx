@@ -18,7 +18,6 @@ import {
   HobbyEssentialsGraphic,
   AnimatedContainerBackground,
   BCMockup,
-  ComingSoonOverlay,
   type ShowcaseImageSource,
 } from '@gts/ui';
 
@@ -36,54 +35,28 @@ export function WargamingTab({
     <>
       <AnimatedContainerBackground />
 
-        <FeatureShowcaseCard
-        badge={t('companion.badge')}
-        title={t('companion.title')}
-        description={t('companion.description')}
-        inlineLinkText={t('companion.inlineLink')}
-        href={`/${locale}/demo-40k`}
-        linkLabel={t('companion.cta')}
-        imageSrc={companionMockupSrc}
-        imageAlt={t('companion.imageAlt')}
-        imageTag={t('companion.imageTag')}
-      >
-        <SubSection
-          icon={<IconDeviceGamepad2 size={20} />}
-          title={t('companion.subHud.title')}
-          description={t('companion.subHud.description')}
-        />
-      </FeatureShowcaseCard>
-
-
       <Section
         badge={t('arsenal.badge')}
         title={t('arsenal.title')}
         description={t('arsenal.description')}
         graphicSlot={(progress) => <FallingD6Graphic progress={progress} />}
       >
-        <ComingSoonOverlay label="COMING SOON"
-          variant='tilted'
-          backdropOpacity={0.05}
-          contentOpacity={1}
-          bannerOpacity={0.05}
-          blur={.1}>
-          <SubSection
-            icon={<IconListCheck size={20} />}
-            title={t('arsenal.subListViewer.title')}
-            description={t('arsenal.subListViewer.description')}
-          />
-        </ComingSoonOverlay>
         <SubSection
           icon={<IconSwords size={20} />}
           title={t('arsenal.subMatchmaking.title')}
           description={t('arsenal.subMatchmaking.description')}
         />
         <SubSection
+          icon={<IconListCheck size={20} />}
+          title={t('arsenal.subListViewer.title')}
+          description={t('arsenal.subListViewer.description')}
+        />
+        <SubSection
           icon={<IconMap2 size={20} />}
           title={t('arsenal.subCrusade.title')}
           description={t('arsenal.subCrusade.description')}
         />
-      </Section >
+      </Section>
 
       <Section
         reverse
@@ -108,6 +81,24 @@ export function WargamingTab({
           description={t('competitive.subDiscord.description')}
         />
       </Section>
+
+      <FeatureShowcaseCard
+        badge={t('companion.badge')}
+        title={t('companion.title')}
+        description={t('companion.description')}
+        inlineLinkText={t('companion.inlineLink')}
+        href={`/${locale}/demo-40k`}
+        linkLabel={t('companion.cta')}
+        imageSrc={companionMockupSrc}
+        imageAlt={t('companion.imageAlt')}
+        imageTag={t('companion.imageTag')}
+      >
+        <SubSection
+          icon={<IconDeviceGamepad2 size={20} />}
+          title={t('companion.subHud.title')}
+          description={t('companion.subHud.description')}
+        />
+      </FeatureShowcaseCard>
     </>
   );
 }

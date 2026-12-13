@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "name": "English",
+    "flag": "🇬🇧"
+  },
+  "common": {
+    "guild_only": "Please run this command inside a Discord server.",
+    "not_linked_club": "This Discord server is not linked to a club yet. Run `/link-club` first.",
+    "not_linked_account": "Please connect your Discord account under **GameTableSync → Account Settings** first to use these controls.",
+    "link_account_button": "Connect GTS Account",
+    "open_in_gts": "Open in GTS",
+    "error_generic": "Something went wrong ({status}): {msg}",
+    "updated": "Updated!",
+    "tbd": "TBD",
+    "none": "None",
+    "waiting_players": "Waiting for players...",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "cancelled": "Action cancelled."
+  },
+  "setup": {
+    "welcome_title": "GameTableSync // Server Setup",
+    "welcome_description": "Welcome to **GameTableSync**! First, choose the language for this server. Then link your club using `/link-club`.",
+    "language_set": "Server language set to **{flag} {name}**.",
+    "language_invalid": "Unsupported language. Available: `de`, `en`, `fr`, `pl`.",
+    "language_admin_only": "Only server administrators (`Manage Server`) can change the bot language.",
+    "ping_response": "Discord Latency: `{latency}ms` | Backend ({status}): `{backend_status}` | Club: **{club_info}** | Language: **{lang}**",
+    "not_linked_label": "Not linked",
+    "status_title": "GameTableSync // Permission & System Check",
+    "status_all_ok": "All required bot permissions are granted.",
+    "status_missing_perms": "Some permissions are missing — please enable them in Server Roles:",
+    "status_field_perms": "Permissions",
+    "status_field_hierarchy": "Role Hierarchy",
+    "status_hierarchy_ok": "Bot role `{role}` is at position `{pos}` (above {below} role(s)).",
+    "status_hierarchy_warn": "Bot role `{role}` is at the bottom — drag it above any roles GTS should manage in Server Settings.",
+    "status_field_club": "Linked Club",
+    "status_field_lang": "Server Language",
+    "perm_ok": "✅ {perm}",
+    "perm_missing": "❌ {perm}"
+  },
+  "games": {
+    "no_upcoming": "No upcoming challenges for this club.",
+    "error_loading": "Error loading games.",
+    "embed_title": "{system} ({format_type})",
+    "embed_default_desc": "Open challenge on GameTableSync.",
+    "field_start": "Start",
+    "field_points": "Points",
+    "field_status": "Status",
+    "field_players": "Players",
+    "btn_join_leave": "Join / Leave Game",
+    "btn_create_game": "Create Pick-Up Game",
+    "panel_title": "GameTableSync // Game Finder",
+    "panel_description": "Looking for your next match? Click **Create Pick-Up Game** below to schedule a game and open a dedicated Forum Thread.\n\n*Note: Only Discord members with a linked GTS account can use this control panel.*",
+    "panel_posted": "Game Finder panel posted in <#{channel_id}>.",
+    "wizard_title": "New Pick-Up Game // Step {step} of 2",
+    "wizard_step1_desc": "Choose **System**, **Format**, and **Points/Size**, then click **Next: Date & Time**.",
+    "wizard_step2_desc": "Pick a **Day** and **Start Time**. Club table availability is checked automatically.",
+    "wizard_select_system": "Select game system...",
+    "wizard_select_format": "Select format...",
+    "wizard_select_points": "Select points / size...",
+    "wizard_select_day": "Select day...",
+    "wizard_select_time": "Select time...",
+    "wizard_btn_next": "Next: Date & Time ▶",
+    "wizard_btn_back": "◀ Back",
+    "wizard_btn_notes": "Add Notes",
+    "wizard_btn_submit": "Create Game",
+    "wizard_btn_prev_week": "◀ Previous 14 Days",
+    "wizard_btn_next_week": "Next 14 Days ▶",
+    "wizard_summary": "**System:** {system}\n**Format:** {format_type}\n**Points:** {points}\n**Start:** {start_display}\n**Notes:** {notes}",
+    "wizard_tables_free": "🟢 **{count}** table(s) available in this time window.",
+    "wizard_tables_none": "🟡 No physical tables free (pick another slot or virtual game).",
+    "wizard_tables_unknown": "ℹ️ Table availability will be checked on creation.",
+    "wizard_notes_modal_title": "Game Details & Notes",
+    "wizard_notes_title_label": "Title / Mission (optional)",
+    "wizard_notes_title_placeholder": "e.g. 2000pt Pariah Nexus practice match",
+    "wizard_notes_body_label": "Description / Army Notes (optional)",
+    "wizard_notes_body_placeholder": "e.g. Looking for a casual game, bringing Space Marines...",
+    "wizard_notes_saved": "Notes saved!",
+    "wizard_created": "✅ Game **{system}** created!",
+    "wizard_api_not_ready": "Your setup is ready ({system}, {format_type}, {points}, {start_display}), but the backend endpoint `POST /api/bot/guilds/{{guild_id}}/games` is not enabled yet.",
+    "join_error": "Could not update game participation."
+  },
+  "events": {
+    "no_upcoming": "No upcoming club events found.",
+    "error_loading": "Error loading events.",
+    "default_title": "Club Event",
+    "default_desc": "No description provided.",
+    "field_start": "Start",
+    "field_attendees": "Attendees",
+    "btn_rsvp": "RSVP / Leave Event"
+  },
+  "tables": {
+    "error_loading": "Error loading table availability.",
+    "none_available": "No matching tables available right now.",
+    "available_header": "**Available Tables ({count}):**",
+    "default_dimensions": "Standard pod"
+  },
+  "tournaments": {
+    "btn_report_score": "Report Score",
+    "modal_title": "Submit Tournament Score",
+    "modal_my_score": "Your Score",
+    "modal_opp_score": "Opponent Score",
+    "modal_score_placeholder": "e.g. 85",
+    "invalid_score": "Please enter valid whole numbers for both scores."
+  },
+  "match_room": {
+    "created": "Created role **{role_name}** and voice channel <#{channel_id}> (moved={moved}, skipped={skipped}).",
+    "failed": "Failed ({status}): {msg}"
+  },
+  "legacy": {
+    "sync_online": "GameTableSync Tactical Link: **ONLINE**"
+  }
+}

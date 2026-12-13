@@ -1,0 +1,79 @@
+{
+  "weekdays": {
+    "0": "Mon",
+    "1": "Tue",
+    "2": "Wed",
+    "3": "Thu",
+    "4": "Fri",
+    "5": "Sat",
+    "6": "Sun"
+  },
+  "errors": {
+    "notFound": "Page not found.",
+    "serverUnreachable": "Server unreachable.",
+    "actionFailed": "Action failed.",
+    "reservationFailed": "Reservation failed.",
+    "notFoundTitle": "CLUB / STORE NOT FOUND"
+  },
+  "reservation": {
+    "confirmed": "Table reservation confirmed!",
+    "pendingApproval": "Reservation request sent (awaiting Keymaster approval).",
+    "sectionTitle": "GAME TABLES & RESERVATION ({count})",
+    "modeLive": "Live Status (Now)",
+    "modeSchedule": "Check Time & Reserve",
+    "dateLabel": "Date",
+    "startTimeLabel": "Start Time",
+    "durationLabel": "Duration (hrs)",
+    "systemLabel": "Game System",
+    "systemPlaceholder": "Warhammer 40k / MTG",
+    "selectTableLabel": "Select Table",
+    "selectTablePlaceholder": "Choose a free table (or click card)",
+    "statusOccupied": "Occupied",
+    "statusFree": "Free",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "e.g. 2000 pts match",
+    "requestBtn": "Request Table Reservation"
+  },
+  "hero": {
+    "privateBadge": "PRIVATE",
+    "membersCount": "{count} Members",
+    "memberBadge": "Member",
+    "connectedStoreBadge": "Connected Store",
+    "leaveBtn": "Leave",
+    "pendingApprovalBadge": "Join request awaiting approval",
+    "requestJoinBtn": "Request to Join",
+    "connectStoreBtn": "Connect to Store"
+  },
+  "restricted": {
+    "privateTitle": "THIS PAGE IS PRIVATE",
+    "clubOnlyTitle": "MEMBERS-ONLY CLUB AREA",
+    "privateDesc": "Events, tournaments, and location details are only visible to approved members.",
+    "clubOnlyDesc": "Events and tournaments for this club are only visible to approved club members. Send a join request at the top right."
+  },
+  "contact": {
+    "sectionTitle": "LOCATION & CONTACT",
+    "openWebsite": "Open website",
+    "onlineShopBtn": "Visit Online Shop",
+    "joinDiscordBtn": "Join Discord"
+  },
+  "hours": {
+    "sectionTitle": "OPENING HOURS",
+    "closed": "Closed"
+  },
+  "events": {
+    "sectionTitle": "UPCOMING EVENTS ({count})",
+    "empty": "No public events currently scheduled.",
+    "attendeesCount": "{count} Attendees",
+    "leaveBtn": "Cancel",
+    "attendBtn": "Attend"
+  },
+  "tournaments": {
+    "sectionTitle": "TOURNAMENTS ({count})",
+    "roundTitle": "ROUND {num}",
+    "koRoundTitle": "KO ROUND {num}",
+    "koNotDrawn": "Pairings for this knockout tournament have not been drawn yet.",
+    "swissNotStarted": "Round 1 has not started yet.",
+    "standingsLabel": "Standings"
+  },
+  "defaultGalleryName": "IMPRESSIONS // GALLERY"
+}

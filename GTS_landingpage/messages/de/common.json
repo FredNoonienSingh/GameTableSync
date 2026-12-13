@@ -3,7 +3,7 @@
     "organizers": "Clubs, Stores & TOs",
     "players": "Spieler",
     "pricing": "Preise",
-    "cta": "Demo"
+    "cta": "Zur Plattform"
   },
   "playerFree": {
     "badge": "SPIELER-VERSPRECHEN",
@@ -12,10 +12,77 @@
     "cta": "ZUR SPIELER SEITE"
   },
   "OrganizersPage": {
-    "badge": "B2B CLUB & STORE ENGINE",
-    "title": "FÜR CLUBS, STORES & TURNIER-ORGA",
-    "description": "Hier entsteht die Detailübersicht für Vereine, Hobbyläden und Turnier-Organisatoren: Tische verwalten, Discord-Bot koppeln und Events automatisieren.",
-    "back": "ZURÜCK ZUR STARTSEITE"
+    "badge": "B2B VENUE & EVENT ENGINE",
+    "title": "VOLLE TISCHE. NULL EXCEL-CHAOS. MEHR STAMMKUNDEN.",
+    "description": "Schluss mit verstreuten Discord-Threads, PDF-Anmeldungen und Doppelbuchungen — verfügbar auf Deutsch, Englisch, Französisch und Polnisch.",
+    "back": "ZURÜCK ZUR STARTSEITE",
+    "heroCtaPricing": "Preise & Lizenzen ansehen",
+    "heroCtaFounding": "Founding Store / Club werden",
+    "discord": {
+      "badge": "SEKTION 1 • TOP-FEATURE • BIDIREKTIONALES DISCORD",
+      "title": "DISCORD ↔ GAMETABLESYNC IN ECHTZEIT VERBUNDEN",
+      "description": "Zwei-Wege-Synchronisation zwischen deinem Discord-Server und GTS — ohne doppelte Pflege für dich oder deine Spieler.",
+      "sub1Title": "AUTOMATISCHE CHANNELS & THREADS FÜR GAMES, EVENTS & PAIRINGS",
+      "sub1Description": "Neue Pickup Games, Store-Events, Turnier-Pairings und Ankündigungen erscheinen automatisch im passenden Discord-Channel oder Thread.",
+      "sub2Title": "2-WEGE-ANMELDUNG PER DISCORD-BUTTON ODER WEB",
+      "sub2Description": "Spieler melden sich direkt per Button in Discord oder in der Web-App an — Teilnehmerlisten, Tische und Antworten bleiben auf beiden Seiten live synchron.",
+      "sub3Title": "OAUTH-LOGIN & AUTOMATISCHER ROLLEN-SYNC",
+      "sub3Description": "Verifizierte Discord-Logins plus sauberer Rollen-Abgleich für bestätigte Vereinsmitglieder, Keymaster und Turnier-Teilnehmer."
+    },
+    "storefront": {
+      "badge": "SEKTION 2 • STOREFRONT BUILDER (/CLUB/PUBLIC-PAGE)",
+      "title": "DEIN LADEN UNTER DEINNAME.GAMETABLESYNC.COM",
+      "description": "Präsentiere deinen Store oder Verein im Serverbrowser mit eigener Subdomain, Live-Tischauslastung und anstehenden Events.",
+      "sub1Title": "LIVE-EDITOR MIT GAST- VS. MITGLIED-VORSCHAU",
+      "sub1Description": "Bearbeite deine Storefront im Split-View und prüfe in Echtzeit, was öffentliche Besucher und bestätigte Vereinsmitglieder sehen.",
+      "sub2Title": "EIGENE FARBTHEMES & BIS ZU 25 BILDERGALERIEN",
+      "sub2Description": "Hinterlege dein Logo, eigene Akzentfarben, Öffnungszeiten, gespielte Systeme und präsentiere deine Spieltische in bis zu 25 Galerien.",
+      "sub3Title": "PRIVAT-MODUS FÜR GESCHLOSSENE VEREINE (OUTPOST)",
+      "sub3Description": "Nicht-kommerzielle Vereine können ihre Adresse und Tische auf Wunsch nur für verifizierte Mitglieder sichtbar schalten."
+    },
+    "tables": {
+      "badge": "SEKTION 3 • TISCHKALENDER & INVENTAR (/CLUB)",
+      "title": "JEDER SPIELTISCH IM GRIFF",
+      "description": "Verwalte deine gesamte Spielfläche digital — von 60×44\" WTC-Platten über 4er-Commander-Pods bis zum separaten Pen-&-Paper-Raum.",
+      "sub1Title": "EXAKTE TISCHMASSE & KATEGORIEN HINTERLEGEN",
+      "sub1Description": "Definiere Maße (44×60\", 120×120 cm, RPG-Raum), maximale Spielerzahl und unterstützte Disziplinen (Wargaming, TCG, RPG) pro Tisch.",
+      "sub2Title": "RESERVIERUNGEN GENEHMIGEN ODER AUTOMATISIEREN",
+      "sub2Description": "Spieler prüfen freie Zeitslots direkt online. Deine Keymaster bestätigen Anfragen mit einem Klick im Store-Dashboard.",
+      "sub3Title": "1-KLICK-BLOCKER FÜR MALABENDE & TURNIERE",
+      "sub3Description": "Blockiere einzelne Tische oder den gesamten Laden an bestimmten Wochentagen oder Daten für Turniere, Workshops und Events."
+    },
+    "tournaments": {
+      "badge": "SEKTION 4 • SYNC & ASYNC TURNIER-ENGINE (/CLUB/TOURNAMENTS)",
+      "title": "VOM FRIDAY NIGHT MAGIC BIS ZUR 6-WOCHEN-LIGA",
+      "description": "Starte klassische Tagesturniere oder mehrwöchige Hausligen mit automatischer Tischzuweisung, NewRecruit JSON Listen-Prüfung und offiziellem ELO.",
+      "sub1Title": "SWISS- & K.O.-BRACKETS + NEWRECRUIT JSON LISTEN-PRÜFUNG",
+      "sub1Description": "Dynamische Swiss-Paarungen und Single-Elimination-K.O.-Bäume inklusive NewRecruit JSON Armeelisten-Prüfung, TCG-Decks und Live-Tabellenständen.",
+      "sub2Title": "SYNCHRONOUS (STUNDEN) & ASYNCHRONOUS (TAGE)",
+      "sub2Description": "Wähle zwischen festen Rundenzeiten vor Ort (Sync) oder mehrtägigen Liga-Runden mit flexibler Selbst-Terminierung durch die Spieler (Async).",
+      "sub3Title": "DUALE ERGEBNIS-BESTÄTIGUNG & EIGENER JUDGE-DESK",
+      "sub3Description": "Beide Spieler reichen ihr Ergebnis digital ein. Bei Abweichungen greift dein zugewiesener Head Judge direkt im Judge-Desk ein."
+    },
+    "staff": {
+      "badge": "SEKTION 5 • PERSONAL- & SCHICHTPLANER (/CLUB/EMPLOYEES)",
+      "title": "MEHR ALS NUR TURNIER-SOFTWARE: DEIN TEAM-PLANER",
+      "description": "Unser B2B-Alleinstellungsmerkmal ab Citadel: Plane Keymaster, Thekenpersonal und Judges direkt neben deinen Events und Turnieren.",
+      "sub1Title": "FRÜH-/SPÄTSCHICHT-VORLAGEN & MASSEN-ZUWEISUNG",
+      "sub1Description": "Erstelle wiederverwendbare Schicht-Templates und rolle komplette Wochenpläne über mehrere Wochentage mit wenigen Klicks aus.",
+      "sub2Title": "URLAUBS- & ABWESENHEITSANTRÄGE IM STAFF-PORTAL",
+      "sub2Description": "Mitarbeiter reichen Urlaub oder Krankmeldungen im eigenen Staff-Portal ein — Store-Manager genehmigen sie direkt im Kalender.",
+      "sub3Title": "MONATLICHE STUNDEN- & ÜBERSTUNDEN-KONTROLLE",
+      "sub3Description": "Behalte geplante Monatsstunden versus Vertragsstunden jedes Mitarbeiters live im Blick, inklusive Ladenbesitzer-Schichten."
+    },
+    "founding": {
+      "badge": "FORTRESS OF TERRA & FOUNDING PARTNER PROGRAMM (Q1 2027)",
+      "title": "WERDE FOUNDING STORE ODER FOUNDING CLUB",
+      "description": "Zum weltweiten Launch am 01.01.2027 in Deutsch, Englisch, Französisch und Polnisch vergeben wir limitierte Founding-Partner-Plätze für Q1 2027 — und bieten mit Fortress of Terra zudem eine zentrale Multi-Store-Lizenz für Ladenketten, Verbände und Messen.",
+      "bullet1": "Limitiertes Founding-Store & Founding-Club Programm (weltweit offen in DE, EN, FR & PL) mit persönlichem Rollout-Support",
+      "bullet2": "Begleitetes Onboarding deiner Spieltische, Discord-Server-Verknüpfung, Mitarbeiter-Rollen und deiner ersten Liga",
+      "bullet3": "Fortress of Terra (Multi-Store Host): Bis zu 3 Standorte inklusive, weitere Stores flexibel für +25 € / Monat zubuchbar",
+      "ctaContact": "Als Founding Store / Club bewerben",
+      "ctaPricing": "Alle Lizenz-Tiers & Multi-Store-Rechner"
+    }
   },
   "PlayersPage": {
     "badge": "PLAYER COMPANION",
@@ -36,5 +103,51 @@
     "privacy": "Datenschutzerklärung",
     "terms": "AGB",
     "contact": "Kontakt"
+  },
+  "Auth": {
+    "loginTitle": "LOGIN",
+    "registerTitle": "ACCOUNT ERSTELLEN",
+    "forgotTitle": "PASSWORT ZURÜCKSETZEN",
+    "resetTitle": "NEUES PASSWORT SETZEN",
+    "usernameLabel": "Benutzername",
+    "usernamePlaceholder": "TabletopGeneral",
+    "discordLabel": "Discord-Account / User-ID (Optional)",
+    "discordPlaceholder": "z.B. @deinname oder 123456789012345678",
+    "emailLabel": "E-Mail",
+    "emailPlaceholder": "deine@email.de",
+    "passwordLabel": "Passwort",
+    "passwordPlaceholder": "********",
+    "passwordConfirmLabel": "Passwort bestätigen",
+    "newPasswordLabel": "Neues Passwort",
+    "newPasswordConfirmLabel": "Neues Passwort bestätigen",
+    "resetTokenLabel": "Reset-Token",
+    "resetTokenPlaceholder": "Token aus der E-Mail einfügen",
+    "forgotPasswordLink": "Passwort vergessen?",
+    "forgotDescription": "Gib deine E-Mail-Adresse ein. Wir senden dir einen sicheren Link zum Zurücksetzen deines Passworts.",
+    "resetDescription": "Vergib jetzt ein neues Passwort mit mindestens 8 Zeichen.",
+    "loginSubmit": "ANMELDEN",
+    "registerSubmit": "REGISTRIEREN",
+    "forgotSubmit": "RESET-LINK SENDEN",
+    "resetSubmit": "PASSWORT SPEICHERN",
+    "orDivider": "ODER",
+    "discordLogin": "Mit Discord anmelden",
+    "hasAccountLogin": "Bereits einen Account? Hier einloggen.",
+    "noAccountRegister": "Noch kein Account? Hier registrieren.",
+    "haveResetToken": "Du hast bereits einen Reset-Token? Hier eingeben.",
+    "backToLogin": "Zurück zum Login",
+    "passwordMismatch": "Passwörter stimmen nicht überein.",
+    "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+    "resetTokenRequired": "Bitte gib deinen Reset-Token ein."
+  },
+  "NotFound": {
+    "eyebrow": "FEHLER 404 • KRITISCHER PATZER",
+    "title": "NATÜRLICHE 1 — SEITE NICHT GEFUNDEN",
+    "subtitle": "Dieser Sektor, Spieltisch oder Link ist leider vom Brett gerollt. Würfle neu oder kehre sicher zur Basis zurück.",
+    "homeBtn": "Zur Startseite",
+    "secondaryBtn": "Für Spieler entdecken",
+    "rerollBtn": "W20 neu würfeln",
+    "critFailMsg": "Natürliche 1 — Kritischer Fehlschlag!",
+    "critSuccessMsg": "Natürliche 20! Immer noch 404 — aber ein legendärer Wurf!",
+    "normalRollPrefix": "Gewürfelt"
   }
 }

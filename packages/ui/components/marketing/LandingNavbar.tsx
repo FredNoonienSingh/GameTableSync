@@ -16,11 +16,18 @@ import { useDisclosure } from '@mantine/hooks';
 import { useTranslations, useLocale } from 'next-intl';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { LanguageSwitcher } from '../shared/LanguageSwitcher';
+import { useDemoPlatformBaseUrl } from '../../utils/platform';
 
-export function LandingNavbar() {
+export interface LandingNavbarProps {
+  platformHref?: string;
+}
+
+export function LandingNavbar({ platformHref }: LandingNavbarProps = {}) {
   const [drawerOpened, { toggle: toggleDrawer, close: closeDrawer }] = useDisclosure(false);
   const t = useTranslations('Common.Navbar');
   const locale = useLocale();
+  const platformBaseUrl = useDemoPlatformBaseUrl();
+  const resolvedPlatformHref = platformHref || `${platformBaseUrl}/${locale}`;
 
   const navLinks = [
     { link: `/${locale}/organizers`, label: t('organizers') },
@@ -54,9 +61,9 @@ export function LandingNavbar() {
           <ThemeToggle />
           <Button
             component="a"
-            href={`/${locale}/demo`}
-            variant="outline"
-            color="brandBlue.5"
+            href={resolvedPlatformHref}
+            variant="default"
+            className="gts-btn-primary"
             radius="md"
           >
             {t('cta')}
@@ -73,6 +80,7 @@ export function LandingNavbar() {
             onClick={toggleDrawer}
             color="var(--gts-text-secondary)"
             size="sm"
+            aria-label="Navigation"
           />
         </Group>
       </Group>
@@ -111,10 +119,10 @@ export function LandingNavbar() {
           <Group justify="center" pb="xl" px="md">
             <Button
               component="a"
-              href={`/${locale}/demo`}
+              href={resolvedPlatformHref}
               onClick={closeDrawer}
-              variant="outline"
-              color="brandBlue.5"
+              variant="default"
+              className="gts-btn-primary"
               fullWidth
               radius="md"
             >

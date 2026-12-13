@@ -1,70 +1,70 @@
 {
   "general": {
-    "badge": "CORE CLUB ENGINE",
+    "badge": "CORE VENUE & COMMUNITY ENGINE",
     "title": "ZENTRALE KOMMANDO-INFRASTRUKTUR",
-    "description": "Alles, was dein Verein oder Store braucht, um den Spielbetrieb zu automatisieren, Spieler zu vernetzen und Events für jedes System zu steuern.",
+    "description": "Alles, was dein Store oder Verein braucht, um Tische, Events, Turniere, Discord und dein Team zu organisieren — während Spieler kostenlos sofort loslegen.",
     "subScheduling": {
-      "title": "SCHEDULING-HELPER & ANWESENHEIT",
-      "description": "Smarte Terminfindung, automatische Tischreservierungen, Kapazitäts-Limits und 1-Klick-Anwesenheitslisten für volle Übersicht im Clubraum."
+      "title": "TISCHKALENDER, RESERVIERUNGEN & SCHICHTPLANER",
+      "description": "Tischmaße (44×60\", 120×120 cm, RPG-Raum), Online-Reservierungen, 1-Klick-Blocker sowie ein kompletter Personal- & Schichtplaner."
     },
     "subDiscord": {
-      "title": "NATIVER DISCORD-BOT & INTEGRATIONEN",
-      "description": "Bidirektionaler Discord-Sync: Automatische Pairings, Event-Reminder, Rollenvergabe und Ergebnis-Meldungen direkt auf deinem Server."
+      "title": "BIDIREKTIONALE DISCORD-SYNCHRONISATION (DISCORD ↔ GTS)",
+      "description": "Zwei-Wege-Sync zwischen deinem Discord-Server und GTS: Events, Pairings & Matches landen im Channel — Anmeldungen aus Discord fließen direkt zurück."
     },
     "subMatchmaking": {
-      "title": "MULTI-SYSTEM ELO & HYBRIDE TURNIERE",
-      "description": "Eigene ELO-Ranglisten pro Spielsystem sowie schnelles Matchmaking und Turnier-Setup – egal ob lokal vor Ort, online, live oder asynchron."
+      "title": "SYNC & ASYNC ORGANIZED PLAY + ELO",
+      "description": "Tagesturniere und mehrwöchige Async-Ligen (Swiss & KO) mit dualer Ergebnis-Meldung, Judge-Desk und offiziellem Organized-Play-ELO."
     }
   },
   "tabletop": {
     "badge": "WARGAMING & TABLETOP",
     "title": "MULTI-SYSTEM TABLETOP KOMMANDO",
-    "description": "Gebaut für Games Workshop-Systeme, historische Wargames und Indie-Skirmisher. Steuere kompetitive GTs und narrative Kampagnen an einem Ort.",
+    "description": "Gebaut für Warhammer 40k, Age of Sigmar, Horus Heresy, The Old World, Kill Team und historische Wargames — vom Pickup Game bis zum Grand Tournament.",
     "subSystems": {
-      "title": "MULTI-SYSTEM SUPPORT (GW & MEHR)",
-      "description": "Maßgeschneiderte Scoring-Matrizen, Differenzpunkte und Tisch-Layouts für alle großen Grimdark-, Fantasy- und Skirmish-Regelwerke."
+      "title": "PICKUP GAMES & LIVE BATTLE COMPANIONS",
+      "description": "1v1- und 2v2-Herausforderungen mit direkter Tischbuchung sowie Live Tactical HUD, WTC-20-0-Scoreboard und Runden-Tracker am Spieltisch."
     },
     "subCampaign": {
-      "title": "KAMPAGNEN-EDITOR FÜR NARRATIVE PLAY",
-      "description": "Visueller Editor für Crusade-Kampagnen, Territorien-Kontrolle, persistente Einheiten-XP, Kampfnarben und eigene Missionsbäume."
+      "title": "NARRATIV-KAMPAGNEN & CRUSADE-CHRONIKEN",
+      "description": "Mehrteilige Crusade- und Path-to-Glory-Feldzüge mit Kapitel-Fortschritt, Session-Timeline, Fraktions-Roster und eigenem DM-Editor."
     },
     "subListViewer": {
-      "title": "INTEGRIERTER ARMEELISTEN-VIEWER",
-      "description": "Sekundenschneller Roster-Import, übersichtliche Profilwerte, automatischer Listen-Lock und sofortige Einsicht in die Gegnerliste am Tisch."
+      "title": "NEWRECRUIT JSON ROSTER IMPORT & VIEWER",
+      "description": "Exportierte Armeelisten aus NewRecruit per JSON hochladen, sauber formatiert am Smartphone ansehen und für Open-List-Matches teilen."
     }
   },
   "rpg": {
-    "badge": "ROLLENSPIEL & NARRATIVE",
-    "title": "LEBENDIGE KAMPAGNEN-CHRONIKEN",
-    "description": "Gib deinen Spielleitern die Werkzeuge für geteilte Welten, offene West-Marches-Runden und langlebige Club-Chroniken ohne Verwaltungs-Chaos.",
+    "badge": "PEN & PAPER RPG",
+    "title": "LEBENDIGE KAMPAGNEN & SPIELLEITER-HUB",
+    "description": "Organisiere offene Store-Runden, West-Marches-Gruppen und langlebige Kampagnen für D&D 5e, Das Schwarze Auge, Pathfinder 2e, Call of Cthulhu und Cyberpunk.",
     "subSheets": {
-      "title": "DIGITALE CHARAKTERBÖGEN",
-      "description": "Systemunabhängige, live synchronisierte Charakterbögen mit Inventar-Tracking, Level-Historie und GM-geprüften Stat-Blöcken."
+      "title": "DIGITALE CHARAKTERBÖGEN & GAME COMPANIONS",
+      "description": "Interaktive Charakterbogen-Templates für D&D 5e, PF2e, CoC, DSA und Cyberpunk mit Würfel-Tool und Ressourcen-Tracking."
     },
     "subWorldMap": {
-      "title": "INTERAKTIVE WELT- & HEX-KARTEN",
-      "description": "Geteilte Kampagnenkarten mit dynamischem Fog-of-War, entdeckten Orten, Fraktions-Einflussgebieten und Reiserouten-Rechner."
+      "title": "KAMPAGNEN-KAPITEL & SESSION-TIMELINE",
+      "description": "Spielleiter verwalten Kapitel, Sitzungstermine, Zusammenfassungen und Teilnehmerplätze direkt im DM-Editor mit Account-Übersicht."
     },
     "subSession": {
-      "title": "GRUPPEN-LOOT, BASTIONEN & SESSION-LOGS",
-      "description": "Gemeinsame Gruppenkassen, Ausbau von Spieler-Bastionen zwischen den Sessions, NPC-Datenbanken und automatische Discord-Briefings."
+      "title": "RPG-RAUM- & TISCHBUCHUNG IM STORE",
+      "description": "Reserviere dedizierte Pen-&-Paper-Räume oder Stammtische in lokalen Partner-Stores und finde neue Mitspieler in deiner Region."
     }
   },
   "tcg": {
     "badge": "TRADING CARD GAMES",
-    "title": "HIGH-SPEED TCG ARENA",
-    "description": "Leite große Weekly-Pods, Qualifier und saisonale Store-Ligen ohne Warteschlangen am Judge-Desk.",
+    "title": "HIGH-SPEED TCG ARENA & DECKBUILDER",
+    "description": "Perfekt für Friday Night Magic, Commander-Pods, Store Championships und saisonale Ligen in MTG, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana und Star Wars Unlimited.",
     "subDeckViewer": {
-      "title": "DECKVIEWER & FORMAT-CHECK",
-      "description": "Visuelle Decklisten-Prüfung, Mana-Kurven-Analyse, automatischer Ban-Listen-Abgleich und Sideboard-Verifizierung vor Runde 1."
+      "title": "TCG DECKBUILDER & LEGALITY CHECK",
+      "description": "Eigene Decks bauen, verwalten, Karten direkt nachschlagen und fertige Decklisten per Klick an Turniere und Challenges anhängen."
     },
     "subIngame": {
-      "title": "LIVE IN-GAME COMPANION APP",
-      "description": "Synchronisiertes Lebenspunkte-Tracking auf dem Smartphone, Commander-/Gift-Zähler, Runden-Timer und direktes Ergebnis-Bestätigen."
+      "title": "LIVE TCG MATCH COMPANIONS",
+      "description": "4-Spieler-Commander-HUD mit Life Counter, Commander Damage, Round Timer sowie spezialisierten Companions für Yu-Gi-Oh!, Pokémon und Leader-TCGs."
     },
     "subDraft": {
-      "title": "DRAFT-PODS, CUBE & PREIS-TRACKER",
-      "description": "Automatische Pod-Sitzordnung, Cross-Pod-Paarungsschutz, digitales Cube-Kartenpool-Tracking und Store-Credit-Verwaltung."
+      "title": "SWISS- & KO-TURNIERE OHNE ZETTELWIRTSCHAFT",
+      "description": "Mobile Runden-Pairings, Tischnummern, digitale Ergebnis-Meldung beider Spieler und automatische Organized-Play-ELO-Wertung."
     }
   }
 }

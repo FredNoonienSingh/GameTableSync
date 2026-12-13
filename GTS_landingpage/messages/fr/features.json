@@ -1,0 +1,70 @@
+{
+  "general": {
+    "badge": "MOTEUR BOUTIQUE & COMMUNAUTÉ",
+    "title": "INFRASTRUCTURE DE COMMANDE CENTRALE",
+    "description": "Tout ce dont votre boutique ou club a besoin pour gérer ses tables, événements, tournois, Discord et son équipe — tandis que les joueurs participent gratuitement.",
+    "subScheduling": {
+      "title": "CALENDRIER DES TABLES, RÉSERVATIONS & PLANNING ÉQUIPE",
+      "description": "Dimensions des tables (44×60\", 120×120 cm, salle JDR), réservations en ligne, blocages en 1 clic et planning complet du personnel."
+    },
+    "subDiscord": {
+      "title": "SYNCHRONISATION DISCORD BIDIRECTIONNELLE (DISCORD ↔ GTS)",
+      "description": "Synchro bidirectionnelle entre votre serveur Discord et GTS : événements, appariements et matchs publiés en direct — inscriptions depuis Discord synchronisées."
+    },
+    "subMatchmaking": {
+      "title": "ORGANIZED PLAY SYNC & ASYNC + ELO",
+      "description": "Tournois sur une journée et ligues asynchrones sur plusieurs semaines (Suisse & KO) avec double validation des scores, espace Arbitre et ELO officiel."
+    }
+  },
+  "tabletop": {
+    "badge": "WARGAMING & TABLETOP",
+    "title": "COMMANDEMENT TABLETOP MULTI-SYSTÈMES",
+    "description": "Conçu pour Warhammer 40k, Age of Sigmar, Horus Heresy, The Old World, Kill Team et les wargames historiques — du Pickup Game au Grand Tournament.",
+    "subSystems": {
+      "title": "PICKUP GAMES & LIVE BATTLE COMPANIONS",
+      "description": "Défis 1v1 et 2v2 avec réservation directe de table, plus HUD tactique live, scoreboard WTC 20-0 et suivi des tours directement sur table."
+    },
+    "subCampaign": {
+      "title": "CAMPAGNES NARRATIVES & CHRONIQUES CRUSADE",
+      "description": "Campagnes Crusade et Path to Glory multi-chapitres avec suivi de progression, calendrier des sessions et éditeur MJ dédié."
+    },
+    "subListViewer": {
+      "title": "IMPORT & VISIONNEUSE NEWRECRUIT JSON",
+      "description": "Importez vos listes d'armée exportées depuis NewRecruit en JSON, consultez-les proprement sur mobile et partagez-les en open-list."
+    }
+  },
+  "rpg": {
+    "badge": "JDR & NARRATIF",
+    "title": "CAMPAGNES VIVANTES & HUB MJ",
+    "description": "Organisez des tables ouvertes en boutique, des campagnes West Marches et des chroniques au long cours pour D&D 5e, L'Œil Noir, Pathfinder 2e, L'Appel de Cthulhu et Cyberpunk.",
+    "subSheets": {
+      "title": "FICHES DE PERSONNAGE NUMÉRIQUES & GAME COMPANIONS",
+      "description": "Modèles de fiches interactives pour D&D 5e, PF2e, CoC, DSA et Cyberpunk avec lanceur de dés et suivi des ressources."
+    },
+    "subWorldMap": {
+      "title": "CHAPITRES DE CAMPAGNE & TIMELINE DES SESSIONS",
+      "description": "Les maîtres du jeu gèrent chapitres, dates de session, résumés et places directement dans l'éditeur MJ avec rappels sur le profil."
+    },
+    "subSession": {
+      "title": "RÉSERVATION DE SALLES & TABLES JDR EN BOUTIQUE",
+      "description": "Réservez des salles ou tables JDR dédiées dans les boutiques partenaires et recrutez de nouveaux joueurs dans votre région."
+    }
+  },
+  "tcg": {
+    "badge": "TRADING CARD GAMES",
+    "title": "ARÈNE TCG HAUTE VITESSE & DECKBUILDER",
+    "description": "Idéal pour Friday Night Magic, pods Commander, Store Championships et ligues saisonnières sur MTG, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana et Star Wars Unlimited.",
+    "subDeckViewer": {
+      "title": "DECKBUILDER TCG & VÉRIFICATION DE LÉGALITÉ",
+      "description": "Construisez et gérez vos decks, recherchez vos cartes instantanément et joignez vos decklists aux tournois et défis en un clic."
+    },
+    "subIngame": {
+      "title": "LIVE TCG MATCH COMPANIONS",
+      "description": "HUD Commander 4 joueurs avec compteur de vie, dégâts de commandant et chrono de ronde, plus compagnons Yu-Gi-Oh!, Pokémon et Leader TCG."
+    },
+    "subDraft": {
+      "title": "TOURNOIS SUISSE & KO SANS PAPIER",
+      "description": "Appariements mobiles, numéros de table, double déclaration des scores par les joueurs et mise à jour automatique de l'ELO Organized Play."
+    }
+  }
+}

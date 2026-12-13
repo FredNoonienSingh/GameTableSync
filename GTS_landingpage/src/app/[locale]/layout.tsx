@@ -1,5 +1,6 @@
 import '@mantine/core/styles.css';
 import '@gts/ui/styles.css'; // Ensure global tokens load in SSR head, not lazily via client components
+import type { Metadata } from 'next';
 import { routing } from '@/i18n/routing';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
@@ -7,6 +8,12 @@ import { notFound } from 'next/navigation';
 import { MantineProvider, mantineHtmlProps } from '@mantine/core';
 import { theme } from '@gts/ui';
 import { Orbitron } from 'next/font/google';
+
+export const metadata: Metadata = {
+  title: 'GameTableSync — Tabletop, TCG & RPG Command Hub',
+  description:
+    'Table management, pickup games, tournaments, and narrative campaigns for wargaming, TCG, and RPG communities.',
+};
 
 const orbitron = Orbitron({
   subsets: ['latin'],
@@ -35,7 +42,6 @@ export default async function RootLayout({
       data-mantine-color-scheme="dark"
       data-locales={routing.locales.join(',')}
       className={`${orbitron.className} ${orbitron.variable}`}
-      style={{ backgroundColor: '#0f100c', colorScheme: 'dark' }}
     >
       <head>
         {/* Critical First-Paint Style: Guarantees #0f100c before external CSS chunks parse */}

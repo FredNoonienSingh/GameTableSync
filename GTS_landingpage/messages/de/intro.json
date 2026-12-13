@@ -1,15 +1,80 @@
 {
   "intro": {
-    "badge": "PLATTFORM LAUNCH 2027",
-    "title": "KOMMANDIERE DEINEN CLUB",
-    "subtitle": "Die All-in-One B2B-Engine für Wargaming, RPGs und Trading Card Games. Entwickelt für Turnier-Organisatoren, Tabletop-Vereine und Hobbyläden.",
+    "badge": "GLOBAL LAUNCH 01.01.2027 • DE / EN / FR / PL",
+    "title": "DAS BETRIEBSSYSTEM FÜR TABLETOP-, TCG- & RPG-COMMUNITIES.",
+    "subtitle": "Verbindet Game Stores und Vereine mit ihren Spielern — Tischbuchung, Turniere, Ligen, bidirektionale Discord-Anbindung, Deckbuilder und Live-Companions unter einem Dach.",
     "cta": "KOSTENLOS TESTEN",
+    "ctaOrganizers": "Für Stores, Clubs & TOs",
+    "ctaPlayers": "Für Spieler (Dauerhaft 0 €)",
+    "ctaDemo": "Live-Demo ansehen",
     "countdown": {
-        "label": "SYSTEM ONLINE IN",
-        "days": "TAGE",
-        "hours": "STD",
-        "minutes": "MIN",
-        "seconds": "SEK"
+      "label": "SYSTEM ONLINE IN",
+      "days": "TAGE",
+      "hours": "STD",
+      "minutes": "MIN",
+      "seconds": "SEK"
     }
+  },
+  "split": {
+    "badge": "ZWEI SEITEN • EIN ÖKOSYSTEM",
+    "title": "WIE BEIDE SEITEN PROFITIEREN",
+    "subtitle": "GameTableSync verbindet Game Stores, Vereine und Turnier-Organisatoren direkt mit ihren Spielern — in 4 Sprachen.",
+    "b2b": {
+      "badge": "B2B • STORES, VEREINE & TOS",
+      "title": "FÜR STORES & VEREINE",
+      "subtitle": "Alle Werkzeuge für deinen Spielbetrieb, deine Tische, deinen Discord-Server und dein Team in einer Zentrale.",
+      "bullet1": "Eigene Storefront (deinladen.gametablesync.com) mit Live-Split-View & Privat-Modus für Vereine",
+      "bullet2": "Tischkalender mit exakten Maßen (44×60\", 120×120 cm, RPG-Raum), Genehmigungen & 1-Klick-Blockern",
+      "bullet3": "Sync & Async Turnier-Engine (Swiss & KO) + bidirektionale Discord-Integration in Echtzeit",
+      "bullet4": "Personal- & Schichtplaner mit Schichtvorlagen, Urlaubsanträgen und monatlicher Überstunden-Kontrolle",
+      "benefitLabel": "Dein Nutzen",
+      "benefitText": "Weniger Discord- & Excel-Chaos, vollere Tische, mehr Stammkunden.",
+      "cta": "Für Stores, Clubs & TOs entdecken"
+    },
+    "b2c": {
+      "badge": "B2C • SPIELER-HUB",
+      "freeTag": "DAUERHAFT 0,00 €",
+      "title": "FÜR SPIELER & GRUPPEN",
+      "subtitle": "Vom Listenbau über die Tischbuchung bis zum Live-Match — alles für deine Spiele an einem Ort.",
+      "bullet1": "Stores & Clubs per Umkreissuche finden und freie Spieltische direkt online reservieren",
+      "bullet2": "1v1 & 2v2 Pickup-Games (Vor Ort & Online) sowie mehrwöchige Async-Ligen spielen",
+      "bullet3": "TCG-Deckbuilder, NewRecruit JSON Roster Import & Live Game Companions am Spieltisch",
+      "bullet4": "Bidirektionale Discord-Anbindung, Multi-System-ELO, 8 Badges & Narrativ-Kampagnen",
+      "benefitLabel": "Dein Nutzen",
+      "benefitText": "Vom Listenbau über die Tischbuchung bis zum Live-Match alles in einer App — dauerhaft 0,00 €.",
+      "cta": "Alle Spieler-Features ansehen"
     }
+  },
+  "pillars": {
+    "badge": "3-SÄULEN-PLATTFORM",
+    "title": "ALLES FÜR DEINE COMMUNITY UNTER EINEM DACH",
+    "subtitle": "Entwickelt für den täglichen Einsatz im Store, Vereinsheim, Discord und direkt am Spieltisch.",
+    "p1": {
+      "badge": "WARGAMING • TCG • RPG",
+      "title": "ALLE 3 WELTEN UNTER EINEM DACH",
+      "description": "Wargaming (40k, AoS, Kill Team, Old World), TCGs (MTG, Pokémon, One Piece, Lorcana) und Pen & Paper RPGs (D&D, DSA, Pathfinder) vereint."
+    },
+    "p2": {
+      "badge": "DISCORD ↔ GTS",
+      "title": "BIDIREKTIONALE DISCORD-SYNCHRONISATION",
+      "description": "Was im Web passiert, landet live im Club-Discord — und Anmeldungen, Matches oder Antworten aus Discord fließen direkt zurück in GTS."
+    },
+    "p3": {
+      "badge": "DECKBUILDER & COMPANIONS",
+      "title": "DECKBUILDER & GAME COMPANIONS",
+      "description": "TCG-Deckbuilder, NewRecruit JSON Armeelisten-Viewer und Live-Match-Companions (inkl. 40K Tactical HUD & TCG Life/Match Counter).",
+      "demo40kCta": "40K HUD Demo",
+      "demoTcgCta": "TCG Counter Demo"
+    }
+  },
+  "mobileApps": {
+    "badge": "MOBILE COMPANION APPS",
+    "comingSoonTag": "COMING SOON",
+    "title": "NATIVE IOS & ANDROID APPS IN ARBEIT",
+    "description": "GameTableSync erscheint bald auch als native App im Apple App Store und bei Google Play — mit Push-Benachrichtigungen für Turnier-Pairings, Tischbuchungen und Live Battle Companions direkt am Spieltisch.",
+    "iosStoreLabel": "App Store",
+    "iosPlatformLabel": "iOS (iPhone & iPad)",
+    "androidStoreLabel": "Google Play",
+    "androidPlatformLabel": "Android Smartphones & Tablets"
+  }
 }

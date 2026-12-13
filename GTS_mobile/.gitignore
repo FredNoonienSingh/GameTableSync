@@ -1,0 +1,35 @@
+node_modules/
+.DS_Store
+
+# Generated native shells (re-created via `npm run cap:add:ios` / `cap:add:android` + `assets:generate`)
+# Remove these two lines once you start making custom native Swift/Kotlin/Info.plist edits before store launch.
+ios/
+android/
+
+# Generated PWA icons from @capacitor/assets
+icons/
+www/icons/
+
+# Native build outputs, IDE caches & Capacitor sync artifacts (kept ready for when ios/ & android/ are tracked)
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+**/xcuserdata/
+android/.gradle/
+android/.idea/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# Signing secrets (never commit)
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+GoogleService-Info.plist
+google-services.json

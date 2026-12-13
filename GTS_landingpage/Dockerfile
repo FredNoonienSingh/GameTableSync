@@ -7,7 +7,7 @@ COPY package.json package-lock.json ./
 COPY packages/ui/package.json ./packages/ui/
 COPY GTS_landingpage/package.json ./GTS_landingpage/
 COPY GTS_app/frontend/package.json ./GTS_app/frontend/
-RUN npm install --no-audit --no-fund && npm install nodemailer @types/nodemailer --no-save
+RUN npm install --no-audit --no-fund --legacy-peer-deps
 
 FROM base AS builder
 WORKDIR /app
@@ -19,7 +19,7 @@ COPY GTS_landingpage ./GTS_landingpage
 RUN rm -rf /app/GTS_landingpage/public && mkdir -p /app/GTS_landingpage/public
 
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_OPTIONS="--max-old-space-size=1536"
+ENV NODE_OPTIONS="--max-old-space-size=4096"
 
 RUN npm --workspace=GTS_landingpage run build
 

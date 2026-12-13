@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "name": "Polski",
+    "flag": "🇵🇱"
+  },
+  "common": {
+    "guild_only": "Użyj tej komendy na serwerze Discord.",
+    "not_linked_club": "Ten serwer Discord nie jest jeszcze połączony z klubem. Najpierw użyj `/link-club`.",
+    "not_linked_account": "Najpierw połącz swoje konto Discord w **GameTableSync → Ustawienia konta**, aby korzystać z tego panelu.",
+    "link_account_button": "Połącz konto GTS",
+    "open_in_gts": "Otwórz w GTS",
+    "error_generic": "Coś poszło nie tak ({status}): {msg}",
+    "updated": "Zaktualizowano!",
+    "tbd": "Do ustalenia",
+    "none": "Brak",
+    "waiting_players": "Oczekiwanie na graczy...",
+    "cancel": "Anuluj",
+    "confirm": "Potwierdź",
+    "cancelled": "Akcja anulowana."
+  },
+  "setup": {
+    "welcome_title": "GameTableSync // Konfiguracja serwera",
+    "welcome_description": "Witamy w **GameTableSync**! Najpierw wybierz język dla tego serwera, a następnie połącz klub komendą `/link-club`.",
+    "language_set": "Język serwera ustawiono na **{flag} {name}**.",
+    "language_invalid": "Nieobsługiwany język. Dostępne: `de`, `en`, `fr`, `pl`.",
+    "language_admin_only": "Tylko administratorzy serwera (`Zarządzanie serwerem`) mogą zmienić język bota.",
+    "ping_response": "Opóźnienie Discord: `{latency}ms` | Backend ({status}): `{backend_status}` | Klub: **{club_info}** | Język: **{lang}**",
+    "not_linked_label": "Niepołączony",
+    "status_title": "GameTableSync // Sprawdzenie uprawnień",
+    "status_all_ok": "Wszystkie wymagane uprawnienia bota są przyznane.",
+    "status_missing_perms": "Brakuje niektórych uprawnień — włącz je w rolach serwera:",
+    "status_field_perms": "Uprawnienia",
+    "status_field_hierarchy": "Hierarchia ról",
+    "status_hierarchy_ok": "Rola bota `{role}` znajduje się na pozycji `{pos}` (nad {below} rolami).",
+    "status_hierarchy_warn": "Rola bota `{role}` jest na samym dole — przeciągnij ją nad role, którymi GTS ma zarządzać.",
+    "status_field_club": "Połączony klub",
+    "status_field_lang": "Język serwera",
+    "perm_ok": "✅ {perm}",
+    "perm_missing": "❌ {perm}"
+  },
+  "games": {
+    "no_upcoming": "Brak nadchodzących gier dla tego klubu.",
+    "error_loading": "Błąd podczas wczytywania gier.",
+    "embed_title": "{system} ({format_type})",
+    "embed_default_desc": "Otwarte wyzwanie na GameTableSync.",
+    "field_start": "Start",
+    "field_points": "Punkty",
+    "field_status": "Status",
+    "field_players": "Gracze",
+    "btn_join_leave": "Dołącz / Opuść",
+    "btn_create_game": "Utwórz grę Pick-Up",
+    "panel_title": "GameTableSync // Wyszukiwarka gier",
+    "panel_description": "Szukasz przeciwnika? Kliknij **Utwórz grę Pick-Up**, aby zaplanować mecz i utworzyć dedykowany wątek na forum.\n\n*Uwaga: Tylko użytkownicy z połączonym kontem GTS mogą korzystać z tego panelu.*",
+    "panel_posted": "Panel wyszukiwarki gier został opublikowany w <#{channel_id}>.",
+    "wizard_title": "Nowa gra Pick-Up // Krok {step} z 2",
+    "wizard_step1_desc": "Wybierz **System**, **Format** oraz **Punkty**, a następnie kliknij **Dalej: Data i godzina**.",
+    "wizard_step2_desc": "Wybierz **Dzień** i **Godzinę rozpoczęcia**. Dostępność stołów w klubie jest sprawdzana automatycznie.",
+    "wizard_select_system": "Wybierz system gry...",
+    "wizard_select_format": "Wybierz format...",
+    "wizard_select_points": "Wybierz punkty / rozmiar...",
+    "wizard_select_day": "Wybierz dzień...",
+    "wizard_select_time": "Wybierz godzinę...",
+    "wizard_btn_next": "Dalej: Data i godzina ▶",
+    "wizard_btn_back": "◀ Wstecz",
+    "wizard_btn_notes": "Dodaj notatki",
+    "wizard_btn_submit": "Utwórz grę",
+    "wizard_btn_prev_week": "◀ Poprzednie 14 dni",
+    "wizard_btn_next_week": "Następne 14 dni ▶",
+    "wizard_summary": "**System:** {system}\n**Format:** {format_type}\n**Punkty:** {points}\n**Start:** {start_display}\n**Notatki:** {notes}",
+    "wizard_tables_free": "🟢 Wolne stoły w tym oknie: **{count}**.",
+    "wizard_tables_none": "🟡 Brak wolnych stołów stacjonarnych (wybierz inny termin lub grę wirtualną).",
+    "wizard_tables_unknown": "ℹ️ Dostępność stołów zostanie sprawdzona przy tworzeniu.",
+    "wizard_notes_modal_title": "Szczegóły i notatki gry",
+    "wizard_notes_title_label": "Tytuł / Misja (opcjonalnie)",
+    "wizard_notes_title_placeholder": "np. Mecz treningowy 2000 pkt",
+    "wizard_notes_body_label": "Opis / Armia (opcjonalnie)",
+    "wizard_notes_body_placeholder": "np. Luźna gra, gram Space Marines...",
+    "wizard_notes_saved": "Notatki zapisane!",
+    "wizard_created": "✅ Gra **{system}** została utworzona!",
+    "wizard_api_not_ready": "Konfiguracja jest gotowa ({system}, {format_type}, {points}, {start_display}), ale endpoint `POST /api/bot/guilds/{{guild_id}}/games` nie jest jeszcze aktywny.",
+    "join_error": "Nie udało się zaktualizować udziału w grze."
+  },
+  "events": {
+    "no_upcoming": "Brak nadchodzących wydarzeń klubowych.",
+    "error_loading": "Błąd podczas wczytywania wydarzeń.",
+    "default_title": "Wydarzenie klubowe",
+    "default_desc": "Brak opisu.",
+    "field_start": "Start",
+    "field_attendees": "Uczestnicy",
+    "btn_rsvp": "Zapisz się / Zrezygnuj"
+  },
+  "tables": {
+    "error_loading": "Błąd podczas sprawdzania dostępności stołów.",
+    "none_available": "Obecnie brak wolnych pasujących stołów.",
+    "available_header": "**Dostępne stoły ({count}):**",
+    "default_dimensions": "Standardowy stół"
+  },
+  "tournaments": {
+    "btn_report_score": "Zgłoś wynik",
+    "modal_title": "Zgłoś wynik meczu turniejowego",
+    "modal_my_score": "Twój wynik",
+    "modal_opp_score": "Wynik przeciwnika",
+    "modal_score_placeholder": "np. 85",
+    "invalid_score": "Podaj poprawne liczby całkowite dla obu wyników."
+  },
+  "match_room": {
+    "created": "Utworzono rolę **{role_name}** i kanał głosowy <#{channel_id}> (przeniesiono={moved}, pominięto={skipped}).",
+    "failed": "Niepowodzenie ({status}): {msg}"
+  },
+  "legacy": {
+    "sync_online": "GameTableSync Tactical Link: **ONLINE**"
+  }
+}

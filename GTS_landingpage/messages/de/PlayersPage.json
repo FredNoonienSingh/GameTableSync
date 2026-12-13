@@ -1,13 +1,51 @@
 {
   "hero": {
-    "badge": "SPIELER-HUB & KOMMANDOZENTRALE",
+    "badge": "SPIELER-HUB & KOMMANDOZENTRALE (DAUERHAFT 0,00 €)",
     "title": "DEIN HOBBY. DEINE ARMEEN. DEINE CHRONIK.",
-    "subtitle": "Egal ob 2000-Punkte-Turnier, Friday Night Draft oder epische West-Marches-Kampagne: Verwalte deine Listen, Herausforderer und Spieltermine an einem Ort."
+    "subtitle": "Vom Deckbuilder und NewRecruit JSON Roster Import über freie Spieltische und bidirektionales Discord bis zu Live Game Companions direkt am Tisch — dauerhaft kostenlos."
+  },
+  "highlights": {
+    "badge": "LIVE GAME COMPANIONS, DECKBUILDER & TOOLS",
+    "title": "DEINE SPIELER-WERKZEUGE DIREKT AM TISCH",
+    "subtitle": "Teste unsere Live Game Companions direkt im Browser und nutze Deckbuilder, NewRecruit JSON Viewer, Discord-Sync, Async-Ligen und Kampagnen kostenlos.",
+    "companion40k": {
+      "badge": "LIVE GAME COMPANION • WARGAMING",
+      "title": "WARGAMING / 40K BATTLE COMPANION",
+      "description": "Live Tactical HUD, Punktestand & WTC 20-0 Scoreboard, Zug- & Runden-Tracker sowie NewRecruit JSON Datenblätter direkt am Spieltisch.",
+      "cta": "40K Battle Companion Demo testen"
+    },
+    "companionTcg": {
+      "badge": "LIVE GAME COMPANION • TCG",
+      "title": "TCG MATCH COMPANION",
+      "description": "4-Spieler Life Counter, Commander Damage Matrix, Round Timer & Turnier-Timer für Commander-Pods, Weeklys und Store Championships.",
+      "cta": "TCG Match Companion Demo testen"
+    },
+    "deckbuilderAndRoster": {
+      "badge": "DECKBUILDER & NEWRECRUIT JSON",
+      "title": "DECKBUILDER & ARMEELISTEN-VIEWER",
+      "description": "Eigene TCG-Decks inkl. Legality Check bauen sowie NewRecruit JSON Armeelisten sauber am Handy ansehen und für Open-List-Matches teilen."
+    },
+    "discordSync": {
+      "badge": "DISCORD ↔ GTS",
+      "title": "BIDIREKTIONALE DISCORD-ANBINDUNG",
+      "description": "Discord-Account verknüpfen, Pairings & Match-Erinnerungen erhalten und per Discord oder Web beitreten — ohne doppelte Pflege."
+    },
+    "eloAndLeagues": {
+      "badge": "ASYNC-LIGEN & ELO",
+      "title": "ASYNC-LIGEN, MULTI-SYSTEM-ELO & 8 BADGES",
+      "description": "Mehrwöchige Swiss-Ligen mit flexibler Terminabsprache, Current ELO / Peak ELO / Δ ELO pro System und Achievement-Badges wie Veteran Commander & Arbiter of Law."
+    },
+    "narrativeCampaigns": {
+      "badge": "CRUSADE & RPG",
+      "title": "NARRATIV-KAMPAGNEN & CHRONIKEN",
+      "description": "Wargaming-Crusades, Path to Glory und Pen-&-Paper-Kampagnen mit Kapitel-Fortschritt, Session-Timeline, Fraktions-Roster und eigenem DM-Editor."
+    }
   },
   "promise": {
     "badge": "SPIELER-VERSPRECHEN",
+    "freeForeverTag": "DAUERHAFT 0,00 €",
     "title": "FÜR SPIELER FÜR IMMER KOSTENLOS – IM GESAMTEN UNIVERSUM",
-    "description": "GameTableSync kostet für einzelne Spieler keinen Cent – heute nicht, morgen nicht und auch im 41. Jahrtausend nicht. Armeelisten-Viewer, digitale RPG-Charakterbögen, der Live-TCG-Companion und dein globales ELO-Profil bleiben auf ewig gratis.",
+    "description": "GameTableSync kostet für einzelne Spieler keinen Cent – heute nicht, morgen nicht und auch im 41. Jahrtausend nicht. Tischbuchung, Pickup Games, Turniere, Deckbuilder, NewRecruit JSON Viewer, Live Companions und dein globales ELO-Profil bleiben auf ewig gratis.",
     "cta": "LIVE-DEMO STARTEN"
   },
   "switcher": {
@@ -24,84 +62,84 @@
     "arsenal": {
       "badge": "WARGAMING & TABLETOP",
       "title": "DEIN DIGITALES FELDHERREN-ARSENAL",
-      "description": "Schluss mit unleserlichen PDF-Ausdrucken und endlosen WhatsApp-Gruppen auf der Suche nach einem freien Spieltisch.",
+      "description": "Schluss mit unleserlichen PDF-Ausdrucken und endlosen Gruppenchats auf der Suche nach einem freien Spieltisch.",
       "subListViewer": {
-        "title": "INTERAKTIVER ARMEELISTEN-VIEWER",
-        "description": "Importiere deine Listen aus NewRecruit oder BattleScribe. Alle Waffenprofile, Sonderregeln und Keywords auf einen Klick parat."
+        "title": "NEWRECRUIT JSON ARMEELISTEN-VIEWER",
+        "description": "Exportierte Listen aus NewRecruit per JSON hochladen, sauber formatiert am Smartphone ansehen und für Open-List-Matches teilen."
       },
       "subMatchmaking": {
-        "title": "LFG-MATCHMAKING & TISCH-RESERVIERUNG",
-        "description": "Erstelle offene Herausforderungen für 40k, Horus Heresy, AoS oder Old World und buche direkt den passenden Tisch im Club oder Store."
+        "title": "PICKUP GAMES & STORE-TISCHRESERVIERUNG",
+        "description": "Erstelle 1v1- oder 2v2-Herausforderungen (Vor Ort & Online) mit Open-List-Regel und reserviere direkt den passenden 60×44\"-Tisch im Store oder Club."
       },
       "subCrusade": {
         "title": "CRUSADE & NARRATIVE FELDZÜGE",
-        "description": "Verfolge Erfahrungspunkte, Kampfnarben, Relikte und eroberte Planetensektoren deiner Einheiten über Monate hinweg."
+        "description": "Tritt mehrteiligen Crusade- und Path-to-Glory-Kampagnen bei, verfolge Kapitel-Fortschritte und plane die nächste Sitzung mit deinem Campaign Master."
       }
     },
     "companion": {
-      "badge": "LIVE TACTICAL HUD",
-      "title": "SYSTEM SPECIFISCHE BATTLE COMPANIONS",
-      "description": "Neben 40K und AoS stehen euch Battle Companions für eine wachsende Menge von Spielsystemen zur Verfügung",
-      "inlineLink": "Jetzt 40K Demo testen →",
+      "badge": "LIVE GAME COMPANION",
+      "title": "SYSTEM-SPEZIFISCHE BATTLE COMPANIONS",
+      "description": "Live Tactical HUD, WTC-20-0-Scoreboard und Zug-/Runden-Tracker direkt am Spieltisch für Warhammer 40k, Age of Sigmar, Horus Heresy und Skirmish-Systeme.",
+      "inlineLink": "Jetzt 40K Battle Companion Demo testen →",
       "cta": "40K DEMO-HUD STARTEN",
       "imageAlt": "Warhammer 40,000 Battle Companion Tactical HUD Vorschau",
-      "imageTag": "11. EDITION BEREIT",
+      "imageTag": "LIVE TACTICAL HUD",
       "subHud": {
         "title": "INTERAKTIVER EINHEITEN-INSPEKTOR & WTC-SCOREBOARD",
-        "description": "Wische durch komplette Datenblätter, aktualisiere Lebenspunkte sowie Erschütterung in Echtzeit und berechne WTC-20-0-Differenzen vollautomatisch."
+        "description": "Wische durch komplette Datenblätter aus deinem NewRecruit JSON Roster, aktualisiere Lebenspunkte sowie Erschütterung in Echtzeit und berechne WTC-20-0 automatisch."
       }
     },
     "competitive": {
-      "badge": "TURNIERE & RANGFOLGE",
-      "title": "VOM BALKON-SPIEL ZUM GRAND TOURNAMENT",
-      "description": "Miss dich in der internen Vereins-Liga oder auf großen WTC- und Swiss-Turnieren mit automatischer Ergebnis-Übermittlung.",
+      "badge": "ORGANIZED PLAY & ELO",
+      "title": "VOM FEIERABEND-MATCH ZUM GRAND TOURNAMENT",
+      "description": "Miss dich in mehrwöchigen Async-Vereinsligen oder auf großen Swiss- und K.O.-Turnieren mit dualer Ergebnis-Übermittlung.",
       "subElo": {
-        "title": "GLOBALES & VEREINS-INTERNES ELO-PROFIL",
-        "description": "Sammle Trophäen, verfolge deine Siegesbilanz nach Fraktion und steige in der Saison-Rangliste deines Clubs auf."
+        "title": "ORGANIZED-PLAY ELO-CHART & 8 BADGES",
+        "description": "Nur offizielle Turniermatches zählen für dein ELO-Rating — inklusive Current ELO, Peak ELO, Δ ELO pro Match und Achievement-Badges."
       },
       "subTournaments": {
-        "title": "LIVE-PAIRINGS & RUNDE-TIMERS",
-        "description": "Sieh deine Tischnummer, deinen Gegner und dessen Armeeliste sofort auf dem Smartphone, sobald die nächste Runde startet."
+        "title": "SYNC & ASYNC TURNIERE MIT LISTEN-INSPEKTION",
+        "description": "Sieh deine Tischnummer, deinen Gegner, den Runden-Timer und freigegebene NewRecruit JSON Listen sofort auf dem Smartphone."
       },
       "subDiscord": {
-        "title": "DIREKTE DISCORD-SYNCHRONISATION",
-        "description": "Erhalte Herausforderungs-Pings, Runden-Benachrichtigungen und Spieltermine direkt in deinem gewohnten Club-Discord."
+        "title": "BIDIREKTIONALE DISCORD-SYNCHRONISATION",
+        "description": "Verknüpfe deinen Discord-Account, erhalte Pairings & Match-Erinnerungen und tritt Matches direkt per Discord oder Web bei."
       }
     }
   },
   "tcg": {
     "companion": {
       "badge": "TRADING CARD GAMES",
-      "title": "HIGH-SPEED COMPANION FÜR JEDES MATCH",
-      "description": "Gebaut für schnelle Weekly Pods, Commander-Runden und große Store-Championships ohne Zettelwirtschaft.",
+      "title": "DECKBUILDER & LIVE MATCH COMPANION",
+      "description": "Gebaut für Weekly Pods, Commander-Abende, Async-Ligen und Store-Championships in MTG, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana und SWU.",
       "subDeckViewer": {
-        "title": "VISUELLER DECK-VIEWER & LEGALITÄTS-CHECK",
-        "description": "Reiche deine Deckliste digital ein, prüfe Manakurven und lass Format-Bannlisten vor Turnierstart automatisch verifizieren."
+        "title": "TCG DECKBUILDER & LEGALITY CHECK",
+        "description": "Baue und verwalte deine eigenen Decks, prüfe die Format-Legalität und hänge deine Deckliste direkt an Turniere und Challenges an."
       },
       "subIngame": {
-        "title": "LIVE IN-GAME COMPANION APP",
-        "description": "Synchronisierte Lebenspunkte-Zähler, Commander-Damage-Tracker, Runden-Timer und sofortige 2-Spieler-Ergebnisbestätigung."
+        "title": "LIVE TCG MATCH COMPANION",
+        "description": "4-Spieler-Commander Life Counter mit Commander-Damage-Matrix, Round Timer und Turnier-Timer sowie Companions für Yu-Gi-Oh!, Pokémon und Leader-TCGs."
       },
       "subDraft": {
-        "title": "DRAFT-PODS & CUBE-TRACKING",
-        "description": "Automatische Sitzplatz-Zuweisung am Draft-Tisch, Cross-Pod-Schutz und digitale Übersicht über deinen gepickten Card-Pool."
+        "title": "POD-TISCHRESERVIERUNG & PICKUP-RUNDEN",
+        "description": "Buche freie 4er-Commander-Pods oder 1v1-TCG-Tische in deinem lokalen Store und finde spontan Mitspieler für dein Format."
       }
     },
     "leagues": {
-      "badge": "FRIDAY NIGHTS & STORE CREDIT",
+      "badge": "ORGANIZED PLAY & STORE EVENTS",
       "title": "KEINE SCHLANGE MEHR AM JUDGE-DESK",
-      "description": "Alle Pairings, Timer und Store-Credit-Guthaben live auf deinem Handy.",
+      "description": "Alle Swiss- und K.O.-Pairings, Tischnummern und Ergebnis-Meldungen direkt auf deinem Smartphone.",
       "subPodTimer": {
-        "title": "MOBILE PAIRING-ALERTS",
-        "description": "Kein Gedränge vor dem Aushang: Dein Handy vibriert mit Tischnummer und Gegner, sobald der TO die Runde freigibt."
+        "title": "MOBILE PAIRING-ANSICHT & DUALE SCORE-MELDUNG",
+        "description": "Sieh Tischnummer und Gegner sofort nach Rundenstart und bestätige das Match-Ergebnis beidseitig digital."
       },
       "subStandings": {
-        "title": "SAISON-LIGEN & TIEBREAKER",
-        "description": "Live berechnete OMW%-Tiebreaker, Liga-Punktestände und direkte Qualifikations-Tracker."
+        "title": "SAISON-LIGEN & ORGANIZED-PLAY ELO",
+        "description": "Spiele Tagesturniere oder mehrwöchige Store-Ligen und verfolge deine ELO-Entwicklung pro Kartenspiel im Account-Hub."
       },
       "subCube": {
-        "title": "STORE-CREDIT & PREIS-LEDGER",
-        "description": "Behalte dein gewonnenes Store-Guthaben und deine Promo-Packs transparent im eigenen Spieler-Wallet im Blick."
+        "title": "BIDIREKTIONALER DISCORD-SYNC FÜR PODS & TURNIERE",
+        "description": "Erhalte Runden-Pairings und Event-Updates direkt im Store-Discord und melde dich per Klick über Discord oder Web an."
       }
     }
   },
@@ -109,35 +147,35 @@
     "chronicles": {
       "badge": "PEN & PAPER ROLLENSPIELE",
       "title": "LEBENDIGE KAMPAGNEN-CHRONIKEN",
-      "description": "Alle Charakterbögen, Handouts und Weltkarten deiner Gruppe an einem dauerhaften, stimmungsvollen Ort.",
+      "description": "Organisiere Kampagnen, Kapitel, Sitzungstermine und Charakterbögen für D&D 5e, Das Schwarze Auge, Pathfinder 2e, Call of Cthulhu und Cyberpunk.",
       "subSheets": {
-        "title": "DIGITALE CHARAKTERBÖGEN",
-        "description": "Verwalte Attribute, Inventar, Zauberslots und Notizen direkt im Browser – synchronisiert mit deinem Spielleiter."
+        "title": "DIGITALE CHARAKTERBÖGEN & GAME COMPANIONS",
+        "description": "Interaktive Charakterbogen-Templates für D&D 5e, PF2e, CoC, DSA und Cyberpunk mit Würfel-Roller und Ressourcen-Tracking."
       },
       "subWorldMap": {
-        "title": "INTERAKTIVE HEX- & WELTKARTEN",
-        "description": "Erkunde gemeinsam aufgedeckte Regionen, markiere Dungeons und verfolge die Reiseroute deiner Abenteurergruppe."
+        "title": "KAMPAGNEN-KAPITEL & FORTSCHRITT",
+        "description": "Verfolge Kapitel-Fortschritt, Fraktionen, Charakter-Rosters und Notizen deiner Abenteuergruppe über alle Spielabende hinweg."
       },
       "subSession": {
-        "title": "AUTOMATISCHE SESSION-LOGS",
-        "description": "Lies Zusammenfassungen vergangener Abende, entdeckte NPCs und offene Quests jederzeit vor der nächsten Sitzung nach."
+        "title": "LIVE KAMPAGNEN-BOARD & SESSION-TIMELINE",
+        "description": "Verfolge geplante Sitzungstermine, Zusammenfassungen vergangener Abende und Discord-Erinnerungen jederzeit im Kampagnen-Hub."
       }
     },
     "westMarches": {
-      "badge": "WEST MARCHES & OPEN TABLES",
+      "badge": "STORE-RUNDEN & SPIELLEITER-HUB",
       "title": "FINDE IMMER EINE OFFENE RUNDE",
-      "description": "Ideal für große Vereine und Multi-GM-Welten, in denen wechselnde Heldengruppen dieselbe Welt formen.",
+      "description": "Ideal für Vereine, Rollenspiel-Stammtische und Local Game Stores mit eigenem RPG-Raum.",
       "subDropIn": {
-        "title": "DROP-IN TERMINFINDUNG",
-        "description": "Trage dich mit einem Klick in ausgeschriebene Expeditionen deiner GMs ein und sieh sofort, welche Klassen noch fehlen."
+        "title": "KAMPAGNEN-SUCHE & OFFENE SPIELERPLÄTZE",
+        "description": "Filtere Kampagnen nach Regelwerk, Store oder Online-VTT und tritt offenen Abenteuergruppen mit deinem Charakter bei."
       },
       "subCodex": {
-        "title": "GETEILTER LORE-CODEX",
-        "description": "Greife auf freigeschaltete Fraktionen, Tavernen-Gerüchte und Handouts zu, die andere Gruppen in derselben Welt entdeckt haben."
+        "title": "DM-EDITOR & SPIELLEITER-PFLICHTEN IM ACCOUNT",
+        "description": "Als Spielleiter verwaltest du Kapitel, Termine und Teilnehmer direkt im DM-Editor und siehst anstehende Sessions auf deiner Account-Übersicht."
       },
       "subLoot": {
-        "title": "GRUPPEN-SCHATZKAMMER & RUHM",
-        "description": "Verfolge Gold, Gilden-Ausbau und den Ruf deiner Charaktere über verschiedene Spielleiter-Tische hinweg."
+        "title": "DEDIZIERTE RPG-TISCHE & RÄUME BUCHEN",
+        "description": "Reserviere den separaten Pen-&-Paper-Raum oder große Gruppentische in verbundenen Stores direkt für euren nächsten Kampagnen-Abend."
       }
     }
   }

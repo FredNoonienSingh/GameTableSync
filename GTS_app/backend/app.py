@@ -1,17 +1,21 @@
 import os
 import json
 from datetime import timedelta
-from flask import Flask
+from flask import Flask, jsonify
 from flask_cors import CORS
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 from flask_jwt_extended import JWTManager
 from sqlalchemy import func
+from flasgger import Swagger
+from services.bsdata_sync import start_catalog_scheduler
+from services.mailer import generate_safe_password, send_admin_credentials_email
 
-from extensions import db
+from extensions import db, limiter
 from models import User, FactionCategory, Faction
 from endpoints import register_blueprints
-from endpoints.utils import log
+from endpoints.auth import _ensure_user_profile_columns
+from endpoints.utils import get_frontend_url, log
 
 app = Flask(__name__)
 
@@ -21,18 +25,28 @@ app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
-    "pool_size": 5,
-    "max_overflow": 5,
+    "pool_size": int(os.environ.get("DB_POOL_SIZE", "8")),
+    "max_overflow": int(os.environ.get("DB_MAX_OVERFLOW", "8")),
     "pool_pre_ping": True,
     "pool_recycle": 300,
 }
 
-app.config["SECRET_KEY"] = os.environ.get(
-    "SECRET_KEY", "blood-for-the-blood-god-skulls-for-the-skull-throne"
+# Match Nginx client_max_body_size (default 25 MB) so oversized uploads fail fast
+app.config["MAX_CONTENT_LENGTH"] = (
+    int(os.environ.get("MAX_CONTENT_LENGTH_MB", "25")) * 1024 * 1024
 )
-app.config["JWT_SECRET_KEY"] = os.environ.get(
-    "JWT_SECRET_KEY", "blood-for-the-blood-god-skulls-for-the-skull-throne"
+
+# Rate limiting: enabled in prod (backed by Redis when REDIS_URL is set), off by default in dev
+_is_dev_env = os.environ.get("FLASK_ENV") == "development"
+_ratelimit_env = os.environ.get("RATELIMIT_ENABLED")
+app.config["RATELIMIT_ENABLED"] = (
+    (not _is_dev_env)
+    if _ratelimit_env is None
+    else _ratelimit_env.strip().lower() in ("1", "true", "yes", "on")
 )
+
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
+app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY")
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(
     hours=int(os.environ.get("JWT_EXPIRES_HOURS", "24"))
 )
@@ -46,9 +60,34 @@ cors_origins = (
 CORS(app, resources={r"/api/*": {"origins": cors_origins}}, supports_credentials=True)
 
 db.init_app(app)
+limiter.init_app(app)
 jwt = JWTManager(app)
 
 register_blueprints(app)
+
+
+@app.errorhandler(413)
+def handle_request_entity_too_large(_err):
+    max_mb = int(os.environ.get("MAX_CONTENT_LENGTH_MB", "25"))
+    return jsonify({"msg": f"Datei ist zu groß (maximal {max_mb} MB erlaubt)."}), 413
+
+
+@app.errorhandler(429)
+def handle_rate_limit_exceeded(_err):
+    return jsonify({"msg": "Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut."}), 429
+
+# ==========================================
+# DEV-ONLY API DOCUMENTATION (SWAGGER)
+# ==========================================
+if os.environ.get("FLASK_ENV") == "development":
+    swagger = Swagger(app, template={
+        "info": {
+            "title": "GameTableSync API",
+            "description": "Internal API endpoints for GTS Dev Environment",
+            "version": "1.0.0"
+        }
+    })
+    log("📘 Swagger UI enabled at /apidocs")
 
 
 def init_factions():
@@ -60,44 +99,51 @@ def init_factions():
     with open(json_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
+    existing_categories = {
+        (c.name, c.system): c for c in FactionCategory.query.all()
+    }
+    existing_factions = {
+        (f.name, f.category_id) for f in Faction.query.all()
+    }
+
     for sys_data in data.get("systems", []):
         sys_code = sys_data["system"]
 
         for cat_data in sys_data.get("categories", []):
             cat_name = cat_data["name"]
+            cat_key = (cat_name, sys_code)
 
-            category = FactionCategory.query.filter_by(
-                name=cat_name, system=sys_code
-            ).first()
+            category = existing_categories.get(cat_key)
             if not category:
                 category = FactionCategory(name=cat_name, system=sys_code)
                 db.session.add(category)
-                db.session.commit()
+                db.session.flush()
+                existing_categories[cat_key] = category
 
             for fac_name in cat_data.get("factions", []):
-                faction = Faction.query.filter_by(
-                    name=fac_name, category_id=category.id
-                ).first()
-                if not faction:
+                fac_key = (fac_name, category.id)
+                if fac_key not in existing_factions:
                     faction = Faction(name=fac_name, category_id=category.id)
                     db.session.add(faction)
+                    existing_factions.add(fac_key)
 
-            db.session.commit()
+    db.session.commit()
     log("🎲 Fraktionen aus factions.json erfolgreich synchronisiert.")
 
 
 def init_db_and_admin():
     with app.app_context():
         db.create_all()
+        _ensure_user_profile_columns()
         init_factions()
 
         admin_username = os.environ.get("ADMIN_USERNAME")
         admin_email = os.environ.get("ADMIN_EMAIL")
-        admin_password = os.environ.get("ADMIN_PASSWORD")
+        admin_password = (os.environ.get("ADMIN_PASSWORD") or "").strip()
 
-        if not admin_email or not admin_password or not admin_username:
+        if not admin_email or not admin_username:
             log(
-                "⚠️ ADMIN_USERNAME, ADMIN_EMAIL, or ADMIN_PASSWORD missing in .env; skipping admin seed."
+                "⚠️ ADMIN_USERNAME or ADMIN_EMAIL missing in .env; skipping admin seed."
             )
             return
 
@@ -109,51 +155,50 @@ def init_db_and_admin():
         ).first()
 
         if not existing_admin:
+            auto_generated = not bool(admin_password)
+            effective_password = admin_password or generate_safe_password(20)
             new_admin = User(
                 display_name=admin_username.strip(),
                 email=admin_email_clean,
                 discord_account=f"{admin_username.strip().lower()}_admin",
-                password_hash=generate_password_hash(admin_password),
-                is_admin=True,
+                password_hash=generate_password_hash(effective_password),
+                is_app_admin=True,
             )
             db.session.add(new_admin)
             db.session.commit()
-            log(f"✅ Default admin '{admin_username}' ({admin_email_clean}) created with ID={new_admin.id}.")
+            if auto_generated:
+                frontend_url = get_frontend_url()
+                ok, err = send_admin_credentials_email(
+                    to_email=admin_email_clean,
+                    display_name=new_admin.display_name,
+                    generated_password=effective_password,
+                    login_url=f"{frontend_url}/de",
+                )
+                if ok:
+                    log(f"✅ Default AppAdmin '{admin_username}' created with auto-generated password emailed to {admin_email_clean}.")
+                else:
+                    log(f"⚠️ Default AppAdmin '{admin_username}' created with auto-generated password, but email failed ({err}). Use password reset once SMTP is configured.")
+            else:
+                log(f"✅ Default AppAdmin '{admin_username}' ({admin_email_clean}) created with ID={new_admin.id}.")
         else:
             existing_admin.email = admin_email_clean
-            existing_admin.is_admin = True
-            existing_admin.password_hash = generate_password_hash(admin_password)
+            existing_admin.is_app_admin = True
+            if admin_password:
+                existing_admin.password_hash = generate_password_hash(admin_password)
             db.session.commit()
             log(
-                f"ℹ️ Admin '{existing_admin.display_name}' ({existing_admin.email}) verified & synced (ID={existing_admin.id})."
+                f"ℹ️ AppAdmin '{existing_admin.display_name}' ({existing_admin.email}) verified & synced (ID={existing_admin.id})."
             )
 
-        mock_usernames = [
-            "TabletopGeneral",
-            "OrkBoy123",
-            "NulnOilDrinker",
-            "BolterGoBrrr",
-            "HazardStripeEnjoyer",
-            "DiceGoblin",
-        ]
+        seed_flag = os.environ.get("SEED_MOCK_DATA", "true" if _is_dev_env else "false")
+        if seed_flag.strip().lower() in ("1", "true", "yes", "on"):
+            try:
+                from seed_mock import seed_mock_data
 
-        added_mocks = 0
-        for name in mock_usernames:
-            existing_mock = User.query.filter_by(display_name=name).first()
-            if not existing_mock:
-                user = User(
-                    display_name=name,
-                    email=f"{name.lower()}@mindanddice.de",
-                    discord_account=f"{name.lower()}_discord",
-                    password_hash=generate_password_hash("password123"),
-                    is_admin=False,
-                )
-                db.session.add(user)
-                added_mocks += 1
-
-        if added_mocks > 0:
-            db.session.commit()
-            log(f"✅ Successfully seeded {added_mocks} mock users into the database.")
+                summary = seed_mock_data()
+                log(f"🌱 Dev mock data seeded: {summary}")
+            except Exception as exc:
+                log(f"⚠️ Dev mock seeding failed: {exc}")
 
 
 @app.cli.command("init-db")
@@ -161,6 +206,18 @@ def init_db_command():
     init_db_and_admin()
 
 
+@app.cli.command("seed-mock")
+def seed_mock_command():
+    """Populates realistic, idempotent mock data across all domain tables."""
+    from seed_mock import seed_mock_data
+
+    init_db_and_admin()
+    with app.app_context():
+        summary = seed_mock_data()
+        log(f"✅ Mock data seeded: {summary}")
+
+
 if __name__ == "__main__":
     init_db_and_admin()
+    start_catalog_scheduler(app)
     app.run(host="0.0.0.0", port=5000)

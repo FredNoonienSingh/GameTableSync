@@ -3,30 +3,97 @@
     "organizers": "Clubs, Stores & TOs",
     "players": "Players",
     "pricing": "Pricing",
-    "cta": "Demo"
+    "cta": "Launch App"
   },
   "playerFree": {
     "badge": "PLAYER PROMISE",
     "title": "FREE FOR PLAYERS FOREVER – ACROSS THE ENTIRE UNIVERSE",
     "description": "GameTableSync costs individual players nothing—not today, not tomorrow, and not even in the 41st Millennium. Army list viewers, digital RPG character sheets, the live TCG companion, and your global ELO profile remain free forever.",
     "cta": "GO TO PLAYER PAGE"
-  }, 
+  },
   "OrganizersPage": {
-    "badge": "B2B CLUB & STORE ENGINE",
-    "title": "FOR CLUBS, STORES & TOs",
-    "description": "Detailed overview for clubs, local game stores, and tournament organizers coming soon: table management, Discord bot sync, and automated event brackets.",
-    "back": "BACK TO HOME"
+    "badge": "B2B VENUE & EVENT ENGINE",
+    "title": "FULL TABLES. ZERO SPREADSHEET CHAOS. MORE REGULARS.",
+    "description": "End scattered Discord threads, PDF sign-ups, and double bookings — available in German, English, French, and Polish.",
+    "back": "BACK TO HOME",
+    "heroCtaPricing": "View Pricing & Licenses",
+    "heroCtaFounding": "Become a Founding Store / Club",
+    "discord": {
+      "badge": "SECTION 1 • TOP FEATURE • BIDIRECTIONAL DISCORD",
+      "title": "DISCORD ↔ GAMETABLESYNC CONNECTED IN REAL TIME",
+      "description": "Two-way synchronization between your Discord server and GTS — zero duplicate maintenance for you or your players.",
+      "sub1Title": "AUTOMATIC CHANNELS & THREADS FOR GAMES, EVENTS & PAIRINGS",
+      "sub1Description": "New pickup games, store events, tournament pairings, and announcements appear automatically in the right Discord channel or thread.",
+      "sub2Title": "TWO-WAY SIGN-UPS VIA DISCORD BUTTON OR WEB",
+      "sub2Description": "Players join directly via a Discord button or the web app — rosters, tables, and replies stay synced live on both sides.",
+      "sub3Title": "OAUTH LOGIN & AUTOMATIC ROLE SYNC",
+      "sub3Description": "Verified Discord sign-ins plus automatic role synchronization for approved club members, keymasters, and tournament players."
+    },
+    "storefront": {
+      "badge": "SECTION 2 • STOREFRONT BUILDER (/CLUB/PUBLIC-PAGE)",
+      "title": "YOUR VENUE AT YOURNAME.GAMETABLESYNC.COM",
+      "description": "Showcase your store or club in the server browser with a custom subdomain, live table occupancy, and upcoming events.",
+      "sub1Title": "LIVE EDITOR WITH GUEST VS. MEMBER PREVIEW",
+      "sub1Description": "Edit your storefront in split-view and preview in real time what public visitors versus approved club members see.",
+      "sub2Title": "CUSTOM COLOR THEMES & UP TO 25 PHOTO GALLERIES",
+      "sub2Description": "Configure your logo, brand colors, opening hours, supported game systems, and showcase your tables across up to 25 galleries.",
+      "sub3Title": "PRIVATE MODE FOR CLOSED CLUBS (OUTPOST)",
+      "sub3Description": "Non-commercial tabletop clubs can restrict their street address and table calendar visibility exclusively to verified members."
+    },
+    "tables": {
+      "badge": "SECTION 3 • TABLE CALENDAR & INVENTORY (/CLUB)",
+      "title": "EVERY GAMING TABLE UNDER CONTROL",
+      "description": "Digitize your entire gaming floor — from 60×44\" WTC wargaming mats and 4-seat Commander pods to dedicated Pen & Paper RPG rooms.",
+      "sub1Title": "EXACT TABLE DIMENSIONS & CATEGORIES",
+      "sub1Description": "Define exact dimensions (44×60\", 120×120 cm, RPG room), player capacity, and supported disciplines (Wargaming, TCG, RPG) per table.",
+      "sub2Title": "APPROVE OR AUTOMATE PLAYER RESERVATIONS",
+      "sub2Description": "Players check open time slots online. Your keymasters approve or manage reservations with one click in the Store Dashboard.",
+      "sub3Title": "1-CLICK BLOCKERS FOR PAINT NIGHTS & TOURNAMENTS",
+      "sub3Description": "Block individual tables or your entire venue floor on specific weekdays or dates for tournaments, painting workshops, and special events."
+    },
+    "tournaments": {
+      "badge": "SECTION 4 • SYNC & ASYNC TOURNAMENT ENGINE (/CLUB/TOURNAMENTS)",
+      "title": "FROM FRIDAY NIGHT MAGIC TO 6-WEEK LEAGUES",
+      "description": "Run single-day tournaments or multi-week store leagues with automated table assignments, NewRecruit JSON roster checks, and official ELO.",
+      "sub1Title": "SWISS & K.O. BRACKETS + NEWRECRUIT JSON LIST CHECKS",
+      "sub1Description": "Dynamic Swiss pairings and single-elimination knockout brackets with NewRecruit JSON army list verification, TCG decklists, and live standings.",
+      "sub2Title": "SYNCHRONOUS (HOURS) & ASYNCHRONOUS (DAYS)",
+      "sub2Description": "Choose fixed in-store round timers (Sync) or multi-day league rounds where paired players schedule their own table slot (Async).",
+      "sub3Title": "DUAL SCORE CONFIRMATION & DEDICATED JUDGE DESK",
+      "sub3Description": "Both players report scores digitally. If a discrepancy occurs, your assigned Head Judge resolves disputes directly in the Judge Desk."
+    },
+    "staff": {
+      "badge": "SECTION 5 • STAFF & SHIFT PLANNER (/CLUB/EMPLOYEES)",
+      "title": "MORE THAN TOURNAMENT SOFTWARE: YOUR TEAM PLANNER",
+      "description": "Our unique B2B advantage in Citadel+: schedule keymasters, retail staff, and judges right alongside your events and tournaments.",
+      "sub1Title": "EARLY/LATE SHIFT TEMPLATES & BULK ASSIGNMENT",
+      "sub1Description": "Create reusable shift templates and roll out weekly schedules across multiple weekdays in seconds.",
+      "sub2Title": "TIME-OFF & VACATION REQUESTS IN THE STAFF PORTAL",
+      "sub2Description": "Employees submit vacation or sick-leave requests in their Staff Portal — store managers approve them directly in the shift calendar.",
+      "sub3Title": "MONTHLY HOURS & OVERTIME TRACKING",
+      "sub3Description": "Monitor scheduled monthly hours against contracted target hours for every team member in real time, including store owner shifts."
+    },
+    "founding": {
+      "badge": "FORTRESS OF TERRA & FOUNDING PARTNER PROGRAM (Q1 2027)",
+      "title": "BECOME A FOUNDING STORE OR FOUNDING CLUB",
+      "description": "For our global 01.01.2027 launch in German, English, French, and Polish, we are opening limited Q1 2027 Founding Partner slots worldwide — plus Fortress of Terra as a central Multi-Store Host license for chains, federations, and conventions.",
+      "bullet1": "Limited Founding Store & Founding Club program (open internationally in DE, EN, FR & PL) with dedicated launch support",
+      "bullet2": "Guided onboarding of your gaming tables, bidirectional Discord server link, staff roles, and your first store league",
+      "bullet3": "Fortress of Terra (Multi-Store Host): Up to 3 locations included, add extra stores anytime for +€25 / month",
+      "ctaContact": "Become a Founding Store / Club",
+      "ctaPricing": "View All Tiers & Multi-Store Calculator"
+    }
   },
   "PlayersPage": {
     "badge": "PLAYER COMPANION",
     "title": "FOR PLAYERS & CAMPAIGNS",
-    "description": "Player hub overview coming soon: army list viewer, digital RPG character sheets, TCG match companion, and global ELO profiles.",
+    "description": "Discover the player hub: army list viewer, digital RPG character sheets, TCG companion, and global ELO profiles.",
     "back": "BACK TO HOME"
   },
   "DemoPage": {
     "badge": "SYSTEM UNDER CONSTRUCTION",
-    "title": "DEMO TERMINAL UNDER CONSTRUCTION",
-    "description": "Our interactive live sandbox is currently being calibrated. Soon you will be able to test tournament brackets, table bookings, and army rosters right in your browser.",
+    "title": "DEMO TERMINAL IN CALIBRATION",
+    "description": "Our interactive live sandbox is currently being calibrated. Soon you will be able to test tournament brackets, table reservations, and army lists right in your browser.",
     "status": "CALIBRATING COMMAND MODULES...",
     "back": "BACK TO HOME"
   },
@@ -36,5 +103,51 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "contact": "Contact"
+  },
+  "Auth": {
+    "loginTitle": "LOGIN",
+    "registerTitle": "CREATE ACCOUNT",
+    "forgotTitle": "RESET PASSWORD",
+    "resetTitle": "SET NEW PASSWORD",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "TabletopGeneral",
+    "discordLabel": "Discord Account / User ID (Optional)",
+    "discordPlaceholder": "e.g. @yourname or 123456789012345678",
+    "emailLabel": "Email",
+    "emailPlaceholder": "your@email.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "********",
+    "passwordConfirmLabel": "Confirm Password",
+    "newPasswordLabel": "New Password",
+    "newPasswordConfirmLabel": "Confirm New Password",
+    "resetTokenLabel": "Reset Token",
+    "resetTokenPlaceholder": "Paste token from email",
+    "forgotPasswordLink": "Forgot password?",
+    "forgotDescription": "Enter your email address and we will send you a secure link to reset your password.",
+    "resetDescription": "Choose a new password with at least 8 characters.",
+    "loginSubmit": "SIGN IN",
+    "registerSubmit": "REGISTER",
+    "forgotSubmit": "SEND RESET LINK",
+    "resetSubmit": "SAVE PASSWORD",
+    "orDivider": "OR",
+    "discordLogin": "Sign in with Discord",
+    "hasAccountLogin": "Already have an account? Sign in here.",
+    "noAccountRegister": "Don't have an account yet? Register here.",
+    "haveResetToken": "Already have a reset token? Enter it here.",
+    "backToLogin": "Back to login",
+    "passwordMismatch": "Passwords do not match.",
+    "passwordTooShort": "Password must be at least 8 characters long.",
+    "resetTokenRequired": "Please enter your reset token."
+  },
+  "NotFound": {
+    "eyebrow": "ERROR 404 • CRITICAL MISS",
+    "title": "NATURAL 1 — PAGE NOT FOUND",
+    "subtitle": "This sector, gaming table, or link rolled right off the board. Reroll the die or head back to base.",
+    "homeBtn": "Back to Home",
+    "secondaryBtn": "Explore for Players",
+    "rerollBtn": "Reroll D20",
+    "critFailMsg": "Natural 1 — Critical Miss!",
+    "critSuccessMsg": "Natural 20! Still a 404 — but what a roll!",
+    "normalRollPrefix": "Rolled"
   }
 }

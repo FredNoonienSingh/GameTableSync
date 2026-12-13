@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   TextInput,
   Textarea,
+  Select,
   Button,
   Paper,
   Stack,
@@ -13,6 +14,7 @@ import {
   Box,
   Container,
   Grid,
+  SimpleGrid,
   Badge,
   Group,
   ThemeIcon,
@@ -21,25 +23,65 @@ import {
 import { IconSend, IconCheck, IconX, IconMail, IconBrandDiscord } from '@tabler/icons-react';
 
 export interface ContactFormLabels {
+  badge?: string;
   title?: string;
   subtitle?: string;
+  discordCta?: string;
+  roleLabel?: string;
+  rolePlaceholder?: string;
+  roleStoreOwner?: string;
+  roleClubBoard?: string;
+  roleTournamentOrg?: string;
+  rolePlayer?: string;
+  organizationLabel?: string;
+  organizationPlaceholder?: string;
+  cityCountryLabel?: string;
+  cityCountryPlaceholder?: string;
+  languageLabel?: string;
+  languageDe?: string;
+  languageEn?: string;
+  languageFr?: string;
+  languagePl?: string;
   emailLabel?: string;
+  emailPlaceholder?: string;
   subjectLabel?: string;
+  subjectPlaceholder?: string;
   messageLabel?: string;
+  messagePlaceholder?: string;
   success?: string;
   error?: string;
   submit?: string;
 }
 
 const defaultLabels: Required<ContactFormLabels> = {
-  title: 'Join the Command Network',
-  subtitle: 'Establish secure communications for early access and support inquiries.',
-  emailLabel: 'Commander Email',
+  badge: 'EARLY ACCESS & FOUNDING PARTNER',
+  title: 'Join the Launch Network',
+  subtitle: 'Join the limited Founding Store & Founding Club program or request early access.',
+  discordCta: 'Official Community Server',
+  roleLabel: 'I am a...',
+  rolePlaceholder: 'Select your role',
+  roleStoreOwner: 'Local Game Store Owner',
+  roleClubBoard: 'Club Board / Tabletop Association',
+  roleTournamentOrg: 'Tournament Organizer (TO) / Judge',
+  rolePlayer: 'Player',
+  organizationLabel: 'Store / Club Name (optional)',
+  organizationPlaceholder: 'e.g. Iron Bastion Tabletop',
+  cityCountryLabel: 'City & Country',
+  cityCountryPlaceholder: 'e.g. Lyon, France',
+  languageLabel: 'Language',
+  languageDe: 'Deutsch (DE)',
+  languageEn: 'English (EN)',
+  languageFr: 'Français (FR)',
+  languagePl: 'Polski (PL)',
+  emailLabel: 'Email Address',
+  emailPlaceholder: 'commander@club.com',
   subjectLabel: 'Subject',
-  messageLabel: 'Transmission Message',
+  subjectPlaceholder: 'Founding Partner / Early Access / Support',
+  messageLabel: 'Message',
+  messagePlaceholder: 'Tell us about your store, club, or community...',
   success: 'Transmission sent successfully!',
   error: 'Transmission failed. Please try again.',
-  submit: 'Send Transmission',
+  submit: 'Request Early Access',
 };
 
 const inputClassNames = {
@@ -47,9 +89,25 @@ const inputClassNames = {
   label: 'gts-contact-label',
 };
 
-export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
-  const t = { ...defaultLabels, ...labels };
+export type ContactFormLanguage = 'de' | 'en' | 'fr' | 'pl';
 
+export interface ContactFormProps {
+  labels?: ContactFormLabels;
+  defaultLanguage?: string;
+}
+
+const SUPPORTED_LANGUAGES: ContactFormLanguage[] = ['de', 'en', 'fr', 'pl'];
+
+export function ContactForm({ labels, defaultLanguage }: ContactFormProps) {
+  const t = { ...defaultLabels, ...labels };
+  const initialLanguage = SUPPORTED_LANGUAGES.includes(defaultLanguage as ContactFormLanguage)
+    ? (defaultLanguage as ContactFormLanguage)
+    : 'en';
+
+  const [role, setRole] = useState<string | null>('store_owner');
+  const [organization, setOrganization] = useState('');
+  const [cityCountry, setCityCountry] = useState('');
+  const [language, setLanguage] = useState<string | null>(initialLanguage);
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -57,19 +115,53 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
 
   const discordUrl = process.env.NEXT_PUBLIC_DISCORD_URL;
 
+  const roleOptions = [
+    { value: 'store_owner', label: t.roleStoreOwner },
+    { value: 'club_board', label: t.roleClubBoard },
+    { value: 'tournament_org', label: t.roleTournamentOrg },
+    { value: 'player', label: t.rolePlayer },
+  ];
+
+  const languageOptions = [
+    { value: 'de', label: t.languageDe },
+    { value: 'en', label: t.languageEn },
+    { value: 'fr', label: t.languageFr },
+    { value: 'pl', label: t.languagePl },
+  ];
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!role || !language) return;
     setStatus('loading');
+
+    const roleLabelMatch = roleOptions.find((opt) => opt.value === role)?.label || role;
+    const tags = [
+      roleLabelMatch,
+      organization.trim(),
+      cityCountry.trim(),
+      language.toUpperCase(),
+    ].filter(Boolean);
+    const qualifiedSubject = `[${tags.join(' • ')}] ${subject}`;
 
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, subject, message }),
+        body: JSON.stringify({
+          email,
+          role,
+          organization: organization.trim() || undefined,
+          city_country: cityCountry.trim(),
+          language,
+          subject: qualifiedSubject,
+          message,
+        }),
       });
 
       if (res.ok) {
         setStatus('success');
+        setOrganization('');
+        setCityCountry('');
         setEmail('');
         setSubject('');
         setMessage('');
@@ -82,15 +174,15 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
   };
 
   return (
-    <Box component="section" py={{ base: 80, md: 140 }} className="gts-contact-section">
+    <Box id="contact" component="section" py={{ base: 80, md: 140 }} className="gts-contact-section">
       <Container size="lg" w="100%">
         <Grid gap={{ base: 50, md: 80 }} align="center">
           <Grid.Col span={{ base: 12, md: 5 }}>
             <Stack gap="lg">
               <Badge color="brandBlue.5" variant="outline" size="lg" className="gts-contact-badge">
-                SECURE CHANNEL
+                {t.badge}
               </Badge>
-              <Title order={2}   className="brand-logo gts-contact-title">
+              <Title order={2} className="brand-logo gts-contact-title">
                 {t.title}
               </Title>
               <Text size="lg" c="gray.4" lh={1.6}>
@@ -125,7 +217,7 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
                   leftSection={<IconBrandDiscord size={22} />}
                   className="brand-logo gts-contact-discord-btn"
                 >
-                  Official Community Server
+                  {t.discordCta}
                 </Button>
               </Stack>
             </Stack>
@@ -138,12 +230,51 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
               className="gts-contact-card"
             >
               <form onSubmit={handleSubmit}>
-                <Stack gap="lg">
+                <Stack gap="md">
+                  <Select
+                    required
+                    allowDeselect={false}
+                    label={t.roleLabel}
+                    placeholder={t.rolePlaceholder}
+                    data={roleOptions}
+                    value={role}
+                    onChange={setRole}
+                    classNames={inputClassNames}
+                  />
+
+                  <TextInput
+                    label={t.organizationLabel}
+                    placeholder={t.organizationPlaceholder}
+                    value={organization}
+                    onChange={(e) => setOrganization(e.currentTarget.value)}
+                    classNames={inputClassNames}
+                  />
+
+                  <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+                    <TextInput
+                      required
+                      label={t.cityCountryLabel}
+                      placeholder={t.cityCountryPlaceholder}
+                      value={cityCountry}
+                      onChange={(e) => setCityCountry(e.currentTarget.value)}
+                      classNames={inputClassNames}
+                    />
+                    <Select
+                      required
+                      allowDeselect={false}
+                      label={t.languageLabel}
+                      data={languageOptions}
+                      value={language}
+                      onChange={setLanguage}
+                      classNames={inputClassNames}
+                    />
+                  </SimpleGrid>
+
                   <TextInput
                     required
                     type="email"
                     label={t.emailLabel}
-                    placeholder="commander@club.com"
+                    placeholder={t.emailPlaceholder}
                     value={email}
                     onChange={(e) => setEmail(e.currentTarget.value)}
                     classNames={inputClassNames}
@@ -152,7 +283,7 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
                   <TextInput
                     required
                     label={t.subjectLabel}
-                    placeholder="Early Access / Support"
+                    placeholder={t.subjectPlaceholder}
                     value={subject}
                     onChange={(e) => setSubject(e.currentTarget.value)}
                     classNames={inputClassNames}
@@ -161,8 +292,8 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
                   <Textarea
                     required
                     label={t.messageLabel}
-                    placeholder="..."
-                    minRows={5}
+                    placeholder={t.messagePlaceholder}
+                    minRows={4}
                     value={message}
                     onChange={(e) => setMessage(e.currentTarget.value)}
                     classNames={inputClassNames}
@@ -187,12 +318,12 @@ export function ContactForm({ labels }: { labels?: ContactFormLabels }) {
 
                   <Button
                     type="submit"
-                    size="xl"
+                    size="lg"
                     color="brandBlue.6"
                     loading={status === 'loading'}
-                    leftSection={<IconSend size={20} />}
+                    leftSection={<IconSend size={18} />}
                     className="brand-logo"
-                    mt="md"
+                    mt="xs"
                     fullWidth
                     classNames={{
                       root: 'gts-contact-submit-root',

@@ -1,0 +1,29 @@
+{
+  "title": "POLITIQUE DE CONFIDENTIALITÉ",
+  "lastUpdated": "Mise à jour : novembre 2026",
+  "intro": "La protection de vos données personnelles est une priorité absolue pour GameTableSync. Ci-dessous, nous vous informons en toute transparence, conformément à l'art. 13 du RGPD, des données collectées lors de la visite de notre site et de l'utilisation de nos services (en particulier l'intégration Discord) ainsi que de leur traitement.",
+  "controller": {
+    "title": "1. RESPONSABLE DU TRAITEMENT",
+    "text": "Le responsable du traitement des données sur ce site au sens du Règlement Général sur la Protection des Données (RGPD) est :"
+  },
+  "hosting": {
+    "title": "2. HÉBERGEMENT & JOURNAUX SERVEUR (NETCUP)",
+    "text": "Notre infrastructure est exploitée sur des serveurs virtuels dédiés de netcup GmbH (Daimlerstraße 25, 76185 Karlsruhe, Allemagne) au sein de l'Union européenne.\n\nLors de l'accès à notre site, notre système collecte automatiquement des données techniques d'accès (adresse IP, horodatage, ressource demandée, User-Agent, URL de provenance) dans des fichiers journaux serveur. Ce traitement est techniquement nécessaire pour garantir la stabilité, la sécurité et la disponibilité de la plateforme (art. 6 al. 1 lit. f RGPD). Les journaux sont automatiquement supprimés après 14 jours maximum. Nous avons conclu un contrat de sous-traitance (DPA) avec netcup GmbH conformément à l'art. 28 RGPD."
+  },
+  "discord": {
+    "title": "3. DISCORD OAUTH2, INTÉGRATION BOT & ADHÉSION COMMUNAUTAIRE",
+    "text": "Lorsque vous utilisez la fonction « Keep Me Posted » ou la connexion via Discord sur notre site, vous êtes authentifié via l'interface OAuth2 officielle de Discord Inc. (444 De Haro Street, Suite 200, San Francisco, CA 94107, USA).\n\nAvec votre autorisation explicite (portées : identify, email, guilds.join), Discord transmet à notre backend votre identifiant utilisateur unique Discord (Snowflake), votre nom d'utilisateur et votre adresse e-mail vérifiée. Parallèlement, notre bot officiel GameTableSync ajoute automatiquement votre compte à notre serveur Discord officiel et vous attribue le rôle de notification ou bêta correspondant.\n\nLa base légale est votre consentement conformément à l'art. 6 al. 1 lit. a RGPD ainsi que l'exécution de mesures précontractuelles ou la fourniture du service selon l'art. 6 al. 1 lit. b RGPD. Vos données sont stockées dans notre base PostgreSQL sécurisée en Allemagne jusqu'à révocation de votre consentement ou suppression de votre compte. Le transfert de données vers Discord Inc. aux États-Unis repose sur l'EU-U.S. Data Privacy Framework (DPF) ainsi que sur les clauses contractuelles types de la Commission européenne."
+  },
+  "contact": {
+    "title": "4. PRISE DE CONTACT & DEMANDES DE DÉMO",
+    "text": "Lorsque vous nous contactez via le formulaire ou par e-mail, vos données (nom, nom du club/boutique, adresse e-mail, message) sont enregistrées pour traiter votre demande et les éventuelles questions complémentaires. La base légale est l'art. 6 al. 1 lit. b RGPD (mesures précontractuelles) ou l'art. 6 al. 1 lit. f RGPD (intérêt légitime à répondre aux demandes). Les données sont supprimées dès que l'objectif de conservation disparaît et qu'aucune obligation légale de conservation ne s'y oppose."
+  },
+  "cookies": {
+    "title": "5. COOKIES TECHNIQUES NÉCESSAIRES & STOCKAGE LOCAL",
+    "text": "Notre plateforme renonce totalement aux cookies publicitaires, analytiques ou de suivi tiers. Nous utilisons exclusivement des cookies et entrées Local Storage techniquement indispensables (par ex. pour mémoriser votre préférence linguistique via NEXT_LOCALE, votre acceptation de la bannière cookies et les jetons cryptographiques de session après connexion).\n\nLe stockage et l'accès à ces informations reposent sur le § 25 al. 2 n° 2 TDDDG en lien avec l'art. 6 al. 1 lit. f RGPD."
+  },
+  "rights": {
+    "title": "6. VOS DROITS & RÉVOCATION",
+    "text": "Conformément aux dispositions légales en vigueur, vous disposez à tout moment d'un droit d'accès gratuit à vos données personnelles enregistrées (art. 15 RGPD), de rectification (art. 16 RGPD), d'effacement (art. 17 RGPD), de limitation du traitement (art. 18 RGPD) ainsi que de portabilité des données (art. 20 RGPD).\n\nVous pouvez également révoquer tout consentement accordé à tout moment pour l'avenir par e-mail à contact@gametablesync.com. Vous disposez en outre d'un droit de réclamation auprès de l'autorité de contrôle compétente (en Bade-Wurtemberg : Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart)."
+  }
+}

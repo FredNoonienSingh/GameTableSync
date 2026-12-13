@@ -1,0 +1,79 @@
+{
+  "weekdays": {
+    "0": "Mo",
+    "1": "Di",
+    "2": "Mi",
+    "3": "Do",
+    "4": "Fr",
+    "5": "Sa",
+    "6": "So"
+  },
+  "errors": {
+    "notFound": "Seite nicht gefunden.",
+    "serverUnreachable": "Server nicht erreichbar.",
+    "actionFailed": "Aktion fehlgeschlagen.",
+    "reservationFailed": "Reservierung fehlgeschlagen.",
+    "notFoundTitle": "CLUB / STORE NICHT GEFUNDEN"
+  },
+  "reservation": {
+    "confirmed": "Tisch-Reservierung bestätigt!",
+    "pendingApproval": "Reservierungsanfrage gesendet (wartet auf Freigabe durch Keymaster).",
+    "sectionTitle": "SPIELTISCHE & RESERVIERUNG ({count})",
+    "modeLive": "Live-Status (Jetzt)",
+    "modeSchedule": "Zeitpunkt prüfen & reservieren",
+    "dateLabel": "Datum",
+    "startTimeLabel": "Startzeit",
+    "durationLabel": "Dauer (Std.)",
+    "systemLabel": "Spielsystem",
+    "systemPlaceholder": "Warhammer 40k / MTG",
+    "selectTableLabel": "Tisch auswählen",
+    "selectTablePlaceholder": "Freien Tisch wählen (oder Karte anklicken)",
+    "statusOccupied": "Belegt",
+    "statusFree": "Frei",
+    "noteLabel": "Notiz (optional)",
+    "notePlaceholder": "z.B. 2000 Pkt. Match",
+    "requestBtn": "Tisch-Reservierung anfragen"
+  },
+  "hero": {
+    "privateBadge": "PRIVAT",
+    "membersCount": "{count} Mitglieder",
+    "memberBadge": "Mitglied",
+    "connectedStoreBadge": "Verbundener Store",
+    "leaveBtn": "Verlassen",
+    "pendingApprovalBadge": "Beitrittsanfrage wartet auf Freigabe",
+    "requestJoinBtn": "Beitritt anfragen",
+    "connectStoreBtn": "Mit Store verbinden"
+  },
+  "restricted": {
+    "privateTitle": "DIESE SEITE IST PRIVAT",
+    "clubOnlyTitle": "INTERNER VEREINSBEREICH",
+    "privateDesc": "Termine, Turniere und Standortdaten sind nur für freigeschaltete Mitglieder sichtbar.",
+    "clubOnlyDesc": "Events und Turniere dieses Clubs sind nur für bestätigte Vereinsmitglieder sichtbar. Sende eine Beitrittsanfrage oben rechts."
+  },
+  "contact": {
+    "sectionTitle": "STANDORT & KONTAKT",
+    "openWebsite": "Website öffnen",
+    "onlineShopBtn": "Zum Online-Shop",
+    "joinDiscordBtn": "Discord beitreten"
+  },
+  "hours": {
+    "sectionTitle": "ÖFFNUNGSZEITEN",
+    "closed": "Geschlossen"
+  },
+  "events": {
+    "sectionTitle": "ANSTEHENDE EVENTS ({count})",
+    "empty": "Aktuell keine öffentlichen Events geplant.",
+    "attendeesCount": "{count} Teilnehmer",
+    "leaveBtn": "Abmelden",
+    "attendBtn": "Teilnehmen"
+  },
+  "tournaments": {
+    "sectionTitle": "TURNIERE ({count})",
+    "roundTitle": "RUNDE {num}",
+    "koRoundTitle": "KO RUNDE {num}",
+    "koNotDrawn": "Die Paarungen für dieses KO-Turnier wurden noch nicht ausgelost.",
+    "swissNotStarted": "Runde 1 wurde noch nicht gestartet.",
+    "standingsLabel": "Tabelle"
+  },
+  "defaultGalleryName": "IMPRESSIONEN // GALERIE"
+}

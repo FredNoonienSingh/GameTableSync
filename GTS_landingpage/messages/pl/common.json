@@ -1,0 +1,153 @@
+{
+  "Navbar": {
+    "organizers": "Kluby, Sklepy i TO",
+    "players": "Gracze",
+    "pricing": "Cennik",
+    "cta": "Otwórz Aplikację"
+  },
+  "playerFree": {
+    "badge": "OBIETNICA DLA GRACZY",
+    "title": "DLA GRACZY NA ZAWSZE ZA DARMO – W CAŁYM WSZECHŚWIECIE",
+    "description": "GameTableSync nie kosztuje pojedynczych graczy ani grosza — ani dziś, ani jutro, ani w 41. Tysiącleciu. Przeglądarka rozpisek armii, cyfrowe karty postaci RPG, towarzysz TCG na żywo i globalny profil ELO pozostają darmowe na zawsze.",
+    "cta": "PRZEJDŹ DO STREFY GRACZA"
+  },
+  "OrganizersPage": {
+    "badge": "SILNIK B2B DLA SKLEPÓW I KLUBÓW",
+    "title": "PEŁNE STOŁY. ZERO CHAOSU W EXCELU. WIĘCEJ STAŁYCH GRACZY.",
+    "description": "Koniec z porozrzucanymi wątkami na Discordzie, zapisami w PDF i podwójnymi rezerwacjami — dostępne po niemiecku, angielsku, francusku i polsku.",
+    "back": "POWRÓT DO STRONY GŁÓWNEJ",
+    "heroCtaPricing": "Zobacz cennik i licencje",
+    "heroCtaFounding": "Zostań Founding Store / Club",
+    "discord": {
+      "badge": "SEKCJA 1 • TOP FUNKCJA • DWUKIERUNKOWY DISCORD",
+      "title": "DISCORD ↔ GAMETABLESYNC POŁĄCZONE W CZASIE RZECZYWISTYM",
+      "description": "Dwukierunkowa synchronizacja między serwerem Discord a GTS — bez podwójnej pracy dla Ciebie ani Twoich graczy.",
+      "sub1Title": "AUTOMATYCZNE KANAŁY I WĄTKI DLA GIER, WYDARZEŃ I PAROWAŃ",
+      "sub1Description": "Nowe gry Pickup, wydarzenia sklepowe, parowania turniejowe i ogłoszenia pojawiają się automatycznie na właściwym kanale lub w wątku Discord.",
+      "sub2Title": "DWUKIERUNKOWE ZAPISY PRZYCISKIEM NA DISCORDZIE LUB W SIECI",
+      "sub2Description": "Gracze dołączają przyciskiem na Discordzie lub w aplikacji webowej — listy uczestników, stoły i odpowiedzi synchronizują się na żywo w obie strony.",
+      "sub3Title": "LOGOWANIE OAUTH I AUTOMATYCZNA SYNCHRONIZACJA RÓL",
+      "sub3Description": "Zweryfikowane logowanie Discord oraz automatyczne dopasowanie ról dla zatwierdzonych członków klubu, Keymasterów i uczestników turniejów."
+    },
+    "storefront": {
+      "badge": "SEKCJA 2 • KREATOR WITRYNY (/CLUB/PUBLIC-PAGE)",
+      "title": "TWÓJ LOKAL POD ADRESEM TWOJANAZWA.GAMETABLESYNC.COM",
+      "description": "Zaprezentuj swój sklep lub klub w wyszukiwarce z własną subdomeną, obłożeniem stołów na żywo i kalendarzem wydarzeń.",
+      "sub1Title": "EDYTOR LIVE Z PODGLĄDEM GOŚĆ VS. CZŁONEK",
+      "sub1Description": "Edytuj witrynę w widoku podzielonym i sprawdzaj na żywo, co widzą goście publiczni, a co zatwierdzeni członkowie klubu.",
+      "sub2Title": "WŁASNE MOTYWY KOLORÓW I DO 25 GALERII ZDJĘĆ",
+      "sub2Description": "Skonfiguruj logo, kolory marki, godziny otwarcia, wspierane systemy gier i pokaż swoje stoły w nawet 25 galeriach.",
+      "sub3Title": "TRYB PRYWATNY DLA ZAMKNIĘTYCH KLUBÓW (OUTPOST)",
+      "sub3Description": "Niekomercyjne stowarzyszenia mogą ukryć dokładny adres i kalendarz stołów wyłącznie dla zweryfikowanych członków."
+    },
+    "tables": {
+      "badge": "SEKCJA 3 • KALENDARZ I INWENTARZ STOŁÓW (/CLUB)",
+      "title": "KAŻDY STÓŁ DO GRY POD KONTROLĄ",
+      "description": "Zdigitalizuj całą salę gier — od stołów bitewnych 60×44\" WTC przez 4-osobowe pody Commander po osobną salkę Pen & Paper RPG.",
+      "sub1Title": "DOKŁADNE WYMIARY I KATEGORIE STOŁÓW",
+      "sub1Description": "Określ wymiary (44×60\", 120×120 cm, pokój RPG), maksymalną liczbę graczy oraz wspierane dyscypliny (Wargaming, TCG, RPG).",
+      "sub2Title": "AKCEPTACJA LUB AUTOMATYZACJA REZERWACJI",
+      "sub2Description": "Gracze sprawdzają wolne godziny online. Twoi Keymasterzy zatwierdzają rezerwacje jednym kliknięciem w panelu sklepu.",
+      "sub3Title": "BLOKADY 1 KLIKNIĘCIEM NA MALOWANIE I TURNIEJE",
+      "sub3Description": "Blokuj pojedyncze stoły lub cały lokal w wybrane dni tygodnia czy daty na turnieje, warsztaty malarskie i wydarzenia specjalne."
+    },
+    "tournaments": {
+      "badge": "SEKCJA 4 • SILNIK TURNIEJOWY SYNC I ASYNC (/CLUB/TOURNAMENTS)",
+      "title": "OD FRIDAY NIGHT MAGIC PO 6-TYGODNIOWĄ LIGĘ",
+      "description": "Organizuj jednodniowe turnieje lub wielotygodniowe ligi sklepowe z automatycznym przypisywaniem stołów, weryfikacją rozpisek NewRecruit JSON i oficjalnym ELO.",
+      "sub1Title": "DRABINKI SWISS I K.O. + WERYFIKACJA NEWRECRUIT JSON",
+      "sub1Description": "Dynamiczne parowania szwajcarskie i drabinki K.O. z kontrolą rozpisek armii NewRecruit JSON, talii TCG i tabelą wyników na żywo.",
+      "sub2Title": "SYNCHRONOUS (GODZINY) I ASYNCHRONOUS (DNI)",
+      "sub2Description": "Wybierz sztywne rundy czasowe na miejscu (Sync) lub wielodniowe rundy ligowe z samodzielnym umawianiem terminu przez graczy (Async).",
+      "sub3Title": "PODWÓJNE POTWIERDZANIE WYNIKÓW I PANEL SĘDZIEGO (JUDGE DESK)",
+      "sub3Description": "Obaj gracze zgłaszają wynik cyfrowo. W razie rozbieżności przypisany Head Judge rozstrzyga spór bezpośrednio w Judge Desku."
+    },
+    "staff": {
+      "badge": "SEKCJA 5 • GRAFIK PRACOWNIKÓW I ZMIAN (/CLUB/EMPLOYEES)",
+      "title": "WIĘCEJ NIŻ PROGRAM TURNIEJOWY: TWÓJ PLANER ZESPOŁU",
+      "description": "Nasza unikalna przewaga B2B od pakietu Citadel: planuj zmiany Keymasterów, obsługi sklepu i sędziów razem z wydarzeniami i turniejami.",
+      "sub1Title": "SZABLONY ZMIAN PORANNYCH/POPOŁUDNIOWYCH I MASOWE PRZYPISYWANIE",
+      "sub1Description": "Twórz szablony zmian i rozpisuj cały tydzień pracy na wybrane dni tygodnia w kilka sekund.",
+      "sub2Title": "WNIOSKI URLOPOWE I NIEOBECNOŚCI W PORTALU STAFF",
+      "sub2Description": "Pracownicy zgłaszają urlopy lub zwolnienia w swoim portalu Staff — menedżerowie zatwierdzają je bezpośrednio w kalendarzu.",
+      "sub3Title": "MIESIĘCZNA KONTROLA GODZIN I NADGODZIN",
+      "sub3Description": "Śledź na żywo zaplanowane godziny miesięczne względem wymiaru umowy każdego członka zespołu, włącznie ze zmianami właściciela."
+    },
+    "founding": {
+      "badge": "FORTRESS OF TERRA I PROGRAM FOUNDING PARTNER (Q1 2027)",
+      "title": "ZOSTAŃ FOUNDING STORE LUB FOUNDING CLUB",
+      "description": "Na globalny start 01.01.2027 w języku niemieckim, angielskim, francuskim i polskim otwieramy limitowane miejsca Founding Partner na Q1 2027 — a dla sieci sklepów, federacji i konwentów oferujemy licencję Multi-Store Host (Fortress of Terra).",
+      "bullet1": "Limitowany program Founding Store & Founding Club (otwarty międzynarodowo w DE, EN, FR i PL) z dedykowanym wsparciem startowym",
+      "bullet2": "Wsparcie przy konfiguracji stołów do gry, dwukierunkowego połączenia z Discordem, ról zespołu i pierwszej ligi",
+      "bullet3": "Fortress of Terra (Multi-Store Host): do 3 lokalizacji w cenie bazowej, kolejne sklepy elastycznie za +25 € / miesiąc",
+      "ctaContact": "Zostań Founding Store / Club",
+      "ctaPricing": "Zobacz pakiety i kalkulator Multi-Store"
+    }
+  },
+  "PlayersPage": {
+    "badge": "TOWARZYSZ GRACZA",
+    "title": "DLA GRACZY I KAMPANII",
+    "description": "Odkryj centrum gracza: przeglądarka rozpisek armii, cyfrowe karty postaci RPG, towarzysz TCG i globalne profile ELO.",
+    "back": "POWRÓT DO STRONY GŁÓWNEJ"
+  },
+  "DemoPage": {
+    "badge": "SYSTEM W BUDOWIE",
+    "title": "TERMINAL DEMO W KALIBRACJI",
+    "description": "Nasza interaktywna piaskownica jest obecnie kalibrowana. Wkrótce przetestujesz tu drabinki turniejowe, rezerwacje stołów i rozpiski armii bezpośrednio w przeglądarce.",
+    "status": "KALIBRACJA MODUŁÓW DOWODZENIA...",
+    "back": "POWRÓT DO STRONY GŁÓWNEJ"
+  },
+  "footer": {
+    "copyright": "© 2027 GameTableSync. Wszelkie prawa zastrzeżone.",
+    "imprint": "Nota prawna",
+    "privacy": "Polityka prywatności",
+    "terms": "Regulamin",
+    "contact": "Kontakt"
+  },
+  "Auth": {
+    "loginTitle": "LOGOWANIE",
+    "registerTitle": "UTWÓRZ KONTO",
+    "forgotTitle": "RESETUJ HASŁO",
+    "resetTitle": "USTAW NOWE HASŁO",
+    "usernameLabel": "Nazwa użytkownika",
+    "usernamePlaceholder": "GeneralTabletop",
+    "discordLabel": "Konto Discord / ID użytkownika (Opcjonalnie)",
+    "discordPlaceholder": "np. @twojanazwa lub 123456789012345678",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "twoj@email.pl",
+    "passwordLabel": "Hasło",
+    "passwordPlaceholder": "********",
+    "passwordConfirmLabel": "Potwierdź hasło",
+    "newPasswordLabel": "Nowe hasło",
+    "newPasswordConfirmLabel": "Potwierdź nowe hasło",
+    "resetTokenLabel": "Token resetowania",
+    "resetTokenPlaceholder": "Wklej token z wiadomości e-mail",
+    "forgotPasswordLink": "Nie pamiętasz hasła?",
+    "forgotDescription": "Podaj swój adres e-mail. Wyślemy Ci bezpieczny link do zresetowania hasła.",
+    "resetDescription": "Ustaw nowe hasło mające co najmniej 8 znaków.",
+    "loginSubmit": "ZALOGUJ SIĘ",
+    "registerSubmit": "ZAREJESTRUJ SIĘ",
+    "forgotSubmit": "WYŚLIJ LINK RESETUJĄCY",
+    "resetSubmit": "ZAPISZ HASŁO",
+    "orDivider": "LUB",
+    "discordLogin": "Zaloguj przez Discord",
+    "hasAccountLogin": "Masz już konto? Zaloguj się tutaj.",
+    "noAccountRegister": "Nie masz jeszcze konta? Zarejestruj się tutaj.",
+    "haveResetToken": "Masz już token resetowania? Wpisz go tutaj.",
+    "backToLogin": "Powrót do logowania",
+    "passwordMismatch": "Hasła nie są identyczne.",
+    "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
+    "resetTokenRequired": "Wprowadź token resetowania."
+  },
+  "NotFound": {
+    "eyebrow": "BŁĄD 404 • KRYTYCZNA PORAŻKA",
+    "title": "NATURALNA 1 — NIE ZNALEZIONO STRONY",
+    "subtitle": "Ten sektor, stół lub link stoczył się poza planszę. Rzuć kością ponownie lub wróć do bazy.",
+    "homeBtn": "Wróć na stronę główną",
+    "secondaryBtn": "Odkryj dla graczy",
+    "rerollBtn": "Przerzuć k20",
+    "critFailMsg": "Naturalna 1 — Krytyczna porażka!",
+    "critSuccessMsg": "Naturalna 20! Nadal 404 — ale rzut mistrzowski!",
+    "normalRollPrefix": "Wyrzucono"
+  }
+}

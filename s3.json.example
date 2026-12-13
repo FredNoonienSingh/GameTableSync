@@ -1,0 +1,26 @@
+{
+  "identities": [
+    {
+      "name": "gts-admin",
+      "credentials": [
+        {
+          "accessKey": "REPLACE_WITH_S3_ACCESS_KEY_FROM_ENV",
+          "secretKey": "REPLACE_WITH_S3_SECRET_KEY_FROM_ENV"
+        }
+      ],
+      "actions": [
+        "Admin",
+        "Read",
+        "List",
+        "Tagging",
+        "Write"
+      ]
+    },
+    {
+      "name": "anonymous",
+      "actions": [
+        "Read:gts-media/*"
+      ]
+    }
+  ]
+}

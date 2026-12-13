@@ -33,6 +33,8 @@ export interface PriceDetailProps {
   badge?: string;
   ctaLabel?: string;
   ctaHref?: string;
+  ctaDisabled?: boolean;
+  ctaDisabledLabel?: string;
   graphic?: ReactNode;
 }
 
@@ -53,6 +55,8 @@ export function PriceDetail({
   badge,
   ctaLabel,
   ctaHref,
+  ctaDisabled = false,
+  ctaDisabledLabel,
   graphic,
 }: PriceDetailProps) {
   const hasYearlyToggle = Boolean(yearlyPrice && yearlyPrice.trim().length > 0);
@@ -103,13 +107,14 @@ export function PriceDetail({
               onChange={(val) => setBillingCycle(val as 'monthly' | 'yearly')}
               fullWidth
               size="xs"
-              radius="sm"
+              radius="md"
               data={[
                 { label: monthlyLabel, value: 'monthly' },
                 { label: yearlyLabel, value: 'yearly' },
               ]}
               classNames={{
                 root: 'gts-price-segmented-root',
+                control: 'gts-price-segmented-control',
                 indicator: 'gts-price-segmented-indicator',
                 label: 'gts-price-segmented-label',
               }}
@@ -183,8 +188,10 @@ export function PriceDetail({
 
       {ctaLabel && (
         <Button
-          component={ctaHref ? 'a' : 'button'}
-          href={ctaHref}
+          component={!ctaDisabled && ctaHref ? 'a' : 'button'}
+          type={!ctaDisabled && ctaHref ? undefined : 'button'}
+          href={!ctaDisabled ? ctaHref : undefined}
+          disabled={ctaDisabled}
           variant="default"
           mt="xl"
           fullWidth
@@ -196,7 +203,7 @@ export function PriceDetail({
             label: 'gts-price-cta-label',
           }}
         >
-          {ctaLabel}
+          {ctaDisabled && ctaDisabledLabel ? ctaDisabledLabel : ctaLabel}
         </Button>
       )}
     </Paper>

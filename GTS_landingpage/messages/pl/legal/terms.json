@@ -1,0 +1,33 @@
+{
+  "title": "OGÓLNE WARUNKI ŚWIADCZENIA USŁUG (REGULAMIN)",
+  "lastUpdated": "Stan na: listopad 2026",
+  "intro": "Niniejszy Regulamin określa zasady korzystania z platformy GameTableSync, powiązanych aplikacji webowych oraz naszego oficjalnego bota i serwera Discord przez stowarzyszenia, sklepy stacjonarne (Local Game Stores), organizatorów turniejów oraz graczy indywidualnych.",
+  "scope": {
+    "title": "§ 1 ZAKRES OBOWIĄZYWANIA I GRUPY UŻYTKOWNIKÓW",
+    "text": "(1) Operatorem platformy GameTableSync jest Frederic Baumeister (jednoosobowa działalność gospodarcza, adres w Nocie prawnej).\n\n(2) Nasza oferta obejmuje dwa obszary:\na) Płatne licencje Software-as-a-Service (SaaS) („Outpost”, „Stronghold”, „Citadel”) oraz usługi wdrożenia i migracji dla klubów bitewnych, komercyjnych sklepów Local Game Stores (LGS) i organizatorów turniejów.\nb) Trwale bezpłatne funkcje podstawowe dla pojedynczych graczy (np. przeglądarka rozpisek, globalne profile ELO, zapisy na turnieje i powiadomienia Discord).\n\n(3) Odmienne warunki klienta nie mają zastosowania, chyba że wyraziliśmy na nie wyraźną pisemną zgodę."
+  },
+  "services": {
+    "title": "§ 2 ZAKRES USŁUG, WERSJE WSTĘPNE I INTEGRACJA Z DISCORDEM",
+    "text": "(1) GameTableSync udostępnia opartą na chmurze infrastrukturę zarządzania, turniejów i komunikacji ściśle powiązaną z zewnętrzną platformą Discord.\n\n(2) W zakresie, w jakim funkcje są udostępniane bezpłatnie w ramach fazy wstępnej, alfa lub beta (w tym lista oczekujących „Keep Me Posted” i wersje demo), odbywa się to bez roszczeń o stałą dostępność lub brak błędów.\n\n(3) Do działania synchronizacji z Discordem wymagana jest dostępność API firmy Discord Inc., na którą nie mamy bezpośredniego wpływu."
+  },
+  "conduct": {
+    "title": "§ 3 ZASADY ZACHOWANIA I ZAKAZANE DZIAŁANIA (ACCEPTABLE USE POLICY)",
+    "text": "Aby zapewnić uczciwe, bezpieczne i pełne szacunku środowisko dla wszystkich społeczności tabletop, klubów i graczy, wszyscy użytkownicy zobowiązują się ściśle powstrzymać od:\n\n1. Zniewag, nękania i mowy nienawiści: wszelkiej formy zniesławiania, gróźb, dyskryminacji, nękania (harassment) lub bezprawnych wypowiedzi wobec innych graczy, członków klubów, organizatorów czy naszego zespołu — zarówno na platformie, jak i na powiązanych serwerach Discord.\n2. Manipulacji rozgrywką: celowego fałszowania wyników gier, ELO-boostingu, win-tradingu, zgłaszania zmanipulowanych rozpisek lub talii oraz sabotowania parowań turniejowych i rezerwacji stołów.\n3. Treści bezprawnych i naruszeń praw autorskich: przesyłania lub rozpowszechniania treści karalnych, ekstremistycznych, gloryfikujących przemoc lub chronionych prawem autorskim osób trzecich (np. nieautoryzowanych kopii komercyjnych podręczników).\n4. Nadużyć technicznych: wykonywania zautomatyzowanych zapytań (scraping, boty), omijania zabezpieczeń, wykorzystywania luk w oprogramowaniu (exploits) lub celowego przeciążania naszych serwerów i bota."
+  },
+  "suspension": {
+    "title": "§ 4 WIRTUALNE PRAWO GOSPODARZA, BLOKADA I NADZWYCZAJNE WYPOWIEDZENIE",
+    "text": "(1) Na platformie GameTableSync oraz na naszym oficjalnym serwerze Discord przysługuje nam wirtualne prawo gospodarza.\n\n(2) W przypadku naruszenia zasad § 3 lub innego rażącego uchybienia jesteśmy uprawnieni do zastosowania odpowiednich środków:\na) Udzielenie ostrzeżenia oraz usunięcie treści niezgodnych z prawem lub niestosownych,\nb) Tymczasowe wyciszenie (mute/timeout) lub odebranie ról na serwerze Discord,\nc) Tymczasowa lub stała blokada konta użytkownika bądź klubu,\nd) Natychmiastowe wypowiedzenie umów z ważnej przyczyny zgodnie z § 314 BGB.\n\n(3) W razie uzasadnionego wypowiedzenia lub blokady wynikającej z zawinionego naruszenia § 3 przez użytkownika nie przysługuje zwrot już uiszczonych opłat licencyjnych ani wdrożeniowych za bieżący okres rozliczeniowy."
+  },
+  "pricing": {
+    "title": "§ 5 CENY, SUBSKRYPCJE I WARUNKI PŁATNOŚCI",
+    "text": "(1) Dla graczy indywidualnych korzystanie z wyznaczonych funkcji gracza jest trwale bezpłatne.\n\n(2) Dla klubów, sklepów i organizatorów obowiązują stawki podane w cenniku w chwili zawarcia umowy (rozliczenie miesięczne lub roczne) oraz ewentualne jednorazowe opłaty za konfigurację lub migrację danych.\n\n(3) O ile nie wskazano inaczej, wszystkie ceny zawierają ustawowy podatek VAT (lub są prezentowane zgodnie z oznaczeniem podatkowym w procesie płatności)."
+  },
+  "liability": {
+    "title": "§ 6 OGRANICZENIE ODPOWIEDZIALNOŚCI",
+    "text": "(1) Za usługi świadczone bezpłatnie (w szczególności darmowe konta graczy i dostęp beta) odpowiadamy ustawowo wyłącznie za działanie umyślne i rażące niedbalstwo (analogicznie do § 599 BGB).\n\n(2) W pozostałym zakresie odpowiadamy bez ograniczeń za działanie umyślne, rażące niedbalstwo oraz szkody na życiu, ciele lub zdrowiu. W razie lekkiego niedbalstwa przy naruszeniu istotnego obowiązku umownego nasza odpowiedzialność ograniczona jest do typowej, przewidywalnej szkody. Dalsza odpowiedzialność — w szczególności za utracone korzyści lub szkody pośrednie przy odwołaniu turniejów — jest wyłączona."
+  },
+  "final": {
+    "title": "§ 7 POSTANOWIENIA KOŃCOWE, PRAWO WŁAŚCIWE I WŁAŚCIWOŚĆ SĄDU",
+    "text": "(1) Obowiązuje prawo Republiki Federalnej Niemiec z wyłączeniem Konwencji Narodów Zjednoczonych o umowach międzynarodowej sprzedaży towarów (CISG).\n\n(2) Jeżeli klient jest przedsiębiorcą, osobą prawną prawa publicznego lub stowarzyszeniem w obrocie gospodarczym, wyłącznym sądem właściwym dla wszelkich sporów jest Stuttgart.\n\n(3) Jeżeli poszczególne postanowienia niniejszego Regulaminu okażą się nieważne, nie wpływa to na ważność pozostałych postanowień."
+  }
+}

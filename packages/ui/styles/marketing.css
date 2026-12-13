@@ -1,0 +1,793 @@
+/* ==========================================================================
+   9. PRICE DETAIL CARD (Container-Query Scaled + Fixed Tier Hover)
+   ========================================================================== */
+.gts-price-card {
+  --card-color: var(--gts-primary);
+  container-type: inline-size;
+  position: relative;
+  z-index: 2;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--card-color) 28%, transparent);
+  border-top: 4px solid var(--card-color);
+  box-shadow: var(--gts-shadow-card), 0 0 20px color-mix(in srgb, var(--card-color) 10%, transparent);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+}
+
+.gts-price-graphic-slot {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: -0.5rem 0 0.25rem 0;
+}
+
+.gts-price-graphic-scale {
+  transform: scale(0.66);
+  transform-origin: center center;
+}
+
+.gts-price-badge-slot {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.gts-price-badge {
+  border-color: color-mix(in srgb, var(--card-color) 75%, transparent);
+  background-color: color-mix(in srgb, var(--card-color) 8%, transparent);
+  color: var(--card-color);
+  letter-spacing: 0.05em;
+  font-size: clamp(0.6rem, 3cqi, 0.7rem);
+  height: auto;
+  min-height: 24px;
+  max-width: 100%;
+  padding: 4px 10px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.gts-price-badge .mantine-Badge-label {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.3;
+}
+
+.gts-price-title-slot {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Uses container query inline-size (cqi) so "FORTRESS OF TERRA" never clips */
+.gts-price-title {
+  color: var(--gts-text-heading);
+  font-size: clamp(0.82rem, 6.2cqi, 1.3rem);
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.gts-price-toggle-slot {
+  min-height: 38px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gts-price-segmented-root {
+  width: 100%;
+  padding: 3px;
+  border-radius: 8px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid color-mix(in srgb, var(--card-color) 28%, transparent);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.gts-price-segmented-control::before {
+  background-color: color-mix(in srgb, var(--card-color) 18%, transparent);
+}
+
+.gts-price-segmented-indicator {
+  background-color: color-mix(in srgb, var(--card-color) 22%, transparent);
+  border: 1px solid var(--card-color);
+  border-radius: 6px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--card-color) 28%, transparent);
+}
+
+.gts-price-segmented-label {
+  color: var(--gts-text-secondary);
+  font-family: var(--gts-font-brand);
+  font-weight: 700;
+  font-size: clamp(0.58rem, 2.9cqi, 0.68rem);
+  letter-spacing: 0.04em;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: color 0.15s ease;
+}
+
+.gts-price-segmented-label:hover {
+  color: var(--gts-text-heading);
+}
+
+.gts-price-segmented-label[data-active] {
+  color: var(--gts-text-heading);
+}
+
+.gts-price-static-pill {
+  width: 100%;
+  padding: 5px 8px;
+  background-color: var(--gts-bg-glass-subtle);
+  border: 1px solid color-mix(in srgb, var(--card-color) 22%, transparent);
+  border-radius: 4px;
+  text-align: center;
+}
+
+.gts-price-static-pill-text {
+  color: var(--gts-text-secondary);
+  font-size: clamp(0.6rem, 3cqi, 0.7rem);
+  letter-spacing: 0.05em;
+}
+
+.gts-price-value-slot {
+  min-height: 122px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.gts-price-amount {
+  color: var(--gts-text-heading);
+  font-size: clamp(1.5rem, 10.5cqi, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 0 20px color-mix(in srgb, var(--card-color) 30%, transparent);
+  white-space: nowrap;
+}
+
+.gts-price-period {
+  color: var(--gts-text-secondary);
+  font-size: clamp(0.75rem, 3.8cqi, 0.875rem);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.gts-price-billing-note {
+  color: var(--gts-text-muted);
+}
+
+.gts-price-promo-box {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  background-color: color-mix(in srgb, var(--card-color) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-color) 28%, transparent);
+  border-radius: 6px;
+}
+
+.gts-price-promo-text {
+  color: var(--card-color);
+  line-height: 1.35;
+}
+
+.gts-price-subnote-text {
+  color: var(--gts-text-body);
+  line-height: 1.35;
+}
+
+.gts-price-desc-slot {
+  min-height: 72px;
+}
+
+.gts-price-desc-text {
+  color: var(--gts-text-secondary);
+}
+
+.gts-price-feature-icon {
+  background-color: color-mix(in srgb, var(--card-color) 14%, transparent);
+  color: var(--card-color);
+  border: 1px solid color-mix(in srgb, var(--card-color) 40%, transparent);
+}
+
+.gts-price-feature-item {
+  color: var(--gts-text-body);
+  line-height: 1.35;
+}
+
+/* Overrides Mantine's default ugly solid blue button hover */
+.gts-price-cta-root,
+.gts-price-cta-root[data-variant] {
+  background-color: color-mix(in srgb, var(--card-color) 14%, transparent);
+  border: 1px solid var(--card-color);
+  color: var(--gts-text-heading);
+  height: 3rem;
+  padding: 0 0.75rem;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.gts-price-cta-root:hover,
+.gts-price-cta-root[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--card-color) 28%, transparent);
+  border-color: var(--card-color);
+  color: var(--gts-text-heading);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--card-color) 38%, transparent);
+  transform: translateY(-1px);
+}
+
+.gts-price-cta-root:active,
+.gts-price-cta-root[data-variant]:active {
+  background-color: color-mix(in srgb, var(--card-color) 36%, transparent);
+  transform: translateY(0);
+}
+
+.gts-price-cta-root:disabled,
+.gts-price-cta-root[data-disabled],
+.gts-price-cta-root[data-variant]:disabled,
+.gts-price-cta-root[data-variant][data-disabled] {
+  background-color: var(--gts-bg-surface);
+  border-color: var(--gts-border-subtle);
+  color: var(--gts-text-dimmed);
+  opacity: 0.7;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.gts-price-cta-root:disabled:hover,
+.gts-price-cta-root[data-disabled]:hover,
+.gts-price-cta-root[data-variant]:disabled:hover,
+.gts-price-cta-root[data-variant][data-disabled]:hover {
+  background-color: var(--gts-bg-surface);
+  border-color: var(--gts-border-subtle);
+  color: var(--gts-text-dimmed);
+  box-shadow: none;
+  transform: none;
+}
+
+.gts-price-cta-label {
+  white-space: nowrap;
+  font-size: clamp(0.68rem, 3.8cqi, 0.85rem);
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   10. BRAND HEADER
+   ========================================================================== */
+.gts-brand-logo-wrap {
+  position: relative;
+  width: clamp(160px, 24vw, 250px);
+  aspect-ratio: 1 / 1;
+  filter: drop-shadow(0 8px 28px color-mix(in srgb, var(--gts-primary) 45%, transparent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gts-brand-logo-img {
+  object-fit: contain;
+}
+
+.gts-brand-logo-shimmer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    135deg,
+    transparent 42%,
+    color-mix(in srgb, var(--gts-accent) 85%, transparent) 48%,
+    #ffffff 50%,
+    color-mix(in srgb, var(--gts-accent) 85%, transparent) 52%,
+    transparent 58%
+  );
+  background-size: 250% 250%;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mix-blend-mode: overlay;
+}
+
+.gts-brand-text-box {
+  position: relative;
+}
+
+.gts-brand-text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--gts-primary) 0%,
+    var(--gts-primary) 38%,
+    var(--gts-text-heading) 50%,
+    var(--gts-accent) 56%,
+    var(--gts-primary) 68%,
+    var(--gts-primary) 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 24px color-mix(in srgb, var(--gts-primary) 35%, transparent));
+}
+
+.gts-brand-title {
+  font-size: clamp(1.75rem, 7.2vw, 5.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+  display: block;
+  max-width: 100%;
+}
+
+.gts-pricing-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: 12px;
+  background-color: var(--gts-bg-surface);
+  border: 1px solid var(--gts-border-faint);
+}
+
+.gts-pricing-tablist .mantine-Tabs-tab {
+  white-space: normal;
+  word-break: break-word;
+  text-align: center;
+  height: auto;
+  max-width: 100%;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.gts-pricing-tablist .mantine-Tabs-tabLabel {
+  white-space: normal;
+}
+
+/* ==========================================================================
+   11. CONTACT FORM & SETUP CARDS
+   ========================================================================== */
+.gts-contact-section {
+  position: relative;
+  z-index: 1;
+}
+
+.gts-contact-badge {
+  letter-spacing: 0.1em;
+}
+
+.gts-contact-title {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.1;
+  color: var(--gts-text-heading);
+  text-shadow: 0 4px 25px color-mix(in srgb, var(--gts-primary) 35%, transparent);
+}
+
+.gts-contact-mail-group {
+  transition: opacity 0.2s ease;
+}
+
+.gts-contact-mail-group:hover {
+  opacity: 0.8;
+}
+
+.gts-contact-mail-icon {
+  background-color: var(--gts-border-faint);
+}
+
+.gts-contact-mail-text {
+  letter-spacing: 0.05em;
+  color: var(--gts-text-secondary);
+}
+
+.gts-contact-discord-btn {
+  background-color: #5865f2;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+  width: fit-content;
+}
+
+.gts-contact-discord-btn:disabled {
+  background-color: var(--gts-bg-glass-subtle);
+  color: var(--gts-text-muted);
+}
+
+.gts-contact-card {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 25%, transparent);
+  border-top: 3px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card);
+  backdrop-filter: blur(8px);
+}
+
+.gts-contact-input {
+  background-color: var(--gts-bg-input);
+  border-color: color-mix(in srgb, var(--gts-primary) 20%, transparent);
+  color: var(--gts-text-heading);
+  min-height: 2.75rem;
+  height: auto;
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  padding-inline-start: 0.95rem;
+  padding-inline-end: 2.25rem;
+}
+
+.gts-contact-label {
+  color: var(--gts-text-secondary);
+  margin-bottom: 0.35rem;
+  font-family: var(--gts-font-brand);
+  letter-spacing: 0.04em;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.gts-contact-submit-root {
+  height: auto;
+  min-height: 3.15rem;
+  padding: 0.65rem 1.25rem;
+}
+
+.gts-contact-submit-label {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  font-size: clamp(0.76rem, 1.3vw, 0.92rem);
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   13. LAUNCH COUNTDOWN
+   ========================================================================== */
+.gts-countdown-header {
+  letter-spacing: 0.2em;
+}
+
+.gts-countdown-box {
+  min-width: clamp(74px, 18vw, 105px);
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 45%, transparent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--gts-primary) 18%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.gts-countdown-value {
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  color: var(--gts-text-heading);
+}
+
+.gts-countdown-unit {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
+/* ==========================================================================
+   17. PLAYER FREE CALLOUT BUTTON & TIER FORTIFICATION GRAPHICS
+   ========================================================================== */
+.gts-player-free-btn,
+.gts-player-free-btn[data-variant] {
+  background-color: color-mix(in srgb, var(--gts-accent) 16%, transparent);
+  border: 1px solid var(--gts-accent);
+  color: var(--gts-text-heading);
+  height: auto;
+  min-height: 3rem;
+  padding: 0.6rem 1rem;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.gts-player-free-btn:hover,
+.gts-player-free-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-accent) 28%, transparent);
+  border-color: var(--gts-accent);
+  color: var(--gts-text-heading);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--gts-accent) 35%, transparent);
+  transform: translateY(-1px);
+}
+
+/* --- Feature Showcase / Mockup Link Card --- */
+.gts-showcase-mockup-frame {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--gts-border-subtle);
+  background-color: var(--gts-bg-subcard);
+  box-shadow: var(--gts-shadow-card), 0 0 22px color-mix(in srgb, var(--gts-primary) 16%, transparent);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gts-showcase-mockup-frame:hover {
+  transform: translateY(-3px);
+  border-color: var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 28px color-mix(in srgb, var(--gts-accent) 32%, transparent);
+}
+
+.gts-showcase-mockup-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.gts-showcase-mockup-frame:hover .gts-showcase-mockup-img {
+  transform: scale(1.015);
+}
+
+.gts-showcase-mockup-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  background-color: color-mix(in srgb, var(--gts-bg-canvas) 82%, transparent);
+  border: 1px solid var(--gts-accent);
+  color: var(--gts-accent);
+  backdrop-filter: blur(8px);
+}
+
+/* ==========================================================================
+   18. LANDING DUAL-AUDIENCE, PILLARS, ORGANIZERS & PLAYERS SECTIONS
+   ========================================================================== */
+.gts-landing-main {
+  position: relative;
+  overflow-x: hidden;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.gts-landing-content-z {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.gts-hero-cta-wrap {
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
+.gts-b2b-cta-btn,
+.gts-b2b-cta-btn[data-variant] {
+  background-color: color-mix(in srgb, var(--gts-primary) 24%, transparent);
+  border: 1px solid var(--gts-primary);
+  color: var(--gts-text-heading);
+  height: auto;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.35rem;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--gts-primary) 28%, transparent);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.gts-b2b-cta-btn:hover,
+.gts-b2b-cta-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-primary) 38%, transparent);
+  border-color: var(--gts-accent);
+  color: var(--gts-text-heading);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--gts-primary) 45%, transparent);
+  transform: translateY(-1px);
+}
+
+.gts-b2c-cta-btn,
+.gts-b2c-cta-btn[data-variant] {
+  background-color: color-mix(in srgb, var(--gts-accent) 16%, transparent);
+  border: 1px solid var(--gts-accent);
+  color: var(--gts-text-heading);
+  height: auto;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.35rem;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--gts-accent) 20%, transparent);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.gts-b2c-cta-btn:hover,
+.gts-b2c-cta-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-accent) 30%, transparent);
+  border-color: var(--gts-accent);
+  color: var(--gts-text-heading);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--gts-accent) 40%, transparent);
+  transform: translateY(-1px);
+}
+
+.gts-demo-cta-btn,
+.gts-demo-cta-btn[data-variant] {
+  background-color: var(--gts-bg-glass-subtle);
+  border: 1px solid var(--gts-border-subtle);
+  color: var(--gts-text-secondary);
+  height: auto;
+  min-height: 3.1rem;
+  padding: 0.65rem 1.25rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.gts-demo-cta-btn:hover,
+.gts-demo-cta-btn[data-variant]:hover {
+  background-color: color-mix(in srgb, var(--gts-primary) 16%, transparent);
+  border-color: var(--gts-primary);
+  color: var(--gts-text-heading);
+}
+
+.gts-b2b-cta-btn .mantine-Button-label,
+.gts-b2c-cta-btn .mantine-Button-label,
+.gts-demo-cta-btn .mantine-Button-label {
+  white-space: normal;
+  overflow: visible;
+  text-align: center;
+  line-height: 1.28;
+  font-size: clamp(0.76rem, 1.2vw, 0.9rem);
+}
+
+.gts-split-card-b2b {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 35%, transparent);
+  border-top: 4px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card), 0 0 24px color-mix(in srgb, var(--gts-primary) 12%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-split-card-b2c {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 38%, transparent);
+  border-top: 4px solid var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 24px color-mix(in srgb, var(--gts-accent) 12%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-split-benefit-callout {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-faint);
+  border-left: 3px solid var(--gts-accent);
+  border-radius: 8px;
+}
+
+.gts-pillar-card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--gts-bg-card);
+  border: 1px solid var(--gts-border-subtle);
+  border-top: 3px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.gts-pillar-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 22px color-mix(in srgb, var(--gts-accent) 20%, transparent);
+}
+
+.gts-founding-banner {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, #f59f00 45%, transparent);
+  border-left: 4px solid #f59f00;
+  box-shadow: var(--gts-shadow-card), 0 0 26px color-mix(in srgb, #f59f00 15%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-player-promise-banner {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 42%, transparent);
+  border-left: 4px solid var(--gts-accent);
+  box-shadow: var(--gts-shadow-card), 0 0 26px color-mix(in srgb, var(--gts-accent) 15%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-pricing-promo-pill {
+  background-color: color-mix(in srgb, var(--gts-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 42%, transparent);
+}
+
+.gts-pricing-promo-text {
+  letter-spacing: 0.04em;
+}
+
+.gts-multistore-card {
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, #f59f00 45%, transparent);
+  border-top: 4px solid #f59f00;
+  box-shadow: var(--gts-shadow-card);
+  backdrop-filter: blur(12px);
+}
+
+.gts-service-card-setup {
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 32%, transparent);
+  border-left: 4px solid var(--gts-primary);
+  backdrop-filter: blur(8px);
+}
+
+.gts-service-card-migration {
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, #f59f00 32%, transparent);
+  border-left: 4px solid #f59f00;
+  backdrop-filter: blur(8px);
+}
+
+.gts-service-icon-setup {
+  background-color: color-mix(in srgb, var(--gts-primary) 16%, transparent);
+  color: var(--gts-primary);
+}
+
+.gts-service-icon-migration {
+  background-color: color-mix(in srgb, #f59f00 16%, transparent);
+  color: #f59f00;
+}
+
+.gts-service-price-value {
+  font-size: 1.75rem;
+  color: var(--gts-text-heading);
+}
+
+.gts-service-card-title {
+  font-size: 1.25rem;
+  color: var(--gts-text-heading);
+}
+
+.gts-service-section-title {
+  font-size: clamp(1.3rem, 3vw, 2rem);
+  color: var(--gts-text-heading);
+}
+
+.gts-players-hero-section {
+  position: relative;
+  z-index: 2;
+}
+
+.gts-players-hero-subtitle {
+  color: var(--gts-text-secondary);
+}
+
+.gts-roadmap-tag-badge {
+  background-color: color-mix(in srgb, #f59f00 14%, transparent);
+  border: 1px solid color-mix(in srgb, #f59f00 55%, transparent);
+  color: #fbbf24;
+  letter-spacing: 0.05em;
+}
+
+.gts-mobile-apps-banner {
+  position: relative;
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--gts-primary) 35%, transparent);
+  border-left: 4px solid var(--gts-primary);
+  box-shadow: var(--gts-shadow-card), 0 0 26px color-mix(in srgb, var(--gts-primary) 14%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-store-pill-card {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-subtle);
+  border-radius: 10px;
+  min-width: 210px;
+}
+

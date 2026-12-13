@@ -1,5 +1,6 @@
 /.DS_Store
 /.env
+/s3.json
 /.save4now
 node_modules
 

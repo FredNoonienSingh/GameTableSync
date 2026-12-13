@@ -47,10 +47,10 @@ export function FortressOfTerraGraphic({
             const rad = (angle * Math.PI) / 180;
             const rIn = 84;
             const rOut = idx % 2 === 0 ? 108 : 96;
-            const x1 = 140 + Math.cos(rad) * rIn;
-            const y1 = 115 + Math.sin(rad) * rIn;
-            const x2 = 140 + Math.cos(rad) * rOut;
-            const y2 = 115 + Math.sin(rad) * rOut;
+            const x1 = Number((140 + Math.cos(rad) * rIn).toFixed(2));
+            const y1 = Number((115 + Math.sin(rad) * rIn).toFixed(2));
+            const x2 = Number((140 + Math.cos(rad) * rOut).toFixed(2));
+            const y2 = Number((115 + Math.sin(rad) * rOut).toFixed(2));
             return (
               <line
                 key={angle}
