@@ -763,7 +763,7 @@ def get_clubs():
         item["is_owner_or_staff"] = is_staff
 
         is_approved = is_staff or (membership_status == MembershipStatus.APPROVED.value)
-        restricted = (c.tier == LicenseTier.OUTPOST.value or c.is_private) and not is_approved
+        restricted = bool(c.is_private) and not is_approved
 
         game_systems = games_by_club.get(c.id, [])
         tournament_systems = tournaments_by_club.get(c.id, [])
@@ -846,7 +846,7 @@ def get_public_club_page(slug_or_id):
         club_id=club.id, status=MembershipStatus.APPROVED.value
     ).count() + 1
 
-    if (is_private_page or is_outpost) and not is_approved_member:
+    if is_private_page and not is_approved_member:
         return jsonify({
             "id": club.id,
             "name": club.name,
@@ -857,7 +857,7 @@ def get_public_club_page(slug_or_id):
             "is_private": is_private_page,
             "is_virtual": bool(getattr(club, "is_virtual", False)),
             "restricted_view": True,
-            "restriction_reason": "private" if is_private_page else "outpost_members_only",
+            "restriction_reason": "private",
             "description": club.description,
             "logo_url": club.logo_url if can_show_logo else None,
             "theme_config": club.theme_config or {},

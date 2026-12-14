@@ -15,7 +15,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const [intro, features, subpages,
       pricing, common, imprint,
       privacy, terms, PlayersPage,
-      BattleCompanion40k, BattleCompanionMtg, docs
+      BattleCompanion40k, BattleCompanionMtg, docs, blog
     ] = await Promise.all([
     loadMsg(locale, 'intro.json'),
     loadMsg(locale, 'features.json'),
@@ -29,6 +29,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     loadMsg(locale, 'BattleCompanion40k.json'),
     loadMsg(locale, 'BattleCompanionMtg.json'),
     loadMsg(locale, 'docs.json'),
+    loadMsg(locale, 'blog.json'),
   ]);
 
   return {
@@ -65,6 +66,9 @@ export default getRequestConfig(async ({ requestLocale }) => {
       },
       DocsPage: {
         ...docs.default,
+      },
+      BlogPage: {
+        ...blog.default,
       },
     },
   };

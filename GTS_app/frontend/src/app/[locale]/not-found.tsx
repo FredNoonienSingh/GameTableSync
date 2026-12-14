@@ -13,7 +13,7 @@ export default function PlatformNotFoundPage() {
   const t = useTranslations('NotFound');
 
   return (
-    <div className="gts-shell-root">
+    <main className="gts-landing-main">
       <AppHeader locale={locale} />
       <AnimatedBackground />
       <NotFoundView
@@ -31,6 +31,6 @@ export default function PlatformNotFoundPage() {
           normalRollPrefix: t('normalRollPrefix'),
         }}
       />
-    </div>
+    </main>
   );
 }

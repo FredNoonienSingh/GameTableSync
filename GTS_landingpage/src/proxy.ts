@@ -4,6 +4,6 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
  
 export const config = {
-  // Matched alle Routen außer statische Dateien (_next, Bilder, etc.)
-  matcher: ['/', '/(de|en|fr|pl)/:path*']
+  // Matched alle Routen außer statische Dateien (_next, Bilder, robots.txt, sitemap.xml, etc.)
+  matcher: ['/', '/blog', '/blog/:path*', '/(de|en|fr|pl)/:path*']
 };
