@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -26,6 +26,7 @@ import {
   IconAlertTriangle,
   IconTrophy,
 } from '@tabler/icons-react';
+import { authHeaders, getAuthJsonHeaders, getAuthToken } from '../../../../lib/apiClient';
 
 interface PlayerTournamentMatchDto {
   id: string;
@@ -70,6 +71,9 @@ interface PlayerTournamentDto {
 
 export default function AccountTournamentsPage() {
   const t = useTranslations('Account.tournaments');
+  const locale = useLocale();
+  const dateLocale =
+    locale === 'de' ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'pl' ? 'pl-PL' : 'en-GB';
 
   const [tournaments, setTournaments] = useState<PlayerTournamentDto[]>([]);
   const [activeTab, setActiveTab] = useState<'tabletop' | 'tcg'>('tabletop');
@@ -81,11 +85,10 @@ export default function AccountTournamentsPage() {
   } | null>(null);
 
   const loadMyTournaments = useCallback(async () => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+    if (!getAuthToken()) return;
     try {
       const res = await fetch('/api/account/tournaments', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: authHeaders(),
       });
       if (res.ok) {
         setTournaments(await res.json());
@@ -102,15 +105,11 @@ export default function AccountTournamentsPage() {
   const handleScheduleMatch = async (matchId: string) => {
     const dt = scheduleDraft[matchId];
     if (!dt) return;
-    const token = localStorage.getItem('token');
     setStatusBanner(null);
 
     const res = await fetch(`/api/tournaments/matches/${matchId}/schedule`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+      headers: getAuthJsonHeaders(),
       body: JSON.stringify({ scheduled_at: dt }),
     });
     const data = await res.json();
@@ -118,20 +117,16 @@ export default function AccountTournamentsPage() {
       setStatusBanner({ type: 'success', msg: data.msg });
       await loadMyTournaments();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Termin-Planung fehlgeschlagen.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('scheduleError') });
     }
   };
 
   const handleSubmitMatchResult = async (matchId: string, myScore: number, oppScore: number) => {
-    const token = localStorage.getItem('token');
     setStatusBanner(null);
 
     const res = await fetch(`/api/tournaments/matches/${matchId}/hand-in`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
+      headers: getAuthJsonHeaders(),
       body: JSON.stringify({
         my_score: myScore,
         opponent_score: oppScore,
@@ -142,9 +137,12 @@ export default function AccountTournamentsPage() {
       setStatusBanner({ type: 'success', msg: data.msg });
       await loadMyTournaments();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Ergebnis-Übermittlung fehlgeschlagen.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('submitError') });
     }
   };
+
+  const tabletopCount = tournaments.filter((x) => (x.category || 'tabletop') === 'tabletop').length;
+  const tcgCount = tournaments.filter((x) => x.category === 'tcg').length;
 
   const filtered = tournaments.filter(
     (item) => (item.category || 'tabletop').toLowerCase() === activeTab
@@ -191,19 +189,18 @@ export default function AccountTournamentsPage() {
       >
         <Tabs.List mb="md">
           <Tabs.Tab value="tabletop" leftSection={<IconSwords size={16} />}>
-            Tabletop & Wargaming (
-            {tournaments.filter((x) => (x.category || 'tabletop') === 'tabletop').length})
+            {t('tabTabletop', { count: tabletopCount })}
           </Tabs.Tab>
           <Tabs.Tab value="tcg" leftSection={<IconCards size={16} />}>
-            Trading Card Games / TCG ({tournaments.filter((x) => x.category === 'tcg').length})
+            {t('tabTcg', { count: tcgCount })}
           </Tabs.Tab>
         </Tabs.List>
       </Tabs>
 
       {filtered.length === 0 ? (
         <Paper p="xl" radius="md" withBorder className="gts-panel-card">
-          <Text size="sm" c="dimmed">
-            Du bist aktuell für kein {activeTab === 'tcg' ? 'TCG' : 'Tabletop'}-Turnier angemeldet.
+          <Text size="sm" className="gts-text-muted">
+            {activeTab === 'tcg' ? t('emptyTcg') : t('emptyTabletop')}
           </Text>
         </Paper>
       ) : (
@@ -219,9 +216,9 @@ export default function AccountTournamentsPage() {
               <Stack gap="md">
                 <Group justify="space-between" wrap="wrap">
                   <div>
-                    <Group gap="xs">
-                      <IconTrophy size={18} color="#f59e0b" />
-                      <Text fw={700} size="md" className="brand-logo" c="white">
+                    <Group gap="xs" wrap="wrap">
+                      <IconTrophy size={18} className="gts-icon-gold" />
+                      <Text fw={700} size="md" className="brand-logo gts-text-heading">
                         {tourney.tournament_name}
                       </Text>
                       <Badge size="xs" color={tourney.pairing_system === 'ko' ? 'red' : 'blue'}>
@@ -233,20 +230,20 @@ export default function AccountTournamentsPage() {
                         variant="light"
                       >
                         {tourney.schedule_mode === 'async'
-                          ? `Async (${tourney.round_duration_days} Tage/Runde)`
-                          : `Sync (${tourney.round_duration_hours} Std./Runde)`}
+                          ? t('asyncBadge', { days: tourney.round_duration_days })
+                          : t('syncBadge', { hours: tourney.round_duration_hours })}
                       </Badge>
                       <Badge
                         size="xs"
                         color={tourney.is_virtual ? 'violet' : 'teal'}
                         variant="outline"
                       >
-                        {tourney.is_virtual ? 'Online' : 'Vor Ort (In-Person)'}
+                        {tourney.is_virtual ? t('venueOnline') : t('venueInPerson')}
                       </Badge>
                     </Group>
-                    <Text size="xs" c="dimmed" mt={4}>
-                      {tourney.system} • {tourney.format_type} • Start:{' '}
-                      {new Date(tourney.start_date).toLocaleDateString('de-DE')}
+                    <Text size="xs" className="gts-text-muted" mt={4}>
+                      {tourney.system} • {tourney.format_type} • {t('startLabel')}:{' '}
+                      {new Date(tourney.start_date).toLocaleDateString(dateLocale)}
                     </Text>
                   </div>
 
@@ -257,7 +254,7 @@ export default function AccountTournamentsPage() {
 
                 {(tourney.matches || []).length > 0 && (
                   <>
-                    <Divider color="rgba(255,255,255,0.08)" />
+                    <Divider className="gts-divider" />
                     <Stack gap="sm">
                       {tourney.matches.map((m) => {
                         const draft = scoresDraft[m.id] || {
@@ -269,20 +266,12 @@ export default function AccountTournamentsPage() {
                           (m.scheduled_at ? m.scheduled_at.slice(0, 16) : '');
 
                         return (
-                          <Paper
-                            key={m.id}
-                            p="md"
-                            radius="sm"
-                            style={{
-                              backgroundColor: 'rgba(255,255,255,0.02)',
-                              border: '1px solid rgba(255,255,255,0.08)',
-                            }}
-                          >
+                          <Paper key={m.id} p="md" radius="sm" className="gts-subcard">
                             <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
                               <Box>
                                 <Group gap="xs" mb={4}>
                                   <Badge size="xs" color="orange">
-                                    RUNDE {m.round_number}
+                                    {t('roundBadge', { round: m.round_number })}
                                   </Badge>
                                   <Badge
                                     size="xs"
@@ -298,12 +287,12 @@ export default function AccountTournamentsPage() {
                                   </Badge>
                                 </Group>
                                 <Text size="sm" fw={700}>
-                                  Gegner: {m.opponent_name}
+                                  {t('opponentLabel', { name: m.opponent_name })}
                                 </Text>
                                 {m.hand_in_by && (
-                                  <Text size="xs" c="dimmed">
-                                    Abgabefrist:{' '}
-                                    {new Date(m.hand_in_by).toLocaleString('de-DE', {
+                                  <Text size="xs" className="gts-text-muted">
+                                    {t('deadlineLabel')}:{' '}
+                                    {new Date(m.hand_in_by).toLocaleString(dateLocale, {
                                       dateStyle: 'short',
                                       timeStyle: 'short',
                                     })}
@@ -315,13 +304,13 @@ export default function AccountTournamentsPage() {
                               {tourney.schedule_mode === 'async' && m.status !== 'Completed' ? (
                                 <Stack gap={4}>
                                   <Text size="xs" fw={600}>
-                                    Spieltermin vereinbaren (Async)
+                                    {t('scheduleTitle')}
                                   </Text>
                                   <Group gap="xs" wrap="nowrap">
                                     <TextInput
                                       type="datetime-local"
                                       size="xs"
-                                      style={{ flex: 1 }}
+                                      className="gts-grow"
                                       value={schedVal}
                                       onChange={(e) => {
                                         const val = e.currentTarget.value;
@@ -338,16 +327,16 @@ export default function AccountTournamentsPage() {
                                       leftSection={<IconCalendarTime size={14} />}
                                       onClick={() => handleScheduleMatch(m.id)}
                                     >
-                                      Termin setzen
+                                      {t('scheduleBtn')}
                                     </Button>
                                   </Group>
                                 </Stack>
                               ) : (
                                 <Box>
                                   {m.scheduled_at && (
-                                    <Text size="xs" c="teal.3">
-                                      Geplanter Termin:{' '}
-                                      {new Date(m.scheduled_at).toLocaleString('de-DE')}
+                                    <Text size="xs" c="teal.4">
+                                      {t('scheduledLabel')}:{' '}
+                                      {new Date(m.scheduled_at).toLocaleString(dateLocale)}
                                     </Text>
                                   )}
                                 </Box>
@@ -357,7 +346,7 @@ export default function AccountTournamentsPage() {
                               {m.status !== 'Completed' && m.opponent_id ? (
                                 <Stack gap={4}>
                                   <Text size="xs" fw={600}>
-                                    Ergebnis melden (Du : Gegner)
+                                    {t('reportTitle')}
                                   </Text>
                                   <Group gap="xs" wrap="nowrap">
                                     <NumberInput
@@ -390,14 +379,17 @@ export default function AccountTournamentsPage() {
                                         handleSubmitMatchResult(m.id, draft.my, draft.opp)
                                       }
                                     >
-                                      {m.my_submitted ? 'Korrigieren' : 'Pushen'}
+                                      {m.my_submitted ? t('updateScoreBtn') : t('pushScoreBtn')}
                                     </Button>
                                   </Group>
                                 </Stack>
                               ) : (
                                 <Group justify="flex-end" align="center">
                                   <Badge size="md" color="teal" variant="light">
-                                    Endstand: {m.my_score ?? 0} : {m.opponent_score ?? 0}
+                                    {t('finalScoreBadge', {
+                                      my: m.my_score ?? 0,
+                                      opp: m.opponent_score ?? 0,
+                                    })}
                                   </Badge>
                                 </Group>
                               )}

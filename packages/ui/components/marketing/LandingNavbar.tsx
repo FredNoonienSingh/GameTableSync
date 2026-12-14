@@ -16,7 +16,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useTranslations, useLocale } from 'next-intl';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { LanguageSwitcher } from '../shared/LanguageSwitcher';
-import { useActivePlatformBaseUrl } from '../../utils/platform';
+import { useActivePlatformBaseUrl, isPreLaunch } from '../../utils/platform';
 
 export interface LandingNavbarProps {
   platformHref?: string;
@@ -28,6 +28,7 @@ export function LandingNavbar({ platformHref }: LandingNavbarProps = {}) {
   const locale = useLocale();
   const platformBaseUrl = useActivePlatformBaseUrl();
   const resolvedPlatformHref = platformHref || `${platformBaseUrl}/${locale}`;
+  const ctaLabel = isPreLaunch() && t.has('ctaDemo') ? t('ctaDemo') : t('cta');
 
   const navLinks = [
     { link: `/${locale}/organizers`, label: t('organizers') },
@@ -66,7 +67,7 @@ export function LandingNavbar({ platformHref }: LandingNavbarProps = {}) {
             className="gts-btn-primary"
             radius="md"
           >
-            {t('cta')}
+            {ctaLabel}
           </Button>
         </Group>
 
@@ -126,7 +127,7 @@ export function LandingNavbar({ platformHref }: LandingNavbarProps = {}) {
               fullWidth
               radius="md"
             >
-              {t('cta')}
+              {ctaLabel}
             </Button>
           </Group>
         </ScrollArea>

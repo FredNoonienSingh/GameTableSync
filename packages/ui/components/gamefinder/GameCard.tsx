@@ -143,33 +143,97 @@ export function GameCard({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const intl = useTranslations();
   const locale = useLocale();
-  const isDe = locale === 'de';
+  const localeKey = (locale === 'de' || locale === 'fr' || locale === 'pl' ? locale : 'en') as
+    | 'de'
+    | 'en'
+    | 'fr'
+    | 'pl';
   const dateLocale =
-    isDe ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'pl' ? 'pl-PL' : 'en-GB';
+    localeKey === 'de'
+      ? 'de-DE'
+      : localeKey === 'fr'
+        ? 'fr-FR'
+        : localeKey === 'pl'
+          ? 'pl-PL'
+          : 'en-GB';
 
   const t = (key: string, values?: Record<string, any>) => {
     const fullKey = `Games.${key}`;
     if (intl.has(fullKey as any)) {
       return intl(fullKey as any, values);
     }
-    const fallbacks: Record<string, string> = {
-      'card.statusPending': isDe ? 'AUSSTEHEND' : 'PENDING',
-      'card.statusMatched': isDe ? 'GEMATCHT' : 'MATCHED',
-      'card.statusChallenge': isDe ? 'HERAUSFORDERUNG' : 'CHALLENGE',
-      'card.team1': 'TEAM 1',
-      'card.team2': 'TEAM 2',
-      'card.vs': 'VS',
-      'card.openSlot': isDe ? 'OFFENER SLOT' : 'OPEN SLOT',
-      'card.acceptChallenge': isDe ? 'HERAUSFORDERUNG ANNEHMEN' : 'ACCEPT CHALLENGE',
-      'card.leaveMatch': isDe ? 'MATCH VERLASSEN' : 'LEAVE MATCH',
-      'card.deleteChallenge': isDe ? 'HERAUSFORDERUNG LÖSCHEN' : 'DELETE CHALLENGE',
-      'card.unknownArmy': isDe ? 'Unbekannt' : 'Unknown',
-      'badges.publicVirtual': isDe ? 'Online' : 'Online',
-      'badges.publicStore': isDe ? 'Store' : 'Store',
-      'badges.membersOnlyClub': isDe ? 'Club' : 'Club',
-      pointsBadge: isDe ? `${values?.points ?? 0} PKT` : `${values?.points ?? 0} PTS`,
+    const pts = values?.points ?? 0;
+    const fallbacksByLocale: Record<'de' | 'en' | 'fr' | 'pl', Record<string, string>> = {
+      de: {
+        'card.statusPending': 'AUSSTEHEND',
+        'card.statusMatched': 'GEMATCHT',
+        'card.statusChallenge': 'HERAUSFORDERUNG',
+        'card.team1': 'TEAM 1',
+        'card.team2': 'TEAM 2',
+        'card.vs': 'VS',
+        'card.openSlot': 'OFFENER SLOT',
+        'card.acceptChallenge': 'HERAUSFORDERUNG ANNEHMEN',
+        'card.leaveMatch': 'MATCH VERLASSEN',
+        'card.deleteChallenge': 'HERAUSFORDERUNG LÖSCHEN',
+        'card.unknownArmy': 'Unbekannt',
+        'badges.publicVirtual': 'Online',
+        'badges.publicStore': 'Store',
+        'badges.membersOnlyClub': 'Club',
+        pointsBadge: `${pts} PKT`,
+      },
+      en: {
+        'card.statusPending': 'PENDING',
+        'card.statusMatched': 'MATCHED',
+        'card.statusChallenge': 'CHALLENGE',
+        'card.team1': 'TEAM 1',
+        'card.team2': 'TEAM 2',
+        'card.vs': 'VS',
+        'card.openSlot': 'OPEN SLOT',
+        'card.acceptChallenge': 'ACCEPT CHALLENGE',
+        'card.leaveMatch': 'LEAVE MATCH',
+        'card.deleteChallenge': 'DELETE CHALLENGE',
+        'card.unknownArmy': 'Unknown',
+        'badges.publicVirtual': 'Online',
+        'badges.publicStore': 'Store',
+        'badges.membersOnlyClub': 'Club',
+        pointsBadge: `${pts} PTS`,
+      },
+      fr: {
+        'card.statusPending': 'EN ATTENTE',
+        'card.statusMatched': 'APPARIÉ',
+        'card.statusChallenge': 'DÉFI',
+        'card.team1': 'ÉQUIPE 1',
+        'card.team2': 'ÉQUIPE 2',
+        'card.vs': 'VS',
+        'card.openSlot': 'PLACE LIBRE',
+        'card.acceptChallenge': 'ACCEPTER LE DÉFI',
+        'card.leaveMatch': 'QUITTER LE MATCH',
+        'card.deleteChallenge': 'SUPPRIMER LE DÉFI',
+        'card.unknownArmy': 'Inconnu',
+        'badges.publicVirtual': 'En ligne',
+        'badges.publicStore': 'Boutique',
+        'badges.membersOnlyClub': 'Club',
+        pointsBadge: `${pts} PTS`,
+      },
+      pl: {
+        'card.statusPending': 'OCZEKUJĄCE',
+        'card.statusMatched': 'DOPASOWANE',
+        'card.statusChallenge': 'WYZWANIE',
+        'card.team1': 'DRUŻYNA 1',
+        'card.team2': 'DRUŻYNA 2',
+        'card.vs': 'VS',
+        'card.openSlot': 'WOLNE MIEJSCE',
+        'card.acceptChallenge': 'PRZYJMIJ WYZWANIE',
+        'card.leaveMatch': 'OPUŚĆ MECZ',
+        'card.deleteChallenge': 'USUŃ WYZWANIE',
+        'card.unknownArmy': 'Nieznana',
+        'badges.publicVirtual': 'Online',
+        'badges.publicStore': 'Sklep',
+        'badges.membersOnlyClub': 'Klub',
+        pointsBadge: `${pts} PKT`,
+      },
     };
-    return fallbacks[key] || key;
+    return fallbacksByLocale[localeKey][key] || key;
   };
 
   const isExpanded = expandable ? expanded : true;
@@ -213,9 +277,9 @@ export function GameCard({
     const seen = new Set<string>();
     const out: { id: string; label: string; value: string }[] = [];
     for (const r of game.restrictions || []) {
-      const rLabel = (isDe ? r.label_de || r.label : r.label_en || r.label).trim();
+      const rLabel = (localeKey === 'de' ? r.label_de || r.label : r.label_en || r.label).trim();
       const rVal = (
-        isDe ? r.display_value_de || r.display_value : r.display_value_en || r.display_value
+        localeKey === 'de' ? r.display_value_de || r.display_value : r.display_value_en || r.display_value
       ).trim();
       const normKey = (r.key || rLabel).toLowerCase();
       const normLabel = rLabel.toLowerCase();

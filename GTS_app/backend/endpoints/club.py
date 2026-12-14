@@ -51,6 +51,7 @@ from .utils import (
     is_banned_from_club,
     get_banned_club_ids,
     get_optional_jwt_user_id,
+    is_demo_instance,
 )
 
 clubs_bp = Blueprint("clubs", __name__)
@@ -59,6 +60,8 @@ VALID_CATEGORIES = {c.value for c in ClubCategory}
 
 
 def _is_stripe_mock_mode() -> bool:
+    if is_demo_instance():
+        return True
     return os.environ.get("STRIPE_MOCK_MODE", "true").strip().lower() in ("true", "1", "yes")
 
 
@@ -979,7 +982,7 @@ def get_public_club_page(slug_or_id):
         "restriction_reason": None,
         "logo_url": base_data.get("logo_url") if can_show_logo else None,
         "custom_subdomain_url": f"https://{club.slug}.gametablesync.com"
-        if club.tier_limits.get("custom_subdomain")
+        if club.tier_limits.get("custom_subdomain") and not is_demo_instance()
         else None,
         "membership_status": membership_status,
         "is_owner_or_staff": is_owner_or_staff,

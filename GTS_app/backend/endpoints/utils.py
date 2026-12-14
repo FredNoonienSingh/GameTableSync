@@ -25,6 +25,16 @@ def get_frontend_url() -> str:
     return (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
 
 
+def is_demo_instance() -> bool:
+    """True only on the isolated public demo sandbox (IS_DEMO_INSTANCE=true)."""
+    return os.environ.get("IS_DEMO_INSTANCE", "false").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
 def is_app_admin() -> bool:
     """True if the current JWT belongs to a platform-level AppAdmin (sudo)."""
     try:

@@ -400,6 +400,17 @@
   color: #ffffff;
   letter-spacing: 0.05em;
   width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 46px;
+  padding-block: 10px;
+}
+
+.gts-contact-discord-btn .mantine-Button-label {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+  overflow: visible;
 }
 
 .gts-contact-discord-btn:disabled {

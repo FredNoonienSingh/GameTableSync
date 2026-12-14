@@ -15,7 +15,7 @@ from extensions import db, limiter
 from models import LicenseStatus, User
 from services.mailer import is_mail_mock_mode, is_smtp_configured, send_password_reset_email
 from storage import mirror_remote_image_to_s3, stream_object_from_s3
-from .utils import log, get_user_club_roles
+from .utils import log, get_user_club_roles, is_demo_instance
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -522,6 +522,8 @@ def confirm_password_reset():
 @auth_bp.route("/api/auth/discord/url", methods=["GET"])
 def get_discord_oauth_url():
     """Returns the Discord OAuth2 authorization URL as JSON."""
+    if is_demo_instance():
+        return jsonify({"msg": "Discord OAuth is disabled in the Demo sandbox."}), 403
     client_id = os.environ.get("DISCORD_CLIENT_ID")
     redirect_uri = request.args.get("redirect_uri") or os.environ.get("DISCORD_REDIRECT_URI")
     locale = _resolve_locale(request.args.get("locale"))
@@ -544,6 +546,8 @@ def get_discord_oauth_url():
 @auth_bp.route("/api/auth/discord/login", methods=["GET"])
 def discord_login_redirect():
     """Redirects the browser straight to Discord's OAuth2 consent screen, passing locale in state."""
+    if is_demo_instance():
+        return jsonify({"msg": "Discord OAuth is disabled in the Demo sandbox."}), 403
     client_id = os.environ.get("DISCORD_CLIENT_ID")
     redirect_uri = os.environ.get("DISCORD_REDIRECT_URI")
     locale = _resolve_locale(request.args.get("locale"))
@@ -567,6 +571,8 @@ def discord_oauth_callback():
     Handles the GET redirect back from Discord, reads the locale from the OAuth2 `state` parameter,
     mirrors the Discord avatar into SeaweedFS, issues the GTS JWT, and redirects to `/{locale}/auth/discord-callback`.
     """
+    if is_demo_instance():
+        return jsonify({"msg": "Discord OAuth is disabled in the Demo sandbox."}), 403
     frontend_url = (os.environ.get("FRONTEND_URL") or "").strip().rstrip("/")
     locale = _resolve_locale(request.args.get("state"))
 
@@ -596,6 +602,8 @@ def discord_oauth_code_exchange():
     Alternative SPA endpoint: Next.js receives the ?code=... from Discord directly
     and POSTs it here to receive the JSON JWT payload.
     """
+    if is_demo_instance():
+        return jsonify({"msg": "Discord OAuth is disabled in the Demo sandbox."}), 403
     data = request.get_json() or {}
     code = data.get("code")
     redirect_uri = data.get("redirect_uri")
@@ -617,6 +625,8 @@ def link_discord_to_logged_in_account():
     Allows an already logged-in user to cryptographically verify and link their Discord account
     via OAuth code, automatically pulling and mirroring their Discord avatar to SeaweedFS.
     """
+    if is_demo_instance():
+        return jsonify({"msg": "Discord OAuth is disabled in the Demo sandbox."}), 403
     user_id = get_jwt_identity()
     user = db.session.get(User, user_id)
     if not user:

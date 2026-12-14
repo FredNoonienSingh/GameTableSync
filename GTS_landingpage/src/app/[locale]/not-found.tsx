@@ -12,6 +12,7 @@ import {
 export default function LandingNotFoundPage() {
   const locale = useLocale();
   const t = useTranslations('Common.NotFound');
+  const tFooter = useTranslations('Common.footer');
 
   return (
     <div className="gts-shell-root">
@@ -32,7 +33,17 @@ export default function LandingNotFoundPage() {
           normalRollPrefix: t('normalRollPrefix'),
         }}
       />
-      <Footer />
+      <Footer
+        imprintHref={`/${locale}/imprint`}
+        privacyHref={`/${locale}/privacy`}
+        termsHref={`/${locale}/terms`}
+        labels={{
+          rights: tFooter('copyright'),
+          imprint: tFooter('imprint'),
+          privacy: tFooter('privacy'),
+          terms: tFooter('terms'),
+        }}
+      />
     </div>
   );
 }

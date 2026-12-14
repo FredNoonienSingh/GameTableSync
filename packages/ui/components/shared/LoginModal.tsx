@@ -10,6 +10,7 @@ import {
   IconMailForward,
   IconKey,
 } from '@tabler/icons-react';
+import { useIsDemoInstance } from '../../utils/platform';
 
 export type AuthModalMode = 'login' | 'register' | 'forgot' | 'reset';
 
@@ -110,6 +111,7 @@ export function LoginModal({
     return key;
   };
 
+  const isDemo = useIsDemoInstance();
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -386,7 +388,7 @@ export function LoginModal({
             {submitLabel}
           </Button>
 
-          {(mode === 'login' || mode === 'register') && (
+          {!isDemo && (mode === 'login' || mode === 'register') && (
             <>
               <Divider label={t('orDivider')} labelPosition="center" my={4} />
 

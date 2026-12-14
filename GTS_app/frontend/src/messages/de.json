@@ -372,7 +372,7 @@
     "member": "Mitglied",
     "connected": "Verbunden",
     "pending": "Anfrage offen",
-    "count": "{count} Locations",
+    "count": "{count, plural, =1 {1 Location} other {# Locations}}",
     "filters": "Filter",
     "reset": "Zurücksetzen",
     "type": "Typ",
