@@ -117,7 +117,7 @@
     "armyListOptional": "Army list (optional)",
     "join": "Join",
     "cancel": "Cancel",
-    "count": "{count} games"
+    "count": "{count, plural, =1 {1 game} other {# games}}"
   },
   "Tournaments": {
     "title": "COMPETITIVE",
@@ -135,7 +135,7 @@
     "empty": "No tournaments found.",
     "loginRequired": "Log in to see your tournaments.",
     "login": "Log in",
-    "count": "{count} tournaments",
+    "count": "{count, plural, =1 {1 tournament} other {# tournaments}}",
     "detail": {
       "backToTournaments": "All tournaments",
       "notFound": "Tournament not found.",
@@ -189,7 +189,7 @@
     "empty": "No campaigns found.",
     "loginRequired": "Log in to see your campaigns.",
     "login": "Log in",
-    "count": "{count} campaigns",
+    "count": "{count, plural, =1 {1 campaign} other {# campaigns}}",
     "actionSuccess": "Action completed successfully.",
     "actionError": "Action failed.",
     "card": {

@@ -117,7 +117,7 @@
     "armyListOptional": "Armeeliste (optional)",
     "join": "Beitreten",
     "cancel": "Abbrechen",
-    "count": "{count} Spiele"
+    "count": "{count, plural, =1 {1 Spiel} other {# Spiele}}"
   },
   "Tournaments": {
     "title": "COMPETITIVE",
@@ -135,7 +135,7 @@
     "empty": "Keine Turniere gefunden.",
     "loginRequired": "Melde dich an, um deine Turniere zu sehen.",
     "login": "Anmelden",
-    "count": "{count} Turniere",
+    "count": "{count, plural, =1 {1 Turnier} other {# Turniere}}",
     "detail": {
       "backToTournaments": "Alle Turniere",
       "notFound": "Turnier nicht gefunden.",
@@ -189,7 +189,7 @@
     "empty": "Keine Kampagnen gefunden.",
     "loginRequired": "Melde dich an, um deine Kampagnen zu sehen.",
     "login": "Anmelden",
-    "count": "{count} Kampagnen",
+    "count": "{count, plural, =1 {1 Kampagne} other {# Kampagnen}}",
     "actionSuccess": "Aktion erfolgreich ausgeführt.",
     "actionError": "Aktion fehlgeschlagen.",
     "card": {

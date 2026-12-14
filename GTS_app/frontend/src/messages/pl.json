@@ -117,7 +117,7 @@
     "armyListOptional": "Rozpiska (opcjonalnie)",
     "join": "Dołącz",
     "cancel": "Anuluj",
-    "count": "{count} gier"
+    "count": "{count, plural, =1 {1 gra} few {# gry} other {# gier}}"
   },
   "Tournaments": {
     "title": "TURNIEJOWE",
@@ -135,7 +135,7 @@
     "empty": "Nie znaleziono turniejów.",
     "loginRequired": "Zaloguj się, aby zobaczyć swoje turnieje.",
     "login": "Zaloguj się",
-    "count": "{count} turniejów",
+    "count": "{count, plural, =1 {1 turniej} few {# turnieje} other {# turniejów}}",
     "detail": {
       "backToTournaments": "Wszystkie turnieje",
       "notFound": "Nie znaleziono turnieju.",
@@ -189,7 +189,7 @@
     "empty": "Nie znaleziono kampanii.",
     "loginRequired": "Zaloguj się, aby zobaczyć swoje kampanie.",
     "login": "Zaloguj się",
-    "count": "{count} kampanii",
+    "count": "{count, plural, =1 {1 kampania} few {# kampanie} other {# kampanii}}",
     "actionSuccess": "Akcja zakończona sukcesem.",
     "actionError": "Akcja nie powiodła się.",
     "card": {

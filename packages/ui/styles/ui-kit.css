@@ -168,6 +168,7 @@
   .gts-tier-badge,
   .gts-game-meta-tag,
   .gts-contact-badge,
+  .gts-not-found-card .mantine-Badge-root,
   .gts-landing-main .mantine-Badge-root {
     max-width: 100%;
     height: auto;
@@ -178,6 +179,7 @@
   .gts-tier-badge .mantine-Badge-label,
   .gts-game-meta-tag .mantine-Badge-label,
   .gts-contact-badge .mantine-Badge-label,
+  .gts-not-found-card .mantine-Badge-label,
   .gts-landing-main .mantine-Badge-label {
     white-space: normal;
     text-align: center;

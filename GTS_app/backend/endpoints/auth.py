@@ -41,6 +41,7 @@ def _ensure_user_profile_columns() -> None:
         "ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS dm_id UUID REFERENCES users(id) ON DELETE SET NULL",
         "ALTER TABLE games ADD COLUMN IF NOT EXISTS discord_channel_id VARCHAR(100)",
         "ALTER TABLE games ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(100)",
+        "ALTER TABLE games ADD COLUMN IF NOT EXISTS discord_message_id VARCHAR(100)",
         "ALTER TABLE announcements ADD COLUMN IF NOT EXISTS discord_channel_id VARCHAR(64)",
         "ALTER TABLE announcements ADD COLUMN IF NOT EXISTS discord_message_id VARCHAR(64)",
         "ALTER TABLE announcements ADD COLUMN IF NOT EXISTS discord_thread_id VARCHAR(64)",
