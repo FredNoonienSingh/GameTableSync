@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActionIcon,
   Badge,
@@ -105,18 +105,23 @@ export function ShiftPlannerControls({
   const [tplStart, setTplStart] = useState('09:00');
   const [tplEnd, setTplEnd] = useState('14:00');
 
-  // Bulk shift scheduler state
-  const todayIso = new Date().toISOString().slice(0, 10);
+  // Bulk shift scheduler state (hydrated to local today on mount to avoid UTC/local SSR mismatch)
   const [employeeId, setEmployeeId] = useState<string | null>(employeeOptions[0]?.value || null);
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(
     shiftTemplates[0]?.id || null
   );
-  const [dateFrom, setDateFrom] = useState<string>(todayIso);
-  const [dateTo, setDateTo] = useState<string>(todayIso);
+  const [dateFrom, setDateFrom] = useState<string>('');
+  const [dateTo, setDateTo] = useState<string>('');
   const [startTime, setStartTime] = useState<string>(shiftTemplates[0]?.start_time || '09:00');
   const [endTime, setEndTime] = useState<string>(shiftTemplates[0]?.end_time || '14:00');
   const [weekdays, setWeekdays] = useState<number[]>([0, 1, 2, 3, 4, 5, 6]);
   const [note, setNote] = useState<string>(shiftTemplates[0]?.name || '');
+
+  useEffect(() => {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    setDateFrom((prev) => prev || todayIso);
+    setDateTo((prev) => prev || todayIso);
+  }, []);
 
   const handleAddRole = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -303,35 +308,37 @@ export function ShiftPlannerControls({
             </Group>
 
             <form onSubmit={handleAddTemplate}>
-              <SimpleGrid cols={{ base: 1, sm: 4 }} spacing="sm">
-                <TextInput
-                  label={labels.templateNameLabel}
-                  placeholder={labels.templateNamePlaceholder}
-                  value={tplName}
-                  onChange={(e) => setTplName(e.currentTarget.value)}
-                  required
-                  className="gts-input"
-                />
-                <TextInput
-                  type="time"
-                  label={labels.startTimeLabel}
-                  value={tplStart}
-                  onChange={(e) => setTplStart(e.currentTarget.value)}
-                  required
-                  className="gts-input"
-                />
-                <TextInput
-                  type="time"
-                  label={labels.endTimeLabel}
-                  value={tplEnd}
-                  onChange={(e) => setTplEnd(e.currentTarget.value)}
-                  required
-                  className="gts-input"
-                />
-                <Group align="flex-end">
+              <Stack gap="sm">
+                <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
+                  <TextInput
+                    label={labels.templateNameLabel}
+                    placeholder={labels.templateNamePlaceholder}
+                    value={tplName}
+                    onChange={(e) => setTplName(e.currentTarget.value)}
+                    required
+                    className="gts-input"
+                  />
+                  <TextInput
+                    type="time"
+                    label={labels.startTimeLabel}
+                    value={tplStart}
+                    onChange={(e) => setTplStart(e.currentTarget.value)}
+                    required
+                    className="gts-input"
+                  />
+                  <TextInput
+                    type="time"
+                    label={labels.endTimeLabel}
+                    value={tplEnd}
+                    onChange={(e) => setTplEnd(e.currentTarget.value)}
+                    required
+                    className="gts-input"
+                  />
+                </SimpleGrid>
+                <Group justify="flex-end">
                   <Button
                     type="submit"
-                    fullWidth
+                    size="sm"
                     variant="default"
                     className="gts-btn-ghost"
                     leftSection={<IconPlus size={15} />}
@@ -339,7 +346,7 @@ export function ShiftPlannerControls({
                     {labels.addTemplateCta}
                   </Button>
                 </Group>
-              </SimpleGrid>
+              </Stack>
             </form>
           </Stack>
         </Paper>

@@ -5,6 +5,7 @@ import {
   ActionIcon,
   Badge,
   Box,
+  Button,
   Group,
   Paper,
   SimpleGrid,
@@ -16,6 +17,7 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
+  IconBook2,
   IconCards,
   IconCheck,
   IconPlus,
@@ -46,6 +48,8 @@ export interface TcgAccountHubViewProps {
   buildNewDeckHref: (system: TcgSystemId) => string;
   buildEditDeckHref: (system: TcgSystemId, deckId: string) => string;
   onDeleteDeck?: (deckId: string) => Promise<boolean>;
+  docsHref?: string;
+  docsLabel?: string;
   labels: TcgAccountHubLabels;
 }
 
@@ -67,6 +71,8 @@ export function TcgAccountHubView({
   buildNewDeckHref,
   buildEditDeckHref,
   onDeleteDeck,
+  docsHref,
+  docsLabel,
   labels,
 }: TcgAccountHubViewProps) {
   const [activeTab, setActiveTab] = useState<string>(initialSystem);
@@ -88,17 +94,33 @@ export function TcgAccountHubView({
     <Stack gap="lg">
       {/* Compact Hub Header */}
       <Paper p="lg" radius="md" className="gts-panel-card">
-        <Stack gap={4}>
-          <Badge variant="outline" size="sm" className="gts-tier-badge" w="fit-content">
-            {labels.eyebrow}
-          </Badge>
-          <Title order={2} className="brand-logo gts-text-heading">
-            {labels.title}
-          </Title>
-          <Text size="sm" className="gts-text-secondary">
-            {labels.subtitle}
-          </Text>
-        </Stack>
+        <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
+          <Stack gap={4}>
+            <Badge variant="outline" size="sm" className="gts-tier-badge" w="fit-content">
+              {labels.eyebrow}
+            </Badge>
+            <Title order={2} className="brand-logo gts-text-heading">
+              {labels.title}
+            </Title>
+            <Text size="sm" className="gts-text-secondary">
+              {labels.subtitle}
+            </Text>
+          </Stack>
+          {docsHref && docsLabel && (
+            <Button
+              component="a"
+              href={docsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="xs"
+              variant="default"
+              className="gts-btn-ghost"
+              leftSection={<IconBook2 size={14} />}
+            >
+              {docsLabel}
+            </Button>
+          )}
+        </Group>
       </Paper>
 
       {/* One Tab Per TCG Game */}

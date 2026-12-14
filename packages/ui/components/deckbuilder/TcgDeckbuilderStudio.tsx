@@ -20,6 +20,7 @@ import {
 } from '@mantine/core';
 import {
   IconArrowLeft,
+  IconBook2,
   IconCheck,
   IconCopy,
   IconDeviceFloppy,
@@ -65,6 +66,8 @@ export function TcgDeckbuilderStudio({
   lockSystem = false,
   backHref,
   backLabel,
+  docsHref,
+  docsLabel,
   labels,
 }: TcgDeckbuilderStudioProps) {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
@@ -381,6 +384,20 @@ export function TcgDeckbuilderStudio({
           </Group>
 
           <Group gap="xs" align="center" wrap="wrap">
+            {docsHref && docsLabel && (
+              <Button
+                component="a"
+                href={docsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                size="xs"
+                variant="default"
+                className="gts-btn-ghost"
+                leftSection={<IconBook2 size={14} />}
+              >
+                {docsLabel}
+              </Button>
+            )}
             {onImportDeck && (
               <Button
                 size="xs"

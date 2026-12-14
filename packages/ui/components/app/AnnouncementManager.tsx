@@ -264,7 +264,7 @@ export function AnnouncementManager({
                             </Badge>
                           )}
                         </Group>
-                        <Text size="xs" className="gts-text-muted">
+                        <Text size="xs" className="gts-text-muted" suppressHydrationWarning>
                           {[ann.author_name, formatDate(ann.created_at, locale)]
                             .filter(Boolean)
                             .join(' • ')}

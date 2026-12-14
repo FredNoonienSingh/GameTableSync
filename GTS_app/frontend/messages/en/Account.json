@@ -454,7 +454,8 @@
         "defaultScenario": "Campaign Engagement",
         "notesLabel": "Force Notes",
         "notesPlaceholder": "Track Agendas, alliances, oaths, and campaign lore..."
-      }
+      },
+      "docsGuide": "Guide: Wargaming & RPG"
     },
     "tcg": {
       "badge": "SYSTEMS • TRADING CARD GAMES",
@@ -609,7 +610,8 @@
         "exportCopyNativeBtn": "Copy Native Format",
         "exportDownloadNativeBtn": "Download Deck File",
         "exportCopyYdkeBtn": "Copy ydke:// Link"
-      }
+      },
+      "docsGuide": "Guide: Deckbuilder"
     },
     "rpg": {
       "badge": "SYSTEMS • PEN & PAPER",
@@ -746,7 +748,8 @@
         "progContactNamePlaceholder": "Contact name...",
         "progContactRolePlaceholder": "Role (e.g. Fixer, Ripperdoc)...",
         "progRollCritInjuryBtn": "Roll 2D6 Critical Injury"
-      }
+      },
+      "docsGuide": "Guide: RPG Studio"
     }
   },
   "settings": {

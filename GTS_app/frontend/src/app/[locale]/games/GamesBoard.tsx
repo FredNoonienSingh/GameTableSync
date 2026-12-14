@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Alert,
   Badge,
@@ -17,6 +18,7 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
+  IconBook2,
   IconCheck,
   IconLogin,
   IconPlus,
@@ -24,6 +26,7 @@ import {
 import { GameCard, GameFilterBar, type GameFilterValues, type UIGame } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { inferGameCategory } from '../../../lib/gameCategory';
+import { getDocsPageUrl } from '../../../lib/legalUrl';
 import {
   CreateChallengeModal,
   type CreateChallengePayload,
@@ -43,6 +46,7 @@ import {
 
 export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
   const t = useTranslations('Games');
+  const locale = useLocale();
   const { token, user, openLogin } = useAuth();
 
   const [games, setGames] = useState<ApiGame[]>([]);
@@ -50,15 +54,22 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
   const [clubs, setClubs] = useState<ClubDirectoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState<GameFilterValues>(EMPTY_FILTERS);
-  const [viewMode, setViewMode] = useState<'list' | 'cards'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'cards'>('cards');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geoStatus, setGeoStatus] = useState<'idle' | 'loading' | 'ready' | 'denied'>('idle');
-  const [banner, setBanner] = useState<{ tone: 'success' | 'danger'; msg: string } | null>(null);
+  const [banner, setBanner] = useState<{
+    tone: 'success' | 'danger';
+    title?: string;
+    msg: string;
+    showMyGamesLink?: boolean;
+  } | null>(null);
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [joinTarget, setJoinTarget] = useState<ApiGame | null>(null);
   const [joinTeam, setJoinTeam] = useState<string | null>(null);
   const [joinListId, setJoinListId] = useState<string | null>(null);
+  const [joinError, setJoinError] = useState<string | null>(null);
   const [armyLists, setArmyLists] = useState<ArmyListOption[]>([]);
   const [joining, setJoining] = useState(false);
 
@@ -252,19 +263,57 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
     return sorted;
   }, [scopedGames, scopedSystemConfigs, filters, distanceByGameId]);
 
-  const runAction = async (url: string, method: 'POST' | 'DELETE', body?: object) => {
+  const conflictingGame = useMemo(() => {
+    if (!joinTarget || !userId) return null;
+    const targetStart = new Date(joinTarget.start_time).getTime();
+    const targetEnd = joinTarget.end_time
+      ? new Date(joinTarget.end_time).getTime()
+      : targetStart + 3 * 3600 * 1000;
+    if (Number.isNaN(targetStart) || Number.isNaN(targetEnd)) return null;
+
+    return (
+      games.find((g) => {
+        if (g.id === joinTarget.id) return false;
+        const isInGame =
+          String(g.created_by_id) === userId ||
+          (g.players || []).some((p) => String(p.user_id) === userId);
+        if (!isInGame) return false;
+        const gStart = new Date(g.start_time).getTime();
+        const gEnd = g.end_time ? new Date(g.end_time).getTime() : gStart + 3 * 3600 * 1000;
+        if (Number.isNaN(gStart) || Number.isNaN(gEnd)) return false;
+        return gStart < targetEnd && gEnd > targetStart;
+      }) || null
+    );
+  }, [joinTarget, userId, games]);
+
+  const runAction = async (
+    url: string,
+    method: 'POST' | 'DELETE',
+    body?: object,
+    options?: { suppressErrorBanner?: boolean; suppressSuccessBanner?: boolean }
+  ): Promise<{ ok: boolean; msg: string }> => {
     const res = await fetch(url, {
       method,
       headers: authHeaders(token),
       body: body ? JSON.stringify(body) : undefined,
     });
     const data = await res.json().catch(() => ({}));
-    setBanner({
-      tone: res.ok ? 'success' : 'danger',
-      msg: data.msg || (res.ok ? t('actionSuccess') : t('actionError')),
-    });
+    const msg = data.msg || (res.ok ? t('actionSuccess') : t('actionError'));
+    if (res.ok && !options?.suppressSuccessBanner) {
+      setBanner({
+        tone: 'success',
+        title: t('successTitle'),
+        msg,
+      });
+    } else if (!res.ok && !options?.suppressErrorBanner) {
+      setBanner({
+        tone: 'danger',
+        title: t('actionError'),
+        msg,
+      });
+    }
     if (res.ok) await loadGamesAndMeta();
-    return res.ok;
+    return { ok: res.ok, msg };
   };
 
   const handleOpenCreateModal = async () => {
@@ -272,6 +321,7 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
       openLogin();
       return;
     }
+    setCreateError(null);
     setCreateOpen(true);
     const res = await fetch('/api/armylists', { headers: authHeaders(token) });
     if (res.ok) setArmyLists(await res.json());
@@ -282,7 +332,14 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
       openLogin();
       return false;
     }
-    return runAction('/api/games', 'POST', payload);
+    setCreateError(null);
+    const result = await runAction('/api/games', 'POST', payload, {
+      suppressErrorBanner: true,
+    });
+    if (!result.ok) {
+      setCreateError(result.msg);
+    }
+    return result.ok;
   };
 
   const handleJoinClick = async (gameId: string) => {
@@ -293,11 +350,7 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
     const game = games.find((g) => g.id === gameId);
     if (!game) return;
 
-    if (game.format_type !== '2v2' && !game.is_open_list) {
-      await runAction(`/api/games/${gameId}/join`, 'POST', {});
-      return;
-    }
-
+    setJoinError(null);
     setJoinTarget(game);
     setJoinTeam(null);
     setJoinListId(null);
@@ -308,12 +361,51 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
   const submitJoin = async () => {
     if (!joinTarget) return;
     setJoining(true);
+    setJoinError(null);
     try {
-      const ok = await runAction(`/api/games/${joinTarget.id}/join`, 'POST', {
-        team: joinTeam,
-        army_list_id: joinListId,
-      });
-      if (ok) setJoinTarget(null);
+      const target = joinTarget;
+      const result = await runAction(
+        `/api/games/${target.id}/join`,
+        'POST',
+        {
+          team: joinTeam,
+          army_list_id: joinListId,
+        },
+        { suppressErrorBanner: true, suppressSuccessBanner: true }
+      );
+      if (result.ok) {
+        const dateLocale =
+          locale === 'de'
+            ? 'de-DE'
+            : locale === 'fr'
+              ? 'fr-FR'
+              : locale === 'pl'
+                ? 'pl-PL'
+                : 'en-GB';
+        const formattedDate = new Date(target.start_time).toLocaleString(dateLocale, {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const venue = target.is_virtual
+          ? target.club_name || t('badges.publicVirtual')
+          : target.club_name || t('badges.publicStore');
+        setJoinTarget(null);
+        setBanner({
+          tone: 'success',
+          title: t('joinSuccessTitle'),
+          msg: t('joinSuccessDetail', {
+            system: target.system,
+            date: formattedDate,
+            venue,
+          }),
+          showMyGamesLink: scope !== 'mine',
+        });
+      } else {
+        setJoinError(result.msg);
+      }
     } finally {
       setJoining(false);
     }
@@ -337,30 +429,61 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
             )}
           </Group>
 
-          <Button
-            variant="default"
-            size="sm"
-            radius="md"
-            leftSection={<IconPlus size={16} />}
-            className="brand-logo gts-btn-primary"
-            onClick={handleOpenCreateModal}
-          >
-            {t('createChallenge')}
-          </Button>
+          <Group gap="xs" wrap="wrap">
+            <Button
+              component="a"
+              href={getDocsPageUrl(locale, 'pickup-games')}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="default"
+              size="sm"
+              radius="md"
+              leftSection={<IconBook2 size={16} />}
+              className="gts-btn-ghost"
+            >
+              {t('docsGuide')}
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              radius="md"
+              leftSection={<IconPlus size={16} />}
+              className="brand-logo gts-btn-primary"
+              onClick={handleOpenCreateModal}
+            >
+              {t('createChallenge')}
+            </Button>
+          </Group>
         </Group>
       </Paper>
 
       {banner && (
         <Alert
-          className="gts-alert"
+          className="gts-alert gts-alert-sticky"
           data-tone={banner.tone}
+          title={banner.title}
           icon={
-            banner.tone === 'success' ? <IconCheck size={18} /> : <IconAlertTriangle size={18} />
+            banner.tone === 'success' ? <IconCheck size={20} /> : <IconAlertTriangle size={20} />
           }
           withCloseButton
           onClose={() => setBanner(null)}
         >
-          {banner.msg}
+          <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+            <Text size="sm" className="gts-text-heading">
+              {banner.msg}
+            </Text>
+            {banner.showMyGamesLink && (
+              <Button
+                component={Link}
+                href={`/${locale}/games/mine`}
+                size="xs"
+                variant="default"
+                className="brand-logo gts-btn-primary"
+              >
+                {t('viewMyGamesBtn')}
+              </Button>
+            )}
+          </Group>
         </Alert>
       )}
 
@@ -441,11 +564,16 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
 
       <CreateChallengeModal
         opened={createOpen}
-        onClose={() => setCreateOpen(false)}
+        onClose={() => {
+          setCreateOpen(false);
+          setCreateError(null);
+        }}
         category={category}
         clubs={clubs}
         systemConfigs={systemConfigs}
         armyLists={armyLists}
+        errorMsg={createError}
+        onClearError={() => setCreateError(null)}
         onCreateChallenge={handleCreateChallenge}
       />
 
@@ -455,7 +583,12 @@ export function GamesBoard({ scope = 'open', category }: GamesBoardProps) {
         joinListId={joinListId}
         armyLists={armyLists}
         joining={joining}
-        onClose={() => setJoinTarget(null)}
+        errorMsg={joinError}
+        conflictingGame={conflictingGame}
+        onClose={() => {
+          setJoinTarget(null);
+          setJoinError(null);
+        }}
         onTeamChange={setJoinTeam}
         onListIdChange={setJoinListId}
         onSubmit={submitJoin}

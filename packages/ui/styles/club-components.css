@@ -233,8 +233,15 @@
   height: 100%;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--gts-border-subtle) transparent;
+}
+
+.gts-shell-root .gts-account-sidebar,
+.gts-club-root .gts-account-sidebar {
+  overflow-x: hidden;
+  padding-bottom: 48px;
 }
 
 .gts-shell-root .gts-account-sidebar::-webkit-scrollbar,

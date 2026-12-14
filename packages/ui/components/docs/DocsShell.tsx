@@ -1,22 +1,12 @@
 'use client';
 
-import React, { useState, type ReactNode } from 'react';
-import Link from 'next/link';
-import {
-  Box,
-  Burger,
-  Button,
-  Container,
-  Divider,
-  Drawer,
-  Group,
-  NavLink,
-  Stack,
-  Text,
-} from '@mantine/core';
+import React, { type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { Box, Paper, Stack, Text } from '@mantine/core';
 import { IconBook } from '@tabler/icons-react';
 import { AnimatedBackground } from '../animations/AnimatedBackground';
 import { Footer, type FooterLabels } from '../shared/Footer';
+import { SidebarShell, type SidebarShellGroup } from '../shared/SidebarShell';
 import { LandingNavbar } from '../marketing/LandingNavbar';
 import type { DocsNavItem } from './types';
 
@@ -43,111 +33,90 @@ export function DocsShell({
   footerLabels,
   children,
 }: DocsShellProps) {
-  const [mobileOpened, setMobileOpened] = useState(false);
+  const pathname = usePathname();
+  const activeItem = navItems.find((item) => item.key === activeKey);
+  const activePath = pathname || activeItem?.href || hubHref;
 
-  const renderNavList = () => (
-    <Stack gap={4}>
-      <Text size="xs" className="gts-eyebrow gts-docs-sidebar-heading">
-        {navTitle}
-      </Text>
-      <NavLink
-        component={Link}
-        href={hubHref}
-        label={overviewLabel}
-        leftSection={<IconBook size={16} />}
-        active={activeKey === 'overview'}
-        onClick={() => setMobileOpened(false)}
-        variant="light"
-        className="gts-shell-navlink"
-      />
-      <Divider my={6} className="gts-divider" />
-      {navItems.map((item) => (
-        <NavLink
-          key={item.key}
-          component={Link}
-          href={item.href}
-          label={item.label}
-          leftSection={item.icon}
-          active={activeKey === item.key}
-          onClick={() => setMobileOpened(false)}
-          variant="light"
-          className="gts-shell-navlink"
-        />
-      ))}
-    </Stack>
+  const categoryGroups: SidebarShellGroup[] = [];
+  const groupIndexByKey = new Map<string, number>();
+
+  for (const item of navItems) {
+    const catKey = item.categoryKey || 'docs-chapters';
+    const existingIdx = groupIndexByKey.get(catKey);
+    const shellItem = {
+      key: item.key,
+      label: item.label,
+      href: item.href,
+      icon: item.icon,
+    };
+    if (existingIdx !== undefined) {
+      categoryGroups[existingIdx].items.push(shellItem);
+    } else {
+      groupIndexByKey.set(catKey, categoryGroups.length);
+      categoryGroups.push({
+        key: catKey,
+        label: item.categoryLabel,
+        items: [shellItem],
+      });
+    }
+  }
+
+  const groups: SidebarShellGroup[] = [
+    {
+      key: 'docs-overview',
+      items: [
+        {
+          key: 'overview',
+          label: overviewLabel,
+          href: hubHref,
+          icon: <IconBook size={16} />,
+          exact: true,
+        },
+      ],
+    },
+    ...categoryGroups,
+  ];
+
+  const summary = (
+    <Paper p="sm" radius="md" className="gts-panel-summary">
+      <Stack gap={2}>
+        <Text size="xs" className="gts-eyebrow">
+          {navTitle}
+        </Text>
+        <Text size="sm" fw={700} className="brand-logo gts-text-heading">
+          {activeItem ? activeItem.label : overviewLabel}
+        </Text>
+      </Stack>
+    </Paper>
   );
 
   return (
-    <main className="gts-landing-main gts-docs-page-root">
+    <Box className="gts-shell-root gts-docs-page-root">
       <LandingNavbar />
       <AnimatedBackground />
 
       <Box className="gts-docs-shell-wrap">
-        {/* Mobile Docs Drawer Trigger Bar */}
-        <Box hiddenFrom="md" className="gts-docs-mobile-bar">
-          <Container size="xl">
-            <Group justify="space-between" py="xs">
-              <Group gap="xs">
-                <IconBook size={16} className="gts-docs-cmd-icon" />
-                <Text fw={700} size="sm" className="brand-logo gts-text-heading">
-                  {navTitle}
-                </Text>
-              </Group>
-              <Button
-                variant="default"
-                size="xs"
-                className="gts-btn-ghost"
-                leftSection={<Burger component="span" opened={mobileOpened} size="xs" />}
-                onClick={() => setMobileOpened((o) => !o)}
-              >
-                {mobileMenuLabel}
-              </Button>
-            </Group>
-          </Container>
-        </Box>
-
-        <Container size="xl" py={{ base: 'lg', md: 'xl' }} className="gts-landing-content-z">
-          <Box className="gts-docs-split">
-            <Box component="aside" visibleFrom="md" className="gts-docs-sidebar">
-              <Box className="gts-panel-card gts-docs-sidebar-card">{renderNavList()}</Box>
-            </Box>
-
-            <Box component="article" className="gts-docs-article">
-              <Stack gap="xl">{children}</Stack>
-            </Box>
+        <SidebarShell
+          title={navTitle}
+          mobileMenuLabel={mobileMenuLabel}
+          activePath={activePath}
+          groups={groups}
+          summary={summary}
+        >
+          <Box component="article" className="gts-docs-article">
+            <Stack gap="xl">{children}</Stack>
           </Box>
-        </Container>
+
+          <Box className="gts-docs-footer-wrap">
+            <Footer
+              imprintHref={`/${locale}/imprint`}
+              privacyHref={`/${locale}/privacy`}
+              termsHref={`/${locale}/terms`}
+              labels={footerLabels}
+            />
+          </Box>
+        </SidebarShell>
       </Box>
-
-      <Drawer
-        opened={mobileOpened}
-        onClose={() => setMobileOpened(false)}
-        title={
-          <Text className="brand-logo" fw={700} size="sm">
-            {navTitle}
-          </Text>
-        }
-        position="left"
-        size="280px"
-        padding="md"
-        hiddenFrom="md"
-        zIndex={1150}
-        classNames={{
-          content: 'gts-modal-content',
-          header: 'gts-modal-header',
-          title: 'gts-modal-title',
-          close: 'gts-modal-close',
-        }}
-      >
-        {renderNavList()}
-      </Drawer>
-
-      <Footer
-        imprintHref={`/${locale}/imprint`}
-        privacyHref={`/${locale}/privacy`}
-        termsHref={`/${locale}/terms`}
-        labels={footerLabels}
-      />
-    </main>
+    </Box>
   );
 }

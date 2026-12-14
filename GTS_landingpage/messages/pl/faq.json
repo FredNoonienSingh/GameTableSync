@@ -1,0 +1,51 @@
+{
+  "pricing": {
+    "badge": "FAQ • CENNIK I ROZLICZENIA",
+    "title": "NAJCZĘSTSZE PYTANIA O LICENCJE I CENY",
+    "subtitle": "Wszystkie kluczowe odpowiedzi dotyczące planów, zniżek dla stowarzyszeń, dodatkowych sklepów, wdrożenia i migracji danych.",
+    "footerLinkLabel": "Pełne szczegóły licencji w Dokumentacji",
+    "q1": "Czy GameTableSync naprawdę jest dla graczy darmowe na zawsze (`0,00 €`)?",
+    "a1": "Tak. Gracze nigdy nie płacą za wyszukiwanie lokali, rezerwacje stołów, udział w turniejach ani za deckbuildery i towarzyszy gry. Platforma jest w całości finansowana z licencji B2B dla sklepów, klubów i organizatorów.",
+    "q2": "Kto kwalifikuje się do planu `Outpost` (`15 € / miesiąc` lub `12,75 €` rocznie)?",
+    "a2": "Plan `Outpost` jest przeznaczony dla zarejestrowanych klubów non-profit (stowarzyszeń, *e.V.*), kół akademickich oraz niekomercyjnych grup lokalnych, po krótkiej weryfikacji statusu przy konfiguracji.",
+    "q3": "Czy możemy zmienić pakiet, dodać kolejne sklepy lub anulować w dowolnym miesiącu?",
+    "a3": "Tak. Miesięczne subskrypcje można elastycznie podwyższać lub anulować w dowolnym momencie w portalu rozliczeniowym. W pakiecie **`Fortress of Terra`** (`149 € / miesiąc` lub `126,65 €` rocznie z 3 stronami sklepów) możesz zawsze dodać kolejne lokalizacje za **`+25 € / miesiąc`** za sklep.",
+    "q4": "Co obejmuje System Setup (`49,95 €`) — i kiedy jest darmowy (`0 €`)?",
+    "a4": "Konfigurujemy Twój sklep lub klub pod klucz: stoły z wymiarami, godziny otwarcia, wspierane systemy, role pracowników i połączenie z botem Discord. Przy płatności rocznej do `01.06.2027` oraz dla naszych Founding Partnerów Q1 2027 wdrożenie jest bezpłatne (`0,00 €`).",
+    "q5": "Czy możecie przenieść naszych członków, rankingi ELO i dane ligowe (`od 99,95 €`)?",
+    "a5": "Tak. Jeśli przechodzicie z arkuszy, forów lub starszych narzędzi turniejowych, możemy zmigrować listy członków, historyczne rankingi ELO, tabele ligowe i kroniki kampanii (jednorazowo od `99,95 €` zależnie od zakresu danych).",
+    "q6": "Czy GameTableSync pobiera prowizję od wpisowego na turnieje?",
+    "a6": "Nie. GameTableSync obsługuje zapisy, harmonogram stołów i parowania — ewentualne wpisowe pobierasz bezpośrednio w kasie sklepu lub przez własny sklep internetowy i zachowujesz 100 %."
+  },
+  "organizers": {
+    "badge": "FAQ • PROWADZENIE SKLEPU I KLUBU",
+    "title": "NAJCZĘSTSZE PYTANIA SKLEPÓW, KLUBÓW I TO",
+    "subtitle": "Jak GameTableSync współpracuje z Twoim serwerem Discord, codzienną pracą lokalu i wymogami RODO.",
+    "footerLinkLabel": "Poradniki krok po kroku w Dokumentacji",
+    "q1": "Czy musimy przenosić naszą społeczność z Discorda?",
+    "a1": "Nie. GameTableSync łączy się dwukierunkowo z Waszym istniejącym serwerem Discord: gry, wydarzenia i parowania trafiają na odpowiednie kanały, a zapisy z Discorda synchronizują się z webowym kalendarzem stołów.",
+    "q1DocsLabel": "Przejdź do poradnika Bota Discord",
+    "q2": "Jesteśmy zamkniętym klubem — czy osoby z zewnątrz widzą nasz adres i stoły?",
+    "a2": "Nie. Prywatne kluby mogą włączyć **Tryb Prywatny**, dzięki któremu dokładny adres, kalendarz stołów i wewnętrzne terminy są widoczne wyłącznie dla zatwierdzonych członków.",
+    "q2DocsLabel": "Zobacz konfigurację klubu i Tryb Prywatny",
+    "q3": "Ile czasu zajmuje konfiguracja naszej witryny?",
+    "a3": "Podstawowa konfiguracja w edytorze Split-View zajmuje około 10–15 minut — lub możemy wykonać całą konfigurację za Ciebie w ramach Turnkey Setup.",
+    "q4": "Czy GameTableSync jest zgodne z RODO (GDPR)?",
+    "a4": "Tak. Infrastruktura i bazy PostgreSQL są hostowane w Niemczech (`netcup GmbH`, Karlsruhe) na terenie UE zgodnie z rygorystycznymi wymogami RODO, bez reklamowych i śledzących plików cookie."
+  },
+  "players": {
+    "badge": "FAQ • DLA GRACZY",
+    "title": "NAJCZĘSTSZE PYTANIA GRACZY",
+    "subtitle": "Wszystko o wspieranych systemach gier, imporcie rozpisek NewRecruit JSON, ligach asynchronicznych i grze mobilnej.",
+    "footerLinkLabel": "Zobacz wszystkie poradniki w Dokumentacji",
+    "q1": "Jakie systemy gier są obsługiwane?",
+    "a1": "Wszystkie 24 systemy w trzech filarach: **Wargaming** (11 systemów, m.in. *Warhammer 40k*, *Age of Sigmar*, *Horus Heresy*, *Kill Team*, *Necromunda*, *Trench Crusade*, *The Old World*), **Trading Card Games** (7 systemów: *Magic: The Gathering*, *Pokémon*, *Yu-Gi-Oh!*, *One Piece*, *Lorcana*, *Flesh and Blood*, *Star Wars: Unlimited*) oraz **RPG** (6 systemów: *D&D 5e*, *Pathfinder 2e*, *Zew Cthulhu 7e*, *DSA 5*, *Shadowrun*, *Cyberpunk RED*).",
+    "q2": "Jak działają rozpiski armii? Czy mogę zaimportować własne listy?",
+    "a2": "Tak. Wyeksportuj swoją rozpiskę jako **NewRecruit JSON** i wgraj ją w koncie w sekcji *Moje systemy* — dzięki temu podepniesz ją bezpośrednio do wyzwań i turniejów oraz wygodnie otworzysz przy stole.",
+    "q2DocsLabel": "Poradnik rozpisek i towarzyszy gry",
+    "q3": "Czym jest „Turniej asynchroniczny”?",
+    "a3": "W turniejach asynchronicznych rundy trwają **dniami zamiast godzin** (np. tydzień na rundę). Elastycznie umawiasz termin z przeciwnikiem, w razie potrzeby rezerwujesz wolny stół w sklepie i po meczu zgłaszasz wynik.",
+    "q4": "Czy muszę instalować aplikację mobilną?",
+    "a4": "Nie. GameTableSync działa bezpośrednio w każdej przeglądarce mobilnej — idealnie pod kody QR w sklepie lub przy stole. Natywne aplikacje towarzyszące na iOS i Androida planowane są na 2027 rok."
+  }
+}

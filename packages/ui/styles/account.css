@@ -37,6 +37,12 @@
   min-width: 0;
 }
 
+.gts-shell-group-label {
+  padding: 6px 10px 2px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
 /* --- Panels & Cards (same recipe as .gts-army-header-card / .gts-army-panel) --- */
 .gts-panel-header {
   --card-color: var(--gts-primary);
@@ -513,7 +519,7 @@
 }
 
 .gts-md-format-select {
-  width: 200px;
+  width: 248px;
   max-width: 100%;
 }
 

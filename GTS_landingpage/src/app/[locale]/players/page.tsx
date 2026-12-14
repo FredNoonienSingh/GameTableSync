@@ -13,6 +13,7 @@ import {
   TabbedShowcase,
   PlayerHighlightsGrid,
   PlayerFreePromiseBanner,
+  FaqAccordionSection,
   Footer,
   type TabbedShowcaseItem,
 } from '@gts/ui';
@@ -23,6 +24,7 @@ import { RpgTab } from './tabs/RpgTab';
 
 export default function PlayersPage() {
   const t = useTranslations('PlayersPage');
+  const tFaq = useTranslations('FaqSection.players');
   const tFooter = useTranslations('Common.footer');
   const locale = useLocale();
 
@@ -137,7 +139,31 @@ export default function PlayersPage() {
         containerSize="xl"
       />
 
-      {/* 5. Footer */}
+      {/* 5. Contextual Player FAQ (bottom of page, above Footer) */}
+      <FaqAccordionSection
+        badge={tFaq('badge')}
+        title={tFaq('title')}
+        subtitle={tFaq('subtitle')}
+        includeJsonLd
+        items={[
+          { id: 'players-q1', question: tFaq('q1'), answer: tFaq('a1') },
+          {
+            id: 'players-q2',
+            question: tFaq('q2'),
+            answer: tFaq('a2'),
+            docsHref: `/${locale}/documentation/features`,
+            docsLabel: tFaq('q2DocsLabel'),
+          },
+          { id: 'players-q3', question: tFaq('q3'), answer: tFaq('a3') },
+          { id: 'players-q4', question: tFaq('q4'), answer: tFaq('a4') },
+        ]}
+        footerLink={{
+          label: tFaq('footerLinkLabel'),
+          href: `/${locale}/documentation`,
+        }}
+      />
+
+      {/* 6. Footer */}
       <Footer
         imprintHref={`/${locale}/imprint`}
         privacyHref={`/${locale}/privacy`}

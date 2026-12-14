@@ -245,5 +245,7 @@ export interface TcgDeckbuilderStudioProps {
   lockSystem?: boolean;
   backHref?: string;
   backLabel?: string;
+  docsHref?: string;
+  docsLabel?: string;
   labels: TcgDeckbuilderLabels;
 }

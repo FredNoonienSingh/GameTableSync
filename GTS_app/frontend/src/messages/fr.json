@@ -23,7 +23,8 @@
       "organizedPlay": "Jeu organisé",
       "competitive": "Compétitif",
       "narrative": "Narratif",
-      "locations": "Lieux"
+      "locations": "Lieux",
+      "docs": "Documentation"
     },
     "home": {
       "badge": "COMMAND HUB EN LIGNE",
@@ -169,7 +170,8 @@
       "swissPendingSuffix": "SUISSE",
       "tbdLabel": "À DÉFINIR",
       "byeLabel": "EXEMPT"
-    }
+    },
+    "docsGuide": "Guide : Tournois"
   },
   "Campaigns": {
     "title": "NARRATIF",
@@ -356,7 +358,8 @@
       "noForceLinked": "Aucune force liée",
       "xpLabel": "XP",
       "scarsLabel": "Séquelles"
-    }
+    },
+    "docsGuide": "Guide : Campagnes"
   },
   "Locations": {
     "title": "LIEUX",
@@ -574,7 +577,8 @@
     "licenses": "Licences",
     "logout": "Déconnexion",
     "mobileMenuButton": "Menu Club",
-    "switchClubPlaceholder": "Changer de boutique / club"
+    "switchClubPlaceholder": "Changer de boutique / club",
+    "docsGuide": "Manuel Boutique"
   },
   "ClubOffering": {
     "categoriesLabel": "Catégories",

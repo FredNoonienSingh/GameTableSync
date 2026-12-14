@@ -306,7 +306,7 @@ export function CampaignCard({
           {formattedDate && (
             <>
               <IconClock size={14} />
-              <span>{formattedDate}</span>
+              <span suppressHydrationWarning>{formattedDate}</span>
             </>
           )}
         </Group>

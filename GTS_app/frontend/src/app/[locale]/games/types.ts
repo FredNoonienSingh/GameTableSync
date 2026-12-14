@@ -57,6 +57,7 @@ export interface ClubDirectoryItem {
 export interface ApiGame extends Omit<UIGame, 'id' | 'created_by_id' | 'players'> {
   id: string;
   created_by_id: string;
+  end_time?: string | null;
   is_virtual: boolean;
   category?: string;
   uses_points?: boolean;

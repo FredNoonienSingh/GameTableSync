@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Box, Group, Stack, Text, NavLink, Divider, Burger, Drawer, Button } from '@mantine/core';
 
@@ -18,6 +18,8 @@ export interface SidebarShellItem {
 
 export interface SidebarShellGroup {
   key: string;
+  /** Optional uppercase category heading rendered above this group's links */
+  label?: string;
   items: SidebarShellItem[];
 }
 
@@ -50,8 +52,15 @@ export function SidebarShell({
   children,
 }: SidebarShellProps) {
   const [mobileOpened, setMobileOpened] = useState(false);
+  const mainRef = useRef<HTMLDivElement | null>(null);
   const current = normalize(activePath);
   const closeMobile = () => setMobileOpened(false);
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [current]);
 
   const isItemActive = (item: SidebarShellItem): boolean => {
     if (!item.href) return false;
@@ -98,12 +107,17 @@ export function SidebarShell({
   };
 
   const renderSidebarContent = () => (
-    <Stack justify="space-between" h="100%" gap="md">
+    <Stack justify="space-between" mih="100%" gap="md" pb="xl">
       <Stack gap="xs">
         {summary}
         {groups.map((group, idx) => (
           <React.Fragment key={group.key}>
             {(idx > 0 || summary) && <Divider my={4} className="gts-divider" />}
+            {group.label && (
+              <Text size="xs" className="gts-eyebrow gts-shell-group-label">
+                {group.label}
+              </Text>
+            )}
             {group.items.map((item) => renderItem(item))}
           </React.Fragment>
         ))}
@@ -145,7 +159,12 @@ export function SidebarShell({
           {renderSidebarContent()}
         </Box>
 
-        <Box component="main" p={{ base: 'md', md: 'xl' }} className="gts-account-main-content">
+        <Box
+          ref={mainRef}
+          component="main"
+          p={{ base: 'md', md: 'xl' }}
+          className="gts-account-main-content"
+        >
           {children}
         </Box>
       </Box>

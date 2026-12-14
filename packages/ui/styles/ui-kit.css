@@ -316,23 +316,49 @@
 /* --- Alerts / status banners --- */
 .gts-alert {
   --alert-tone: var(--gts-accent);
-  background-color: color-mix(in srgb, var(--alert-tone) 10%, var(--gts-bg-card));
-  border: 1px solid color-mix(in srgb, var(--alert-tone) 40%, transparent);
-  border-left: 3px solid var(--alert-tone);
-  color: var(--gts-text-body);
+  background-color: color-mix(in srgb, var(--alert-tone) 16%, var(--gts-bg-card));
+  border: 2px solid color-mix(in srgb, var(--alert-tone) 68%, transparent);
+  border-left: 5px solid var(--alert-tone);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--alert-tone) 22%, transparent);
+  color: var(--gts-text-heading);
 }
 
-.gts-alert[data-tone="success"] { --alert-tone: #40c057; }
-.gts-alert[data-tone="danger"] { --alert-tone: var(--gts-danger); }
-.gts-alert[data-tone="warning"] { --alert-tone: var(--gts-warning); }
+.gts-alert[data-tone="success"] { --alert-tone: #2fb344; }
+.gts-alert[data-tone="danger"] { --alert-tone: #e03131; }
+.gts-alert[data-tone="warning"] { --alert-tone: #f08c00; }
 
-.gts-alert .mantine-Alert-icon,
-.gts-alert .mantine-Alert-title {
+[data-mantine-color-scheme="dark"] .gts-alert[data-tone="success"] { --alert-tone: #40c057; }
+[data-mantine-color-scheme="dark"] .gts-alert[data-tone="danger"] { --alert-tone: #ff5c5c; }
+[data-mantine-color-scheme="dark"] .gts-alert[data-tone="warning"] { --alert-tone: #fab005; }
+
+.gts-alert .mantine-Alert-icon {
   color: var(--alert-tone);
 }
 
+.gts-alert .mantine-Alert-title {
+  color: var(--alert-tone);
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
 .gts-alert .mantine-Alert-message {
-  color: var(--gts-text-body);
+  color: var(--gts-text-heading);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.gts-alert-sticky {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  backdrop-filter: blur(12px);
+}
+
+.gts-join-summary-box {
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-subtle);
+  border-left: 3px solid var(--gts-accent);
 }
 
 /* --- Forms: wrap any form / panel in .gts-form to get GTS inputs --- */

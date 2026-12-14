@@ -6,11 +6,13 @@ import {
   LandingNavbar,
   SimpleHeader,
   OrganizersShowcaseView,
+  FaqAccordionSection,
   Footer,
 } from '@gts/ui';
 
 export default function OrganizersPage() {
   const t = useTranslations('Common.OrganizersPage');
+  const tFaq = useTranslations('FaqSection.organizers');
   const tFooter = useTranslations('Common.footer');
   const locale = useLocale();
 
@@ -23,6 +25,45 @@ export default function OrganizersPage() {
       <OrganizersShowcaseView
         pricingHref={`/${locale}/pricing`}
         contactHref={`/${locale}#contact`}
+        beforeFoundingSlot={
+          <FaqAccordionSection
+            badge={tFaq('badge')}
+            title={tFaq('title')}
+            subtitle={tFaq('subtitle')}
+            includeJsonLd
+            containerSize="xl"
+            items={[
+              {
+                id: 'organizers-q1',
+                question: tFaq('q1'),
+                answer: tFaq('a1'),
+                docsHref: `/${locale}/documentation/discord-bot`,
+                docsLabel: tFaq('q1DocsLabel'),
+              },
+              {
+                id: 'organizers-q2',
+                question: tFaq('q2'),
+                answer: tFaq('a2'),
+                docsHref: `/${locale}/documentation/club-setup`,
+                docsLabel: tFaq('q2DocsLabel'),
+              },
+              {
+                id: 'organizers-q3',
+                question: tFaq('q3'),
+                answer: tFaq('a3'),
+              },
+              {
+                id: 'organizers-q4',
+                question: tFaq('q4'),
+                answer: tFaq('a4'),
+              },
+            ]}
+            footerLink={{
+              label: tFaq('footerLinkLabel'),
+              href: `/${locale}/documentation`,
+            }}
+          />
+        }
         labels={{
           heroBadge: t('badge'),
           heroTitle: t('title'),

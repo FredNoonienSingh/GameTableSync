@@ -10,6 +10,8 @@ import {
   type SavedRpgCharacterSummary,
 } from '@gts/ui';
 import { useAuth } from '../../../../../context/AuthContext';
+import { getBearerHeader } from '../../../../../lib/apiClient';
+import { getDocsPageUrl } from '../../../../../lib/legalUrl';
 
 export default function AccountSystemsRpgPage() {
   const locale = useLocale();
@@ -25,19 +27,12 @@ export default function AccountSystemsRpgPage() {
 
   const [characters, setCharacters] = useState<SavedRpgCharacterSummary[]>([]);
 
-  const getActiveToken = useCallback(
-    () =>
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null),
-    [token]
-  );
-
   const loadCharacters = useCallback(async () => {
-    const activeToken = getActiveToken();
-    if (!activeToken) return;
+    const bearer = getBearerHeader(token);
+    if (!bearer.Authorization) return;
     try {
       const res = await fetch('/api/rpg/characters', {
-        headers: { Authorization: `Bearer ${activeToken}` },
+        headers: bearer,
       });
       if (res.ok) {
         const data = await res.json();
@@ -46,7 +41,7 @@ export default function AccountSystemsRpgPage() {
     } catch {
       // ignore
     }
-  }, [getActiveToken]);
+  }, [token]);
 
   useEffect(() => {
     loadCharacters();
@@ -54,17 +49,17 @@ export default function AccountSystemsRpgPage() {
 
   const handleDeleteCharacter = useCallback(
     async (charId: string) => {
-      const activeToken = getActiveToken();
-      if (!activeToken) return false;
+      const bearer = getBearerHeader(token);
+      if (!bearer.Authorization) return false;
       const res = await fetch(`/api/rpg/characters/${charId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${activeToken}` },
+        headers: bearer,
       });
       if (!res.ok) return false;
       await loadCharacters();
       return true;
     },
-    [getActiveToken, loadCharacters]
+    [token, loadCharacters]
   );
 
   return (
@@ -73,6 +68,8 @@ export default function AccountSystemsRpgPage() {
       initialSystem={initialSystem}
       builderBasePath={`/${locale}/rpg-builder`}
       onDeleteCharacter={handleDeleteCharacter}
+      docsHref={getDocsPageUrl(locale, 'companions')}
+      docsLabel={t('docsGuide')}
       labels={{
         eyebrow: t('badge'),
         title: t('title'),

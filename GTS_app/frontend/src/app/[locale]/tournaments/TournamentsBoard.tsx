@@ -18,6 +18,7 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
+  IconBook2,
   IconCards,
   IconCheck,
   IconLogin,
@@ -65,6 +66,7 @@ const EMPTY_FILTERS: GameFilterValues = {
 
 import { haversineKm } from '../../../lib/geo';
 import { authHeaders } from '../../../lib/apiClient';
+import { getDocsPageUrl } from '../../../lib/legalUrl';
 
 export function TournamentsBoard({ scope }: { scope: TournamentsScope }) {
   const router = useRouter();
@@ -77,7 +79,7 @@ export function TournamentsBoard({ scope }: { scope: TournamentsScope }) {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState<'tabletop' | 'tcg'>('tabletop');
   const [filters, setFilters] = useState<GameFilterValues>(EMPTY_FILTERS);
-  const [viewMode, setViewMode] = useState<'list' | 'cards'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'cards'>('cards');
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geoStatus, setGeoStatus] = useState<'idle' | 'loading' | 'ready' | 'denied'>('idle');
   const [banner, setBanner] = useState<{ tone: 'success' | 'danger'; msg: string } | null>(null);
@@ -258,26 +260,41 @@ export function TournamentsBoard({ scope }: { scope: TournamentsScope }) {
             )}
           </Group>
 
-          {!needsLogin && (
-            <Tabs
-              value={category}
-              onChange={(v) => {
-                setCategory(v === 'tcg' ? 'tcg' : 'tabletop');
-                setFilters((prev) => ({ ...prev, system: null }));
-              }}
-              variant="pills"
-              className="gts-pill-tabs"
+          <Group gap="sm" align="center" wrap="wrap">
+            <Button
+              component="a"
+              href={getDocsPageUrl(locale, 'organized-play')}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="default"
+              size="xs"
+              radius="md"
+              leftSection={<IconBook2 size={14} />}
+              className="gts-btn-ghost"
             >
-              <Tabs.List>
-                <Tabs.Tab value="tabletop" leftSection={<IconSwords size={14} />}>
-                  {t('tabletop')} ({countByCategory.tabletop})
-                </Tabs.Tab>
-                <Tabs.Tab value="tcg" leftSection={<IconCards size={14} />}>
-                  {t('tcg')} ({countByCategory.tcg})
-                </Tabs.Tab>
-              </Tabs.List>
-            </Tabs>
-          )}
+              {t('docsGuide')}
+            </Button>
+            {!needsLogin && (
+              <Tabs
+                value={category}
+                onChange={(v) => {
+                  setCategory(v === 'tcg' ? 'tcg' : 'tabletop');
+                  setFilters((prev) => ({ ...prev, system: null }));
+                }}
+                variant="pills"
+                className="gts-pill-tabs"
+              >
+                <Tabs.List>
+                  <Tabs.Tab value="tabletop" leftSection={<IconSwords size={14} />}>
+                    {t('tabletop')} ({countByCategory.tabletop})
+                  </Tabs.Tab>
+                  <Tabs.Tab value="tcg" leftSection={<IconCards size={14} />}>
+                    {t('tcg')} ({countByCategory.tcg})
+                  </Tabs.Tab>
+                </Tabs.List>
+              </Tabs>
+            )}
+          </Group>
         </Group>
       </Paper>
 
@@ -298,9 +315,9 @@ export function TournamentsBoard({ scope }: { scope: TournamentsScope }) {
 
       {banner && (
         <Alert
-          className="gts-alert"
+          className="gts-alert gts-alert-sticky"
           data-tone={banner.tone}
-          icon={banner.tone === 'success' ? <IconCheck size={18} /> : <IconAlertTriangle size={18} />}
+          icon={banner.tone === 'success' ? <IconCheck size={20} /> : <IconAlertTriangle size={20} />}
           withCloseButton
           onClose={() => setBanner(null)}
         >

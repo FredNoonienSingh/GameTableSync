@@ -18,6 +18,7 @@ import {
   ThemeIcon,
 } from '@mantine/core';
 import {
+  IconBook2,
   IconBuildingStore,
   IconLayoutGrid,
   IconWorld,
@@ -66,6 +67,8 @@ export interface ClubShellProps {
   clubs?: ClubShellClubSummary[];
   onSelectClub?: (clubId: string) => void;
   labels: ClubShellLabels;
+  docsHref?: string;
+  docsLabel?: string;
   onLogout?: () => void;
   children: React.ReactNode;
 }
@@ -77,6 +80,8 @@ export function ClubShell({
   clubs = [],
   onSelectClub,
   labels,
+  docsHref,
+  docsLabel,
   onLogout,
   children,
 }: ClubShellProps) {
@@ -91,7 +96,7 @@ export function ClubShell({
   const closeMobile = () => setMobileOpened(false);
 
   const renderSidebarContent = () => (
-    <Stack justify="space-between" h="100%" gap="md">
+    <Stack justify="space-between" mih="100%" gap="md" pb="xl">
       <Stack gap="xs">
         {/* Active Club / Store Summary Card */}
         <Paper p="sm" radius="md" withBorder className="gts-panel-summary">
@@ -267,20 +272,38 @@ export function ClubShell({
         />
       </Stack>
 
-      {onLogout && (
-        <Button
-          variant="default"
-          className="gts-btn-danger"
-          fullWidth
-          leftSection={<IconLogout size={16} />}
-          onClick={() => {
-            closeMobile();
-            onLogout();
-          }}
-        >
-          {labels.logout}
-        </Button>
-      )}
+      <Stack gap="xs">
+        {docsHref && docsLabel && (
+          <Button
+            component="a"
+            href={docsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="default"
+            className="gts-btn-ghost"
+            fullWidth
+            leftSection={<IconBook2 size={16} />}
+            onClick={closeMobile}
+          >
+            {docsLabel}
+          </Button>
+        )}
+
+        {onLogout && (
+          <Button
+            variant="default"
+            className="gts-btn-danger"
+            fullWidth
+            leftSection={<IconLogout size={16} />}
+            onClick={() => {
+              closeMobile();
+              onLogout();
+            }}
+          >
+            {labels.logout}
+          </Button>
+        )}
+      </Stack>
     </Stack>
   );
 

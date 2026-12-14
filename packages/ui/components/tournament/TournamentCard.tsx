@@ -461,7 +461,7 @@ export function TournamentCard({
         {/* Col 3: Date & Time */}
         <Group gap={5} wrap="nowrap" className="gts-game-time gts-game-row-time-col">
           <IconClock size={14} />
-          <span>
+          <span suppressHydrationWarning>
             {startDate.toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', {
               day: '2-digit',
               month: '2-digit',

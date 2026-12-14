@@ -52,47 +52,52 @@ export default function DiscordBotDocsPage() {
 
   const commands = [
     {
-      command: t('discordBot.commands.linkClub.cmd'),
+      command: String(t.raw('discordBot.commands.update.cmd')),
+      permission: t('discordBot.commands.update.perm'),
+      description: t('discordBot.commands.update.desc'),
+    },
+    {
+      command: String(t.raw('discordBot.commands.linkClub.cmd')),
       permission: t('discordBot.commands.linkClub.perm'),
       description: t('discordBot.commands.linkClub.desc'),
     },
     {
-      command: t('discordBot.commands.setLanguage.cmd'),
+      command: String(t.raw('discordBot.commands.setLanguage.cmd')),
       permission: t('discordBot.commands.setLanguage.perm'),
       description: t('discordBot.commands.setLanguage.desc'),
     },
     {
-      command: t('discordBot.commands.gtsStatus.cmd'),
+      command: String(t.raw('discordBot.commands.gtsStatus.cmd')),
       permission: t('discordBot.commands.gtsStatus.perm'),
       description: t('discordBot.commands.gtsStatus.desc'),
     },
     {
-      command: t('discordBot.commands.gtsPing.cmd'),
+      command: String(t.raw('discordBot.commands.gtsPing.cmd')),
       permission: t('discordBot.commands.gtsPing.perm'),
       description: t('discordBot.commands.gtsPing.desc'),
     },
     {
-      command: t('discordBot.commands.setupPanel.cmd'),
+      command: String(t.raw('discordBot.commands.setupPanel.cmd')),
       permission: t('discordBot.commands.setupPanel.perm'),
       description: t('discordBot.commands.setupPanel.desc'),
     },
     {
-      command: t('discordBot.commands.games.cmd'),
+      command: String(t.raw('discordBot.commands.games.cmd')),
       permission: t('discordBot.commands.games.perm'),
       description: t('discordBot.commands.games.desc'),
     },
     {
-      command: t('discordBot.commands.tables.cmd'),
+      command: String(t.raw('discordBot.commands.tables.cmd')),
       permission: t('discordBot.commands.tables.perm'),
       description: t('discordBot.commands.tables.desc'),
     },
     {
-      command: t('discordBot.commands.matchRoom.cmd'),
+      command: String(t.raw('discordBot.commands.matchRoom.cmd')),
       permission: t('discordBot.commands.matchRoom.perm'),
       description: t('discordBot.commands.matchRoom.desc'),
     },
     {
-      command: t('discordBot.commands.events.cmd'),
+      command: String(t.raw('discordBot.commands.events.cmd')),
       permission: t('discordBot.commands.events.perm'),
       description: t('discordBot.commands.events.desc'),
     },
@@ -146,9 +151,9 @@ export default function DiscordBotDocsPage() {
 
       <DocsPrevNextNav
         prev={{
-          href: `${base}/club-setup`,
+          href: `${base}/club-operations`,
           eyebrow: t('shell.prevLabel'),
-          label: t('nav.clubSetup.label'),
+          label: t('nav.clubOperations.label'),
         }}
         next={{
           href: `${base}/features`,

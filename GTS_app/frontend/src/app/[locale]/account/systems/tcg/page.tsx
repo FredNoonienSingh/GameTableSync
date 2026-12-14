@@ -10,6 +10,7 @@ import {
   type TcgSystemId,
 } from '@gts/ui';
 import { useAuth } from '../../../../../context/AuthContext';
+import { getDocsPageUrl } from '../../../../../lib/legalUrl';
 
 export default function AccountSystemsTcgPage() {
   const locale = useLocale();
@@ -81,6 +82,8 @@ export default function AccountSystemsTcgPage() {
       buildNewDeckHref={buildNewDeckHref}
       buildEditDeckHref={buildEditDeckHref}
       onDeleteDeck={handleDeleteDeck}
+      docsHref={getDocsPageUrl(locale, 'deckbuilders')}
+      docsLabel={t('docsGuide')}
       labels={{
         eyebrow: t('badge'),
         title: t('title'),

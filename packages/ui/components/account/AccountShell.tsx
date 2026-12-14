@@ -86,7 +86,7 @@ export function AccountShell({
   const closeMobile = () => setMobileOpened(false);
 
   const renderSidebarContent = () => (
-    <Stack justify="space-between" h="100%" gap="md">
+    <Stack justify="space-between" mih="100%" gap="md" pb="xl">
       <Stack gap="xs">
         {/* User Profile Summary Card */}
         <Paper

@@ -12,20 +12,36 @@
   "headerWargaming": "WARGAMING HERAUSFORDERUNGEN",
   "headerTcg": "TCG HERAUSFORDERUNGEN",
   "headerRpg": "RPG RUNDEN",
-  "count": "{count} Spiele",
+  "count": "{count, plural, =1 {1 Spiel} other {# Spiele}}",
   "loginRequired": "Bitte logge dich ein, um deine Spiele zu sehen.",
   "login": "Anmelden",
   "empty": "Keine passenden Herausforderungen gefunden.",
   "createChallenge": "Herausforderung erstellen",
   "actionSuccess": "Aktion ausgeführt.",
   "actionError": "Aktion fehlgeschlagen.",
+  "warningTitle": "Achtung — Beitritt nicht möglich",
+  "successTitle": "Erfolgreich gespeichert",
+  "joinSuccessTitle": "Du bist dem Match beigetreten!",
+  "joinSuccessDetail": "{system} am {date} ({venue}) ist jetzt für dich reserviert. Du findest das Match jederzeit unter „Meine Spiele“.",
+  "viewMyGamesBtn": "Zu Meine Spiele",
   "joinTitle": "HERAUSFORDERUNG ANNEHMEN",
   "team": "Team wählen",
   "armyList": "Armeeliste (Pflicht)",
   "armyListOptional": "Armeeliste (Optional)",
+  "armyListPlaceholder": "Armeeliste auswählen...",
   "cancel": "Abbrechen",
-  "join": "Beitreten",
+  "join": "Verbindlich beitreten",
   "pointsBadge": "{points} PKT",
+  "joinModal": {
+    "whenLabel": "Termin",
+    "whereLabel": "Ort",
+    "opponentLabel": "Gegner / Host",
+    "openListNotice": "Für dieses Match ist Open List aktiviert — bitte wähle eine hochgeladene Armeeliste aus.",
+    "noListsWarning": "Du hast noch keine passende Armeeliste hochgeladen. Lade zuerst eine Liste in deinem Account hoch.",
+    "conflictTitle": "Terminkonflikt erkannt!",
+    "conflictBody": "Du bist zu dieser Zeit bereits für „{system}“ ({date}) eingetragen. Verlasse zuerst das andere Match oder wähle einen anderen Termin.",
+    "confirmHint": "Mit dem Beitritt wird dein Platz reserviert und der Herausforderer automatisch informiert."
+  },
   "categories": {
     "wargaming": "Wargaming",
     "tcg": "Trading Card Games (TCG)",
@@ -81,5 +97,6 @@
     "submit": "Herausforderung starten",
     "virtualClubLabel": "Virtueller Club (optional)",
     "virtualClubPlaceholder": "Offen für alle oder Virtuellen Club wählen..."
-  }
+  },
+  "docsGuide": "Anleitung: Pickup Games"
 }

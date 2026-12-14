@@ -321,3 +321,38 @@ export function DocsPrevNextNav({ prev, next }: DocsPrevNextNavProps) {
     </SimpleGrid>
   );
 }
+
+export interface DocsInteractiveDemoBoxProps {
+  badge: string;
+  title: string;
+  caption?: string;
+  children: React.ReactNode;
+}
+
+export function DocsInteractiveDemoBox({
+  badge,
+  title,
+  caption,
+  children,
+}: DocsInteractiveDemoBoxProps) {
+  return (
+    <Paper p={{ base: 'md', sm: 'lg' }} radius="md" className="gts-panel-card gts-docs-demo-box">
+      <Stack gap="md">
+        <Stack gap={4} className="gts-docs-demo-header">
+          <Badge variant="outline" size="xs" w="fit-content" className="brand-logo gts-tier-badge">
+            {badge}
+          </Badge>
+          <Title order={3} className="brand-logo gts-docs-card-title">
+            {title}
+          </Title>
+          {caption && (
+            <Text size="xs" className="gts-docs-body-text">
+              {caption}
+            </Text>
+          )}
+        </Stack>
+        <Box className="gts-docs-demo-stage">{children}</Box>
+      </Stack>
+    </Paper>
+  );
+}

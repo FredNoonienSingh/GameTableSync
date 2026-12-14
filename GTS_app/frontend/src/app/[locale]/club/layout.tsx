@@ -39,6 +39,7 @@ import {
   ClubManagementProvider,
   useClubManagement,
 } from '../../../context/ClubManagementContext';
+import { getDocsPageUrl } from '../../../lib/legalUrl';
 
 function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
@@ -333,6 +334,8 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
         club={activeClubSummary}
         clubs={clubsList}
         onSelectClub={setSelectedClubId}
+        docsHref={getDocsPageUrl(locale, 'club-setup')}
+        docsLabel={tClubNav('docsGuide')}
         onLogout={handleLogout}
         labels={{
           title: tClubNav('title'),

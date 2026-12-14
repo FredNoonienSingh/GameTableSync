@@ -33,6 +33,7 @@ import {
   LandingNavbar,
   SimpleHeader,
   PriceDetail,
+  FaqAccordionSection,
   usePlatformBaseUrl,
   isPreLaunch,
   Footer,
@@ -75,6 +76,7 @@ interface BackendPricingResponse {
 
 export default function PricingPage() {
   const t = useTranslations('PricingPage');
+  const tFaq = useTranslations('FaqSection.pricing');
   const tFooter = useTranslations('Common.footer');
   const locale = useLocale();
 
@@ -611,6 +613,25 @@ export default function PricingPage() {
           </Grid>
         </Box>
       </Container>
+
+      <FaqAccordionSection
+        badge={tFaq('badge')}
+        title={tFaq('title')}
+        subtitle={tFaq('subtitle')}
+        includeJsonLd
+        items={[
+          { id: 'pricing-q1', question: tFaq('q1'), answer: tFaq('a1') },
+          { id: 'pricing-q2', question: tFaq('q2'), answer: tFaq('a2') },
+          { id: 'pricing-q3', question: tFaq('q3'), answer: tFaq('a3') },
+          { id: 'pricing-q4', question: tFaq('q4'), answer: tFaq('a4') },
+          { id: 'pricing-q5', question: tFaq('q5'), answer: tFaq('a5') },
+          { id: 'pricing-q6', question: tFaq('q6'), answer: tFaq('a6') },
+        ]}
+        footerLink={{
+          label: tFaq('footerLinkLabel'),
+          href: `/${locale}/documentation`,
+        }}
+      />
 
       <Footer
         imprintHref={`/${locale}/imprint`}

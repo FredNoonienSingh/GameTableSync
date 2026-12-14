@@ -12,20 +12,36 @@
   "headerWargaming": "WARGAMING CHALLENGES",
   "headerTcg": "TCG CHALLENGES",
   "headerRpg": "RPG SESSIONS",
-  "count": "{count} Games",
+  "count": "{count, plural, =1 {1 Game} other {# Games}}",
   "loginRequired": "Please log in to view your matches.",
   "login": "Log In",
   "empty": "No matching challenges found.",
   "createChallenge": "Create Challenge",
   "actionSuccess": "Action completed.",
   "actionError": "Action failed.",
+  "warningTitle": "Attention — Unable to Join",
+  "successTitle": "Success",
+  "joinSuccessTitle": "You joined the match!",
+  "joinSuccessDetail": "{system} on {date} ({venue}) is now reserved for you. You can manage it anytime under \"My Matches\".",
+  "viewMyGamesBtn": "Open My Matches",
   "joinTitle": "JOIN CHALLENGE",
   "team": "Select Team",
   "armyList": "Army List (Required)",
   "armyListOptional": "Army List (Optional)",
+  "armyListPlaceholder": "Select an army list...",
   "cancel": "Cancel",
-  "join": "Join Match",
+  "join": "Confirm & Join Match",
   "pointsBadge": "{points} PTS",
+  "joinModal": {
+    "whenLabel": "Schedule",
+    "whereLabel": "Venue",
+    "opponentLabel": "Opponent / Host",
+    "openListNotice": "Open List is enabled for this match — please select an uploaded army list.",
+    "noListsWarning": "You have not uploaded a matching army list yet. Upload a list in your account first.",
+    "conflictTitle": "Schedule Conflict Detected!",
+    "conflictBody": "You are already signed up for \"{system}\" ({date}) during this time window. Leave that match first or choose a different time.",
+    "confirmHint": "Joining reserves your slot and notifies the challenger automatically."
+  },
   "categories": {
     "wargaming": "Wargaming",
     "tcg": "Trading Card Games (TCG)",
@@ -81,5 +97,6 @@
     "submit": "Launch Challenge",
     "virtualClubLabel": "Virtual Club (optional)",
     "virtualClubPlaceholder": "Open to everyone or pick a Virtual Club..."
-  }
+  },
+  "docsGuide": "Guide: Pickup Games"
 }
