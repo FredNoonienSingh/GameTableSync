@@ -87,32 +87,59 @@ export interface AppHeaderProps {
 
 const SUPPORTED_LOCALES = ['en', 'de', 'fr', 'pl'] as const;
 
-const defaultLabelsDe: Required<AppHeaderLabels> = {
-  dashboard: 'Dashboard',
-  games: 'Pickup Games',
-  tournaments: 'Organized Play',
-  competitive: 'Competitive',
-  narrative: 'Narrative',
-  locations: 'Locations',
-  account: 'Benutzerkonto',
-  clubManagement: 'Club Management',
-  login: 'Login',
-  logout: 'Abmelden',
-  admin: 'Sudo Admin',
-};
-
-const defaultLabelsEn: Required<AppHeaderLabels> = {
-  dashboard: 'Dashboard',
-  games: 'Pickup Games',
-  tournaments: 'Organized Play',
-  competitive: 'Competitive',
-  narrative: 'Narrative',
-  locations: 'Locations',
-  account: 'Account',
-  clubManagement: 'Club Management',
-  login: 'Login',
-  logout: 'Logout',
-  admin: 'Sudo Admin',
+const defaultLabelsByLocale: Record<'de' | 'en' | 'fr' | 'pl', Required<AppHeaderLabels>> = {
+  de: {
+    dashboard: 'Dashboard',
+    games: 'Pickup Games',
+    tournaments: 'Organized Play',
+    competitive: 'Competitive',
+    narrative: 'Narrative',
+    locations: 'Locations',
+    account: 'Benutzerkonto',
+    clubManagement: 'Club Management',
+    login: 'Anmelden',
+    logout: 'Abmelden',
+    admin: 'Sudo Admin',
+  },
+  en: {
+    dashboard: 'Dashboard',
+    games: 'Pickup Games',
+    tournaments: 'Organized Play',
+    competitive: 'Competitive',
+    narrative: 'Narrative',
+    locations: 'Locations',
+    account: 'Account',
+    clubManagement: 'Club Management',
+    login: 'Login',
+    logout: 'Logout',
+    admin: 'Sudo Admin',
+  },
+  fr: {
+    dashboard: 'Tableau de bord',
+    games: 'Pickup Games',
+    tournaments: 'Organized Play',
+    competitive: 'Compétitif',
+    narrative: 'Narratif',
+    locations: 'Lieux',
+    account: 'Mon compte',
+    clubManagement: 'Gestion Club',
+    login: 'Connexion',
+    logout: 'Déconnexion',
+    admin: 'Sudo Admin',
+  },
+  pl: {
+    dashboard: 'Panel główny',
+    games: 'Gry Pickup',
+    tournaments: 'Organized Play',
+    competitive: 'Turniejowe',
+    narrative: 'Fabularne',
+    locations: 'Lokalizacje',
+    account: 'Konto',
+    clubManagement: 'Zarządzanie klubem',
+    login: 'Zaloguj',
+    logout: 'Wyloguj',
+    admin: 'Sudo Admin',
+  },
 };
 
 const menuClassNames = {
@@ -135,8 +162,8 @@ export function AppHeader({
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const pathname = usePathname();
 
-  const resolvedLocale = SUPPORTED_LOCALES.includes(locale as any) ? locale : 'en';
-  const baseDefaults = resolvedLocale === 'de' ? defaultLabelsDe : defaultLabelsEn;
+  const resolvedLocale = (SUPPORTED_LOCALES.includes(locale as any) ? locale : 'en') as 'de' | 'en' | 'fr' | 'pl';
+  const baseDefaults = defaultLabelsByLocale[resolvedLocale];
 
   const [localToken, setLocalToken] = useState<string | null>(null);
   const [localAdmin, setLocalAdmin] = useState(false);

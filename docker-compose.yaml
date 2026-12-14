@@ -196,15 +196,26 @@ services:
       IS_DEMO_INSTANCE: "true"
       FRONTEND_URL: https://demo.gametablesync.com
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@demo-db:5432/gts_demo
-      REDIS_URL: redis://redis:6379/1
       GUNICORN_WORKERS: "2"
       GUNICORN_THREADS: "4"
       S3_ENDPOINT: http://seaweedfs:8333
       S3_BUCKET_NAME: gts-demo-media
       S3_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY must be set in .env}
       S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY must be set in .env}
+      # Strictly isolate Demo from Prod external integrations (Discord OAuth/Bot, Stripe, SMTP, Prod RQ)
+      REDIS_URL: ""
       DISCORD_BOT_URL: ""
       DISCORD_BOT_SERVICE_TOKEN: ""
+      DISCORD_CLIENT_ID: ""
+      DISCORD_CLIENT_SECRET: ""
+      DISCORD_REDIRECT_URI: ""
+      STRIPE_MOCK_MODE: "true"
+      STRIPE_SECRET_KEY: ""
+      STRIPE_WEBHOOK_SECRET: ""
+      MAIL_MOCK_MODE: "true"
+      SMTP_HOST: ""
+      SMTP_USER: ""
+      SMTP_PASS: ""
     expose:
       - "5000"
     depends_on:

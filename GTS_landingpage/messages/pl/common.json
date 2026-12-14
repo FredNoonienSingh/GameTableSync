@@ -3,7 +3,8 @@
     "organizers": "Kluby, Sklepy i TO",
     "players": "Gracze",
     "pricing": "Cennik",
-    "cta": "Otwórz Aplikację"
+    "cta": "Otwórz Aplikację",
+    "ctaDemo": "Do Demo"
   },
   "playerFree": {
     "badge": "OBIETNICA DLA GRACZY",

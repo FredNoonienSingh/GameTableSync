@@ -32,6 +32,7 @@ import {
   AppHeader,
   AnimatedBackground,
   ClubShell,
+  useIsDemoInstance,
   type ClubShellClubSummary,
 } from '@gts/ui';
 import {
@@ -41,6 +42,7 @@ import {
 
 function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
+  const isDemo = useIsDemoInstance();
   const tAnn = useTranslations('Announcements');
   const tCamp = useTranslations('Campaigns');
   const tClubNav = useTranslations('ClubNav');
@@ -238,17 +240,21 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
               )}
 
               <Stack gap="sm">
-                <Button
-                  variant="default"
-                  className="gts-btn-discord"
-                  fullWidth
-                  leftSection={<IconBrandDiscord size={18} />}
-                  onClick={handleDiscordLogin}
-                >
-                  {tMgr('layout.loginWithDiscordBtn')}
-                </Button>
+                {!isDemo && (
+                  <>
+                    <Button
+                      variant="default"
+                      className="gts-btn-discord"
+                      fullWidth
+                      leftSection={<IconBrandDiscord size={18} />}
+                      onClick={handleDiscordLogin}
+                    >
+                      {tMgr('layout.loginWithDiscordBtn')}
+                    </Button>
 
-                <Divider label={tMgr('layout.orEmailDivider')} labelPosition="center" className="gts-divider" />
+                    <Divider label={tMgr('layout.orEmailDivider')} labelPosition="center" className="gts-divider" />
+                  </>
+                )}
 
                 <form onSubmit={handleClubLogin}>
                   <Stack gap="sm">

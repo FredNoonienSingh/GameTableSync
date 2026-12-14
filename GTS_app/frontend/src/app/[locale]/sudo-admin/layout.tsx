@@ -34,7 +34,13 @@ import {
   IconSwords,
   IconUsers,
 } from '@tabler/icons-react';
-import { AnimatedBackground, AppHeader, SidebarShell, type SidebarShellGroup } from '@gts/ui';
+import {
+  AnimatedBackground,
+  AppHeader,
+  SidebarShell,
+  useIsDemoInstance,
+  type SidebarShellGroup,
+} from '@gts/ui';
 
 import { getAuthJsonHeaders as getAuthHeaders } from '../../../lib/apiClient';
 
@@ -42,6 +48,7 @@ type PanelRole = 'admin' | 'salesman' | null;
 
 export default function SudoAdminLayout({ children }: { children: React.ReactNode }) {
   const locale = useLocale();
+  const isDemo = useIsDemoInstance();
   const pathname = usePathname() || `/${locale}/sudo-admin`;
   const t = useTranslations('SudoAdmin');
   const base = `/${locale}/sudo-admin`;
@@ -202,18 +209,22 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
                 >
                   {t('login.submit')}
                 </Button>
-                <Divider label={t('login.orDivider')} labelPosition="center" className="gts-divider" />
-                <Button
-                  fullWidth
-                  variant="default"
-                  className="gts-btn-discord"
-                  leftSection={<IconBrandDiscord size={18} />}
-                  onClick={() => {
-                    window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
-                  }}
-                >
-                  {t('login.discordBtn')}
-                </Button>
+                {!isDemo && (
+                  <>
+                    <Divider label={t('login.orDivider')} labelPosition="center" className="gts-divider" />
+                    <Button
+                      fullWidth
+                      variant="default"
+                      className="gts-btn-discord"
+                      leftSection={<IconBrandDiscord size={18} />}
+                      onClick={() => {
+                        window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
+                      }}
+                    >
+                      {t('login.discordBtn')}
+                    </Button>
+                  </>
+                )}
               </Stack>
             </form>
           </Paper>

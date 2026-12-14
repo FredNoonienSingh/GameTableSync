@@ -1,5 +1,6 @@
 import os
 import json
+import hashlib
 from datetime import timedelta
 from flask import Flask, jsonify
 from flask_cors import CORS
@@ -15,7 +16,7 @@ from extensions import db, limiter
 from models import User, FactionCategory, Faction
 from endpoints import register_blueprints
 from endpoints.auth import _ensure_user_profile_columns
-from endpoints.utils import get_frontend_url, log
+from endpoints.utils import get_frontend_url, is_demo_instance, log
 
 app = Flask(__name__)
 
@@ -45,8 +46,23 @@ app.config["RATELIMIT_ENABLED"] = (
     else _ratelimit_env.strip().lower() in ("1", "true", "yes", "on")
 )
 
-app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
-app.config["JWT_SECRET_KEY"] = os.environ.get("JWT_SECRET_KEY")
+_raw_secret_key = os.environ.get("SECRET_KEY")
+_raw_jwt_secret_key = os.environ.get("JWT_SECRET_KEY")
+if is_demo_instance():
+    # Domain-separate Demo signing keys so Demo JWTs/sessions can never be replayed on Prod
+    app.config["SECRET_KEY"] = (
+        hashlib.sha256(f"gts-demo-secret:{_raw_secret_key}".encode()).hexdigest()
+        if _raw_secret_key
+        else None
+    )
+    app.config["JWT_SECRET_KEY"] = (
+        hashlib.sha256(f"gts-demo-jwt:{_raw_jwt_secret_key}".encode()).hexdigest()
+        if _raw_jwt_secret_key
+        else None
+    )
+else:
+    app.config["SECRET_KEY"] = _raw_secret_key
+    app.config["JWT_SECRET_KEY"] = _raw_jwt_secret_key
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = timedelta(
     hours=int(os.environ.get("JWT_EXPIRES_HOURS", "24"))
 )

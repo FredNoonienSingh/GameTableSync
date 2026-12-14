@@ -372,7 +372,7 @@
     "member": "Członek",
     "connected": "Połączono",
     "pending": "Prośba oczekująca",
-    "count": "{count} lokalizacji",
+    "count": "{count, plural, =1 {1 lokalizacja} few {# lokalizacje} other {# lokalizacji}}",
     "filters": "Filtry",
     "reset": "Resetuj",
     "type": "Typ",

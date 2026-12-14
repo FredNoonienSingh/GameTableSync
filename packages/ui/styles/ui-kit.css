@@ -47,6 +47,7 @@
 .gts-text-success { color: #40c057; }
 .gts-text-warning { color: var(--gts-warning); }
 .gts-text-danger { color: var(--gts-danger); }
+.gts-icon-gold { color: var(--gts-gold); flex-shrink: 0; }
 .gts-text-mono { font-family: var(--mantine-font-family-monospace, monospace); letter-spacing: 0.04em; }
 .gts-text-strike { text-decoration: line-through; }
 
@@ -142,6 +143,47 @@
   color: var(--gts-accent);
   background-color: color-mix(in srgb, var(--gts-accent) 12%, transparent);
   letter-spacing: 0.06em;
+}
+
+/* Mobile-safe wrapping for CTA buttons & eyebrow badges (prevents clipping/ellipsis on <=390px viewports) */
+@media (max-width: 48em) {
+  .gts-btn-primary,
+  .gts-btn-secondary,
+  .gts-btn-discord {
+    max-width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding-block: 8px;
+  }
+
+  .gts-btn-primary .mantine-Button-label,
+  .gts-btn-secondary .mantine-Button-label,
+  .gts-btn-discord .mantine-Button-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    overflow: visible;
+  }
+
+  .gts-tier-badge,
+  .gts-game-meta-tag,
+  .gts-contact-badge,
+  .gts-landing-main .mantine-Badge-root {
+    max-width: 100%;
+    height: auto;
+    min-height: 24px;
+    padding-block: 4px;
+  }
+
+  .gts-tier-badge .mantine-Badge-label,
+  .gts-game-meta-tag .mantine-Badge-label,
+  .gts-contact-badge .mantine-Badge-label,
+  .gts-landing-main .mantine-Badge-label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    overflow: visible;
+  }
 }
 
 /* --- Buttons --- */

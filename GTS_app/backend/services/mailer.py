@@ -27,6 +27,8 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 def is_mail_mock_mode() -> bool:
+    if _env_bool("IS_DEMO_INSTANCE", False):
+        return True
     return _env_bool("MAIL_MOCK_MODE", False)
 
 

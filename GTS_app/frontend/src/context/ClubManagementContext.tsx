@@ -239,6 +239,17 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
   const refreshSession = useCallback(async () => {
     try {
       const headers = getClubAuthHeaders();
+      const hasToken = Boolean(getAuthToken());
+      if (!hasToken) {
+        const tiersRes = await fetch('/api/billing/tiers');
+        if (tiersRes.ok) {
+          setTiersMap(await tiersRes.json());
+        }
+        setCurrentUser(null);
+        setAuthState('unauthenticated');
+        return;
+      }
+
       const [meRes, tiersRes] = await Promise.all([
         fetch('/api/account/me', { headers }),
         fetch('/api/billing/tiers'),

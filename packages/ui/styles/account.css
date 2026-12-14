@@ -1043,6 +1043,8 @@
 /* --- Tabletop 404 Not Found View --- */
 .gts-not-found-wrap {
   min-height: calc(100vh - 180px);
+  padding-top: calc(96px + var(--gts-safe-top, 0px));
+  padding-bottom: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
