@@ -66,6 +66,7 @@ import {
   type UICampaign,
 } from '@gts/ui';
 import { useAuth } from '../../../../context/AuthContext';
+import { getAuthToken } from '../../../../lib/apiClient';
 
 const THEME_PRESET_KEYS = ['gts', 'ember', 'gold', 'crimson', 'emerald', 'violet', 'steel'] as const;
 type ThemePresetKey = (typeof THEME_PRESET_KEYS)[number];
@@ -110,8 +111,7 @@ export default function PublicClubStorePage() {
     if (!slug) return;
     setLoading(true);
     setError(null);
-    const activeToken =
-      typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    const activeToken = token || getAuthToken();
     try {
       const res = await fetch(`/api/clubs/${encodeURIComponent(slug)}/public`, {
         headers: activeToken ? { Authorization: `Bearer ${activeToken}` } : {},
@@ -127,14 +127,14 @@ export default function PublicClubStorePage() {
     } finally {
       setLoading(false);
     }
-  }, [slug, t]);
+  }, [slug, t, token]);
 
   useEffect(() => {
     loadPublicPage();
   }, [loadPublicPage]);
 
   const handleJoinOrAssociate = async () => {
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       openLogin();
       return;
@@ -159,7 +159,7 @@ export default function PublicClubStorePage() {
   };
 
   const handleLeaveClub = async () => {
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) return;
     setJoining(true);
     try {
@@ -176,7 +176,7 @@ export default function PublicClubStorePage() {
   };
 
   const handleToggleEventAttendance = async (eventId: string) => {
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       openLogin();
       return;
@@ -193,7 +193,7 @@ export default function PublicClubStorePage() {
   };
 
   const handleRegisterTournament = async (tournamentId: string | number) => {
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       openLogin();
       return;
@@ -216,7 +216,7 @@ export default function PublicClubStorePage() {
   };
 
   const handleToggleCampaign = async (campaignId: string, join: boolean) => {
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       openLogin();
       return;
@@ -238,7 +238,7 @@ export default function PublicClubStorePage() {
 
   const handleRequestTableReservation = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       openLogin();
       return;
@@ -633,8 +633,7 @@ export default function PublicClubStorePage() {
         ) : (
           <Stack gap="xl" w="100%">
             {/* 0. LOCATION, CONTACT & GLOBAL OPENING HOURS ROW (Full width 2-col row) */}
-            {(!isOutpost || Boolean(club.is_virtual)) && (
-              <SimpleGrid cols={{ base: 1, md: club.is_virtual || !club.opening_hours ? 1 : 2 }} spacing="xl">
+            <SimpleGrid cols={{ base: 1, md: club.is_virtual || !club.opening_hours ? 1 : 2 }} spacing="xl">
                 <Paper p="lg" radius="md" className="gts-panel-card">
                   <Stack gap="sm">
                     <Text className="gts-section-heading">
@@ -762,7 +761,6 @@ export default function PublicClubStorePage() {
                   </Paper>
                 )}
               </SimpleGrid>
-            )}
 
             {/* 1. GALLERIES (Rendered via GalleryShowcase from @gts/ui if pictures exist) */}
             {groupedGalleries.map((gal) => (
@@ -1062,7 +1060,13 @@ export default function PublicClubStorePage() {
                         isParticipant={joined}
                         onJoinClick={(id) => handleToggleCampaign(id, true)}
                         onLeaveClick={(id) => handleToggleCampaign(id, false)}
-                        onViewDetails={(id) => router.push(`/${locale}/campaigns/${id}`)}
+                        onViewDetails={(id) => {
+                          if (!token && !getAuthToken()) {
+                            openLogin();
+                            return;
+                          }
+                          router.push(`/${locale}/campaigns/${id}`);
+                        }}
                         labels={{
                           statusRegistration: tCamp('card.statusRegistration'),
                           statusInProgress: tCamp('card.statusInProgress'),

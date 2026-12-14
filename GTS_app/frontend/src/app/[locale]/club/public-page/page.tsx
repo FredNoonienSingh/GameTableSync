@@ -405,10 +405,9 @@ export default function ClubPublicPageSetup() {
     }
   };
 
-  // Compute simulated restriction state for the Live Preview based on `previewAs`, `isOutpost`, and `editIsPrivate`
-  const isSimulatedRestricted =
-    previewAs === 'outsider' && (editIsPrivate || isOutpost);
-  const simulatedRestrictionReason = editIsPrivate ? 'private' : 'outpost_members_only';
+  // Compute simulated restriction state for the Live Preview based on `previewAs` and `editIsPrivate`
+  const isSimulatedRestricted = previewAs === 'outsider' && editIsPrivate;
+  const simulatedRestrictionReason = 'private';
 
   const nonEmptyGalleries = groupedGalleries.filter((g) => g.images.length > 0);
   const previewEvents = publicPayload?.events || [];
@@ -649,8 +648,7 @@ export default function ClubPublicPageSetup() {
           ) : (
             <Stack gap="md" w="100%">
               {/* LOCATION, CONTACT & OPENING HOURS ROW */}
-              {(!isOutpost || editIsVirtual) && (
-                <SimpleGrid cols={{ base: 1, md: editIsVirtual ? 1 : 2 }} spacing="md">
+              <SimpleGrid cols={{ base: 1, md: editIsVirtual ? 1 : 2 }} spacing="md">
                   <Paper p="md" radius="md" className="gts-panel-card">
                     <Group gap="xs" mb="xs">
                       {editIsVirtual ? (
@@ -751,7 +749,6 @@ export default function ClubPublicPageSetup() {
                     </Paper>
                   )}
                 </SimpleGrid>
-              )}
 
               {nonEmptyGalleries.map((gal) => (
                 <GalleryShowcase

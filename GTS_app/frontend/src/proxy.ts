@@ -43,5 +43,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/(de|en|fr|pl)/:path*'],
+  matcher: ['/', '/locations', '/s/:path*', '/(de|en|fr|pl)/:path*'],
 };

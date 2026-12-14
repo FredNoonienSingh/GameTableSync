@@ -15,7 +15,7 @@ export default function LandingNotFoundPage() {
   const tFooter = useTranslations('Common.footer');
 
   return (
-    <div className="gts-shell-root">
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
       <NotFoundView
@@ -44,6 +44,6 @@ export default function LandingNotFoundPage() {
           terms: tFooter('terms'),
         }}
       />
-    </div>
+    </main>
   );
 }
