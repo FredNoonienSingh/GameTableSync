@@ -20,7 +20,7 @@ import {
   IconBuildingStore,
   IconCalendar,
   IconClock,
-  IconUsers,
+  IconSwords,
 } from '@tabler/icons-react';
 import { RichBlogText } from './RichBlogText';
 import type { BlogArticleLabels, BlogPostItem } from './types';
@@ -33,6 +33,11 @@ export interface BlogArticleViewProps {
   prevPost?: { href: string; title: string } | null;
   nextPost?: { href: string; title: string } | null;
   labels: BlogArticleLabels;
+}
+
+function resolveImageSrc(src?: string | { src: string }): string | null {
+  if (!src) return null;
+  return typeof src === 'string' ? src : src.src;
 }
 
 function formatDate(isoDate: string, locale: string): string {
@@ -56,6 +61,8 @@ export function BlogArticleView({
   nextPost,
   labels,
 }: BlogArticleViewProps) {
+  const coverSrc = resolveImageSrc(post.coverImage);
+
   return (
     <Box component="article" className="gts-blog-page-wrap gts-landing-content-z">
       <Container size="md">
@@ -74,7 +81,7 @@ export function BlogArticleView({
             </Button>
           </Group>
 
-          {/* Article Header */}
+          {/* Article Header (no B2B/B2C text badge; subtle accent spine + comic hero art) */}
           <Paper
             p={{ base: 'lg', md: 'xl' }}
             radius="lg"
@@ -82,24 +89,28 @@ export function BlogArticleView({
             data-tone={post.audienceTone}
           >
             <Stack gap="md">
-              <Group justify="space-between" align="center" wrap="wrap" gap="xs">
-                <Badge
-                  size="sm"
-                  variant="outline"
-                  leftSection={
-                    post.audienceTone === 'b2b' ? (
-                      <IconBuildingStore size={13} />
-                    ) : (
-                      <IconUsers size={13} />
-                    )
-                  }
-                  className="gts-blog-audience-badge"
+              {coverSrc && (
+                <Box
+                  className="gts-blog-comic-frame gts-blog-comic-frame-hero"
                   data-tone={post.audienceTone}
                 >
-                  {post.audience}
-                </Badge>
+                  <img src={coverSrc} alt={post.title} className="gts-blog-comic-img" />
+                  <span
+                    className="gts-blog-sigil"
+                    data-tone={post.audienceTone}
+                    aria-hidden="true"
+                  >
+                    {post.audienceTone === 'b2b' ? (
+                      <IconBuildingStore size={16} />
+                    ) : (
+                      <IconSwords size={16} />
+                    )}
+                  </span>
+                </Box>
+              )}
 
-                <Group gap="md" className="gts-blog-meta-row">
+              <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+                <Group gap="md" className="gts-blog-meta-row" wrap="wrap">
                   <Group gap={5} wrap="nowrap">
                     <IconCalendar size={14} />
                     <Text size="xs">
@@ -113,6 +124,20 @@ export function BlogArticleView({
                     </Text>
                   </Group>
                 </Group>
+
+                {!coverSrc && (
+                  <span
+                    className="gts-blog-sigil-inline"
+                    data-tone={post.audienceTone}
+                    aria-hidden="true"
+                  >
+                    {post.audienceTone === 'b2b' ? (
+                      <IconBuildingStore size={14} />
+                    ) : (
+                      <IconSwords size={14} />
+                    )}
+                  </span>
+                )}
               </Group>
 
               <Title order={1} className="brand-logo gts-blog-article-title">

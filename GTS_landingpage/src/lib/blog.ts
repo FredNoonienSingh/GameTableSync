@@ -1,4 +1,4 @@
-import type { BlogArticleSection, BlogPostItem } from '@gts/ui';
+import { BlogAssets, type BlogArticleSection, type BlogPostItem } from '@gts/ui';
 import deBlog from '../../messages/de/blog.json';
 import enBlog from '../../messages/en/blog.json';
 import frBlog from '../../messages/fr/blog.json';
@@ -595,6 +595,7 @@ export function getBlogPosts(locale: string): BlogPostItem[] {
       metaDescription: raw.metaDescription,
       audience: raw.audience,
       audienceTone: cfg.audienceTone,
+      coverImage: BlogAssets[cfg.key],
       publishedAt: cfg.publishedAt,
       readTimeMinutes: cfg.readTimeMinutes,
       tags: [raw.tag1, raw.tag2, raw.tag3],

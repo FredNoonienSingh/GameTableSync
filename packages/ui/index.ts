@@ -6,6 +6,7 @@ import './styles.css';
 // ==========================================
 export { theme } from './theme';
 export * as Assets from './assets';
+export { BlogAssets } from './assets/blog';
 export { MantineProvider, mantineHtmlProps, ColorSchemeScript } from '@mantine/core';
 export {
   isNativeApp,

@@ -29,6 +29,7 @@ export interface BlogPostItem {
   metaDescription: string;
   audience: string;
   audienceTone: 'b2b' | 'b2c';
+  coverImage?: string | { src: string };
   publishedAt: string;
   readTimeMinutes: number;
   tags: string[];
