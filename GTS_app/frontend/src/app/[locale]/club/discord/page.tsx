@@ -18,6 +18,7 @@ import {
   Title,
 } from '@mantine/core';
 import {
+  IconBook2,
   IconBrandDiscord,
   IconCheck,
   IconRefresh,
@@ -31,6 +32,7 @@ import {
 } from '@tabler/icons-react';
 import { useClubManagement } from '../../../../context/ClubManagementContext';
 import { getBearerHeader } from '../../../../lib/apiClient';
+import { getDocsPageUrl } from '../../../../lib/legalUrl';
 
 interface DiscordChannel {
   id: string;
@@ -386,6 +388,18 @@ export default function ClubDiscordSettingsPage() {
           <Badge color={guildId ? 'green' : 'gray'} variant="light">
             {guildId ? t('serverConnected', { guildId }) : t('noServerLinked')}
           </Badge>
+          <Button
+            component="a"
+            href={getDocsPageUrl(locale, 'discord-bot')}
+            target="_blank"
+            rel="noopener noreferrer"
+            size="xs"
+            variant="default"
+            className="gts-btn-ghost"
+            leftSection={<IconBook2 size={14} />}
+          >
+            {t('docsGuide')}
+          </Button>
           <Button
             size="xs"
             variant="light"

@@ -17,6 +17,7 @@ import {
 } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { getAuthToken } from '../../../lib/apiClient';
+import { getDocsPageUrl } from '../../../lib/legalUrl';
 
 function resolveTcgSystemParam(raw: string | null): TcgSystemId {
   if (!raw) return 'Magic: The Gathering';
@@ -39,6 +40,7 @@ export default function FullPageTcgDeckbuilderPage() {
   const locale = useLocale();
   const searchParams = useSearchParams();
   const t = useTranslations('Account.systems.tcg.deckbuilder');
+  const tTcg = useTranslations('Account.systems.tcg');
   const tHub = useTranslations('Account.systems.tcg.hub');
   const { token } = useAuth();
 
@@ -202,6 +204,8 @@ export default function FullPageTcgDeckbuilderPage() {
           lockSystem={Boolean(requestedSystem)}
           backHref={backHref}
           backLabel={tHub('backToTcgHub')}
+          docsHref={getDocsPageUrl(locale, 'deckbuilders')}
+          docsLabel={tTcg('docsGuide')}
           labels={{
             eyebrow: t('eyebrow'),
             title: t('title'),

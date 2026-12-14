@@ -12,20 +12,36 @@
   "headerWargaming": "WYZWANIA WARGAMING",
   "headerTcg": "WYZWANIA TCG",
   "headerRpg": "SESJE RPG",
-  "count": "{count} gier",
+  "count": "{count, plural, =1 {1 gra} few {# gry} other {# gier}}",
   "loginRequired": "Zaloguj się, aby zobaczyć swoje gry.",
   "login": "Zaloguj się",
   "empty": "Nie znaleziono pasujących wyzwań.",
   "createChallenge": "Utwórz wyzwanie",
   "actionSuccess": "Akcja wykonana.",
   "actionError": "Akcja nie powiodła się.",
+  "warningTitle": "Uwaga — nie można dołączyć",
+  "successTitle": "Gotowe",
+  "joinSuccessTitle": "Dołączyłeś do meczu!",
+  "joinSuccessDetail": "{system} w dniu {date} ({venue}) został dla Ciebie zarezerwowany. Mecz znajdziesz w każdej chwili w zakładce „Moje gry”.",
+  "viewMyGamesBtn": "Przejdź do Moje gry",
   "joinTitle": "PRZYJMIJ WYZWANIE",
   "team": "Wybierz drużynę",
   "armyList": "Rozpiska armii (Wymagana)",
   "armyListOptional": "Rozpiska armii (Opcjonalna)",
+  "armyListPlaceholder": "Wybierz rozpiskę armii...",
   "cancel": "Anuluj",
-  "join": "Dołącz",
+  "join": "Potwierdź i dołącz",
   "pointsBadge": "{points} PKT",
+  "joinModal": {
+    "whenLabel": "Termin",
+    "whereLabel": "Miejsce",
+    "opponentLabel": "Przeciwnik / Host",
+    "openListNotice": "Dla tego meczu włączono Open List — wybierz wgraną rozpiskę armii.",
+    "noListsWarning": "Nie masz jeszcze wgranej rozpiski armii. Wgraj ją najpierw na swoim koncie.",
+    "conflictTitle": "Wykryto konflikt terminów!",
+    "conflictBody": "Jesteś już zapisany na „{system}” ({date}) w tym samym przedziale czasowym. Opuść najpierw tamten mecz lub wybierz inny termin.",
+    "confirmHint": "Dołączenie rezerwuje Twoje miejsce i automatycznie powiadamia autora wyzwania."
+  },
   "categories": {
     "wargaming": "Wargaming",
     "tcg": "Karcianki kolekcjonerskie (TCG)",
@@ -81,5 +97,6 @@
     "submit": "Rozpocznij wyzwanie",
     "virtualClubLabel": "Wirtualny klub (opcjonalnie)",
     "virtualClubPlaceholder": "Otwarte dla wszystkich lub wybierz wirtualny klub..."
-  }
+  },
+  "docsGuide": "Poradnik: Gry Otwarte"
 }

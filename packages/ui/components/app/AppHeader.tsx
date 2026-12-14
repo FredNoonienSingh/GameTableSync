@@ -32,6 +32,7 @@ import {
   IconLockAccess,
   IconLayoutDashboard,
   IconBuildingStore,
+  IconBook2,
 } from '@tabler/icons-react';
 import defaultPureLogo from '../../assets/gametablesync_pure.png';
 import { LoginModal } from '@gts/ui';
@@ -70,6 +71,7 @@ export interface AppHeaderLabels {
   login?: string;
   logout?: string;
   admin?: string;
+  docs?: string;
 }
 
 export interface AppHeaderProps {
@@ -100,6 +102,7 @@ const defaultLabelsByLocale: Record<'de' | 'en' | 'fr' | 'pl', Required<AppHeade
     login: 'Anmelden',
     logout: 'Abmelden',
     admin: 'Sudo Admin',
+    docs: 'Dokumentation',
   },
   en: {
     dashboard: 'Dashboard',
@@ -113,6 +116,7 @@ const defaultLabelsByLocale: Record<'de' | 'en' | 'fr' | 'pl', Required<AppHeade
     login: 'Login',
     logout: 'Logout',
     admin: 'Sudo Admin',
+    docs: 'Documentation',
   },
   fr: {
     dashboard: 'Tableau de bord',
@@ -126,6 +130,7 @@ const defaultLabelsByLocale: Record<'de' | 'en' | 'fr' | 'pl', Required<AppHeade
     login: 'Connexion',
     logout: 'Déconnexion',
     admin: 'Sudo Admin',
+    docs: 'Documentation',
   },
   pl: {
     dashboard: 'Panel główny',
@@ -139,6 +144,7 @@ const defaultLabelsByLocale: Record<'de' | 'en' | 'fr' | 'pl', Required<AppHeade
     login: 'Zaloguj',
     logout: 'Wyloguj',
     admin: 'Sudo Admin',
+    docs: 'Dokumentacja',
   },
 };
 
@@ -261,9 +267,14 @@ export function AppHeader({
     login: tr('App.nav.login', baseDefaults.login),
     logout: tr('App.nav.logout', baseDefaults.logout),
     admin: tr('App.nav.admin', baseDefaults.admin),
+    docs: tr('App.nav.docs', baseDefaults.docs),
   };
   const t = { ...intlLabels, ...labels };
   const p = (path: string) => `/${resolvedLocale}${path === '/' ? '' : path}`;
+  const landingBaseUrl = (
+    process.env.NEXT_PUBLIC_LANDING_URL || 'https://gametablesync.com'
+  ).replace(/\/+$/, '');
+  const docsUrl = `${landingBaseUrl}/${resolvedLocale}/documentation`;
 
   const currentPath = (pathname || '').replace(/\/$/, '');
   const isActive = (path: string) => {
@@ -632,6 +643,15 @@ export function AppHeader({
                       {t.admin}
                     </Menu.Item>
                   )}
+                  <Menu.Item
+                    component="a"
+                    href={docsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    leftSection={<IconBook2 size={16} className="gts-text-accent" />}
+                  >
+                    {t.docs}
+                  </Menu.Item>
                   <Menu.Divider />
                   <Menu.Item
                     className="gts-app-menu-item-danger"
@@ -767,6 +787,16 @@ export function AppHeader({
           )}
 
           <Divider my="sm" className="gts-divider" />
+
+          <NavLink
+            component="a"
+            href={docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            label={t.docs}
+            leftSection={<IconBook2 size={18} className="gts-text-accent" />}
+            onClick={closeMobile}
+          />
 
           {loggedIn ? (
             <>

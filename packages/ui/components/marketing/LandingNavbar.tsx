@@ -35,6 +35,7 @@ export function LandingNavbar({ platformHref }: LandingNavbarProps = {}) {
     { link: `/${locale}/players`, label: t('players') },
     { link: `/${locale}/pricing`, label: t('pricing') },
     ...(t.has('blog') ? [{ link: `/${locale}/blog`, label: t('blog') }] : []),
+    ...(t.has('docs') ? [{ link: `/${locale}/documentation`, label: t('docs') }] : []),
   ];
 
   const items = navLinks.map((item) => (

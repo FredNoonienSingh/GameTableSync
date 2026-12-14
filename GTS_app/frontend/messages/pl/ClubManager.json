@@ -366,6 +366,7 @@
     "customBotNameDesc": "Zmienia wyświetlaną nazwę bota GTS na Twoim serwerze Discord (maks. 32 znaki, pozostaw puste dla domyślnej).",
     "customBotNamePlaceholder": "np. ServoSkull",
     "checkAnnouncementsChannel": "Ogłoszenia na górze serwera (#gts-announcements)",
-    "checkLinkedRole": "Rola GTS-Linked i skanowanie członków (@GTS-Linked)"
+    "checkLinkedRole": "Rola GTS-Linked i skanowanie członków (@GTS-Linked)",
+    "docsGuide": "Poradnik Bota Discord"
   }
 }

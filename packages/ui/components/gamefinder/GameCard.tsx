@@ -465,7 +465,7 @@ export function GameCard({
           {/* Col 3: Date & Time */}
           <Group gap={5} wrap="nowrap" className="gts-game-time gts-game-row-time-col">
             <IconClock size={14} />
-            <span>
+            <span suppressHydrationWarning>
               {formattedDate} · {formattedTime}
             </span>
           </Group>
@@ -671,7 +671,7 @@ export function GameCard({
 
           <Group gap={5} wrap="nowrap" className="gts-game-time">
             <IconClock size={14} />
-            <span>
+            <span suppressHydrationWarning>
               {formattedDate} · {formattedTime}
             </span>
           </Group>
@@ -697,7 +697,7 @@ export function GameCard({
                 </Badge>
               )}
               {ageLabel && (
-                <Text size="xs" className="gts-text-muted">
+                <Text size="xs" className="gts-text-muted" suppressHydrationWarning>
                   · {ageLabel}
                 </Text>
               )}

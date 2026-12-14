@@ -5,6 +5,7 @@ import {
   ActionIcon,
   Badge,
   Box,
+  Button,
   Group,
   Paper,
   SimpleGrid,
@@ -15,6 +16,7 @@ import {
   Tooltip,
 } from '@mantine/core';
 import {
+  IconBook2,
   IconDice5,
   IconHeart,
   IconPlus,
@@ -30,6 +32,8 @@ export function RpgAccountHubView({
   initialSystem = 'D&D 5e',
   builderBasePath,
   onDeleteCharacter,
+  docsHref,
+  docsLabel,
   labels,
 }: RpgAccountHubViewProps) {
   const [activeSystem, setActiveSystem] = useState<RpgSystemId>(
@@ -42,15 +46,31 @@ export function RpgAccountHubView({
   return (
     <Stack gap="lg">
       <Paper p="lg" radius="md" className="gts-panel-card">
-        <Stack gap="xs">
-          <Badge variant="outline" size="xs" className="gts-tier-badge">
-            {labels.eyebrow}
-          </Badge>
-          <Title order={2}>{labels.title}</Title>
-          <Text size="sm" c="dimmed">
-            {labels.subtitle}
-          </Text>
-        </Stack>
+        <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
+          <Stack gap="xs">
+            <Badge variant="outline" size="xs" className="gts-tier-badge">
+              {labels.eyebrow}
+            </Badge>
+            <Title order={2}>{labels.title}</Title>
+            <Text size="sm" c="dimmed">
+              {labels.subtitle}
+            </Text>
+          </Stack>
+          {docsHref && docsLabel && (
+            <Button
+              component="a"
+              href={docsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="xs"
+              variant="default"
+              className="gts-btn-ghost"
+              leftSection={<IconBook2 size={14} />}
+            >
+              {docsLabel}
+            </Button>
+          )}
+        </Group>
       </Paper>
 
       <Tabs

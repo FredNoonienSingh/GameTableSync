@@ -454,7 +454,8 @@
         "defaultScenario": "Kampagnen-Gefecht",
         "notesLabel": "Kampagnen-Notizen",
         "notesPlaceholder": "Notizen zu Agenden, Bündnissen und Armee-Hintergrund..."
-      }
+      },
+      "docsGuide": "Anleitung: Wargaming & RPG"
     },
     "tcg": {
       "badge": "SYSTEME • TRADING CARD GAMES",
@@ -609,7 +610,8 @@
         "exportCopyNativeBtn": "Natives Format kopieren",
         "exportDownloadNativeBtn": "Als Datei herunterladen",
         "exportCopyYdkeBtn": "ydke:// Link kopieren"
-      }
+      },
+      "docsGuide": "Anleitung: Deckbuilder"
     },
     "rpg": {
       "badge": "SYSTEME • PEN & PAPER",
@@ -746,7 +748,8 @@
         "progContactNamePlaceholder": "Kontaktname...",
         "progContactRolePlaceholder": "Rolle (z. B. Fixer, Ripperdoc)...",
         "progRollCritInjuryBtn": "2W6 Kritische Verletzung"
-      }
+      },
+      "docsGuide": "Anleitung: RPG-Studio"
     }
   },
   "settings": {

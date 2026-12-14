@@ -3,10 +3,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
-  Badge, Button, Divider, Group, Modal, NumberInput, SegmentedControl,
+  Alert, Badge, Button, Divider, Group, Modal, NumberInput, SegmentedControl,
   Select, SimpleGrid, Stack, Switch, Text, Textarea, TextInput,
 } from '@mantine/core';
-import { IconBuilding, IconDeviceDesktop, IconLock } from '@tabler/icons-react';
+import { IconAlertTriangle, IconBuilding, IconDeviceDesktop, IconLock } from '@tabler/icons-react';
 import { type GameCategory } from '../../../lib/gameCategory';
 import { type ArmyListOption, type ClubDirectoryItem, type GameSystemConfigDto } from './types';
 
@@ -35,6 +35,8 @@ interface CreateChallengeModalProps {
   clubs: ClubDirectoryItem[];
   systemConfigs: GameSystemConfigDto[];
   armyLists: ArmyListOption[];
+  errorMsg?: string | null;
+  onClearError?: () => void;
   onCreateChallenge: (payload: CreateChallengePayload) => Promise<boolean>;
 }
 
@@ -45,6 +47,8 @@ export function CreateChallengeModal({
   clubs,
   systemConfigs,
   armyLists,
+  errorMsg,
+  onClearError,
   onCreateChallenge,
 }: CreateChallengeModalProps) {
   const t = useTranslations('Games');
@@ -226,6 +230,18 @@ export function CreateChallengeModal({
     >
       <form onSubmit={handleSubmit}>
         <Stack gap="md" className="gts-form">
+          {errorMsg && (
+            <Alert
+              className="gts-alert"
+              data-tone="danger"
+              title={t('actionError')}
+              icon={<IconAlertTriangle size={20} />}
+              withCloseButton={Boolean(onClearError)}
+              onClose={onClearError}
+            >
+              {errorMsg}
+            </Alert>
+          )}
           <Group justify="space-between" align="center" wrap="wrap">
             <SegmentedControl
               size="xs"

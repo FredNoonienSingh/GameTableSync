@@ -23,7 +23,8 @@
       "organizedPlay": "Organized Play",
       "competitive": "Turniejowe",
       "narrative": "Narracyjne",
-      "locations": "Lokalizacje"
+      "locations": "Lokalizacje",
+      "docs": "Dokumentacja"
     },
     "home": {
       "badge": "COMMAND HUB ONLINE",
@@ -169,7 +170,8 @@
       "swissPendingSuffix": "SZWAJCARSKI",
       "tbdLabel": "DO USTALENIA",
       "byeLabel": "PAUZA"
-    }
+    },
+    "docsGuide": "Poradnik: Turnieje"
   },
   "Campaigns": {
     "title": "NARRACYJNE",
@@ -356,7 +358,8 @@
       "noForceLinked": "Brak połączonych sił",
       "xpLabel": "PD",
       "scarsLabel": "Blizny"
-    }
+    },
+    "docsGuide": "Poradnik: Kampanie"
   },
   "Locations": {
     "title": "LOKALIZACJE",
@@ -574,7 +577,8 @@
     "licenses": "Licencje",
     "logout": "Wyloguj się",
     "mobileMenuButton": "Menu Klubu",
-    "switchClubPlaceholder": "Zmień sklep / klub"
+    "switchClubPlaceholder": "Zmień sklep / klub",
+    "docsGuide": "Podręcznik Sklepu"
   },
   "ClubOffering": {
     "categoriesLabel": "Kategorie",

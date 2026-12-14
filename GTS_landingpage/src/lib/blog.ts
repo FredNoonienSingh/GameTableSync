@@ -28,6 +28,430 @@ interface PostMetaConfig {
 
 const POST_CONFIGS: PostMetaConfig[] = [
   {
+    key: 'lgsEconomics',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 5,
+    audienceTone: 'b2b',
+    ctaPath: '/organizers',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['lgsEconomics'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+            { type: 'quote', text: p.s1P3 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'orderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'paragraph', text: p.s3P2 },
+            { type: 'paragraph', text: p.s3P3 },
+            { type: 'unorderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'discordTownSquare',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2b',
+    ctaPath: '/organizers',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['discordTownSquare'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+            { type: 'quote', text: p.s1P3 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'unorderedList', items: [p.s2L1, p.s2L2] },
+            { type: 'paragraph', text: p.s2P2 },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'paragraph', text: p.s3P2 },
+            { type: 'orderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'analogGrowth',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2c',
+    ctaPath: '',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['analogGrowth'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'paragraph', text: p.s2P2 },
+            { type: 'orderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'paragraph', text: p.s3P2 },
+            { type: 'unorderedList', items: [p.s3L1, p.s3L2] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'casualVsCompetitive',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2c',
+    ctaPath: '/players',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['casualVsCompetitive'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+            { type: 'paragraph', text: p.s1P3 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'paragraph', text: p.s2P2 },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'orderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'returningPlayer',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2c',
+    ctaPath: '/players',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['returningPlayer'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'unorderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+            { type: 'paragraph', text: p.s2P2 },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'orderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'newCity',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2c',
+    ctaPath: '/players',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['newCity'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'paragraph', text: p.s2P2 },
+            { type: 'unorderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'orderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'narrativeCampaign',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2c',
+    ctaPath: '/players',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['narrativeCampaign'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'orderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'unorderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'expensiveShelf',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2b',
+    ctaPath: '/organizers',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['expensiveShelf'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+            { type: 'quote', text: p.s1P3 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'orderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'unorderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'thatGuy',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 3,
+    audienceTone: 'b2b',
+    ctaPath: '/organizers',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['thatGuy'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'orderedList', items: [p.s2L1, p.s2L2] },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'unorderedList', items: [p.s3L1, p.s3L2] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'quietChurn',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2b',
+    ctaPath: '/organizers',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['quietChurn'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+            { type: 'quote', text: p.s1P3 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'unorderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+            { type: 'paragraph', text: p.s2P2 },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'orderedList', items: [p.s3O1, p.s3O2, p.s3O3] },
+            { type: 'paragraph', text: p.s3P2 },
+            { type: 'unorderedList', items: [p.s3U1, p.s3U2, p.s3U3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
+    key: 'armyDust',
+    publishedAt: '2026-12-14',
+    readTimeMinutes: 4,
+    audienceTone: 'b2c',
+    ctaPath: '/players',
+    buildSections: (raw) => {
+      const p = raw as BlogCatalog['posts']['armyDust'];
+      return [
+        {
+          heading: p.s1Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s1P1 },
+            { type: 'paragraph', text: p.s1P2 },
+          ],
+        },
+        {
+          heading: p.s2Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s2P1 },
+            { type: 'orderedList', items: [p.s2L1, p.s2L2, p.s2L3] },
+            { type: 'quote', text: p.s2Q1 },
+          ],
+        },
+        {
+          heading: p.s3Heading,
+          blocks: [
+            { type: 'paragraph', text: p.s3P1 },
+            { type: 'unorderedList', items: [p.s3L1, p.s3L2, p.s3L3] },
+          ],
+        },
+        {
+          heading: p.s4Heading,
+          blocks: [{ type: 'paragraph', text: p.s4P1 }],
+        },
+      ];
+    },
+  },
+  {
     key: 'orderAtTheTable',
     publishedAt: '2026-12-14',
     readTimeMinutes: 4,

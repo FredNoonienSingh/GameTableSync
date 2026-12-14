@@ -454,7 +454,8 @@
         "defaultScenario": "Starcie kampanijne",
         "notesLabel": "Notatki Sił",
         "notesPlaceholder": "Agendy, sojusze i kroniki armii..."
-      }
+      },
+      "docsGuide": "Poradnik: Wargaming i RPG"
     },
     "tcg": {
       "badge": "SYSTEMY • GRY KARCIANE",
@@ -609,7 +610,8 @@
         "exportCopyNativeBtn": "Kopiuj format natywny",
         "exportDownloadNativeBtn": "Pobierz plik talii",
         "exportCopyYdkeBtn": "Kopiuj link ydke://"
-      }
+      },
+      "docsGuide": "Poradnik: Deckbuilder"
     },
     "rpg": {
       "badge": "SYSTEMY • PEN & PAPER",
@@ -746,7 +748,8 @@
         "progContactNamePlaceholder": "Imię kontaktu...",
         "progContactRolePlaceholder": "Rola (np. Fixer, Ripperdoc)...",
         "progRollCritInjuryBtn": "Rana Krytyczna (2K6)"
-      }
+      },
+      "docsGuide": "Poradnik: Studio RPG"
     }
   },
   "settings": {

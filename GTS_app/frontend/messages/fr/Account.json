@@ -454,7 +454,8 @@
         "defaultScenario": "Engagement de campagne",
         "notesLabel": "Notes de Campagne",
         "notesPlaceholder": "Intrigues, serments et chroniques d’armée..."
-      }
+      },
+      "docsGuide": "Guide : Wargaming & JDR"
     },
     "tcg": {
       "badge": "SYSTÈMES • JEUX DE CARTES",
@@ -609,7 +610,8 @@
         "exportCopyNativeBtn": "Copier au format natif",
         "exportDownloadNativeBtn": "Télécharger le fichier",
         "exportCopyYdkeBtn": "Copier le lien ydke://"
-      }
+      },
+      "docsGuide": "Guide : Deckbuilder"
     },
     "rpg": {
       "badge": "SYSTÈMES • JEU DE RÔLE",
@@ -746,7 +748,8 @@
         "progContactNamePlaceholder": "Nom du contact...",
         "progContactRolePlaceholder": "Rôle (ex. Fixer, Charcudoc)...",
         "progRollCritInjuryBtn": "Blessure Critique (2D6)"
-      }
+      },
+      "docsGuide": "Guide : Studio JDR"
     }
   },
   "settings": {

@@ -5,28 +5,68 @@
     "overview": "Przegląd",
     "readMore": "Otwórz poradnik",
     "prevLabel": "Poprzedni rozdział",
-    "nextLabel": "Następny rozdział"
+    "nextLabel": "Następny rozdział",
+    "categories": {
+      "players": "Dla Graczy",
+      "organizers": "Kluby i Sklepy",
+      "reference": "Przegląd Platformy"
+    }
   },
   "nav": {
     "gettingStarted": {
-      "label": "Pierwsze kroki (Gracze)",
-      "badge": "B2C • ZA DARMO",
-      "description": "Załóż konto, połącz Discorda, skonfiguruj systemy gier, znajdź gry otwarte i rezerwuj stoły."
+      "label": "1. Pierwsze kroki i Panel gracza",
+      "badge": "KROK 1 • GRATIS",
+      "description": "Załóż konto, połącz Discorda, dołącz do sklepów w /locations, korzystaj z tablicy aktywności i śledź rankingi ELO."
+    },
+    "pickupGames": {
+      "label": "2. Gry otwarte i rezerwacja stołów",
+      "badge": "KROK 2 • LFG",
+      "description": "Jak działają otwarte wyzwania, filtry systemów, wykrywanie kolizji terminów, listy Open/Closed i rezerwacja stołów na żywo."
+    },
+    "organizedPlay": {
+      "label": "3. Gra zorganizowana: Turnieje i Kampanie",
+      "badge": "KROK 3 • WYDARZENIA",
+      "description": "Wszystko o turniejach Swiss i KO, ligach asynchronicznych, rankingu ELO, panelu sędziego i wszystkich 5 archetypach kampanii."
     },
     "clubSetup": {
-      "label": "Konfiguracja Klubu i Sklepu",
-      "badge": "B2B • ZARZĄDZANIE",
-      "description": "Utwórz klub lub Local Game Store, ustaw stoły i godziny otwarcia, planuj zmiany zespołu i uruchom stronę sklepu."
+      "label": "1. Start i Podstawy Sklepu",
+      "badge": "KROK 1 • PODSTAWY",
+      "description": "Utwórz slot sklepu (stacjonarny lub Klub Wirtualny) i ustaw adres, godziny otwarcia, systemy gier oraz Tryb Prywatny w 3 minuty."
     },
     "discordBot": {
-      "label": "Bot Discord i Integracja",
+      "label": "5. Bot Discord i Integracja",
       "badge": "BOT • SYNC",
-      "description": "Poradnik krok po kroku: zaproszenie bota, hierarchia ról, połączenie klubu komendą /link-club i lista komend slash."
+      "description": "Poradnik krok po kroku: zaproszenie bota, włączenie trybu Społeczności i hierarchii ról, połączenie klubu w panelu webowym, komenda /update i lista komend slash."
     },
     "features": {
       "label": "Wszystkie funkcje platformy",
       "badge": "24 SYSTEMY",
       "description": "Pełny przegląd gier otwartych, turniejów, 5 archetypów kampanii oraz narzędzi Necromunda, Wargaming, TCG i RPG."
+    },
+    "deckbuilders": {
+      "label": "4. Deckbuildery TCG (7 systemów)",
+      "badge": "KROK 4 • 7 TCG",
+      "description": "Buduj, sprawdzaj, importuj i eksportuj talie dla Magic, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, Flesh & Blood i Star Wars: Unlimited."
+    },
+    "clubTables": {
+      "label": "2. Stoły i Blokady",
+      "badge": "KROK 2 • STOŁY",
+      "description": "Dodawaj stoły Wargaming i TCG, sprawdzaj status na żywo i blokuj pojedynczy stół lub WSZYSTKIE stoły jednym kliknięciem."
+    },
+    "clubStorefront": {
+      "label": "3. Strona Sklepu i Ogłoszenia",
+      "badge": "KROK 3 • WIZERUNEK",
+      "description": "Skonfiguruj stronę publiczną z 7 motywami, wgraj zdjęcia stołów i przypinaj ogłoszenia z synchronizacją na Discorda."
+    },
+    "clubOperations": {
+      "label": "4. Zespół, Zmiany i Czarna Lista",
+      "badge": "KROK 4 • CODZIENNOŚĆ",
+      "description": "Akceptuj członków, nadawaj rolę Keymastera, układaj grafik zmian seryjnie i blokuj problematycznych graczy w 10 sekund."
+    },
+    "companions": {
+      "label": "5. Studia Wargaming i RPG",
+      "badge": "KROK 5 • STUDIA",
+      "description": "Przeglądarka rozpisek NewRecruit JSON, Necromunda Gang Studio, siły kampanijne oraz karty postaci dla 6 systemów RPG z turlaczem kości."
     }
   },
   "hub": {
@@ -37,15 +77,15 @@
     "calloutBody": "Wszystkie funkcje dla graczy — konto, gry otwarte, udział w turniejach, rankingi ELO, przeglądarka rozpisek, studia Necromunda/Wargaming, deckbuilder TCG dla 7 systemów i karty postaci RPG dla 6 systemów — są w 100% darmowe na zawsze."
   },
   "gettingStarted": {
-    "badge": "PORADNIK GRACZA",
-    "title": "PIERWSZE KROKI W GAMETABLESYNC",
-    "subtitle": "W 5 prostych krokach od pierwszego logowania do pierwszej rozgrywki, turnieju lub sesji kampanii.",
+    "badge": "PORADNIK GRACZA • KROK 1 Z 5",
+    "title": "PIERWSZE KROKI I PANEL GRACZA",
+    "subtitle": "W 5 prostych krokach od darmowego konta, połączenia Discorda i dołączenia do sklepów aż po tablicę aktywności i rankingi ELO — z prawdziwymi interaktywnymi komponentami UI.",
     "steps": {
       "s1Title": "Utwórz konto lub zaloguj się przez Discord",
       "s1Body": "Zarejestruj się adresem e-mail i hasłem albo wybierz 'Zaloguj przez Discord'. Jeśli chcesz korzystać z komend bota takich jak /link-club lub zapisy na mecze z Discorda, konto GTS musi być połączone z Discordem.",
-      "s1Tip": "Konto Discord możesz również podłączyć później w dowolnym momencie w Konto -> Ustawienia.",
+      "s1Tip": "Zaraz po rejestracji interaktywny przewodnik Onboarding Tour przeprowadzi Cię przez kluczowe funkcje. Konto Discord możesz też połączyć w dowolnym momencie w Konto -> Ustawienia.",
       "s2Title": "Połącz się z lokalnymi sklepami i klubami",
-      "s2Body": "Otwórz zakładkę 'Locations', przefiltruj po mieście lub systemie gry i dołącz do lokalnych klubów lub sklepów. Od razu zobaczysz ich ogłoszenia, wydarzenia, turnieje i otwarte gry w swoim Dashboardzie.",
+      "s2Body": "Otwórz 'Lokalizacje' w menu (dostępne również bez logowania), filtruj według miasta, klubu wirtualnego lub systemu i dołącz do lokalnych klubów, sklepów lub społeczności online. Po dołączeniu wszystkie ogłoszenia, wydarzenia, turnieje i gry pojawią się na Twoim Dashboardzie.",
       "s3Title": "Dodaj systemy gier, rozpiski, talie i postacie",
       "s3Body": "W sekcji Konto -> Systemy znajdziesz dedykowane huby dla Wargamingu (import JSON NewRecruit, studio Necromunda i studio Kampanii Wargaming), TCG (Deckbuilder dla 7 systemów) oraz RPG (Studio Kart Postaci dla 6 systemów).",
       "s4Title": "Znajdź gry otwarte i rezerwuj stoły",
@@ -54,54 +94,355 @@
       "s5Body": "Po zakończonych rundach turniejowych lub meczach rankingowych wpisz wynik bezpośrednio w GTS. Twój osobny ranking ELO dla każdego systemu (Warhammer 40k, MTG, Age of Sigmar itd.) aktualizuje się automatycznie."
     },
     "calloutTitle": "Zakładki Dashboardu dopasowane do ról",
-    "calloutBody": "Korzystaj z górnych zakładek w Dashboardzie (Feed, Hub Gracza, Rankingi, Mój Sklep / Klub, Moje Zmiany, Zadania Sędziego, Kampanie MG), aby jednym kliknięciem przejść do zadań przypisanych do Twoich ról."
+    "calloutBody": "Korzystaj z górnych zakładek w Dashboardzie (Feed, Hub Gracza, Rankingi, Mój Sklep / Klub, Moje Zmiany, Zadania Sędziego, Kampanie MG), aby jednym kliknięciem przejść do zadań przypisanych do Twoich ról.",
+    "quickStartTitle": "Na zawsze 0,00 € dla graczy — gotowe w 2 minuty",
+    "quickStartBody": "Bez abonamentu i ukrytych opłat: (1) Załóż konto lub zaloguj się przez Discorda, (2) dołącz do ulubionych sklepów i klubów online w Lokalizacjach, (3) ogłoszenia, gry otwarte i turnieje od razu pojawią się w Twoim panelu.",
+    "onboardingSandbox": {
+      "badge": "PIASKOWNICA NA ŻYWO • KONTO, /LOCATIONS I TABLICA AKTYWNOŚCI",
+      "title": "Przetestuj link Discorda, dołączanie do sklepów i tablicę na żywo",
+      "caption": "Przełącz połączenie Discorda i klikaj „Dołącz” / „Dołączono” przy przykładowych sklepach — Twoja tablica poniżej odświeży się natychmiast jak w prawdziwej aplikacji.",
+      "accountSectionTitle": "1. Twoje konto gracza i połączenie Discord",
+      "accountFreeBadge": "GRACZ • 0,00 €",
+      "accountHint": "W zakładce Konto -> Ustawienia zawsze sprawdzisz status Discorda i ponownie uruchomisz interaktywny przewodnik startowy.",
+      "discordLinkedBadge": "Discord połączony: TabletopHero#4092",
+      "discordUnlinkedBadge": "Discord niepołączony",
+      "discordLinkBtn": "Połącz z Discordem",
+      "discordUnlinkBtn": "Odłącz (Test)",
+      "discordLinkedNotice": "Aktywne: automatycznie otrzymujesz uprawnienia do pisania w wątkach meczowych Discord, dołączasz przyciskami bota i synchronizujesz rolę GTS.",
+      "discordUnlinkedNotice": "Możesz w pełni korzystać z aplikacji webowej bez Discorda — aby używać przycisków bota i wątków meczowych, kliknij „Połącz z Discordem” powyżej.",
+      "tourBadge": "Przewodnik startowy aktywny",
+      "locationsSectionTitle": "2. Odkryj sklepy i kluby online (/locations)",
+      "locationsPublicBadge": "DOSTĘPNE BEZ LOGOWANIA",
+      "locationsHint": "Kliknij wybrany sklep lub wirtualny klub, aby dodać go lub usunąć ze swojej tablicy aktywności:",
+      "virtualBadge": "Klub wirtualny (Online)",
+      "joinStoreBtn": "Dołącz",
+      "joinedStoreBtn": "Dołączono",
+      "feedSectionTitle": "3. Twoja osobista tablica aktywności",
+      "feedCountSuffix": "wpisów",
+      "feedFilterAll": "Wszystkie",
+      "feedFilterAnnouncements": "Ogłoszenia",
+      "feedFilterGames": "Gry otwarte",
+      "feedFilterTournaments": "Turnieje",
+      "feedFilterEvents": "Wydarzenia",
+      "feedPinnedBadge": "PRZYPIĘTE",
+      "feedEmptyTitle": "Brak wpisów dla tego filtra",
+      "feedEmptyBody": "Dołącz powyżej do co najmniej jednego sklepu lub klubu online (albo przełącz filtr na „Wszystkie”), aby zobaczyć ogłoszenia, gry i turnieje.",
+      "kindAnnouncement": "Ogłoszenie",
+      "kindGame": "Gra otwarta",
+      "kindTournament": "Turniej",
+      "kindEvent": "Wydarzenie",
+      "sampleFeedItems": {
+        "bastionAnnTitle": "Nowe tereny WTC gotowe na stołach 1–4",
+        "bastionAnnBody": "Wszystkie cztery zestawy Pariah Nexus są rozstawione i dostępne przy każdej rezerwacji stołu 40k.",
+        "bastionGameTitle": "Warhammer 40k • 2000 pkt Pariah Nexus (1v1 — Stół 2)",
+        "bastionGameBody": "CommanderVex szuka przeciwnika na dziś wieczór. Open List aktywne, stół już zarezerwowany.",
+        "mainhattanTourneyTitle": "Friday Night Magic: Modern Swiss (4 rundy)",
+        "mainhattanTourneyBody": "Zapisy otwarte (14/24 miejsc). Wyślij talię bezpośrednio ze swojego Deckbuildera GTS.",
+        "mainhattanEventTitle": "Popołudnie Ligi Pokémon i wymiana kart",
+        "mainhattanEventBody": "Otwarte stoły Standard i Expanded — mile widziani początkujący, RSVP jednym kliknięciem.",
+        "ttsGameTitle": "Age of Sigmar 4th Ed • 2000 pkt (Tabletop Simulator)",
+        "ttsGameBody": "Mecz online z automatycznym wątkiem meczowym na powiązanym serwerze Discord.",
+        "ttsTourneyTitle": "Liga asynchroniczna Ash Wastes • 7 dni na rundę",
+        "ttsTourneyBody": "Elastyczne umawianie terminów w wątku meczu — idealne w tygodniu po pracy."
+      }
+    },
+    "leaderboardDemo": {
+      "badge": "KOMPONENT NA ŻYWO • LEADERBOARDTABLE (PANEL -> RANKINGI)",
+      "title": "Rankingi ELO per system i trofea turniejowe",
+      "caption": "To prawdziwy komponent LeaderboardTable z panelu gracza. Przełączaj zakładki Warhammer 40k, Magic: The Gathering i Age of Sigmar — każdy system ma osobny ranking i puchary."
+    },
+    "menuMapHeading": "GDZIE CO ZNALEŹĆ? — ŚCIĄGAWKA NAWIGACJI GRACZA",
+    "menuMapHeaders": {
+      "menu": "Pozycja w menu",
+      "path": "Ścieżka w aplikacji",
+      "purpose": "Do czego służy"
+    },
+    "menuMapRows": {
+      "r1Menu": "Panel główny",
+      "r1Path": "/dashboard",
+      "r1Purpose": "Twój wspólny strumień wpisów ze sklepów, oczekujące wyniki meczów, rezerwacje stołów, rankingi ELO oraz obowiązki Sędziego/MG.",
+      "r2Menu": "Lokalizacje",
+      "r2Path": "/locations",
+      "r2Purpose": "Publiczny katalog sklepów, klubów i społeczności online z filtrami odległości i systemów — dostępny bez logowania.",
+      "r3Menu": "Gry otwarte",
+      "r3Path": "/gamefinder",
+      "r3Purpose": "Szukaj lub wystawiaj otwarte wyzwania 1v1/2v2 z rezerwacją stołu na żywo i ostrzeżeniem o kolizji godzin.",
+      "r4Menu": "Turnieje i Kampanie",
+      "r4Path": "/tournaments & /campaigns",
+      "r4Purpose": "Zapisy na turnieje Live i Async (Swiss/KO) oraz kampanie Wargaming i RPG ze wspólną kroniką.",
+      "r5Menu": "Konto -> Systemy",
+      "r5Path": "/account/systems/*",
+      "r5Purpose": "Twoje studia hobby: Wargaming (NewRecruit JSON, Necromunda, Siły kampanii), Deckbuilder 7 TCG oraz Karty 6 systemów RPG."
+    }
   },
   "clubSetup": {
-    "badge": "PORADNIK KLUBU I SKLEPU",
-    "title": "KONFIGURACJA I ZARZĄDZANIE KLUBEM LUB SKLEPEM",
-    "subtitle": "Jak uruchomić stowarzyszenie hobbystyczne, Local Game Store lub sieć wielu sklepów na GameTableSync.",
+    "badge": "KROK PO KROKU • PODRĘCZNIK SKLEPU I KLUBU",
+    "title": "KONFIGURACJA SKLEPU I KLUBU — ZERO ZGADYWANIA",
+    "subtitle": "Kompletna instrukcja obsługi dla sprzedawców, właścicieli LGS i zarządów klubów: każda zakładka menu, każde pole i prawdziwe komponenty na żywo krok po kroku.",
+    "quickStartTitle": "Gotowe w 10 minut — Checklista na pierwszy dzień",
+    "quickStartBody": "Obsługujesz jednocześnie klientów przy kasie? Wykonaj po prostu 6 poniższych kroków w tej kolejności: (1) utwórz slot sklepu, (2) zapisz adres, godziny otwarcia i systemy gier, (3) dodaj stoły, (4) sprawdź stronę publiczną, (5) opublikuj pierwsze ogłoszenie, (6) dodaj zespół i podłącz Discorda.",
+    "stepsHeading": "KONFIGURACJA KROK PO KROKU (1 → 6)",
     "steps": {
-      "s1Title": "Wybierz pakiet licencji i utwórz lokalizację",
-      "s1Body": "Dostępne są cztery poziomy: Outpost (kluby non-profit), Stronghold (sklepy lokalne), Citadel (flagowe sklepy z własną subdomeną i grafikiem zespołu) oraz Fortress of Terra (sieci multi-store z 3 lokalizacjami w cenie). Po aktywacji utwórz sklep z nazwą, adresem i unikalnym slugiem (np. iron-bastion).",
-      "s1Tip": "Twój slug staje się publicznym adresem sklepu (np. iron-bastion.gametablesync.com) i służy do komendy Discord /link-club.",
-      "s2Title": "Skonfiguruj stoły, wymiary i godziny otwarcia",
-      "s2Body": "W Mój Sklep / Klub -> Stoły dodaj fizyczne stoły (np. blaty wargamingowe 44x60 cali, stoły Commander TCG, pokoje RPG) i ustaw godziny otwarcia dla każdego dnia tygodnia, aby włączyć bezkolizyjne rezerwacje.",
-      "s3Title": "Zarządzaj członkami, Keymasterami i zmianami zespołu",
-      "s3Body": "W prywatnych klubach zatwierdzaj zgłoszenia w sekcji Członkowie. W sekcji Zespół przypisz uprawnienia Keymastera, turniejowe i eventowe oraz ułóż grafik — pracownicy widzą zmiany w Portalu Staff.",
-      "s4Title": "Dostosuj stronę publiczną, wydarzenia i ogłoszenia",
-      "s4Body": "W sekcji Strona publiczna dodaj logo, baner, opis, obsługiwane systemy oraz link zaproszenia na Discorda. Publikuj przypięte ogłoszenia i wydarzenia widoczne od razu w Feedzie członków.",
-      "s5Title": "Prowadź turnieje, kampanie, katalog produktów i kasę (POS)",
-      "s5Body": "Twórz turnieje z automatycznymi parowaniami (Swiss, Pucharowy lub Każdy z Każdym), prowadź narracyjne kampanie klubowe i opcjonalnie obsługuj katalog sklepu oraz sprzedaż POS."
+      "s1Title": "1. Otwórz Zarządzanie Klubem i utwórz slot sklepu",
+      "s1Body": "Kliknij awatar w prawym górnym rogu -> 'Zarządzanie klubem' (lub wejdź na /club). W lewym menu wybierz 'Licencje'. Przy aktywnej licencji z wolnym slotem wpisz nazwę sklepu i miasto — albo włącz 'Klub Wirtualny', jeśli prowadzisz społeczność online/TTS bez fizycznego lokalu — i kliknij 'Utwórz sklep'.",
+      "s1Tip": "Slug staje się Twoim publicznym adresem (np. app.gametablesync.com/pl/s/iron-bastion; od Citadel także iron-bastion.gametablesync.com). W Fortress of Terra (3 lokale w cenie) przełączasz filie jednym kliknięciem w lewym górnym rogu.",
+      "s2Title": "2. Adres, godziny otwarcia i systemy gier (Przegląd -> Ustawienia)",
+      "s2Body": "Wejdź w 'Przegląd' i otwórz zakładkę 'Ustawienia'. Wpisz ulicę, kod pocztowy, miasto i kraj (automatyczne geokodowanie dla wyszukiwania odległości na /locations). Poniżej ustaw godziny otwarcia od poniedziałku do niedzieli, a następnie zaznacz kategorie (Wargaming, TCG, RPG) i obsługiwane systemy — ta lista zasila stronę sklepu ORAZ bota Discord.",
+      "s2Tip": "Przełącznik 'Klub Prywatny' służy TYLKO dla zamkniętych klubów: gdy jest WŁĄCZONY, adres, stoły i terminy są ukryte przed osobami spoza klubu. Publiczne sklepy zostawiają go WYŁĄCZONYM.",
+      "s3Title": "3. Dodaj stoły i blokady terminów (Przegląd -> Stoły i Planer)",
+      "s3Body": "W 'Przeglądzie' otwórz zakładkę 'Stoły' i dodaj każdy stół z jasną nazwą (np. 'Stół 1 — 40K WTC', 'Commander Pod A'), kategorią ('Wargaming' lub 'Karty / Planszówki') i wymiarami. W zakładce 'Planer' sprawdzasz rezerwacje i możesz ustawić blokadę dla wybranego stołu lub 'WSZYSTKICH' stołów (turniej, inwentaryzacja, rezerwacja zamknięta).",
+      "s3Tip": "Kluby Wirtualne nie muszą dodawać fizycznych stołów — organizują gry, ligi i turnieje bezpośrednio online.",
+      "s4Title": "4. Opublikuj stronę publiczną i galerie zdjęć (Strona publiczna i Zdjęcia)",
+      "s4Body": "Kliknij 'Strona publiczna'. Edytor Live Split-View pokazuje ustawienia po lewej i podgląd na żywo po prawej: wgraj logo i baner, wybierz jeden z 7 motywów kolorystycznych (GTS Blue, Ember, Gold, Crimson, Emerald, Violet, Steel), uzupełnij opis, kontakt, sklep online i social media. Zdjęcia stołów dodasz w zakładce 'Zdjęcia'.",
+      "s4Tip": "Wszystkie nieprywatne strony sklepów są od razu widoczne bez logowania w każdym planie.",
+      "s5Title": "5. Publikuj ogłoszenia, wydarzenia, turnieje i kampanie",
+      "s5Body": "W 'Ogłoszeniach' dodawaj ważne newsy (prerelease, godziny świąteczne) — przypięte wpisy zostają na górze tablicy członków i automatycznie trafiają na Discorda. 'Wydarzenia' służą do luźnych spotkań z RSVP; 'Turnieje' obsługują Swiss/K.O. (na żywo i ligi asynchroniczne); 'Kampanie' prowadzą kampanie klubowe z MG/Arbitrem.",
+      "s6Title": "6. Akceptuj członków, planuj zmiany, czarna lista i Discord",
+      "s6Body": "W 'Przegląd -> Członkowie' akceptuj prośby o dołączenie (kluby prywatne) i nadawaj uprawnienia Keymastera. W 'Pracownikach' twórz role, szablony zmian i grafik (od Citadel). W 'Czarnej liście' blokuj problematycznych graczy po nicku lub e-mailu (na stałe lub czasowo). Na koniec połącz serwer w 'Discord' i kliknij 'Sprawdź / zaktualizuj konfigurację'."
     },
-    "calloutTitle": "Zarządzanie wieloma lokalami z Fortress of Terra",
-    "calloutBody": "Prowadzisz kilka lokalizacji? Przełączaj się między sklepami jednym kliknięciem w lewym górnym rogu panelu, zachowując centralne zarządzanie licencją i zespołem."
+    "demoTablesBadge": "KOMPONENT NA ŻYWO • TACTICALTABLEGRID (PRZEGLĄD -> STOŁY)",
+    "demoTablesTitle": "Tak wygląda Twoja mapa stołów na żywo",
+    "demoTablesCaption": "Każdy dodany stół wyświetla się jako interaktywna karta ze statusem Wolny / Zajęty, wymiarami i odliczaniem do końca rezerwacji. Kliknij stół, aby przetestować zmianę statusu.",
+    "tableNote": "Wybrany stół: {table} ({status}) — kliknij ponownie, aby przełączyć Wolny / Zajęty.",
+    "tableFree": "Wolny",
+    "tableOccupied": "Zajęty",
+    "demoAnnouncementsBadge": "KOMPONENT NA ŻYWO • ANNOUNCEMENTMANAGER (OGŁOSZENIA)",
+    "demoAnnouncementsTitle": "Przetestuj publikację i przypinanie ogłoszeń",
+    "demoAnnouncementsCaption": "To prawdziwy AnnouncementManager z Mój Klub / Sklep -> Ogłoszenia. Wpisz przykładowy komunikat, zaznacz 'Przypnij' i kliknij Opublikuj.",
+    "announcementSaved": "Przykładowe ogłoszenie opublikowane — w działającym sklepie natychmiast pojawia się na tablicy członków i na kanale Discord #gts-announcements.",
+    "sampleAnn1Title": "Friday Night Magic — Otwieramy drzwi o 17:30",
+    "sampleAnn1Body": "Dziś gramy Modern oraz pody Commander! Zapiszcie się wcześniej w zakładce Turnieje, abyśmy sprawnie przydzielili stoły.",
+    "sampleAnn2Title": "Nowe tereny WTC gotowe na stołach 1–4",
+    "sampleAnn2Body": "Cztery pełne zestawy terenów Pariah Nexus są już na sali. Wystarczy wybrać stół Wargaming przy rezerwacji gry otwartej.",
+    "announcementLabels": {
+      "sectionTitle": "Opublikuj ogłoszenie sklepu",
+      "sectionSubtitle": "Pojawia się natychmiast na tablicy członków i na podłączonym kanale ogłoszeń Discord.",
+      "titleLabel": "Nagłówek",
+      "titlePlaceholder": "np. Sobotni Prerelease — start o 10:00",
+      "bodyLabel": "Treść",
+      "bodyPlaceholder": "Godzina, zapisy, wpisowe lub szczegóły dotyczące stołów...",
+      "imageLabel": "Załącz obraz (opcjonalnie)",
+      "imagePlaceholder": "Wybierz plakat lub zdjęcie sklepu...",
+      "clearImage": "Usuń obraz",
+      "pinLabel": "Przypnij na górze tablicy",
+      "publishButton": "Opublikuj ogłoszenie",
+      "listTitle": "Aktywne ogłoszenia sklepu",
+      "emptyList": "Brak ogłoszeń.",
+      "pinnedBadge": "PRZYPIĘTE",
+      "deleteTooltip": "Usuń ogłoszenie"
+    },
+    "demoShiftsBadge": "KOMPONENT NA ŻYWO • SHIFTPLANNERCONTROLS (PRACOWNICY — OD CITADEL)",
+    "demoShiftsTitle": "Wypróbuj role, szablony zmian i grafik na żywo",
+    "demoShiftsCaption": "To prawdziwy komponent ShiftPlannerControls z Mój Klub / Sklep -> Pracownicy. Zdefiniuj stanowiska, szablony zmian i rozpisuj dyżury na całe tygodnie jednym kliknięciem — zespół widzi grafik od razu w Portalu Pracownika (/staff).",
+    "shiftAssignedFeedback": "Symulacja serii zmian dla {employee}: {start}–{end} (wybrano dni: {days}). W działającym sklepie zmiany od razu pojawiają się w Portalu Pracownika.",
+    "shiftRolesFeedback": "Zaktualizowano role zespołu (zapisano: {count}).",
+    "shiftTemplatesFeedback": "Zaktualizowano szablony zmian (zapisano: {count}).",
+    "shiftLabels": {
+      "rolesTitle": "1. Zdefiniuj role pracowników",
+      "rolesSubtitle": "Określ stanowiska w sklepie (np. Kasa, Sędzia, Keymaster, TO).",
+      "rolePlaceholder": "Nowa rola (np. Sędzia Wargaming)",
+      "addRoleCta": "Dodaj rolę",
+      "removeRoleTooltip": "Usuń rolę",
+      "templatesTitle": "2. Utwórz szablony zmian",
+      "templatesSubtitle": "Gotowe szablony przyspieszają cotygodniowe układanie grafiku.",
+      "templateNameLabel": "Nazwa zmiany",
+      "templateNamePlaceholder": "np. Zmiana wieczorna FNM",
+      "startTimeLabel": "Start",
+      "endTimeLabel": "Koniec",
+      "addTemplateCta": "Zapisz szablon",
+      "removeTemplateTooltip": "Usuń szablon",
+      "schedulerTitle": "3. Przypisz zmiany seryjnie",
+      "schedulerSubtitle": "Wybierz pracownika, zakres dat, szablon i dni tygodnia — wszystkie zmiany powstaną jednym kliknięciem.",
+      "employeeLabel": "Pracownik",
+      "employeePlaceholder": "Wybierz pracownika...",
+      "templateSelectLabel": "Szablon zmiany (opcjonalnie)",
+      "templateSelectPlaceholder": "Zastosuj szablon...",
+      "dateFromLabel": "Od daty",
+      "dateToLabel": "Do daty",
+      "weekdaysLabel": "Dni tygodnia",
+      "weekdayShortLabels": [
+        "Pn",
+        "Wt",
+        "Śr",
+        "Cz",
+        "Pt",
+        "Sb",
+        "Nd"
+      ],
+      "noteLabel": "Notatka / Stanowisko",
+      "notePlaceholder": "np. Kasa + Check-in turniejowy",
+      "assignShiftsCta": "Przypisz zmiany"
+    },
+    "menuMapHeading": "GDZIE CO ZNALEŹĆ? — WSZYSTKIE ZAKŁADKI PANELU KLUBU",
+    "menuMapHeaders": {
+      "section": "Zakładka",
+      "purpose": "Do czego służy na co dzień",
+      "role": "Kto ma dostęp",
+      "tier": "Dostępne od"
+    },
+    "menuItems": {
+      "overview": {
+        "name": "Przegląd (Planer / Stoły / Członkowie / Ustawienia)",
+        "purpose": "Centrum operacyjne: stoły, blokady terminów, rezerwacje, akceptacja członków, adres, godziny otwarcia i systemy gier.",
+        "role": "Owner i Keymaster",
+        "tier": "Wszystkie plany"
+      },
+      "publicPage": {
+        "name": "Strona publiczna",
+        "purpose": "Edytor Live Split-View: logo, baner, 7 motywów, opis, kontakt, sklep online i linki społecznościowe z podglądem na żywo.",
+        "role": "Owner i Keymaster",
+        "tier": "Wszystkie (subdomena od Citadel)"
+      },
+      "announcements": {
+        "name": "Ogłoszenia",
+        "purpose": "Publikowanie i przypinanie newsów ze zdjęciem — synchronizowane z tablicą członków i Discordem.",
+        "role": "Owner i Keymaster",
+        "tier": "Wszystkie plany"
+      },
+      "events": {
+        "name": "Wydarzenia",
+        "purpose": "Wieczory gier, prerelease i warsztaty z limitem miejsc i zapisem RSVP jednym kliknięciem.",
+        "role": "Owner i Keymaster",
+        "tier": "Wszystkie plany"
+      },
+      "tournaments": {
+        "name": "Turnieje",
+        "purpose": "Tworzenie turniejów Swiss i K.O. (na żywo lub lig asynchronicznych), weryfikacja rozpisek, parowania i Portal Sędziego.",
+        "role": "Owner i Keymaster",
+        "tier": "Outpost (2), Stronghold (5), bez limitu od Citadel"
+      },
+      "campaigns": {
+        "name": "Kampanie",
+        "purpose": "Prowadzenie kampanii klubowych we wszystkich 5 archetypach, przypisywanie MG/Arbitrów i rozdziałów.",
+        "role": "Owner i Keymaster",
+        "tier": "Wszystkie plany"
+      },
+      "pictures": {
+        "name": "Zdjęcia / Galerie",
+        "purpose": "Albumy ze zdjęciami stołów, terenów i wydarzeń prezentowane na stronie sklepu.",
+        "role": "Owner i Keymaster",
+        "tier": "Outpost (1), Stronghold (3), Citadel (10), Fortress (25)"
+      },
+      "banlist": {
+        "name": "Czarna lista",
+        "purpose": "Blokowanie graczy po nicku lub e-mailu (z powodem i datą wygaśnięcia) — natychmiast blokuje rezerwacje stołów i zapisy.",
+        "role": "Owner i Keymaster",
+        "tier": "Wszystkie plany"
+      },
+      "employees": {
+        "name": "Pracownicy i Zmiany",
+        "purpose": "Dodawanie zespołu, role Keymaster/Staff, szablony zmian, seryjne układanie grafiku i akceptacja urlopów.",
+        "role": "Owner (grafik także Keymaster)",
+        "tier": "Grafik zmian od Citadel"
+      },
+      "discord": {
+        "name": "Discord",
+        "purpose": "Połączenie serwera Discord, automatyczne tworzenie kanałów i forów (#gts-hub, #pickup-games, #tournaments, #campaigns), nazwa bota i link zaproszenia.",
+        "role": "Owner",
+        "tier": "Wszystkie aktywne plany"
+      },
+      "licenses": {
+        "name": "Licencje",
+        "purpose": "Podgląd planu i wolnych slotów, tworzenie nowych lokali (w tym dodatkowych w Fortress of Terra) oraz portal rozliczeń.",
+        "role": "Owner",
+        "tier": "Wszystkie plany"
+      }
+    },
+    "tiersHeading": "LIMITY I MOŻLIWOŚCI PLANÓW",
+    "tierHeaders": {
+      "tier": "Plan",
+      "price": "Cena (mies. / roczn.)",
+      "limits": "Stoły, Turnieje i Galerie",
+      "extras": "Najważniejsze funkcje"
+    },
+    "tiers": {
+      "t1": {
+        "name": "Outpost (Klub Non-Profit)",
+        "price": "15 € / 12,75 € mies.",
+        "limits": "Do 6 stołów • 2 aktywne turnieje • 1 galeria",
+        "extras": "Strona publiczna, Tryb Prywatny, Kluby Wirtualne, Bot Discord Basic"
+      },
+      "t2": {
+        "name": "Stronghold (Local Game Store)",
+        "price": "49 € / 41,65 € mies.",
+        "limits": "Do 16 stołów • 5 aktywnych turniejów • 3 galerie",
+        "extras": "Użytek komercyjny, pełny Planer stołów i blokady, Bot Discord Standard"
+      },
+      "t3": {
+        "name": "Citadel (Sklep Flagowy)",
+        "price": "79 € / 67,15 € mies.",
+        "limits": "Nielimitowane stoły i turnieje • 10 galerii",
+        "extras": "Własna subdomena (store.gametablesync.com), Grafik zmian i Portal Pracownika, Bot Discord Full"
+      },
+      "t4": {
+        "name": "Fortress of Terra (Multi-Store)",
+        "price": "149 € / 126,65 € mies.",
+        "limits": "3 sklepy w cenie (+25 € za kolejny) • Bez limitu • 25 galerii",
+        "extras": "Przełącznik filii w lewym górnym rogu panelu, wszystkie funkcje Citadel"
+      }
+    },
+    "rolesCalloutTitle": "Uprawnienia ról: kto może co robić w sklepie?",
+    "rolesCalloutBody": "Owner: Pełny dostęp — licencje, płatności, łączenie serwera Discord i zarządzanie zespołem. Keymaster (np. kierownik zmiany): Prowadzi codzienną obsługę — stoły, blokady, członkowie, strona publiczna, ogłoszenia, wydarzenia, turnieje, kampanie i czarna lista. Pracownik (Staff): Widzi swoje zmiany, grafik zespołu i składa wnioski urlopowe w osobnym Portalu Pracownika (/staff).",
+    "calloutTitle": "Zarządzanie wieloma lokalizacjami z Fortress of Terra",
+    "calloutBody": "Prowadzisz kilka lokali? Przełączaj się między nimi jednym kliknięciem na karcie klubu w lewym górnym rogu Zarządzania Klubem — z jedną centralną licencją i zespołem.",
+    "basicsSandbox": {
+      "badge": "UI NA ŻYWO • SLOT SKLEPU I USTAWIENIA (LICENCJE + PRZEGLĄD -> USTAWIENIA)",
+      "title": "Wypróbuj podstawowe dane i godziny otwarcia na żywo",
+      "caption": "Dokładnie tak wyglądają pola w aplikacji. Wpisz nazwę sklepu, przetestuj przełączniki Klub Wirtualny i Klub Prywatny, wybierz systemy gier i klikaj dni tygodnia.",
+      "slotSectionTitle": "Podstawowe dane sklepu i widoczność",
+      "storeNameLabel": "Nazwa sklepu lub klubu",
+      "storeNamePlaceholder": "np. Iron Bastion Tabletop",
+      "cityLabel": "Miasto (wyszukiwanie na /locations)",
+      "cityPlaceholder": "np. Kraków",
+      "virtualToggleLabel": "Klub Wirtualny (brak lokalu stacjonarnego)",
+      "virtualToggleHint": "Włącz tylko dla społeczności online / TTS bez adresu fizycznego.",
+      "privateToggleLabel": "Klub Prywatny (tylko dla członków)",
+      "privateOnNotice": "WŁĄCZONY: Adres i stoły ukryte przed osobami spoza klubu.",
+      "privateOffNotice": "WYŁĄCZONY (domyślne dla sklepów): Widoczny bez logowania na /locations.",
+      "systemsLabel": "Obsługiwane systemy gier (zasila stronę sklepu i bota Discord)",
+      "hoursTitle": "GODZINY OTWARCIA (KLIKNIJ, ABY PRZEŁĄCZYĆ)",
+      "openLabel": "Otwarte",
+      "closedLabel": "Zamknięte",
+      "saveBtn": "Zapisz ustawienia",
+      "savedBanner": "Zapisano dla „{name}” — Twoja strona publiczna byłaby dostępna pod {url}",
+      "urlPreviewLabel": "Adres URL",
+      "weekdayLabels": [
+        "Pn",
+        "Wt",
+        "Śr",
+        "Cz",
+        "Pt",
+        "Sb",
+        "Nd"
+      ]
+    }
   },
   "discordBot": {
     "badge": "PODRĘCZNIK BOTA DISCORD",
     "title": "KONFIGURACJA I OBSŁUGA BOTA DISCORD",
-    "subtitle": "Połącz swój serwer Discord z klubem lub sklepem w kilka minut: panele Game Finder, RSVP na wydarzenia, pokoje głosowe na mecze i dwukierunkowa synchronizacja komentarzy.",
+    "subtitle": "Połącz serwer Discord prosto z panelu klubu, aby zyskać automatyczne fora (#pickup-games, #tournaments, #campaigns), #gts-hub, #gts-announcements, rolę GTS-Linked i dwukierunkową synchronizację.",
     "setupHeading": "KONFIGURACJA KROK PO KROKU",
     "commandsHeading": "LISTA WSZYSTKICH KOMEND SLASH",
     "syncHeading": "DWUKIERUNKOWA SYNCHRONIZACJA",
     "steps": {
-      "s1Title": "Zaproś bota oficjalnym linkiem instalacyjnym",
-      "s1Body": "Otwórz oficjalny link zaproszenia GameTableSync, wybierz swój serwer Discord i zatwierdź wymagane uprawnienia (Zarządzanie kanałami, rolami, wątkami, webhookami, wysyłanie wiadomości, historia i przenoszenie członków).",
-      "s1Tip": "Aby dodać bota, musisz posiadać na serwerze uprawnienie Administratora lub Zarządzania serwerem.",
-      "s2Title": "WAŻNE: Przesuń rolę bota nad zarządzane role",
-      "s2Body": "Wejdź w Ustawienia serwera -> Role i przeciągnij rolę 'GameTableSync' POWYŻEJ wszystkich ról członkowskich, systemowych i turniejowych, które bot ma nadawać lub odbierać.",
-      "s2Tip": "Discord ściśle egzekwuje hierarchię ról — jeśli rola bota jest poniżej docelowej roli, przypisywanie zostanie zablokowane.",
-      "s3Title": "Ustaw język serwera i sprawdź uprawnienia",
-      "s3Body": "Po dołączeniu bot automatycznie wyświetla wybór języka (DE / EN / FR / PL). Język możesz zmienić w dowolnej chwili, a komenda /gts-status sprawdzi wszystkie 10 wymaganych uprawnień oraz hierarchię ról.",
-      "s3Code": "/set-language language:Polski (pl)\n/gts-status\n/gts-ping",
-      "s4Title": "Połącz serwer Discord ze swoim klubem GTS",
-      "s4Body": "Upewnij się, że Twoje konto GTS jest połączone z Discordem oraz że jesteś właścicielem klubu. Następnie uruchom na serwerze Discord komendę /link-club ze slugiem swojego sklepu.",
-      "s4Code": "/link-club club_slug_or_id:twoj-slug-sklepu",
-      "s5Title": "Przypisz kanały w GTS i opublikuj panel Game Finder",
-      "s5Body": "W GameTableSync otwórz Mój Sklep / Klub -> Discord, wybierz kanały Forum/Ogłoszeń i zapisz link zaproszenia Discord. Na Discordzie uruchom /setup-gamefinder-panel na wybranym kanale, aby gracze mogli zakładać gry bez opuszczania Discorda.",
-      "s5Code": "/setup-gamefinder-panel"
+      "s1Title": "Zaproś bota z panelu klubu",
+      "s1Body": "Otwórz Mój Klub / Sklep -> Discord w GameTableSync i kliknij 'Zaproś bota na Discorda'. Wybierz swój serwer i zatwierdź wymagane uprawnienia (kanały, role, wątki, webhooki, wiadomości i przenoszenie na głosowych).",
+      "s1Tip": "Bota mogą dodać tylko administratorzy serwera lub osoby z uprawnieniem 'Zarządzanie serwerem'.",
+      "s2Title": "Włącz tryb Społeczności i przesuń rolę bota wyżej",
+      "s2Body": "Włącz tryb Społeczności (Community) w ustawieniach serwera Discord (wymagany dla kanałów Forum), a następnie w Ustawienia serwera -> Role przeciągnij rolę 'GameTableSync' PONAD role członków, GTS-Linked i role meczowe.",
+      "s2Tip": "Bez trybu Społeczności Discord nie pozwala tworzyć kanałów Forum, a bez właściwej hierarchii ról blokuje automatyczne nadawanie ról.",
+      "s3Title": "Połącz serwer Discord w panelu webowym",
+      "s3Body": "Wróć do Mój Klub / Sklep -> Discord, wybierz swój serwer z listy (lub wklej jego Guild ID) i kliknij 'Połącz serwer'. Od razu ustawisz tu też własny pseudonim bota oraz język serwera (DE / EN / FR / PL).",
+      "s3Code": "Panel Web: Mój Klub / Sklep -> Discord -> Wybierz i połącz serwer",
+      "s4Title": "Uruchom automatyczną konfigurację przez /update",
+      "s4Body": "Kliknij 'Sprawdź / zaktualizuj konfigurację' w panelu webowym lub wpisz /update bezpośrednio na Discordzie. Bot sprawdzi subskrypcję, tryb Społeczności oraz 10 uprawnień i automatycznie utworzy główny kanał Ogłoszeń, kategorię GameTableSync, #gts-hub (z panelem Game-Finder), 3 moderowane Fora (#pickup-games, #tournaments, #campaigns z wytycznymi i tagami) oraz rolę GTS-Linked wraz ze skanowaniem członków.",
+      "s4Code": "/update\n/set-language language:Polski (pl)\n/gts-status",
+      "s5Title": "Dopasuj kanały i przetestuj połączenie",
+      "s5Body": "W Mój Klub / Sklep -> Discord w każdej chwili zmienisz mapowanie kanałów i zapiszesz publiczny link zaproszenia Discord na stronę sklepu. Komenda /setup-gamefinder-panel wysyła panel do dodatkowych kanałów, a /gts-ping sprawdza opóźnienie na żywo.",
+      "s5Code": "/setup-gamefinder-panel\n/gts-ping"
     },
-    "warningTitle": "Wymaganie przed użyciem /link-club",
-    "warningBody": "Twoje konto użytkownika GameTableSync musi być wcześniej połączone z Discordem (przez 'Zaloguj przez Discord' lub Konto -> Ustawienia). Tylko właściciel klubu może powiązać serwer Discord z klubem.",
+    "warningTitle": "Wymagania integracji z Discordem",
+    "warningBody": "Do integracji bota wymagana jest aktywna subskrypcja klubu, włączony tryb Społeczności na serwerze Discord (wymóg Discorda dla kanałów Forum) oraz konto Discord powiązane z Twoim profilem GTS. Samo połączenie serwera wykonuje się bezpiecznie w panelu webowym w Mój Klub / Sklep -> Discord.",
     "tableHeaders": {
       "command": "Komenda",
       "permission": "Uprawnienie",
@@ -109,9 +450,9 @@
     },
     "commands": {
       "linkClub": {
-        "cmd": "/link-club <club_slug_or_id>",
-        "perm": "Właściciel klubu",
-        "desc": "Na stałe łączy ten serwer Discord z Twoim klubem lub sklepem w GameTableSync."
+        "cmd": "/link-club",
+        "perm": "Wszyscy",
+        "desc": "Wyświetla Guild ID serwera oraz instrukcję bezpiecznego połączenia go w panelu webowym (Mój Klub / Sklep -> Discord)."
       },
       "setLanguage": {
         "cmd": "/set-language <de|en|fr|pl>",
@@ -152,9 +493,14 @@
         "cmd": "/events",
         "perm": "Wszyscy",
         "desc": "Pokazuje nadchodzące wydarzenia klubowe z trwałymi przyciskami RSVP."
+      },
+      "update": {
+        "cmd": "/update",
+        "perm": "Zarządzanie serwerem",
+        "desc": "Sprawdza subskrypcję, tryb Społeczności i uprawnienia oraz automatycznie tworzy/naprawia wszystkie kanały GTS, fora (z wytycznymi i tagami), panel i rolę GTS-Linked."
       }
     },
-    "syncBody": "Komentarze dodane pod ogłoszeniami, wydarzeniami, turniejami, kampaniami i grami w GTS są automatycznie przekazywane webhookiem do połączonego wątku na Discordzie (z nickiem i awatarem gracza) — a odpowiedzi z Discorda natychmiast wracają do GameTableSync. Wszystkie przyciski działają nawet po restarcie bota."
+    "syncBody": "Na automatycznie utworzonych forach (#pickup-games, #tournaments, #campaigns) zwykli użytkownicy nie mogą ręcznie zakładać postów — tylko bot tworzy uporządkowane wątki z odpowiednimi tagami. Gdy gracz dołącza do gry otwartej, automatycznie otrzymuje uprawnienia do pisania w wątku tego meczu. Bot skanuje również członków serwera i nadaje rolę GTS-Linked. Komentarze synchronizują się dwukierunkowo przez webhooki, a wszystkie przyciski działają nawet po restarcie bota."
   },
   "features": {
     "badge": "PRZEGLĄD FUNKCJI",
@@ -183,8 +529,8 @@
         "badge": "5 ARCHETYPÓW",
         "title": "Silnik Kampanii i Ilustrowane Kroniki",
         "description": "Każdy system bitewny i RPG prowadzi kampanie inaczej — GameTableSync wspiera wszystkie 5 głównych archetypów.",
-        "b1": "Terytoria i Skarbiec (Necromunda), Liga Skirmish (Kill Team, Blood Bowl), Narracja Armii (40K Crusade, AoS Path to Glory, 30K, Old World)",
-        "b2": "Drzewko Misji (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol) oraz progresja kamieni milowych RPG",
+        "b1": "Liga Skirmish (Necromunda z Terytoriami i Skrytką, Kill Team, Blood Bowl, Trench Crusade) oraz Narracja Armii (40K Crusade, AoS Path to Glory, 30K, Old World)",
+        "b2": "Drzewko Misji (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol), RPG Heroic Level (D&D 5e, PF2e) oraz RPG Skill & Gig (CoC 7e, DSA 5, Shadowrun, Cyberpunk RED)",
         "b3": "Interaktywna Tablica Dowodzenia dla każdej kampanii (terytoria, rundy, frakcje i cele)",
         "b4": "Wspólna Ilustrowana Kronika Kampanii: Mistrz Gry i gracze dodają wpisy rozdziałów ze zdjęciami modeli"
       },
@@ -209,12 +555,390 @@
       "rpgCompanions": {
         "badge": "6 SYSTEMÓW RPG",
         "title": "Studio Kart Postaci RPG i Tacka na Kości",
-        "description": "Cyfrowe karty postaci dla D&D 5e, Pathfinder 2e, Zewu Cthulhu, The Dark Eye 5 (DSA), Warhammer Fantasy RPG i Shadowrun 6.",
+        "description": "Cyfrowe karty postaci dla D&D 5e, Pathfinder 2e, Zewu Cthulhu 7e, The Dark Eye 5 (DSA), Shadowrun oraz Cyberpunk RED.",
         "b1": "Pełne cechy, umiejętności, zaklęcia, ekwipunek, notatki, portrety i historie postaci",
-        "b2": "Wbudowana tacka na kości dla każdego systemu (k20, k100, testy 3k20 DSA, pule k6 Shadowrun z sukcesami i pechami)",
+        "b2": "Wbudowana tacka na kości dla każdego systemu (k20, k100, testy 3k20 DSA, pule k6 Shadowrun, eksplodujące k10 Cyberpunk RED)",
         "b3": "Import istniejących kart postaci z plików JSON lub PDF",
         "b4": "Bezpośrednie powiązanie postaci z trwającymi kampaniami RPG i dziennikami sesji"
       }
     }
+  },
+  "pickupGames": {
+    "badge": "INTERAKTYWNY PORADNIK • GRY OTWARTE",
+    "title": "GRY OTWARTE I REZERWACJA STOŁÓW",
+    "subtitle": "Znajdź przeciwników w kilka sekund, filtruj według systemu, miejsca i punktów, automatycznie unikaj kolizji terminów i zarezerwuj wolny stół jednym kliknięciem.",
+    "demoFilterBadge": "KOMPONENT NA ŻYWO • GAMEFILTERBAR I GAMECARD",
+    "demoFilterTitle": "Wypróbuj wyszukiwarkę gier na żywo",
+    "demoFilterCaption": "To prawdziwe komponenty GameFilterBar i GameCard z aplikacji. Filtruj po systemie lub miejscu (Na miejscu / Online), przełączaj widok Karty/Lista albo kliknij kartę, aby przetestować dołączanie.",
+    "demoEmptyFilter": "Brak przykładowych gier dla bieżącego filtra — kliknij 'Resetuj filtry'.",
+    "demoJoinedFeedback": "Symulacja dołączenia do: {game} — w aplikacji wybierasz swoją rozpiskę lub talię, sprawdzane są kolizje godzinowe i od razu dostajesz dostęp do wątku meczu na Discordzie.",
+    "demoLeftFeedback": "Opuszczono przykładowy mecz '{game}'.",
+    "sampleGame1Desc": "Sparing Pariah Nexus 2000 pkt na terenach WTC — przyjazna gra turniejowa z opcjonalnym zegarem szachowym.",
+    "sampleGame2Desc": "Luźny 4-osobowy pod Commander (Power Level 6–7, bez nieskończonych kombosów przed 7. turą).",
+    "sampleGame3Desc": "Treningowy mecz online w Tabletop Simulator z automatycznym kanałem głosowym na Discordzie.",
+    "demoTablesBadge": "KOMPONENT NA ŻYWO • TACTICALTABLEGRID",
+    "demoTablesTitle": "Interaktywna mapa stołów w sklepie i klubie",
+    "demoTablesCaption": "Podczas tworzenia gry na miejscu GameTableSync pokazuje wyłącznie stoły faktycznie wolne w wybranym oknie czasowym. Kliknij stół, aby przełączyć status Wolny / Zajęty.",
+    "tableSelectedNote": "Wybrany stół: {table} ({status}) — kliknij ponownie, aby przełączyć między Wolny a Zajęty.",
+    "tableStatusFree": "Wolny",
+    "tableStatusOccupied": "Zajęty",
+    "stepsHeading": "JAK PRZEBIEGA GRA OTWARTA",
+    "steps": {
+      "s1Title": "1. Filtruj i przeglądaj w widoku Kart",
+      "s1Body": "Domyślny widok Kart od razu pokazuje system, sklep lub tryb online, odległość, limit punktów, format (1v1, 2v2, Pod) i zasady systemowe. W każdej chwili możesz przełączyć się na kompaktową Listę.",
+      "s1Tip": "Włącz opcję 'Użyj lokalizacji', aby sortować otwarte wyzwania według odległości od Ciebie.",
+      "s2Title": "2. Wystaw wyzwanie i zarezerwuj stół",
+      "s2Body": "Wybierz jeden z 24 wspieranych systemów, ustaw datę, godzinę startu oraz czas trwania i zdecyduj między połączonym klubem/sklepem (z rezerwacją stołu) a meczem wirtualnym.",
+      "s3Title": "3. Open List vs Closed List i załączanie rozpiski",
+      "s3Body": "W grach Wargaming i TCG decydujesz, czy rozpiski i talie są widoczne od razu (Open List), czy odkrywane dopiero po dołączeniu przeciwnika (Closed List). Zapisane listy (np. JSON z NewRecruit) dodasz jednym kliknięciem.",
+      "s4Title": "4. Automatyczna ochrona przed kolizją terminów",
+      "s4Body": "Zanim dołączysz, GameTableSync sprawdza, czy nie jesteś już zapisany na inną grę w tym samym czasie. Kolizje są wyraźnie wyróżnione na czerwono bezpośrednio w oknie dołączania.",
+      "s5Title": "5. Wątek na Discordzie i Battle Companion",
+      "s5Body": "Jeśli klub korzysta z bota GTS, na forum Pickup Games automatycznie powstaje wątek meczu, a dołączeni gracze otrzymują uprawnienia do pisania. Przy stole od razu uruchamiasz odpowiedniego Battle Companiona."
+    },
+    "calloutTitle": "Koniec z chaotycznym umawianiem na WhatsAppie i Discordzie",
+    "calloutBody": "Każda zmiana w meczu (dołączenie, rezygnacja, zmiana stołu czy komentarz) synchronizuje się w czasie rzeczywistym między aplikacją webową a wątkiem na Discordzie."
+  },
+  "organizedPlay": {
+    "badge": "INTERAKTYWNY PORADNIK • ORGANIZED PLAY",
+    "title": "TURNIEJE, LIGI I KAMPANIE",
+    "subtitle": "Od Friday Night Magic i 64-osobowych Grand Tournamentów po wielomiesięczne kampanie Necromunda, 40K Crusade i gry RPG — wszystko automatycznie na jednej platformie.",
+    "tournamentsHeading": "TURNIEJE: SWISS, K.O. I LIGI ASYNCHRONICZNE",
+    "demoTournamentBadge": "KOMPONENT NA ŻYWO • TOURNAMENTCARD",
+    "demoTournamentTitle": "Poznaj karty turniejowe na żywo",
+    "demoTournamentCaption": "Kliknij nagłówki prawdziwych komponentów TournamentCard, aby je rozwinąć lub zwinąć, obejrzeć osadzone parowania Swiss i K.O. albo przetestować zapisy.",
+    "demoTournamentFeedback": "Zmieniono status zapisu dla '{name}' ({state}). W aplikacji wymagane rozpiski armii lub talie są zbierane od razu przy rejestracji.",
+    "demoRegistered": "Zapisany",
+    "demoUnregistered": "Wypisany",
+    "demoBracketBadge": "KOMPONENT NA ŻYWO • SWISS, DRABINKA K.O. I TABELA",
+    "demoBracketTitle": "Porównaj parowania i tabelę wyników",
+    "demoBracketCaption": "Przełączaj się między trackerem rund Swiss (z Buchholzem i różnicą VP) a drabinką pucharową K.O. oraz tabelą TournamentStandingsTable.",
+    "tabSwiss": "System Swiss",
+    "tabKo": "Drabinka K.O.",
+    "tabStandings": "Tabela na żywo",
+    "tournamentSteps": {
+      "s1Title": "1. Synchronicznie (na miejscu) lub Asynchronicznie (liga wielotygodniowa)",
+      "s1Body": "Organizatorzy wybierają między wydarzeniami na żywo ze stałym czasem rundy (np. 3 godz.) a ligami asynchronicznymi (np. 14 dni na rundę), w których sparowani gracze umawiają mecze elastycznie przez Gry Otwarte.",
+      "s2Title": "2. Automatyczne parowania Swiss i K.O. bez rewanżów",
+      "s2Body": "Silnik parowania dobiera graczy o zbliżonym dorobku w systemie szwajcarskim (z obsługą BYE i ochroną przed rewanżami) lub buduje drabinkę pucharową K.O. z automatycznym awansem zwycięzców.",
+      "s3Title": "3. Samodzielne raportowanie wyników, Portal Sędziego i Multi-Game ELO",
+      "s3Body": "Gracze zgłaszają wyniki prosto z telefonu, a przeciwnik potwierdza je jednym kliknięciem. Spory trafiają do Portalu Sędziego, a mecze rankingowe automatycznie aktualizują ELO danego systemu."
+    },
+    "campaignsHeading": "KAMPANIE: 5 DOPASOWANYCH ARCHETYPÓW",
+    "demoCampaignBadge": "KOMPONENT NA ŻYWO • CAMPAIGNCARD",
+    "demoCampaignTitle": "Kampanie Wargaming i RPG w akcji",
+    "demoCampaignCaption": "Te prawdziwe komponenty CampaignCard pokazują postęp rozdziałów, system gry, Mistrza Gry/Arbitra, uczestników oraz przycisk dołączania.",
+    "demoCampaignFeedback": "Symulacja akcji w kampanii '{name}' ({state}). W aplikacji od razu podpinasz swój gang Necromundy, armię Crusade lub kartę postaci RPG.",
+    "campaignJoined": "Dołączono",
+    "campaignLeft": "Opuszczono",
+    "sampleCampaign1Desc": "8-tygodniowa kampania Dominion o dawne kuźnie Sektora 7 — kontrola terytoriów, wartość gangu, trwałe rany D66 i ilustrowana kronika.",
+    "sampleCampaign2Desc": "Dwutygodniowa kampania dark fantasy ze wspólnym dziennikiem sesji Mistrza Gry i podpiętymi na żywo kartami postaci graczy.",
+    "campaignLabels": {
+      "statusRegistration": "ZAPISY OTWARTE",
+      "statusInProgress": "W TRAKCIE",
+      "statusCompleted": "ZAKOŃCZONA",
+      "categoryWargaming": "Wargaming",
+      "categoryRpg": "RPG (Pen & Paper)",
+      "venueOnline": "Online / Wirtualnie",
+      "venueInPerson": "Na miejscu w klubie",
+      "chapterProgress": "Rozdział {current} z {total}",
+      "viewDetails": "SZCZEGÓŁY I KRONIKA",
+      "joinCta": "DOŁĄCZ DO KAMPANII",
+      "leaveCta": "OPUŚĆ",
+      "fullCta": "PEŁNA"
+    },
+    "campaignCalloutTitle": "Wszystkie 5 archetypów kampanii + wspólny ilustrowany dziennik",
+    "campaignCalloutBody": "GameTableSync automatycznie dopasowuje Command Board kampanii do wszystkich 5 archetypów: (1) Liga Skirmish (Necromunda z Terytoriami i Skrytką, Kill Team, Blood Bowl, Trench Crusade), (2) Narracja Armii (40K Crusade, AoS Path to Glory, 30K, Old World), (3) Drzewko Misji (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol), (4) RPG Heroic Level (D&D 5e, Pathfinder 2e) oraz (5) RPG Skill & Gig (Zew Cthulhu 7e, DSA 5, Shadowrun, Cyberpunk RED). Każda kampania ma też wspólny ilustrowany dziennik dla rozdziałów MG i raportów graczy."
+  },
+  "deckbuilders": {
+    "badge": "INTERAKTYWNY PORADNIK • DECKBUILDERY TCG",
+    "title": "DECKBUILDER TCG DLA 7 SYSTEMÓW I SILNIK ZASAD",
+    "subtitle": "Jedno 3-panelowe studio dla siedmiu największych gier karcianych — z walidacją legalności na żywo, banlistami, limitami stref, natywnym importem/eksportem i zgłoszeniami na turnieje.",
+    "demoStudioBadge": "KOMPONENT NA ŻYWO • TCGDECKBUILDERSTUDIO",
+    "demoStudioTitle": "Wypróbuj studio Deckbuildera na żywo",
+    "demoStudioCaption": "To prawdziwy komponent TcgDeckbuilderStudio z aplikacji z przykładowym katalogiem dla wszystkich 7 systemów. Przełączaj systemy i formaty, dodawaj karty do stref Main/Extra/Side/Commander/Leader, testuj walidator zasad i natywny eksport.",
+    "demoHubBadge": "KOMPONENT NA ŻYWO • TCGACCOUNTHUBVIEW",
+    "demoHubTitle": "Twoja biblioteka talii według systemu",
+    "demoHubCaption": "W zakładce Konto -> Systemy -> TCG prawdziwy komponent TcgAccountHubView porządkuje zapisane talie dla każdej gry — ze statusem legalności, liczbą kart i szybkim uruchomieniem edytora.",
+    "systemsHeading": "WSZYSTKIE 7 WSPIERANYCH SYSTEMÓW TCG I FORMATÓW",
+    "tableHeaders": {
+      "system": "System TCG",
+      "formats": "Formaty i Strefy",
+      "rules": "Automatyczna walidacja zasad",
+      "io": "Natywny Import i Eksport"
+    },
+    "systems": {
+      "mtg": {
+        "name": "Magic: The Gathering",
+        "formats": "Commander (1 Cmd + 99), Standard, Modern, Pioneer (60+ Main, do 15 Side)",
+        "rules": "Singleton i tożsamość kolorów w Commanderze, limit 4 kopii (poza basic landami), banlisty formatów",
+        "io": "MTGA / Moxfield (.txt)"
+      },
+      "ygo": {
+        "name": "Yu-Gi-Oh!",
+        "formats": "TCG i OCG (40–60 Main, 0–15 Extra, 0–15 Side)",
+        "rules": "Limit 3 kopii, automatyczne wykrywanie Extra Decku, banlisty Forbidden / Limited (1) / Semi-Limited (2)",
+        "io": ".ydk (YGOPRODeck / EDOPro / DuelingBook) + link ydke://"
+      },
+      "pokemon": {
+        "name": "Pokémon TCG",
+        "formats": "Standard i Expanded (dokładnie 60 kart Main)",
+        "rules": "Limit 4 kopii (poza bazowymi Energiami), maks. 1 karta ACE SPEC w talii, legalność formatu",
+        "io": "PTCGL / Limitless (.txt)"
+      },
+      "onepiece": {
+        "name": "One Piece Card Game",
+        "formats": "Constructed (1 Leader + dokładnie 50 kart Main)",
+        "rules": "Limit 4 kopii, kontrola kolorów względem Leadera, sprawdzanie banlisty",
+        "io": "OPTCGSim (.txt)"
+      },
+      "lorcana": {
+        "name": "Disney Lorcana",
+        "formats": "Core Constructed (60+ kart Main)",
+        "rules": "Limit 4 kopii, maks. 2 kolory atramentu (Ink) w talii, licznik Inkable vs Uninkable na żywo",
+        "io": "Dreamborn.ink (.txt)"
+      },
+      "fab": {
+        "name": "Flesh and Blood",
+        "formats": "Classic Constructed (1 Hero + 60–80 Main) i Blitz (1 Hero + 40–52 Main)",
+        "rules": "3 kopie (CC) lub 2 kopie (Blitz) na kartę i kolor pitch, slot Bohatera oraz banlista",
+        "io": "Fabrary (.txt)"
+      },
+      "swu": {
+        "name": "Star Wars: Unlimited",
+        "formats": "Premier (1 Leader, 1 Base, 50+ Main, 0–10 Side) i Twin Suns (2 Leaderów, 1 Base, 50+ Singleton)",
+        "rules": "Limit 3 kopii (Premier) lub Singleton (Twin Suns), sloty Leader i Base, filtry Aspektów i banlista",
+        "io": "SWUDB (.json)"
+      }
+    },
+    "stepsHeading": "JAK KORZYSTAĆ Z DECKBUILDERA",
+    "steps": {
+      "s1Title": "1. Wybierz system i format w Hubie TCG",
+      "s1Body": "Otwórz Konto -> Systemy -> TCG w aplikacji, wybierz zakładkę swojej gry i kliknij '+ Nowa talia' lub edytuj zapisaną listę. W górnym pasku studia wybierz docelowy format.",
+      "s1Tip": "Wszystkie talie zapisujesz na koncie całkowicie za darmo i bez limitu liczby talii.",
+      "s2Title": "2. Szukaj, filtruj i sprawdzaj szczegóły kart",
+      "s2Body": "Przeglądarka kart po prawej oferuje filtry dopasowane do systemu (typ, kolor/ink/aspekt, koszt, rzadkość, banlista). Kliknięcie karty otwiera pełny podgląd z tekstem, statystykami i przyciskami stref.",
+      "s3Title": "3. Silnik zasad i legalności w czasie rzeczywistym",
+      "s3Body": "Każda zmiana natychmiast przechodzi przez walidator zasad: rozmiary stref, limity kopii, banlisty, tożsamość kolorów (MTG Commander / One Piece), maks. 2 kolory atramentu (Lorcana) i limit ACE SPEC (Pokémon).",
+      "s4Title": "4. Importuj gotowe listy i eksportuj natywnie",
+      "s4Body": "Kliknij 'Importuj', aby wkleić listę w formacie .ydk, ydke://, MTGA/Moxfield, PTCGL, OPTCGSim, Dreamborn, Fabrary lub SWUDB JSON. W menu Eksportu pobierzesz gotową talię w formacie społeczności jednym kliknięciem.",
+      "s5Title": "5. Używaj bezpośrednio w Grach Otwartych, Turniejach i Kompanach",
+      "s5Body": "Zapisane talie jednym kliknięciem podpinasz pod wyzwania Pickup Games i turnieje sklepowe (z obsługą Open/Closed List), a przy stole od razu odpalasz pasującego Battle Companiona TCG."
+    },
+    "calloutTitle": "Wskazówka: Szybka edycja na komputerze i tablecie",
+    "calloutBody": "Liczbę kopii zmieniasz przyciskami + / - bezpośrednio na kafelkach kart, a karty możesz przenosić między Main, Extra i Side. Na tabletach i mniejszych ekranach układ 3 paneli automatycznie układa się jeden pod drugim."
+  },
+  "clubTables": {
+    "badge": "PORADNIK SKLEPU • CZĘŚĆ 2 Z 5",
+    "title": "STOŁY DO GRY I BLOKADY TERMINÓW",
+    "subtitle": "Instrukcja klik po kliku dla sali gier: dodawaj stoły, odczytuj status na żywo i blokuj jeden stół lub WSZYSTKIE stoły pod turniej lub inwentaryzację w kilka sekund.",
+    "whereBadge": "GDZIE W APLIKACJI?  Mój Klub / Sklep -> Przegląd -> Zakładki 'Stoły' i 'Planer'",
+    "steps": {
+      "s1Title": "1. Zakładka 'Stoły' -> Nazwa, kategoria i wymiary",
+      "s1Body": "W 'Przeglądzie' otwórz 'Stoły'. Wpisz czytelną nazwę (np. 'Stół 1 — 40K WTC', 'Commander Pod A'), wybierz 'Wargaming' lub 'Karty / Planszówki' i podaj wymiary. Kliknij '+ Dodaj stół'.",
+      "s1Tip": "Wskazówka: Użyj tych samych numerów, które stoją fizycznie na stołach — gracze od razu znajdą swoje miejsce.",
+      "s2Title": "2. Odczytuj status na żywo (Zielony = Wolny, Czerwony/Żółty = Zajęty)",
+      "s2Body": "Każdy stół pokazuje odliczanie do końca bieżącej rezerwacji. Gracze mogą rezerwować wyłącznie naprawdę wolne stoły — podwójne rezerwacje są wykluczone.",
+      "s3Title": "3. Zablokuj jeden stół lub WSZYSTKIE stoły ('Planer' -> Blokada)",
+      "s3Body": "Szykujesz salę pod turniej 40K, robisz inwentaryzację albo imprezę zamkniętą? Otwórz 'Planer', wybierz jeden stół LUB 'WSZYSTKIE stoły', podaj termin i powód, a potem kliknij 'Zablokuj'.",
+      "s3Tip": "Opcja 'WSZYSTKIE stoły' zamyka całą salę w 5 sekund."
+    },
+    "demoBadge": "UI NA ŻYWO • DODAWANIE, BLOKOWANIE I TACTICALTABLEGRID",
+    "demoTitle": "Przetestuj dodawanie i blokowanie stołów na żywo",
+    "demoCaption": "Dodaj nowy stół po lewej (natychmiast pojawi się poniżej), zablokuj jeden lub WSZYSTKIE stoły po prawej albo kliknij kafelek stołu.",
+    "sandbox": {
+      "addTableTitle": "A) Dodaj nowy stół (Zakładka 'Stoły')",
+      "tableNameLabel": "Nazwa stołu",
+      "tableNamePlaceholder": "np. Stół 4 — Age of Sigmar",
+      "categoryLabel": "Kategoria",
+      "catWargaming": "Wargaming",
+      "catCardBoard": "Karty / Planszówki",
+      "dimensionsLabel": "Wymiary / Rozmiar",
+      "dimensionsPlaceholder": "np. 60\" × 44\" WTC",
+      "addTableBtn": "Dodaj stół",
+      "blockerTitle": "B) Zablokuj jeden lub WSZYSTKIE stoły ('Planer')",
+      "blockerTargetLabel": "Który stół zablokować?",
+      "blockerAllOption": "WSZYSTKIE stoły (cały sklep)",
+      "blockerReasonLabel": "Powód (np. Turniej / Inwentaryzacja)",
+      "blockerReasonPlaceholder": "np. Przygotowanie Friday Night Magic",
+      "blockBtn": "Zablokuj teraz",
+      "unblockAllBtn": "Odblokuj wszystkie",
+      "tableAddedMsg": "Dodano stół „{name}” — od razu widać go w siatce poniżej!",
+      "blockedMsg": "Aktywna blokada dla {target} ({reason}) — rezerwacje wstrzymane.",
+      "unblockedMsg": "Wszystkie stoły są ponownie dostępne do rezerwacji.",
+      "tableToggledMsg": "Stół „{table}” przełączono na status „{status}”.",
+      "statusFree": "Wolny",
+      "statusOccupied": "Zajęty"
+    },
+    "calloutTitle": "Szybka zasada dla graczy z ulicy (Walk-In)",
+    "calloutBody": "Gracze weszli bez rezerwacji i siadają do wolnego stołu? Wpisz szybką 2-godzinną blokadę ('Walk-In') w Planerze, żeby nikt nie zarezerwował go online."
+  },
+  "clubStorefront": {
+    "badge": "PORADNIK SKLEPU • CZĘŚĆ 3 Z 5",
+    "title": "STRONA SKLEPU, MOTYWY I OGŁOSZENIA",
+    "subtitle": "Dopieść publiczną stronę swojego sklepu w 5 minut i publikuj ogłoszenia, które automatycznie trafiają do graczy ORAZ na Discorda.",
+    "whereBadge": "GDZIE W APLIKACJI?  Mój Klub / Sklep -> 'Strona publiczna', 'Zdjęcia' i 'Ogłoszenia'",
+    "steps": {
+      "s1Title": "1. Ustaw wygląd Strony publicznej (Edytor Split-View)",
+      "s1Body": "Otwórz 'Stronę publiczną'. Po lewej zmieniasz ustawienia, po prawej od razu widzisz podgląd: wgraj logo i baner, wybierz jeden z 7 motywów kolorystycznych i wpisz opis, telefon, e-mail, stronę WWW i link do sklepu online.",
+      "s1Tip": "Kliknij 'Zapisz' — strona działa od razu pod /s/twoj-sklep również bez logowania.",
+      "s2Title": "2. Wgraj 3–5 zdjęć stołów i terenów ('Zdjęcia')",
+      "s2Body": "W zakładce 'Zdjęcia' wrzuć prawdziwe fotki sali i makiet. Gracze znacznie chętniej rezerwują gry, gdy widzą jakość Twoich stołów.",
+      "s3Title": "3. Publikuj i przypinaj ogłoszenia ('Ogłoszenia')",
+      "s3Body": "Otwórz 'Ogłoszenia', wpisz nagłówek i treść (opcjonalnie plakat), zaznacz 'Przypnij na górze' dla ważnych dat i kliknij 'Opublikuj'. Wpis trafia od razu na tablicę członków i kanał #gts-announcements na Discordzie."
+    },
+    "demoThemeBadge": "UI NA ŻYWO • EDYTOR SPLIT-VIEW (STRONA PUBLICZNA)",
+    "demoThemeTitle": "Wypróbuj 7 motywów i podgląd na żywo",
+    "demoThemeCaption": "Zmień nazwę, opis i kliknij dowolny z 7 motywów po lewej — karta podglądu po prawej zaktualizuje się natychmiast.",
+    "themeSandbox": {
+      "editorTitle": "Po lewej: Twoje ustawienia",
+      "previewTitle": "Po prawej: Podgląd na żywo",
+      "nameLabel": "Nazwa sklepu",
+      "taglineLabel": "Krótki opis",
+      "themeLabel": "Wybierz motyw (7 gotowych)",
+      "privateLabel": "Tryb Prywatny (tylko członkowie)",
+      "publicBadge": "PUBLICZNA (BEZ LOGOWANIA)",
+      "privateBadge": "KLUB PRYWATNY",
+      "openTodayBadge": "DZIŚ OTWARTE",
+      "previewHint": "Poniżej tego nagłówka prawdziwa strona sklepu automatycznie wyświetla wolne stoły, galerie zdjęć, ogłoszenia, wydarzenia i turnieje."
+    },
+    "calloutTitle": "Wskazówka na Prerelease i Święta",
+    "calloutBody": "Przypnij specjalne godziny otwarcia tydzień wcześniej jako Ogłoszenie, a po weekendzie zdejmij przypięcie jednym kliknięciem."
+  },
+  "clubOperations": {
+    "badge": "PORADNIK SKLEPU • CZĘŚĆ 4 Z 5",
+    "title": "ZESPÓŁ, ZMIANY, CZŁONKOWIE I CZARNA LISTA",
+    "subtitle": "Kto co może kliknąć? Akceptuj członków, nadawaj rolę Keymastera, rozpisuj grafik zmian seryjnie i blokuj problematycznych graczy w 10 sekund.",
+    "whereBadge": "GDZIE W APLIKACJI?  'Przegląd -> Członkowie', 'Pracownicy' i 'Czarna lista'",
+    "steps": {
+      "s1Title": "1. Akceptuj członków i nadawaj Keymastera ('Przegląd -> Członkowie')",
+      "s1Body": "W klubach prywatnych prośby o dołączenie czekają na górze — kliknij 'Akceptuj' lub 'Odrzuć'. Zaufanym sprzedawcom nadaj rolę Keymastera, aby mogli zarządzać stołami, wydarzeniami, turniejami i czarną listą.",
+      "s2Title": "2. Role, szablony zmian i grafik seryjny ('Pracownicy' — od Citadel)",
+      "s2Body": "Raz zdefiniuj stanowiska (Kasa, Sędzia, Keymaster) i szablony zmian, a potem rozpisuj całe tygodnie jednym kliknięciem. Zespół widzi swój grafik w Portalu Pracownika (/staff).",
+      "s3Title": "3. Zablokuj gracza w 10 sekund ('Czarna lista')",
+      "s3Body": "Ciągłe niestawianie się na gry lub łamanie regulaminu? Otwórz 'Czarną listę', wpisz nick lub e-mail, opcjonalny powód i datę wygaśnięcia, a potem kliknij 'Zablokuj'. Konto natychmiast traci możliwość rezerwacji stołów i zapisów."
+    },
+    "demoModBadge": "UI NA ŻYWO • AKCEPTACJA CZŁONKÓW I CZARNA LISTA",
+    "demoModTitle": "Przetestuj akceptację, Keymastera i Czarną listę na żywo",
+    "demoModCaption": "Po lewej zaakceptuj prośbę i awansuj członka na Keymastera; po prawej przetestuj blokowanie i odblokowywanie gracza.",
+    "modSandbox": {
+      "membersTitle": "A) Członkowie i Keymasterzy (Zakładka 'Członkowie')",
+      "approveBtn": "Akceptuj",
+      "rejectBtn": "Odrzuć",
+      "promoteKeymasterBtn": "Nadaj Keymastera",
+      "keymasterBadge": "KEYMASTER",
+      "memberBadge": "CZŁONEK",
+      "pendingBadge": "OCZEKUJĄCA",
+      "banTitle": "B) Czarna lista (Menu 'Czarna lista')",
+      "identifierLabel": "Nick lub e-mail",
+      "identifierPlaceholder": "np. GraczProblem99 lub mail@przyklad.pl",
+      "reasonLabel": "Powód (opcjonalnie, tylko dla obsługi)",
+      "reasonPlaceholder": "np. Wielokrotny brak obecności",
+      "banBtn": "Zablokuj gracza",
+      "unbanBtn": "Odblokuj",
+      "colUser": "Gracz",
+      "colReason": "Powód",
+      "colAction": "Akcja",
+      "emptyBans": "Brak aktywnych blokad.",
+      "approvedMsg": "Zaktualizowano status dla „{user}”.",
+      "bannedMsg": "Zablokowano „{user}” — rezerwacje stołów i wydarzenia są natychmiast zablokowane.",
+      "unbannedMsg": "Zdjęto blokadę dla „{user}”."
+    }
+  },
+  "companions": {
+    "badge": "PORADNIK GRACZA • KROK 5 Z 5",
+    "title": "STUDIA WARGAMING I RPG",
+    "subtitle": "Twoje osobiste pracownie w Konto -> Systemy: przeglądarka rozpisek NewRecruit JSON, Necromunda Gang Studio, siły kampanijne Wargaming oraz karty 6 systemów RPG z turlaczem kości na żywo.",
+    "quickStartTitle": "Wszystkie rozpiski, gangi i postacie gotowe przy stole",
+    "quickStartBody": "Koniec z rozrzuconymi plikami i arkuszami: wszystko zapisane w Konto -> Systemy zgłosisz jednym kliknięciem do Gier otwartych, Turniejów (Open/Closed Lists) i Kampanii.",
+    "steps": {
+      "s1Title": "Wgraj JSON z NewRecruit i sprawdź w interaktywnej przeglądarce",
+      "s1Body": "Otwórz Konto -> Systemy -> Wargaming, wybierz system (np. Warhammer 40k, Age of Sigmar, Horus Heresy, Kill Team lub Bolt Action) i wgraj plik JSON z NewRecruit. GTS automatycznie rozpozna frakcję, detachment i punkty.",
+      "s1Tip": "Kliknij przykładową rozpiskę w hubie poniżej, aby otworzyć prawdziwe okno ArmyListView.",
+      "s2Title": "Necromunda Gang Studio i asystent bitwy na żywo",
+      "s2Body": "W zakładce Necromunda zarządzasz pełnymi gangami: Domem, Kredytami, Skarbcem, Terytoriami, portretami, historią, XP, obrażeniami D66 i trybem bitwy na żywo. Gang możesz też utworzyć z wgranej listy NewRecruit.",
+      "s3Title": "Siły kampanijne Wargaming (40K Crusade, AoS Path to Glory i więcej)",
+      "s3Body": "Dla pozostałych gier bitewnych prowadzisz pełne siły kampanijne z rangami weteranów, Battle Honours, Battle Scars, skarbcem i kroniką bitew połączoną z kampanią klubu.",
+      "s4Title": "Karty postaci dla 6 systemów RPG i turlacz kości na żywo",
+      "s4Body": "W Konto -> Systemy -> RPG tworzysz lub importujesz (JSON / Foundry / Pathbuilder) karty postaci dla D&D 5e, Pathfinder 2e, Call of Cthulhu 7e, DSA 5, Shadowrun i Cyberpunk RED z dedykowanym silnikiem rzutów.",
+      "s4Tip": "W kampaniach RPG na GTS Twój Mistrz Gry widzi bezpośrednio powiązaną kartę postaci i wspólnie z drużyną prowadzi kronikę sesji."
+    },
+    "wargamingDemo": {
+      "badge": "KOMPONENT NA ŻYWO • WARGAMINGACCOUNTHUBVIEW (KONTO -> SYSTEMY -> WARGAMING)",
+      "title": "Twój hub Wargaming: rozpiski armii, siły Crusade i gangi Necromundy",
+      "caption": "To prawdziwy WargamingAccountHubView z aplikacji. Przełączaj między Warhammer 40k, Age of Sigmar i Necromundą oraz kliknij rozpiskę, aby otworzyć ArmyListView.",
+      "uploadBlockedNotice": "Wskazówka demo: w pełnej aplikacji ten przycisk wgrywa plik .json z NewRecruit bezpośrednio na Twoje konto.",
+      "hubLabels": {
+        "eyebrow": "SYSTEMY • TABLETOP I WARGAMING",
+        "title": "STUDIO WARGAMING",
+        "subtitle": "Wybierz system gry, aby zarządzać wgranymi rozpiskami NewRecruit, siłami kampanii lub gangami Necromundy.",
+        "allSystemsTab": "Wszystkie systemy",
+        "otherSystemsTab": "Inne systemy",
+        "uploadTileTitle": "Wgraj JSON NewRecruit",
+        "uploadTileSubtitle": "Importuj rozpiskę armii",
+        "uploadingLabel": "Wgrywanie...",
+        "uploadSuccessToast": "Rozpiska została pomyślnie wgrana.",
+        "uploadErrorToast": "Nie udało się wczytać przykładowej rozpiski.",
+        "deleteRosterBtn": "Usuń",
+        "deletedToast": "Element usunięty.",
+        "pointsUnit": "pkt",
+        "emptyHint": "W tym podglądzie nie załadowano przykładów dla tej zakładki — wybierz Warhammer 40k, Age of Sigmar lub Necromunda.",
+        "viewerModalTitle": "Przeglądarka rozpiski",
+        "viewerLoadingLabel": "Wczytywanie rozpiski...",
+        "necromundaNewTileTitle": "Nowy gang Necromundy",
+        "necromundaNewTileSubtitle": "Utwórz w Gang Studio",
+        "campaignForceNewTileTitle": "Nowa siła kampanijna",
+        "campaignForceNewTileSubtitle": "Utwórz w Studiu Kampanii",
+        "catalogBtnLabel": "Katalog systemów"
+      }
+    },
+    "rpgHubDemo": {
+      "badge": "KOMPONENT NA ŻYWO • RPGACCOUNTHUBVIEW (KONTO -> SYSTEMY -> RPG)",
+      "title": "Twój hub postaci RPG (6 systemów)",
+      "caption": "To prawdziwy RpgAccountHubView. Przeglądaj wszystkie 6 wspieranych systemów: D&D 5e, Pathfinder 2e, Call of Cthulhu 7e, DSA 5, Shadowrun i Cyberpunk RED.",
+      "hubLabels": {
+        "eyebrow": "SYSTEMY • PEN & PAPER RPG",
+        "title": "KARTY POSTACI RPG (6 SYSTEMÓW)",
+        "subtitle": "Trzymaj swoich bohaterów, badaczy i edgerunnerów w jednym miejscu — gotowych na sesje i kampanie.",
+        "charactersCountSuffix": "postaci",
+        "newCharacterTileTitle": "Nowa postać",
+        "newCharacterTileSubtitle": "Utwórz lub zaimportuj w Studiu RPG",
+        "openCharacterBtn": "Otwórz kartę",
+        "deleteCharacterBtn": "Usuń postać",
+        "levelPrefix": "Poz.",
+        "hpLabel": "PW",
+        "emptyHint": "Nie utworzono jeszcze postaci dla tego systemu.",
+        "backToRpgHub": "Wróć do hubu RPG"
+      }
+    },
+    "diceDemo": {
+      "badge": "KOMPONENT NA ŻYWO • RPGDICETRAYPANE (PRAWDZIWY SILNIK KOŚCI)",
+      "title": "Wypróbuj turlacz kości dla 6 systemów na żywo",
+      "caption": "Wybierz po lewej system RPG, ustaw ułatwienie/utrudnienie lub próg DC i rzucaj testami albo kośćmi od d4 do d100.",
+      "systemSelectLabel": "Wybierz aktywny system RPG",
+      "sampleChecksHeading": "Szybkie testy z karty postaci",
+      "sampleChecksHint": "Na pełnej karcie kliknięcie atrybutu, umiejętności lub broni automatycznie uruchamia właściwą mechanikę systemu:",
+      "checkAttackLabel": "Rzuć test ataku",
+      "checkPerceptionLabel": "Rzuć test spostrzegawczości",
+      "checkDamageLabel": "Rzuć obrażenia (2d8 + 4)",
+      "diceTrayTitle": "Tacka kości i dziennik",
+      "diceModeNormal": "Normalny",
+      "diceModeAdv": "Ułatwienie",
+      "diceModeDis": "Utrudnienie",
+      "targetDcLabel": "Próg DC / DV",
+      "clearLogBtn": "Wyczyść dziennik",
+      "emptyRollLog": "Kliknij kość lub przykładowy test, aby rzucić na żywo.",
+      "outcomes": {
+        "crit_success": "KRYT. SUKCES",
+        "extreme_success": "EKSTREMALNY",
+        "hard_success": "TRUDNY",
+        "success": "SUKCES",
+        "failure": "PORAŻKA",
+        "crit_failure": "PECH",
+        "neutral": "RZUT"
+      }
+    },
+    "calloutTitle": "Gotowe do Gier otwartych, Turniejów i Kampanii",
+    "calloutBody": "Każda zapisana rozpiska Wargaming, gang Necromundy, siła Crusade oraz karta postaci RPG jest automatycznie dostępna przy zapisach na mecze, turnieje i kampanie — bez ponownego wgrywania."
   }
 }

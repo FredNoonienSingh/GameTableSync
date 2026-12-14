@@ -5,28 +5,68 @@
     "overview": "Vue d'ensemble",
     "readMore": "Ouvrir le guide",
     "prevLabel": "Chapitre précédent",
-    "nextLabel": "Chapitre suivant"
+    "nextLabel": "Chapitre suivant",
+    "categories": {
+      "players": "Pour les Joueurs",
+      "organizers": "Clubs & Boutiques",
+      "reference": "Référence Plateforme"
+    }
   },
   "nav": {
     "gettingStarted": {
-      "label": "Premiers pas (Joueurs)",
-      "badge": "B2C • GRATUIT",
-      "description": "Créer votre compte, lier Discord, configurer vos systèmes de jeu, trouver des parties et réserver des tables."
+      "label": "1. Premiers pas & Tableau de bord",
+      "badge": "ÉTAPE 1 • GRATUIT",
+      "description": "Créez votre compte, liez Discord, rejoignez vos boutiques via /locations, utilisez le fil d’actualité et suivez vos classements ELO."
+    },
+    "pickupGames": {
+      "label": "2. Parties libres & Réservation",
+      "badge": "ÉTAPE 2 • LFG",
+      "description": "Comment fonctionnent les défis ouverts, les filtres de systèmes, la détection de conflits d’horaire, les listes Open/Closed et la réservation de table en direct."
+    },
+    "organizedPlay": {
+      "label": "3. Jeu organisé : Tournois & Campagnes",
+      "badge": "ÉTAPE 3 • ÉVÉNEMENTS",
+      "description": "Tout sur les tournois Suisses et élimination directe, les ligues asynchrones, le classement ELO, le portail Arbitre et les 5 archétypes de campagne."
     },
     "clubSetup": {
-      "label": "Configurer un Club / Boutique",
-      "badge": "B2B • GESTION",
-      "description": "Créer votre association ou boutique de jeu, gérer vos tables, horaires, plannings d'équipe et vitrine publique."
+      "label": "1. Démarrage & Base",
+      "badge": "ÉTAPE 1 • BASE",
+      "description": "Créer votre boutique (physique ou Club Virtuel) et régler adresse, horaires, systèmes de jeu et Mode Privé en 3 minutes."
     },
     "discordBot": {
-      "label": "Bot Discord & Liaison",
+      "label": "5. Bot Discord & Liaison",
       "badge": "BOT • SYNC",
-      "description": "Guide pas à pas : inviter le bot, régler la hiérarchie des rôles, lier votre club avec /link-club et maîtriser les commandes."
+      "description": "Guide pas à pas : inviter le bot, activer le mode Communauté & la hiérarchie des rôles, lier le club depuis le tableau de bord web, lancer /update et utiliser les commandes."
     },
     "features": {
       "label": "Toutes les fonctionnalités",
       "badge": "24 SYSTÈMES",
       "description": "Tour complet des parties libres, tournois, 5 archétypes de campagne et compagnons Necromunda, Wargaming, TCG & JDR."
+    },
+    "deckbuilders": {
+      "label": "4. Deckbuilders TCG (7 systèmes)",
+      "badge": "ÉTAPE 4 • 7 TCGS",
+      "description": "Construisez, validez, importez et exportez des decks pour Magic, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, Flesh & Blood et Star Wars: Unlimited."
+    },
+    "clubTables": {
+      "label": "2. Tables & Blocages",
+      "badge": "ÉTAPE 2 • TABLES",
+      "description": "Ajouter vos tables Wargaming & TCG, lire les statuts en direct et bloquer une table ou TOUTES les tables en un clic."
+    },
+    "clubStorefront": {
+      "label": "3. Vitrine & Annonces",
+      "badge": "ÉTAPE 3 • VITRINE",
+      "description": "Personnaliser votre vitrine avec 7 thèmes, importer vos photos de tables et épingler des annonces synchronisées avec Discord."
+    },
+    "clubOperations": {
+      "label": "4. Équipe, Planning & Liste noire",
+      "badge": "ÉTAPE 4 • QUOTIDIEN",
+      "description": "Valider les membres, nommer des Keymasters, planifier les créneaux en série et bannir un joueur en 10 secondes."
+    },
+    "companions": {
+      "label": "5. Studios Wargaming & JDR",
+      "badge": "ÉTAPE 5 • STUDIOS",
+      "description": "Lecteur de listes NewRecruit JSON, Necromunda Gang Studio, Forces de campagne Wargaming et fiches JDR 6 systèmes avec lanceur de dés en direct."
     }
   },
   "hub": {
@@ -37,15 +77,15 @@
     "calloutBody": "Toutes les fonctionnalités joueur — compte, parties libres, tournois, classements ELO, visionneuse d'armée, studios Necromunda/Wargaming, deckbuilder TCG 7 systèmes et fiches JDR 6 systèmes — sont 100 % gratuites à vie."
   },
   "gettingStarted": {
-    "badge": "GUIDE JOUEUR",
-    "title": "DÉMARRER SUR GAMETABLESYNC",
-    "subtitle": "En 5 étapes simples, de votre première connexion jusqu'à votre première partie, tournoi ou campagne.",
+    "badge": "GUIDE JOUEUR • ÉTAPE 1 SUR 5",
+    "title": "PREMIERS PAS & TABLEAU DE BORD",
+    "subtitle": "Passez du compte gratuit, du lien Discord et de l’adhésion à vos boutiques locales jusqu’à votre fil d’actualité et vos classements ELO en 5 étapes claires — avec les vrais composants interactifs.",
     "steps": {
       "s1Title": "Créer un compte ou se connecter avec Discord",
       "s1Body": "Inscrivez-vous par e-mail et mot de passe ou cliquez directement sur 'Se connecter avec Discord'. Pour utiliser les commandes Discord comme /link-club ou l'inscription rapide aux parties, votre compte GTS doit être lié à Discord.",
-      "s1Tip": "Vous pouvez également associer votre compte Discord à tout moment dans Compte -> Paramètres.",
+      "s1Tip": "Juste après votre inscription, notre visite guidée interactive vous aide à démarrer. Vous pouvez aussi lier votre compte Discord à tout moment dans Compte -> Paramètres.",
       "s2Title": "Rejoindre vos boutiques et clubs locaux",
-      "s2Body": "Ouvrez 'Locations' dans la navigation, filtrez par ville ou système de jeu et rejoignez vos clubs ou boutiques locales. Leurs annonces, événements, tournois et parties ouvertes apparaissent aussitôt dans votre fil Dashboard.",
+      "s2Body": "Ouvrez 'Lieux' dans le menu (accessible même sans connexion), filtrez par ville, club virtuel ou système de jeu et rejoignez vos associations, boutiques ou clubs virtuels. Une fois connecté, toutes leurs annonces, événements, tournois et parties libres apparaissent dans votre fil d'actualité.",
       "s3Title": "Configurer vos systèmes, listes d'armée, decks et personnages",
       "s3Body": "Dans Compte -> Systèmes, accédez aux espaces dédiés au Wargaming (import JSON NewRecruit, studio Necromunda et studio Campagne Wargaming), aux TCG (Deckbuilder 7 systèmes) et au JDR (Studio de fiches 6 systèmes).",
       "s4Title": "Trouver des parties libres et réserver une table",
@@ -54,54 +94,355 @@
       "s5Body": "Après un tournoi ou une partie classée, enregistrez directement votre score. Votre classement ELO par système (Warhammer 40k, MTG, Age of Sigmar, etc.) est mis à jour automatiquement."
     },
     "calloutTitle": "Onglets du tableau de bord selon vos rôles",
-    "calloutBody": "Utilisez les onglets en haut du Dashboard (Fil, Hub Joueur, Classements, Mon Store / Club, Mes Plannings, Arbitrage, Campagnes MJ) pour retrouver en un clic tout ce qui correspond à vos rôles."
+    "calloutBody": "Utilisez les onglets en haut du Dashboard (Fil, Hub Joueur, Classements, Mon Store / Club, Mes Plannings, Arbitrage, Campagnes MJ) pour retrouver en un clic tout ce qui correspond à vos rôles.",
+    "quickStartTitle": "Gratuit à vie (0,00 €) pour les joueurs — prêt en 2 minutes",
+    "quickStartBody": "Sans abonnement ni frais cachés : (1) Créez un compte ou connectez-vous avec Discord, (2) rejoignez vos boutiques ou clubs virtuels dans Lieux, (3) annonces, parties libres et tournois arrivent aussitôt dans votre fil.",
+    "onboardingSandbox": {
+      "badge": "BAC À SABLE LIVE • COMPTE, /LOCATIONS & FIL D’ACTUALITÉ",
+      "title": "Testez le lien Discord, l’adhésion aux boutiques et votre fil live",
+      "caption": "Activez/désactivez Discord et cliquez sur « Rejoindre » ou « Membre » sur les boutiques d’exemple — votre fil ci-dessous se met à jour instantanément comme dans l’application.",
+      "accountSectionTitle": "1. Votre compte joueur & lien Discord",
+      "accountFreeBadge": "JOUEUR • 0,00 €",
+      "accountHint": "Dans Compte -> Paramètres, vérifiez à tout moment votre statut Discord ou relancez la visite guidée.",
+      "discordLinkedBadge": "Discord lié : TabletopHero#4092",
+      "discordUnlinkedBadge": "Discord non lié",
+      "discordLinkBtn": "Lier Discord",
+      "discordUnlinkBtn": "Délier (Test)",
+      "discordLinkedNotice": "Actif : vous obtenez automatiquement le droit d’écrire dans les fils de match Discord, de rejoindre des parties via les boutons Discord et de synchroniser votre rôle GTS.",
+      "discordUnlinkedNotice": "Vous pouvez utiliser toute l’app web sans Discord — pour les boutons du bot et les fils de match automatiques, cliquez simplement sur « Lier Discord » ci-dessus.",
+      "tourBadge": "Visite guidée active",
+      "locationsSectionTitle": "2. Découvrir les boutiques & clubs en ligne (/locations)",
+      "locationsPublicBadge": "ACCESSIBLE SANS CONNEXION",
+      "locationsHint": "Cliquez sur une boutique ou un club virtuel pour l’ajouter ou le retirer de votre fil d’actualité :",
+      "virtualBadge": "Club virtuel (En ligne)",
+      "joinStoreBtn": "Rejoindre",
+      "joinedStoreBtn": "Membre",
+      "feedSectionTitle": "3. Votre fil d’actualité personnel",
+      "feedCountSuffix": "éléments",
+      "feedFilterAll": "Tout",
+      "feedFilterAnnouncements": "Annonces",
+      "feedFilterGames": "Parties libres",
+      "feedFilterTournaments": "Tournois",
+      "feedFilterEvents": "Événements",
+      "feedPinnedBadge": "ÉPINGLÉ",
+      "feedEmptyTitle": "Aucun élément pour ce filtre",
+      "feedEmptyBody": "Rejoignez au moins une boutique ou un club virtuel ci-dessus (ou choisissez « Tout ») pour afficher les annonces, parties et tournois.",
+      "kindAnnouncement": "Annonce",
+      "kindGame": "Partie libre",
+      "kindTournament": "Tournoi",
+      "kindEvent": "Événement",
+      "sampleFeedItems": {
+        "bastionAnnTitle": "Nouveaux décors WTC prêts sur les tables 1 à 4",
+        "bastionAnnBody": "Les quatre sets Pariah Nexus sont installés et disponibles dès maintenant lors de vos réservations 40k.",
+        "bastionGameTitle": "Warhammer 40k • 2000 pts Pariah Nexus (1v1 — Table 2)",
+        "bastionGameBody": "CommanderVex cherche un adversaire ce soir. Liste ouverte active, table déjà réservée.",
+        "mainhattanTourneyTitle": "Friday Night Magic : Modern Suisse (4 rondes)",
+        "mainhattanTourneyBody": "Inscriptions ouvertes (14/24 places). Soumettez votre deck directement depuis le Deckbuilder GTS.",
+        "mainhattanEventTitle": "Après-midi Ligue Pokémon & échanges",
+        "mainhattanEventBody": "Tables ouvertes Standard & Étendu — débutants bienvenus, RSVP en 1 clic.",
+        "ttsGameTitle": "Age of Sigmar 4e éd. • 2000 pts (Tabletop Simulator)",
+        "ttsGameBody": "Partie en ligne avec fil de discussion Discord créé automatiquement sur le serveur lié.",
+        "ttsTourneyTitle": "Ligue asynchrone Ash Wastes • 7 jours par ronde",
+        "ttsTourneyBody": "Planifiez vos parties librement via le fil de match — idéal en semaine."
+      }
+    },
+    "leaderboardDemo": {
+      "badge": "COMPOSANT LIVE • LEADERBOARDTABLE (TABLEAU DE BORD -> CLASSEMENTS)",
+      "title": "Classements ELO par système & podiums de tournois",
+      "caption": "Voici le vrai composant LeaderboardTable du tableau de bord. Passez de Warhammer 40k à Magic: The Gathering ou Age of Sigmar — chaque système dispose de son propre classement et de ses trophées."
+    },
+    "menuMapHeading": "OÙ TROUVER QUOI ? — MÉMO DE NAVIGATION JOUEUR",
+    "menuMapHeaders": {
+      "menu": "Menu",
+      "path": "Route dans l’app",
+      "purpose": "À quoi ça sert"
+    },
+    "menuMapRows": {
+      "r1Menu": "Tableau de bord",
+      "r1Path": "/dashboard",
+      "r1Purpose": "Votre fil unifié des boutiques suivies, scores en attente, réservations de tables, classements ELO et tâches Arbitre/MJ.",
+      "r2Menu": "Lieux (Locations)",
+      "r2Path": "/locations",
+      "r2Purpose": "Annuaire public des boutiques, clubs et communautés virtuelles avec filtres de distance et de systèmes — consultable sans compte.",
+      "r3Menu": "Parties libres",
+      "r3Path": "/gamefinder",
+      "r3Purpose": "Trouvez ou créez des défis 1v1/2v2 avec réservation de table en direct et alerte automatique de conflit d’horaire.",
+      "r4Menu": "Tournois & Campagnes",
+      "r4Path": "/tournaments & /campaigns",
+      "r4Purpose": "Rejoignez des tournois Live ou Asynchrones (Suisse/KO) ainsi que des campagnes Wargaming & JDR avec chronique partagée.",
+      "r5Menu": "Compte -> Systèmes",
+      "r5Path": "/account/systems/*",
+      "r5Purpose": "Vos studios personnels : Wargaming (NewRecruit JSON, Necromunda, Forces de campagne), Deckbuilder 7 TCG et Fiches JDR 6 systèmes."
+    }
   },
   "clubSetup": {
-    "badge": "GUIDE CLUB & BOUTIQUE",
-    "title": "CRÉER ET GÉRER VOTRE CLUB OU BOUTIQUE",
-    "subtitle": "Comment lancer votre association de figurines, votre boutique locale ou votre réseau multi-boutiques sur GameTableSync.",
+    "badge": "PAS À PAS • MANUEL BOUTIQUE & CLUB",
+    "title": "CONFIGURER VOTRE BOUTIQUE OU CLUB — SANS HÉSITATION",
+    "subtitle": "Le guide pratique complet pour les vendeurs en boutique, gérants et présidents d'association : chaque menu, chaque champ obligatoire et les vrais composants en direct.",
+    "quickStartTitle": "Prêt en 10 minutes — Check-list du premier jour",
+    "quickStartBody": "Vous gérez le comptoir en même temps ? Suivez simplement les 6 étapes ci-dessous dans l'ordre : (1) créer l'emplacement boutique, (2) enregistrer adresse, horaires & systèmes de jeu, (3) ajouter vos tables, (4) vérifier votre vitrine publique, (5) publier votre première annonce, (6) inviter l'équipe et lier Discord.",
+    "stepsHeading": "CONFIGURATION PAS À PAS (1 → 6)",
     "steps": {
-      "s1Title": "Choisir votre licence et créer votre lieu",
-      "s1Body": "Quatre formules s'adaptent à chaque structure : Outpost (associations), Stronghold (boutiques locales), Citadel (boutiques phares avec sous-domaine personnalisé et gestion d'équipe) et Fortress of Terra (chaînes multi-boutiques incluant 3 lieux). Créez ensuite votre boutique avec son nom, adresse et slug unique (ex. iron-bastion).",
-      "s1Tip": "Votre slug devient votre URL publique (ex. iron-bastion.gametablesync.com) et sert aussi pour la commande Discord /link-club.",
-      "s2Title": "Configurer les tables de jeu, dimensions et horaires",
-      "s2Body": "Dans Mon Store / Club -> Tables, ajoutez vos tables physiques (tables wargaming 44x60 pouces, pods Commander TCG, salles JDR) et définissez vos horaires hebdomadaires pour activer les réservations sans conflit.",
-      "s3Title": "Gérer les membres, Keymasters et plannings d'équipe",
-      "s3Body": "Pour les clubs privés, validez les demandes d'adhésion dans Membres. Dans Équipe, attribuez les rôles Keymaster, tournois et événements et planifiez les créneaux — votre équipe les consulte directement dans le portail Staff.",
-      "s4Title": "Personnaliser votre vitrine, événements et annonces",
-      "s4Body": "Dans Page publique, importez votre logo et bannière, renseignez vos systèmes de jeu et votre lien d'invitation Discord. Publiez des annonces (épinglables) et événements diffusés immédiatement à tous vos membres.",
-      "s5Title": "Lancer des tournois, campagnes, catalogue et caisse (POS)",
-      "s5Body": "Organisez des tournois avec appariements automatiques (Suisse, Élimination ou Round-Robin), animez des campagnes narratives de club et gérez en option votre catalogue local et votre caisse."
+      "s1Title": "1. Ouvrir la Gestion Club & créer votre boutique",
+      "s1Body": "Cliquez sur votre avatar en haut à droite -> 'Gestion Club' (ou ouvrez /club). Dans le menu gauche, cliquez sur 'Licences'. Sur toute licence active ayant un emplacement libre, saisissez le Nom et la Ville — ou activez 'Club Virtuel' si vous êtes une communauté en ligne/TTS sans adresse physique — puis cliquez sur 'Créer'.",
+      "s1Tip": "Votre slug devient votre URL publique (ex. app.gametablesync.com/fr/s/iron-bastion ; et iron-bastion.gametablesync.com dès Citadel). Avec Fortress of Terra (3 sites inclus), basculez entre vos boutiques en un clic en haut à gauche.",
+      "s2Title": "2. Adresse, horaires & systèmes de jeu (Vue d'ensemble -> Paramètres)",
+      "s2Body": "Allez dans 'Vue d'ensemble' puis l'onglet 'Paramètres'. Saisissez rue, code postal, ville et pays (géocodé automatiquement pour la recherche sur /locations). Définissez les horaires du lundi au dimanche, puis choisissez vos catégories (Wargaming, TCG, JDR) et tous vos systèmes de jeu — cette liste alimente votre vitrine ET le bot Discord.",
+      "s2Tip": "L'option 'Club Privé' est réservée aux associations fermées : activée, elle masque adresse, tables et planning aux non-membres. Les boutiques publiques la laissent DÉSACTIVÉE.",
+      "s3Title": "3. Ajouter les tables & blocages horaires (Vue d'ensemble -> Tables & Planificateur)",
+      "s3Body": "Dans 'Vue d'ensemble', ouvrez l'onglet 'Tables' et ajoutez chaque table avec un nom clair (ex. 'Table 1 — 40K WTC', 'Pod Commander A'), sa catégorie ('Wargaming' ou 'Cartes / Plateau') et ses dimensions. Dans 'Planificateur', consultez les réservations et bloquez une table précise ou 'TOUTES' les tables (tournoi, inventaire, privatisation).",
+      "s3Tip": "Les Clubs Virtuels n'ont besoin d'aucune table physique et gèrent leurs parties directement en ligne.",
+      "s4Title": "4. Publier votre vitrine publique & galeries (Page publique & Photos)",
+      "s4Body": "Cliquez sur 'Page publique'. Le constructeur Live Split-View affiche vos réglages à gauche et l'aperçu en direct à droite : logo, bannière, 7 thèmes de couleur (GTS Bleu, Ember, Gold, Crimson, Emerald, Violet, Steel), description, contact, boutique en ligne et réseaux sociaux. Ajoutez vos photos de tables sous 'Photos'.",
+      "s4Tip": "Toutes les vitrines non privées sont accessibles sans connexion dans tous les tarifs.",
+      "s5Title": "5. Publier annonces, événements, tournois & campagnes",
+      "s5Body": "Utilisez 'Annonces' pour vos actualités (avant-premières, horaires spéciaux) — les annonces épinglées restent en tête du fil des membres et sont copiées automatiquement sur Discord. 'Événements' gère les soirées avec RSVP ; 'Tournois' lance les tournois Suisse/K.O. (live ou ligues asynchrones) ; 'Campagnes' gère vos campagnes club avec MJ/Arbitre.",
+      "s6Title": "6. Valider membres, planifier l'équipe, liste noire & Discord",
+      "s6Body": "Sous 'Vue d'ensemble -> Membres', validez les demandes (clubs privés) et nommez vos Keymasters. Sous 'Employés', créez les rôles, modèles de créneaux et plannings (dès Citadel). Sous 'Liste noire', bloquez un joueur par pseudo ou e-mail (permanent ou temporaire). Enfin, liez votre serveur sous 'Discord' et cliquez sur 'Vérifier / mettre à jour la configuration'."
     },
+    "demoTablesBadge": "COMPOSANT LIVE • TACTICALTABLEGRID (VUE D'ENSEMBLE -> TABLES)",
+    "demoTablesTitle": "Aperçu de votre grille de tables en direct",
+    "demoTablesCaption": "Chaque table apparaît sous forme de tuile interactive affichant Libre / Occupée, ses dimensions et le compte à rebours en direct. Cliquez sur une table pour tester le changement de statut.",
+    "tableNote": "Table sélectionnée : {table} ({status}) — cliquez à nouveau pour basculer Libre / Occupée.",
+    "tableFree": "Libre",
+    "tableOccupied": "Occupée",
+    "demoAnnouncementsBadge": "COMPOSANT LIVE • ANNOUNCEMENTMANAGER (ANNONCES)",
+    "demoAnnouncementsTitle": "Tester la publication et l'épinglage d'une annonce",
+    "demoAnnouncementsCaption": "Voici le véritable AnnouncementManager de Mon Club / Boutique -> Annonces. Rédigez une annonce test, activez 'Épingler' et cliquez sur Publier.",
+    "announcementSaved": "Annonce exemple publiée — en production elle apparaît instantanément dans le fil de tous les membres et dans #gts-announcements sur Discord.",
+    "sampleAnn1Title": "Friday Night Magic — Ouverture des portes à 17h30",
+    "sampleAnn1Body": "Ce soir : Modern et pods Commander ! Inscrivez-vous en avance dans l'onglet Tournois pour l'attribution des tables.",
+    "sampleAnn2Title": "Nouveaux décors WTC disponibles sur les tables 1 à 4",
+    "sampleAnn2Body": "Quatre tables complètes Pariah Nexus sont prêtes. Sélectionnez simplement une table Wargaming lors de votre réservation.",
+    "announcementLabels": {
+      "sectionTitle": "Publier une annonce boutique",
+      "sectionSubtitle": "Apparaît immédiatement dans le fil des membres et le salon d'annonces Discord lié.",
+      "titleLabel": "Titre",
+      "titlePlaceholder": "ex. Avant-première samedi — Ouverture à 10h00",
+      "bodyLabel": "Message",
+      "bodyPlaceholder": "Horaires, inscription, PAF ou informations sur les tables...",
+      "imageLabel": "Joindre une image (optionnel)",
+      "imagePlaceholder": "Choisir un visuel ou une photo...",
+      "clearImage": "Retirer l'image",
+      "pinLabel": "Épingler en haut du fil",
+      "publishButton": "Publier l'annonce",
+      "listTitle": "Annonces actives de la boutique",
+      "emptyList": "Aucune annonce pour le moment.",
+      "pinnedBadge": "ÉPINGLÉE",
+      "deleteTooltip": "Supprimer l'annonce"
+    },
+    "demoShiftsBadge": "COMPOSANT LIVE • SHIFTPLANNERCONTROLS (EMPLOYÉS — DÈS CITADEL)",
+    "demoShiftsTitle": "Tester rôles, modèles d'horaires & planning en direct",
+    "demoShiftsCaption": "Voici le véritable composant ShiftPlannerControls de Mon Club / Boutique -> Employés. Créez vos postes, vos créneaux types et planifiez toute la semaine en un clic — votre équipe voit tout dans le Portail Équipe (/staff).",
+    "shiftAssignedFeedback": "Série de créneaux simulée pour {employee} : {start}–{end} ({days} jours sélectionnés). En réel, tout apparaît immédiatement dans le Portail Équipe.",
+    "shiftRolesFeedback": "Rôles d'équipe mis à jour ({count} rôles enregistrés).",
+    "shiftTemplatesFeedback": "Modèles de créneaux mis à jour ({count} modèles enregistrés).",
+    "shiftLabels": {
+      "rolesTitle": "1. Définir les rôles d'équipe",
+      "rolesSubtitle": "Définissez les postes de votre boutique (ex. Caisse, Arbitre, Keymaster, TO).",
+      "rolePlaceholder": "Nouveau rôle (ex. Arbitre Wargaming)",
+      "addRoleCta": "Ajouter le rôle",
+      "removeRoleTooltip": "Retirer le rôle",
+      "templatesTitle": "2. Créer des modèles de créneaux",
+      "templatesSubtitle": "Les créneaux standards accélèrent la planification hebdomadaire.",
+      "templateNameLabel": "Nom du créneau",
+      "templateNamePlaceholder": "ex. Soirée FNM",
+      "startTimeLabel": "Début",
+      "endTimeLabel": "Fin",
+      "addTemplateCta": "Enregistrer le modèle",
+      "removeTemplateTooltip": "Supprimer le modèle",
+      "schedulerTitle": "3. Assigner des créneaux en série",
+      "schedulerSubtitle": "Choisissez employé, période, modèle et jours — tous les créneaux sont générés en un clic.",
+      "employeeLabel": "Employé",
+      "employeePlaceholder": "Choisir un employé...",
+      "templateSelectLabel": "Modèle de créneau (optionnel)",
+      "templateSelectPlaceholder": "Appliquer un modèle...",
+      "dateFromLabel": "Du",
+      "dateToLabel": "Au",
+      "weekdaysLabel": "Jours de la semaine",
+      "weekdayShortLabels": [
+        "Lun",
+        "Mar",
+        "Mer",
+        "Jeu",
+        "Ven",
+        "Sam",
+        "Dim"
+      ],
+      "noteLabel": "Note / Poste",
+      "notePlaceholder": "ex. Caisse + Check-in tournoi",
+      "assignShiftsCta": "Assigner les créneaux"
+    },
+    "menuMapHeading": "OÙ TROUVER CHAQUE FONCTION ? — PLAN COMPLET DU MENU CLUB",
+    "menuMapHeaders": {
+      "section": "Menu",
+      "purpose": "Usage au quotidien",
+      "role": "Accès",
+      "tier": "Inclus dès"
+    },
+    "menuItems": {
+      "overview": {
+        "name": "Vue d'ensemble (Planificateur / Tables / Membres / Paramètres)",
+        "purpose": "Poste de commande quotidien : tables, blocages, réservations, validation des membres, adresse, horaires & systèmes.",
+        "role": "Owner & Keymaster",
+        "tier": "Tous les tarifs"
+      },
+      "publicPage": {
+        "name": "Page publique",
+        "purpose": "Constructeur vitrine Live Split-View : logo, bannière, 7 thèmes, description, contact, boutique en ligne & réseaux sociaux.",
+        "role": "Owner & Keymaster",
+        "tier": "Tous (sous-domaine dès Citadel)"
+      },
+      "announcements": {
+        "name": "Annonces",
+        "purpose": "Publier et épingler des actualités avec image, synchronisées avec le fil membres et Discord.",
+        "role": "Owner & Keymaster",
+        "tier": "Tous les tarifs"
+      },
+      "events": {
+        "name": "Événements",
+        "purpose": "Organiser soirées jeux, avant-premières et ateliers avec capacité et RSVP en un clic.",
+        "role": "Owner & Keymaster",
+        "tier": "Tous les tarifs"
+      },
+      "tournaments": {
+        "name": "Tournois",
+        "purpose": "Créer des tournois Suisse & K.O. (live ou ligues asynchrones), valider les listes, lancer les rondes et utiliser le Portail Arbitre.",
+        "role": "Owner & Keymaster",
+        "tier": "Outpost (2), Stronghold (5), illimité dès Citadel"
+      },
+      "campaigns": {
+        "name": "Campagnes",
+        "purpose": "Lancer des campagnes club sur les 5 archétypes, nommer les MJ/Arbitres et suivre les chapitres.",
+        "role": "Owner & Keymaster",
+        "tier": "Tous les tarifs"
+      },
+      "pictures": {
+        "name": "Photos / Galeries",
+        "purpose": "Importer des albums photo de vos tables, décors et événements affichés sur la vitrine.",
+        "role": "Owner & Keymaster",
+        "tier": "Outpost (1), Stronghold (3), Citadel (10), Fortress (25)"
+      },
+      "banlist": {
+        "name": "Liste noire",
+        "purpose": "Bannir un joueur par pseudo ou e-mail (motif et expiration optionnels) — bloque immédiatement réservations et inscriptions.",
+        "role": "Owner & Keymaster",
+        "tier": "Tous les tarifs"
+      },
+      "employees": {
+        "name": "Employés & Planning",
+        "purpose": "Inviter votre équipe, attribuer les rôles Keymaster/Staff, planifier les créneaux et valider les congés.",
+        "role": "Owner (planning aussi Keymaster)",
+        "tier": "Planning dès Citadel"
+      },
+      "discord": {
+        "name": "Discord",
+        "purpose": "Lier votre serveur Discord, créer/vérifier les salons & forums (#gts-hub, #pickup-games, #tournaments, #campaigns), surnom du bot & invitation.",
+        "role": "Owner",
+        "tier": "Tout abonnement actif"
+      },
+      "licenses": {
+        "name": "Licences",
+        "purpose": "Suivre votre formule, créer des emplacements boutique (dont sites additionnels Fortress of Terra) et gérer la facturation.",
+        "role": "Owner",
+        "tier": "Tous les tarifs"
+      }
+    },
+    "tiersHeading": "LIMITES ET FONCTIONS PAR FORMULE",
+    "tierHeaders": {
+      "tier": "Formule",
+      "price": "Tarif (mens. / ann.)",
+      "limits": "Tables, Tournois & Galeries",
+      "extras": "Points forts"
+    },
+    "tiers": {
+      "t1": {
+        "name": "Outpost (Association)",
+        "price": "15 € / 12,75 € mois",
+        "limits": "Jusqu'à 6 tables • 2 tournois actifs • 1 galerie",
+        "extras": "Vitrine publique, Mode Privé, Clubs Virtuels, Bot Discord Base"
+      },
+      "t2": {
+        "name": "Stronghold (Boutique)",
+        "price": "49 € / 41,65 € mois",
+        "limits": "Jusqu'à 16 tables • 5 tournois actifs • 3 galeries",
+        "extras": "Usage commercial, Planificateur & blocages complets, Bot Discord Standard"
+      },
+      "t3": {
+        "name": "Citadel (Boutique Phare)",
+        "price": "79 € / 67,15 € mois",
+        "limits": "Tables & tournois illimités • 10 galeries",
+        "extras": "Sous-domaine dédié (store.gametablesync.com), Planning équipe & Portail Staff, Bot Discord Full"
+      },
+      "t4": {
+        "name": "Fortress of Terra (Multi-Boutiques)",
+        "price": "149 € / 126,65 € mois",
+        "limits": "3 boutiques incluses (+25 €/site suppl.) • Illimité • 25 galeries",
+        "extras": "Sélecteur multi-sites en haut à gauche, toutes les fonctions Citadel"
+      }
+    },
+    "rolesCalloutTitle": "Permissions : qui peut faire quoi en boutique ?",
+    "rolesCalloutBody": "Owner : Accès complet (licences, facturation, liaison Discord, gestion équipe). Keymaster (responsable / vendeur principal) : Gère le quotidien — tables, blocages, membres, vitrine, annonces, événements, tournois, campagnes et liste noire. Employé (Staff) : Consulte ses créneaux, le planning d'équipe et soumet ses demandes de congés sur le Portail Équipe (/staff).",
     "calloutTitle": "Gestion multi-boutiques avec Fortress of Terra",
-    "calloutBody": "Vous gérez plusieurs adresses ? Basculez entre toutes vos boutiques en un clic depuis le sélecteur en haut à gauche tout en centralisant licences et plannings."
+    "calloutBody": "Si vous gérez plusieurs boutiques, passez d'un site à l'autre en un clic depuis la carte club en haut à gauche de la Gestion Club — avec facturation et équipe centralisées.",
+    "basicsSandbox": {
+      "badge": "UI LIVE • EMPLACEMENT & PARAMÈTRES (LICENCES + VUE D'ENSEMBLE -> PARAMÈTRES)",
+      "title": "Tester les paramètres de base & horaires en direct",
+      "caption": "Voici les contrôles exacts de l'application. Saisissez le nom de votre boutique, testez Club Virtuel / Club Privé, choisissez vos jeux et cliquez sur les jours de la semaine.",
+      "slotSectionTitle": "Informations de base & visibilité",
+      "storeNameLabel": "Nom de la boutique ou du club",
+      "storeNamePlaceholder": "ex. Iron Bastion Tabletop",
+      "cityLabel": "Ville (recherche par distance sur /locations)",
+      "cityPlaceholder": "ex. Lyon",
+      "virtualToggleLabel": "Club Virtuel (sans boutique physique)",
+      "virtualToggleHint": "Activez uniquement pour une communauté en ligne / TTS sans adresse.",
+      "privateToggleLabel": "Club Privé (membres uniquement)",
+      "privateOnNotice": "ACTIVÉ : Adresse et tables masquées aux non-membres.",
+      "privateOffNotice": "DÉSACTIVÉ (boutiques) : Visible publiquement sans connexion sur /locations.",
+      "systemsLabel": "Systèmes de jeu proposés (alimente vitrine & bot Discord)",
+      "hoursTitle": "HORAIRES D'OUVERTURE (CLIQUER POUR BASCULER)",
+      "openLabel": "Ouvert",
+      "closedLabel": "Fermé",
+      "saveBtn": "Enregistrer",
+      "savedBanner": "Enregistré pour « {name} » — votre vitrine serait en ligne sur {url}",
+      "urlPreviewLabel": "URL Live",
+      "weekdayLabels": [
+        "Lun",
+        "Mar",
+        "Mer",
+        "Jeu",
+        "Ven",
+        "Sam",
+        "Dim"
+      ]
+    }
   },
   "discordBot": {
     "badge": "MANUEL BOT DISCORD",
     "title": "INSTALLER ET UTILISER LE BOT DISCORD",
-    "subtitle": "Reliez votre serveur Discord à votre club ou boutique en quelques minutes pour les panneaux Game Finder, RSVP d'événements, salons vocaux de match et miroir de commentaires bidirectionnel.",
+    "subtitle": "Reliez votre serveur Discord directement depuis le tableau de bord Club pour obtenir les forums automatiques (#pickup-games, #tournaments, #campaigns), #gts-hub, #gts-announcements, le rôle GTS-Linked et la synchro bidirectionnelle.",
     "setupHeading": "INSTALLATION ÉTAPE PAR ÉTAPE",
     "commandsHeading": "RÉFÉRENCE DES COMMANDES SLASH",
     "syncHeading": "SYNCHRONISATION BIDIRECTIONNELLE",
     "steps": {
-      "s1Title": "Inviter le bot avec le lien officiel d'installation",
-      "s1Body": "Ouvrez le lien d'invitation officiel GameTableSync, sélectionnez votre serveur Discord et validez les permissions demandées (Gérer salons, rôles, fils, webhooks, envoyer messages, historique et déplacer membres).",
-      "s1Tip": "Il faut être administrateur ou disposer de la permission 'Gérer le serveur' sur Discord.",
-      "s2Title": "IMPORTANT : Placer le rôle du bot au-dessus des rôles gérés",
-      "s2Body": "Dans Paramètres du serveur -> Rôles, faites glisser le rôle 'GameTableSync' AU-DESSUS de tous les rôles de membres, systèmes de jeu ou tournois que le bot doit attribuer ou retirer.",
-      "s2Tip": "Discord bloque strictement l'attribution d'un rôle situé au-dessus du rôle le plus élevé du bot.",
-      "s3Title": "Choisir la langue et vérifier les permissions",
-      "s3Body": "Dès son arrivée, le bot propose un sélecteur de langue (DE / EN / FR / PL). Vous pouvez changer la langue à tout moment et lancer /gts-status pour contrôler les 10 permissions requises et la hiérarchie des rôles.",
-      "s3Code": "/set-language language:Français (fr)\n/gts-status\n/gts-ping",
-      "s4Title": "Lier votre serveur Discord à votre club GTS",
-      "s4Body": "Vérifiez que votre compte personnel GTS est lié à Discord et que vous êtes propriétaire du club, puis lancez /link-club avec le slug de votre boutique.",
-      "s4Code": "/link-club club_slug_or_id:votre-slug-boutique",
-      "s5Title": "Associer les salons dans GTS et publier le panneau Game Finder",
-      "s5Body": "Dans GameTableSync, ouvrez Mon Store / Club -> Discord pour sélectionner vos salons Forum/Annonces et enregistrer votre lien d'invitation. Dans Discord, lancez /setup-gamefinder-panel dans votre salon dédié afin que les joueurs créent des parties directement depuis Discord.",
-      "s5Code": "/setup-gamefinder-panel"
+      "s1Title": "Inviter le bot depuis le tableau de bord Club",
+      "s1Body": "Ouvrez Mon Club / Boutique -> Discord dans GameTableSync et cliquez sur 'Inviter le bot sur Discord'. Sélectionnez votre serveur et validez les permissions demandées (salons, rôles, fils, webhooks, messages et déplacement vocal).",
+      "s1Tip": "Seuls les administrateurs du serveur ou les membres ayant la permission 'Gérer le serveur' peuvent ajouter le bot.",
+      "s2Title": "Activer le mode Communauté & remonter le rôle du bot",
+      "s2Body": "Activez le mode Communauté dans les paramètres du serveur Discord (requis pour les Forums), puis dans Paramètres du serveur -> Rôles, placez le rôle 'GameTableSync' AU-DESSUS des rôles membres, GTS-Linked et match gérés par le bot.",
+      "s2Tip": "Sans le mode Communauté, Discord empêche la création de Forums ; sans hiérarchie correcte, Discord bloque l'attribution de rôles.",
+      "s3Title": "Associer votre serveur Discord dans le tableau de bord web",
+      "s3Body": "Revenez dans Mon Club / Boutique -> Discord, choisissez votre serveur Discord dans la liste (ou collez son ID de serveur) et cliquez sur 'Associer le serveur'. Vous pouvez aussi définir un surnom personnalisé du bot et la langue du serveur (DE / EN / FR / PL).",
+      "s3Code": "Web App : Mon Club / Boutique -> Discord -> Sélectionner et associer",
+      "s4Title": "Lancer l'auto-configuration et vérification avec /update",
+      "s4Body": "Cliquez sur 'Vérifier / mettre à jour la configuration' dans le tableau de bord ou exécutez /update sur Discord. Le bot vérifie l'abonnement, le mode Communauté et les 10 permissions, puis crée automatiquement le salon Annonces, la catégorie GameTableSync, #gts-hub (avec le panneau Game-Finder), les 3 Forums modérés (#pickup-games, #tournaments, #campaigns avec règles & tags) ainsi que le rôle GTS-Linked avec scan des membres.",
+      "s4Code": "/update\n/set-language language:Français (fr)\n/gts-status",
+      "s5Title": "Affiner les salons et tester la connexion",
+      "s5Body": "Sous Mon Club / Boutique -> Discord, ajustez la correspondance des salons et enregistrez votre lien d'invitation public pour la vitrine. Utilisez /setup-gamefinder-panel pour publier le panneau dans d'autres salons ou /gts-ping pour tester la latence.",
+      "s5Code": "/setup-gamefinder-panel\n/gts-ping"
     },
-    "warningTitle": "Prérequis avant /link-club",
-    "warningBody": "Votre compte utilisateur GameTableSync doit d'abord être lié à votre identité Discord (via 'Se connecter avec Discord' ou Compte -> Paramètres). Seul le propriétaire du club peut effectuer la liaison.",
+    "warningTitle": "Prérequis pour l'intégration Discord",
+    "warningBody": "La liaison du bot Discord nécessite un abonnement club actif, l'activation du mode Communauté sur votre serveur Discord (requis par Discord pour les salons Forum) ainsi qu'un compte Discord lié à votre profil GTS. L'association du serveur se fait en toute sécurité dans le tableau de bord web sous Mon Club / Boutique -> Discord.",
     "tableHeaders": {
       "command": "Commande",
       "permission": "Permission",
@@ -109,9 +450,9 @@
     },
     "commands": {
       "linkClub": {
-        "cmd": "/link-club <club_slug_or_id>",
-        "perm": "Propriétaire du club",
-        "desc": "Lie durablement ce serveur Discord à votre club ou boutique dans GameTableSync."
+        "cmd": "/link-club",
+        "perm": "Tous",
+        "desc": "Affiche l'ID du serveur et la marche à suivre pour le lier en sécurité depuis le tableau de bord web (Mon Club / Boutique -> Discord)."
       },
       "setLanguage": {
         "cmd": "/set-language <de|en|fr|pl>",
@@ -152,9 +493,14 @@
         "cmd": "/events",
         "perm": "Tous",
         "desc": "Liste les prochains événements du club avec boutons RSVP persistants."
+      },
+      "update": {
+        "cmd": "/update",
+        "perm": "Gérer le serveur",
+        "desc": "Vérifie l'abonnement, le mode Communauté & les permissions, et crée/répare automatiquement les salons GTS, forums (règles & tags), panneau et rôle GTS-Linked."
       }
     },
-    "syncBody": "Les commentaires publiés sur les annonces, événements, tournois, campagnes et parties libres GTS sont répliqués automatiquement par webhook dans le fil Discord lié (avec pseudo et avatar) — et les réponses publiées dans Discord apparaissent en temps réel dans GameTableSync. Tous les boutons restent actifs après redémarrage du bot."
+    "syncBody": "Dans les forums créés automatiquement (#pickup-games, #tournaments, #campaigns), les membres ne peuvent pas ouvrir de sujets manuellement — seul le bot crée des fils propres avec les bons tags. Dès qu'un joueur rejoint une partie libre, il obtient automatiquement le droit d'écrire dans le fil du match. Le bot scanne aussi les membres pour attribuer le rôle GTS-Linked. Les commentaires sont synchronisés dans les deux sens par webhook et tous les boutons survivent aux redémarrages."
   },
   "features": {
     "badge": "APERÇU DES FONCTIONNALITÉS",
@@ -183,8 +529,8 @@
         "badge": "5 ARCHÉTYPES",
         "title": "Moteur de Campagne & Chroniques Illustrées",
         "description": "Chaque jeu a sa propre structure de campagne — GameTableSync prend en charge les 5 archétypes majeurs.",
-        "b1": "Territoires & Stash (Necromunda), Ligue Escarmouche (Kill Team, Blood Bowl), Narratif d'Armée (40K Crusade, AoS Path to Glory, 30K, Old World)",
-        "b2": "Arbre de Missions (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol) et progression JDR par jalons",
+        "b1": "Ligue d'Escarmouche (Necromunda avec Territoires & Réserve, Kill Team, Blood Bowl, Trench Crusade) & Narratif d'Armée (40K Crusade, AoS Path to Glory, 30K, Old World)",
+        "b2": "Arbre de Missions (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol), JDR Héroïque (D&D 5e, PF2e) et JDR Compétences & Contrats (CoC 7e, DSA 5, Shadowrun, Cyberpunk RED)",
         "b3": "Tableau de commandement interactif par campagne (territoires, manches, factions et objectifs)",
         "b4": "Journal de campagne illustré partagé entre MJ et joueurs avec photos de figurines"
       },
@@ -209,12 +555,390 @@
       "rpgCompanions": {
         "badge": "6 SYSTÈMES JDR",
         "title": "Studio de Fiches JDR & Plateau de Dés",
-        "description": "Fiches numériques pour D&D 5e, Pathfinder 2e, L'Appel de Cthulhu, L'Œil Noir 5 (DSA), Warhammer Fantasy JDR et Shadowrun 6.",
+        "description": "Fiches numériques pour D&D 5e, Pathfinder 2e, L'Appel de Cthulhu 7e, L'Œil Noir 5 (DSA), Shadowrun et Cyberpunk RED.",
         "b1": "Attributs, compétences, sorts, équipement, notes, portraits et historiques complets",
-        "b2": "Lanceur de dés adapté à chaque système (d20, d100, 3d20 DSA, pools de d6 Shadowrun avec succès et complications)",
+        "b2": "Lanceur de dés adapté à chaque système (d20, d100, 3d20 DSA, pools de d6 Shadowrun, d10 explosifs Cyberpunk RED)",
         "b3": "Import de fiches existantes en JSON ou PDF",
         "b4": "Liaison directe de votre personnage aux campagnes JDR et journaux de session"
       }
     }
+  },
+  "pickupGames": {
+    "badge": "GUIDE INTERACTIF • PARTIES LIBRES",
+    "title": "PARTIES LIBRES & RÉSERVATION DE TABLES",
+    "subtitle": "Trouvez des adversaires en quelques secondes, filtrez par système, lieu et points, évitez automatiquement les doubles réservations et réservez une table libre en un clic.",
+    "demoFilterBadge": "COMPOSANT LIVE • GAMEFILTERBAR & GAMECARD",
+    "demoFilterTitle": "Tester la recherche de parties en direct",
+    "demoFilterCaption": "Ce sont les véritables composants GameFilterBar et GameCard de l'application. Filtrez par système ou lieu (Sur place / En ligne), basculez entre Cartes et Liste ou cliquez sur une carte pour tester l'inscription.",
+    "demoEmptyFilter": "Aucune partie exemple pour ce filtre — cliquez sur 'Réinitialiser'.",
+    "demoJoinedFeedback": "Inscription simulée pour : {game} — dans l'application, vous choisissez votre liste ou deck, les conflits d'horaires sont vérifiés et vous recevez l'accès au fil Discord du match.",
+    "demoLeftFeedback": "Vous avez quitté la partie exemple '{game}'.",
+    "sampleGame1Desc": "Partie d'entraînement Pariah Nexus 2000 pts sur décors WTC — ambiance détendue avec pendule optionnelle.",
+    "sampleGame2Desc": "Pod Commander 4 joueurs décontracté (Niveau de puissance 6–7, pas de combo infinie avant le tour 7).",
+    "sampleGame3Desc": "Match d'entraînement en ligne sur Tabletop Simulator avec salon vocal Discord automatique.",
+    "demoTablesBadge": "COMPOSANT LIVE • TACTICALTABLEGRID",
+    "demoTablesTitle": "Occupation des tables en boutique & club",
+    "demoTablesCaption": "Lors de la création d'une partie sur place, GameTableSync n'affiche que les tables réellement libres sur votre créneau. Cliquez sur une table pour basculer Libre / Occupée.",
+    "tableSelectedNote": "Table sélectionnée : {table} ({status}) — cliquez à nouveau pour basculer entre Libre et Occupée.",
+    "tableStatusFree": "Libre",
+    "tableStatusOccupied": "Occupée",
+    "stepsHeading": "COMMENT SE DÉROULE UNE PARTIE LIBRE",
+    "steps": {
+      "s1Title": "1. Filtrer et parcourir en vue Cartes",
+      "s1Body": "La vue Cartes (par défaut) affiche immédiatement le système, la boutique ou le mode virtuel, la distance, le format (1v1, 2v2, Pod), les points et les restrictions système. Vous pouvez basculer en vue Liste compacte à tout moment.",
+      "s1Tip": "Activez 'Utiliser ma position' pour trier les défis ouverts du plus proche au plus éloigné.",
+      "s2Title": "2. Publier un défi et réserver une table",
+      "s2Body": "Choisissez parmi 24 systèmes pris en charge, fixez la date, l'heure et la durée, puis sélectionnez un club/boutique connecté (avec réservation de table directe) ou une partie en ligne.",
+      "s3Title": "3. Liste ouverte vs fermée & attachement de roster",
+      "s3Body": "Pour le Wargaming et les TCG, décidez si les listes ou decks sont visibles immédiatement (Open List) ou révélés uniquement une fois le match formé (Closed List). Joignez vos listes (ex. JSON NewRecruit) en un clic.",
+      "s4Title": "4. Protection automatique contre les conflits d'horaires",
+      "s4Body": "Avant de rejoindre une partie, GameTableSync vérifie si vous êtes déjà inscrit à un autre match sur le même créneau. Tout conflit est signalé en rouge directement dans la fenêtre d'inscription.",
+      "s5Title": "5. Fil Discord dédié & Battle Companion",
+      "s5Body": "Si le club utilise le bot Discord GTS, un fil est automatiquement créé dans le forum Parties Libres et seuls les joueurs inscrits reçoivent le droit d'y écrire. À la table, lancez directement le Battle Companion adapté."
+    },
+    "calloutTitle": "Fini la coordination éparpillée sur WhatsApp & Discord",
+    "calloutBody": "Chaque mise à jour du match (inscription, annulation, changement de table ou commentaire) se synchronise en temps réel entre l'application web et son fil Discord."
+  },
+  "organizedPlay": {
+    "badge": "GUIDE INTERACTIF • JEU ORGANISÉ",
+    "title": "TOURNOIS, LIGUES & CAMPAGNES",
+    "subtitle": "Du Friday Night Magic aux Grand Tournaments de 64 joueurs, jusqu'aux campagnes Necromunda, 40K Crusade et JDR sur plusieurs mois — automatisé sur une seule plateforme.",
+    "tournamentsHeading": "TOURNOIS : SUISSE, K.O. & LIGUES ASYNCHRONES",
+    "demoTournamentBadge": "COMPOSANT LIVE • TOURNAMENTCARD",
+    "demoTournamentTitle": "Explorer les cartes de tournoi en direct",
+    "demoTournamentCaption": "Cliquez sur l'en-tête de ces véritables composants TournamentCard pour les déplier/replier, voir les appariements Suisse & K.O. intégrés ou tester une inscription.",
+    "demoTournamentFeedback": "Statut d'inscription modifié pour '{name}' ({state}). Dans l'application, la liste d'armée ou de deck est demandée directement lors de l'inscription.",
+    "demoRegistered": "Inscrit",
+    "demoUnregistered": "Désinscrit",
+    "demoBracketBadge": "COMPOSANT LIVE • SUISSE, ARBRE K.O. & CLASSEMENT",
+    "demoBracketTitle": "Comparer les appariements et le classement",
+    "demoBracketCaption": "Basculez entre le suivi de rondes Suisse (avec Buchholz et différence de PV) et l'arbre éliminatoire K.O. — ainsi que le tableau TournamentStandingsTable en direct.",
+    "tabSwiss": "Système Suisse",
+    "tabKo": "Arbre K.O.",
+    "tabStandings": "Classement live",
+    "tournamentSteps": {
+      "s1Title": "1. Synchrone (événement sur place) ou Asynchrone (ligue sur plusieurs semaines)",
+      "s1Body": "Les organisateurs choisissent entre des tournois live à durée fixe (ex. 3 h par ronde) ou des ligues asynchrones (ex. 14 jours par ronde) où les joueurs appariés planifient librement leur rencontre via les Parties Libres.",
+      "s2Title": "2. Appariements Suisse & K.O. automatiques sans rematch",
+      "s2Body": "Le moteur d'appariement associe les joueurs à score égal en système Suisse (avec gestion des BYE et protection anti-rematch) ou génère un arbre K.O. à élimination directe.",
+      "s3Title": "3. Saisie autonome des scores, Portail Arbitre & ELO multi-jeux",
+      "s3Body": "Les joueurs saisissent leurs scores depuis leur téléphone et l'adversaire confirme en un clic. Les litiges arrivent directement sur le Portail Arbitre. Chaque match classé met à jour le classement ELO du système."
+    },
+    "campaignsHeading": "CAMPAGNES : 5 ARCHÉTYPES SUR MESURE",
+    "demoCampaignBadge": "COMPOSANT LIVE • CAMPAIGNCARD",
+    "demoCampaignTitle": "Campagnes Wargaming & JDR en action",
+    "demoCampaignCaption": "Ces véritables composants CampaignCard affichent d'un coup d'œil la progression par chapitre, le système, le MJ/Arbitre, les participants et le bouton pour rejoindre.",
+    "demoCampaignFeedback": "Action de campagne simulée pour '{name}' ({state}). Dans l'application, vous liez directement votre gang Necromunda, votre force Crusade ou votre fiche de personnage JDR.",
+    "campaignJoined": "Rejoint",
+    "campaignLeft": "Quitté",
+    "sampleCampaign1Desc": "Campagne Dominion sur 8 semaines autour des anciennes forges du Secteur 7 — contrôle de territoires, valeur de gang, blessures durables D66 et chronique illustrée.",
+    "sampleCampaign2Desc": "Campagne dark fantasy bimensuelle avec journal de session partagé du MJ et fiches de personnages liées en direct.",
+    "campaignLabels": {
+      "statusRegistration": "INSCRIPTIONS OUVERTES",
+      "statusInProgress": "EN COURS",
+      "statusCompleted": "TERMINÉE",
+      "categoryWargaming": "Wargaming",
+      "categoryRpg": "Jeu de Rôle",
+      "venueOnline": "En ligne / Virtuel",
+      "venueInPerson": "Sur place au club",
+      "chapterProgress": "Chapitre {current} sur {total}",
+      "viewDetails": "DÉTAILS & CHRONIQUE",
+      "joinCta": "REJOINDRE LA CAMPAGNE",
+      "leaveCta": "QUITTER",
+      "fullCta": "COMPLET"
+    },
+    "campaignCalloutTitle": "Les 5 archétypes de campagne + Journal illustré partagé",
+    "campaignCalloutBody": "GameTableSync adapte automatiquement le Command Board aux 5 archétypes de campagne : (1) Ligue d'Escarmouche (Necromunda avec Territoires & Réserve, Kill Team, Blood Bowl, Trench Crusade), (2) Narratif d'Armée (40K Crusade, AoS Path to Glory, 30K, Old World), (3) Arbre de Missions (Bolt Action, Star Wars: Legion, Marvel: Crisis Protocol), (4) JDR Héroïque (D&D 5e, Pathfinder 2e) et (5) JDR Compétences & Contrats (L'Appel de Cthulhu 7e, DSA 5, Shadowrun, Cyberpunk RED). Chaque campagne inclut aussi un journal illustré pour les chapitres du MJ et les récits des joueurs."
+  },
+  "deckbuilders": {
+    "badge": "GUIDE INTERACTIF • DECKBUILDERS TCG",
+    "title": "DECKBUILDER TCG 7 SYSTÈMES & MOTEUR DE RÈGLES",
+    "subtitle": "Un studio unifié en 3 volets pour les sept grands jeux de cartes à collectionner — validation en temps réel, banlists, zones, import/export natif et inscription tournoi en un clic.",
+    "demoStudioBadge": "COMPOSANT LIVE • TCGDECKBUILDERSTUDIO",
+    "demoStudioTitle": "Tester le studio Deckbuilder en direct",
+    "demoStudioCaption": "Voici le véritable TcgDeckbuilderStudio de l'application avec un catalogue d'exemple couvrant les 7 systèmes. Changez de jeu ou de format, ajoutez des cartes aux zones Main/Extra/Side/Commander/Leader, testez la validation en direct et essayez l'export natif.",
+    "demoHubBadge": "COMPOSANT LIVE • TCGACCOUNTHUBVIEW",
+    "demoHubTitle": "Votre bibliothèque de decks par système",
+    "demoHubCaption": "Sous Compte -> Systèmes -> TCG, le véritable composant TcgAccountHubView regroupe tous vos decks par jeu — avec badge de légalité, nombre de cartes et ouverture en un clic.",
+    "systemsHeading": "LES 7 SYSTÈMES TCG & FORMATS PRIS EN CHARGE",
+    "tableHeaders": {
+      "system": "Système TCG",
+      "formats": "Formats & Zones",
+      "rules": "Validation automatique",
+      "io": "Import & Export natif"
+    },
+    "systems": {
+      "mtg": {
+        "name": "Magic: The Gathering",
+        "formats": "Commander (1 Cmd + 99), Standard, Modern, Pioneer (60+ Main, jusqu'à 15 Side)",
+        "rules": "Singleton & identité couleur en Commander, limite de 4 exemplaires (hors terrains de base), banlists par format",
+        "io": "MTGA / Moxfield (.txt)"
+      },
+      "ygo": {
+        "name": "Yu-Gi-Oh!",
+        "formats": "TCG & OCG (40–60 Main, 0–15 Extra, 0–15 Side)",
+        "rules": "Limite de 3 exemplaires, routage automatique vers l'Extra Deck, banlists Interdit / Limité (1) / Semi-Limité (2)",
+        "io": ".ydk (YGOPRODeck / EDOPro / DuelingBook) + lien ydke://"
+      },
+      "pokemon": {
+        "name": "Pokémon TCG",
+        "formats": "Standard & Étendu (exactement 60 cartes Main)",
+        "rules": "Limite de 4 exemplaires (hors Énergies de base), 1 carte HIGH-TECH (ACE SPEC) max par deck, légalité par format",
+        "io": "PTCGL / Limitless (.txt)"
+      },
+      "onepiece": {
+        "name": "One Piece Card Game",
+        "formats": "Constructed (1 Leader + exactement 50 cartes Main)",
+        "rules": "Limite de 4 exemplaires, identité couleur imposée par le Leader, vérification banlist",
+        "io": "OPTCGSim (.txt)"
+      },
+      "lorcana": {
+        "name": "Disney Lorcana",
+        "formats": "Core Constructed (60+ cartes Main)",
+        "rules": "Limite de 4 exemplaires, 2 couleurs d'Encre maximum, compteur en direct Encrable vs Non-Encrable",
+        "io": "Dreamborn.ink (.txt)"
+      },
+      "fab": {
+        "name": "Flesh and Blood",
+        "formats": "Classic Constructed (1 Héros + 60–80 Main) & Blitz (1 Héros + 40–52 Main)",
+        "rules": "3 copies (CC) ou 2 copies (Blitz) par carte et couleur de pitch, emplacement Héros & banlist",
+        "io": "Fabrary (.txt)"
+      },
+      "swu": {
+        "name": "Star Wars: Unlimited",
+        "formats": "Premier (1 Leader, 1 Base, 50+ Main, 0–10 Side) & Twin Suns (2 Leaders, 1 Base, 50+ Singleton)",
+        "rules": "Limite de 3 copies (Premier) ou Singleton (Twin Suns), emplacements Leader/Base, filtres Aspects & banlist",
+        "io": "SWUDB (.json)"
+      }
+    },
+    "stepsHeading": "COMMENT UTILISER LE DECKBUILDER",
+    "steps": {
+      "s1Title": "1. Choisir un système & format dans le Hub TCG",
+      "s1Body": "Ouvrez Compte -> Systèmes -> TCG dans l'application, choisissez l'onglet de votre jeu puis cliquez sur '+ Nouveau Deck' ou éditez un deck existant. Sélectionnez le format souhaité dans la barre supérieure.",
+      "s1Tip": "Tous vos decks sont sauvegardés gratuitement et sans limite dans votre compte.",
+      "s2Title": "2. Rechercher, filtrer et inspecter les cartes",
+      "s2Body": "Le navigateur de cartes à droite propose des filtres dédiés à chaque jeu (type, couleur/encre/aspect, coût, rareté, banlist). Cliquez sur une carte pour consulter son texte complet et l'ajouter directement à la bonne zone.",
+      "s3Title": "3. Moteur de règles & légalité en temps réel",
+      "s3Body": "Chaque ajout ou retrait est vérifié instantanément : taille des zones, limites d'exemplaires, banlists, identité couleur (MTG Commander / One Piece), max 2 encres (Lorcana) et limite ACE SPEC (Pokémon).",
+      "s4Title": "4. Importer vos listes et exporter nativement",
+      "s4Body": "Cliquez sur 'Importer' pour coller vos listes (.ydk, ydke://, MTGA/Moxfield, PTCGL, OPTCGSim, Dreamborn, Fabrary ou SWUDB JSON). Exportez ensuite votre deck dans le format natif de la communauté en un clic.",
+      "s5Title": "5. Soumettre directement en Parties Libres, Tournois & Compagnons",
+      "s5Body": "Joignez vos decks enregistrés à vos défis Pickup Games ou tournois en boutique en un clic (avec support Liste Ouverte / Fermée) puis lancez le compagnon de partie à table."
+    },
+    "calloutTitle": "Astuce : Édition rapide sur ordinateur et tablette",
+    "calloutBody": "Ajustez les quantités directement sur les tuiles visuelles avec + / - ou déplacez les cartes entre Main, Extra et Side. Sur tablette et petit écran, le studio s'adapte automatiquement sans débordement."
+  },
+  "clubTables": {
+    "badge": "GUIDE BOUTIQUE • PARTIE 2 SUR 5",
+    "title": "TABLES DE JEU & BLOCAGES HORAIRES",
+    "subtitle": "Guide clic par clic pour votre salle de jeu : ajouter des tables, suivre l'occupation en direct et bloquer une table ou TOUTES les tables en un clic.",
+    "whereBadge": "OÙ DANS L'APP ?  Mon Club / Boutique -> Vue d'ensemble -> Onglets 'Tables' & 'Planificateur'",
+    "steps": {
+      "s1Title": "1. Onglet 'Tables' -> Nom, catégorie & dimensions",
+      "s1Body": "Sous 'Vue d'ensemble', cliquez sur 'Tables'. Donnez un nom clair (ex. 'Table 1 — 40K WTC', 'Pod Commander A'), choisissez 'Wargaming' ou 'Cartes / Plateau' et indiquez les dimensions. Cliquez sur '+ Ajouter une table'.",
+      "s1Tip": "Astuce : Utilisez les mêmes numéros que sur vos tables physiques pour que les joueurs trouvent leur place sans demander au comptoir.",
+      "s2Title": "2. Lire le statut en direct (Vert = Libre, Rouge/Ambre = Occupée)",
+      "s2Body": "Chaque table affiche un compte à rebours jusqu'à la fin de la réservation. Les joueurs ne peuvent réserver que des tables réellement libres — zéro double réservation.",
+      "s3Title": "3. Bloquer une table ou TOUTES les tables ('Planificateur' -> Blocage)",
+      "s3Body": "Tournoi 40K, inventaire ou privatisation ? Ouvrez 'Planificateur', sélectionnez une table OU 'TOUTES les tables', saisissez la date, l'heure et le motif, puis cliquez sur 'Bloquer'.",
+      "s3Tip": "Choisir 'TOUTES les tables' ferme toute la salle de jeu en 5 secondes."
+    },
+    "demoBadge": "UI LIVE • AJOUTER, BLOQUER & TACTICALTABLEGRID",
+    "demoTitle": "Tester l'ajout et le blocage de tables en direct",
+    "demoCaption": "Ajoutez une table à gauche (elle apparaît aussitôt ci-dessous), bloquez une ou TOUTES les tables à droite, ou cliquez sur une tuile.",
+    "sandbox": {
+      "addTableTitle": "A) Ajouter une table (Onglet 'Tables')",
+      "tableNameLabel": "Nom de la table",
+      "tableNamePlaceholder": "ex. Table 4 — Age of Sigmar",
+      "categoryLabel": "Catégorie",
+      "catWargaming": "Wargaming",
+      "catCardBoard": "Cartes / Plateau",
+      "dimensionsLabel": "Dimensions",
+      "dimensionsPlaceholder": "ex. 60\" × 44\" WTC",
+      "addTableBtn": "Ajouter la table",
+      "blockerTitle": "B) Bloquer une ou TOUTES les tables ('Planificateur')",
+      "blockerTargetLabel": "Quelle table bloquer ?",
+      "blockerAllOption": "TOUTES les tables (toute la boutique)",
+      "blockerReasonLabel": "Motif (ex. Tournoi / Inventaire)",
+      "blockerReasonPlaceholder": "ex. Installation Friday Night Magic",
+      "blockBtn": "Bloquer maintenant",
+      "unblockAllBtn": "Tout débloquer",
+      "tableAddedMsg": "Table « {name} » ajoutée — visible immédiatement dans la grille !",
+      "blockedMsg": "Blocage actif pour {target} ({reason}) — réservations suspendues.",
+      "unblockedMsg": "Toutes les tables sont de nouveau disponibles.",
+      "tableToggledMsg": "Table « {table} » passée en statut « {status} ».",
+      "statusFree": "Libre",
+      "statusOccupied": "Occupée"
+    },
+    "calloutTitle": "Réflexe rapide pour les joueurs de passage",
+    "calloutBody": "Des clients entrent spontanément pour jouer ? Ajoutez un blocage de 2 heures ('Sur place') sur leur table dans le Planificateur pour éviter une réservation en ligne."
+  },
+  "clubStorefront": {
+    "badge": "GUIDE BOUTIQUE • PARTIE 3 SUR 5",
+    "title": "VITRINE, DESIGN & ANNONCES",
+    "subtitle": "Configurez votre page publique en 5 minutes et publiez des annonces synchronisées automatiquement avec vos membres ET Discord.",
+    "whereBadge": "OÙ DANS L'APP ?  Mon Club / Boutique -> 'Page publique', 'Photos' & 'Annonces'",
+    "steps": {
+      "s1Title": "1. Personnaliser la Page publique (Constructeur Split-View)",
+      "s1Body": "Ouvrez 'Page publique'. Modifiez à gauche et voyez le résultat en direct à droite : logo, bannière, 7 thèmes de couleur, description, téléphone, e-mail, site web et boutique en ligne.",
+      "s1Tip": "Cliquez sur 'Enregistrer' : votre vitrine est immédiatement en ligne sur /s/votre-boutique sans connexion.",
+      "s2Title": "2. Importer 3 à 5 photos de vos tables ('Photos')",
+      "s2Body": "Sous 'Photos', ajoutez de vraies photos de vos tables et décors : les joueurs réservent beaucoup plus facilement quand ils voient votre salle.",
+      "s3Title": "3. Publier & épingler une annonce ('Annonces')",
+      "s3Body": "Ouvrez 'Annonces', rédigez titre et message (image optionnelle), cochez 'Épingler en haut du fil' pour les dates clés et publiez. Le message part automatiquement dans le fil membres et #gts-announcements sur Discord."
+    },
+    "demoThemeBadge": "UI LIVE • CONSTRUCTEUR SPLIT-VIEW (PAGE PUBLIQUE)",
+    "demoThemeTitle": "Tester les 7 thèmes & l'aperçu en direct",
+    "demoThemeCaption": "Modifiez nom, description et cliquez sur l'un des 7 thèmes à gauche pour voir la vitrine changer instantanément à droite.",
+    "themeSandbox": {
+      "editorTitle": "À gauche : Vos réglages",
+      "previewTitle": "À droite : Aperçu en direct",
+      "nameLabel": "Nom de la boutique",
+      "taglineLabel": "Description courte",
+      "themeLabel": "Choisir un thème (7 presets)",
+      "privateLabel": "Mode Privé (membres uniquement)",
+      "publicBadge": "PUBLIC (SANS CONNEXION)",
+      "privateBadge": "CLUB PRIVÉ",
+      "openTodayBadge": "OUVERT AUJOURD'HUI",
+      "previewHint": "Sous cet en-tête, votre vraie vitrine affiche automatiquement tables libres, galeries photo, annonces, événements et tournois."
+    },
+    "calloutTitle": "Astuce Avant-premières & Jours fériés",
+    "calloutBody": "Épinglez vos horaires exceptionnels 1 semaine à l'avance en Annonce, puis retirez l'épingle en un clic après l'événement."
+  },
+  "clubOperations": {
+    "badge": "GUIDE BOUTIQUE • PARTIE 4 SUR 5",
+    "title": "ÉQUIPE, PLANNING, MEMBRES & LISTE NOIRE",
+    "subtitle": "Qui peut cliquer sur quoi ? Validez les membres, nommez vos Keymasters, planifiez les horaires de l'équipe et bannissez un fauteur de troubles en 10 secondes.",
+    "whereBadge": "OÙ DANS L'APP ?  'Vue d'ensemble -> Membres', 'Employés' & 'Liste noire'",
+    "steps": {
+      "s1Title": "1. Valider membres & nommer Keymasters ('Vue d'ensemble -> Membres')",
+      "s1Body": "Dans un club privé, acceptez ou refusez les demandes en un clic. Accordez le rôle Keymaster à vos vendeurs de confiance pour qu'ils gèrent tables, événements, tournois et liste noire.",
+      "s2Title": "2. Rôles, modèles de créneaux & planning en série ('Employés' — dès Citadel)",
+      "s2Body": "Définissez une fois vos postes (Caisse, Arbitre, Keymaster) et créneaux types, puis assignez toute la semaine en un clic. Vos employés consultent leur planning dans le Portail Équipe (/staff).",
+      "s3Title": "3. Bannir un joueur en 10 secondes ('Liste noire')",
+      "s3Body": "Absences répétées ou mauvais comportement ? Ouvrez 'Liste noire', saisissez pseudo ou e-mail, motif interne et date de fin optionnelle, puis cliquez sur 'Bannir'. Les réservations et événements lui sont immédiatement bloqués."
+    },
+    "demoModBadge": "UI LIVE • VALIDATION DES MEMBRES & LISTE NOIRE",
+    "demoModTitle": "Tester validation membre, Keymaster & liste noire en direct",
+    "demoModCaption": "À gauche, approuvez une demande et passez un membre en Keymaster ; à droite, testez le bannissement et le débannissement.",
+    "modSandbox": {
+      "membersTitle": "A) Membres & Keymasters (Onglet 'Membres')",
+      "approveBtn": "Valider",
+      "rejectBtn": "Refuser",
+      "promoteKeymasterBtn": "Passer Keymaster",
+      "keymasterBadge": "KEYMASTER",
+      "memberBadge": "MEMBRE",
+      "pendingBadge": "EN ATTENTE",
+      "banTitle": "B) Liste noire (Menu 'Liste noire')",
+      "identifierLabel": "Pseudo ou e-mail",
+      "identifierPlaceholder": "ex. JoueurProbleme99 ou mail@exemple.fr",
+      "reasonLabel": "Motif (optionnel, interne)",
+      "reasonPlaceholder": "ex. Absences répétées",
+      "banBtn": "Bannir le joueur",
+      "unbanBtn": "Lever",
+      "colUser": "Joueur",
+      "colReason": "Motif",
+      "colAction": "Action",
+      "emptyBans": "Aucun bannissement actif.",
+      "approvedMsg": "Statut mis à jour pour « {user} ».",
+      "bannedMsg": "« {user} » banni — réservations et événements bloqués immédiatement.",
+      "unbannedMsg": "Bannissement levé pour « {user} »."
+    }
+  },
+  "companions": {
+    "badge": "GUIDE JOUEUR • ÉTAPE 5 SUR 5",
+    "title": "STUDIOS WARGAMING & JDR",
+    "subtitle": "Vos ateliers personnels dans Compte -> Systèmes : lecteur de listes NewRecruit JSON, Necromunda Gang Studio, Forces de campagne Wargaming et fiches JDR 6 systèmes avec lanceur de dés en direct.",
+    "quickStartTitle": "Toutes vos listes, gangs et fiches prêts autour de la table",
+    "quickStartBody": "Fini les feuilles volantes et tableurs : tout ce que vous enregistrez dans Compte -> Systèmes peut être soumis en un clic aux parties libres, tournois (listes Open/Closed) et campagnes.",
+    "steps": {
+      "s1Title": "Importer un JSON NewRecruit et l’inspecter dans le lecteur d’armée",
+      "s1Body": "Ouvrez Compte -> Systèmes -> Wargaming, choisissez votre jeu (Warhammer 40k, Age of Sigmar, Horus Heresy, Kill Team, Bolt Action…) et importez votre fichier JSON NewRecruit. GTS détecte automatiquement la faction, le détachement et les points.",
+      "s1Tip": "Cliquez sur une liste d’exemple dans le hub ci-dessous pour ouvrir la vraie fenêtre ArmyListView.",
+      "s2Title": "Necromunda Gang Studio & compagnon de partie en direct",
+      "s2Body": "Dans l’onglet Necromunda, gérez des gangs complets : Maison, Crédits, Réserve, Territoires, portraits, historiques, XP, blessures D66 et mode Bataille en direct. Vous pouvez même initialiser un gang depuis une liste NewRecruit.",
+      "s3Title": "Forces de campagne Wargaming (40K Crusade, AoS Path to Glory…)",
+      "s3Body": "Pour les autres jeux de figurines, suivez vos forces de campagne avec grades de vétérance, Honneurs de bataille, Cicatrices, trésorerie et journal relié à la campagne de votre club.",
+      "s4Title": "Fiches de personnage JDR (6 systèmes) & lanceur de dés",
+      "s4Body": "Dans Compte -> Systèmes -> RPG, créez ou importez (JSON / Foundry / Pathbuilder) vos fiches pour D&D 5e, Pathfinder 2e, Call of Cthulhu 7e, DSA 5, Shadowrun et Cyberpunk RED avec moteur de dés natif.",
+      "s4Tip": "En campagne JDR sur GTS, votre MJ consulte directement votre fiche liée et rédige la chronique avec le groupe."
+    },
+    "wargamingDemo": {
+      "badge": "COMPOSANT LIVE • WARGAMINGACCOUNTHUBVIEW (COMPTE -> SYSTÈMES -> WARGAMING)",
+      "title": "Votre hub Wargaming : listes d’armée, forces Crusade & gangs Necromunda",
+      "caption": "Voici le vrai composant WargamingAccountHubView. Passez de Warhammer 40k à Age of Sigmar ou Necromunda et cliquez sur une liste pour ouvrir ArmyListView.",
+      "uploadBlockedNotice": "Note démo : dans l’app réelle, ce bouton importe directement votre fichier .json NewRecruit.",
+      "hubLabels": {
+        "eyebrow": "SYSTÈMES • TABLETOP & WARGAMING",
+        "title": "STUDIO WARGAMING",
+        "subtitle": "Choisissez votre système pour gérer vos listes NewRecruit, forces de campagne ou gangs Necromunda.",
+        "allSystemsTab": "Tous les systèmes",
+        "otherSystemsTab": "Autres systèmes",
+        "uploadTileTitle": "Importer JSON NewRecruit",
+        "uploadTileSubtitle": "Importer une liste d’armée",
+        "uploadingLabel": "Import en cours...",
+        "uploadSuccessToast": "Liste d’armée importée avec succès.",
+        "uploadErrorToast": "Impossible de charger la liste d’exemple.",
+        "deleteRosterBtn": "Supprimer",
+        "deletedToast": "Élément supprimé.",
+        "pointsUnit": "pts",
+        "emptyHint": "Aucune liste d’exemple préchargée dans cet onglet — sélectionnez Warhammer 40k, Age of Sigmar ou Necromunda.",
+        "viewerModalTitle": "Lecteur de liste d’armée",
+        "viewerLoadingLabel": "Chargement de la liste...",
+        "necromundaNewTileTitle": "Nouveau gang Necromunda",
+        "necromundaNewTileSubtitle": "Créer dans le Gang Studio",
+        "campaignForceNewTileTitle": "Nouvelle force de campagne",
+        "campaignForceNewTileSubtitle": "Créer dans le Studio Campagne",
+        "catalogBtnLabel": "Catalogue"
+      }
+    },
+    "rpgHubDemo": {
+      "badge": "COMPOSANT LIVE • RPGACCOUNTHUBVIEW (COMPTE -> SYSTÈMES -> JDR)",
+      "title": "Votre hub de personnages JDR (6 systèmes)",
+      "caption": "Voici le vrai RpgAccountHubView. Parcourez les 6 systèmes pris en charge : D&D 5e, Pathfinder 2e, Call of Cthulhu 7e, DSA 5, Shadowrun et Cyberpunk RED.",
+      "hubLabels": {
+        "eyebrow": "SYSTÈMES • JEU DE RÔLE",
+        "title": "FICHES DE PERSONNAGE JDR (6 SYSTÈMES)",
+        "subtitle": "Regroupez vos héros, investigateurs et edgerunners au même endroit — prêts pour vos sessions et campagnes.",
+        "charactersCountSuffix": "personnages",
+        "newCharacterTileTitle": "Nouveau personnage",
+        "newCharacterTileSubtitle": "Créer ou importer dans le Studio JDR",
+        "openCharacterBtn": "Ouvrir la fiche",
+        "deleteCharacterBtn": "Supprimer le personnage",
+        "levelPrefix": "Niv.",
+        "hpLabel": "PV",
+        "emptyHint": "Aucun personnage créé pour ce système.",
+        "backToRpgHub": "Retour au hub JDR"
+      }
+    },
+    "diceDemo": {
+      "badge": "COMPOSANT LIVE • RPGDICETRAYPANE (MOTEUR DE DÉS RÉEL)",
+      "title": "Testez le lanceur de dés 6 systèmes en direct",
+      "caption": "Choisissez un système JDR à gauche, réglez Avantage/Désavantage ou le DD cible et lancez directement les tests ou les dés d4 à d100.",
+      "systemSelectLabel": "Choisir le système JDR actif",
+      "sampleChecksHeading": "Jets rapides de la fiche",
+      "sampleChecksHint": "Sur une fiche complète, un clic sur une caractéristique, compétence ou arme applique automatiquement les règles du système :",
+      "checkAttackLabel": "Lancer un jet d’attaque",
+      "checkPerceptionLabel": "Lancer un jet de perception",
+      "checkDamageLabel": "Lancer les dégâts (2d8 + 4)",
+      "diceTrayTitle": "Plateau de dés & Historique",
+      "diceModeNormal": "Normal",
+      "diceModeAdv": "Avantage",
+      "diceModeDis": "Désavantage",
+      "targetDcLabel": "DD / Seuil cible",
+      "clearLogBtn": "Vider l’historique",
+      "emptyRollLog": "Cliquez sur un dé ou un test pour lancer en direct.",
+      "outcomes": {
+        "crit_success": "RÉUSSITE CRIT.",
+        "extreme_success": "EXTRÊME",
+        "hard_success": "MAJEURE",
+        "success": "RÉUSSITE",
+        "failure": "ÉCHEC",
+        "crit_failure": "ÉCHEC CRIT.",
+        "neutral": "JET"
+      }
+    },
+    "calloutTitle": "Prêt pour les parties libres, tournois et campagnes",
+    "calloutBody": "Chaque liste Wargaming, gang Necromunda, force Crusade et fiche JDR enregistrée est disponible en un clic lors de vos inscriptions aux matchs, tournois et campagnes."
   }
 }

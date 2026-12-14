@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import {
   Badge,
   Box,
-  Button,
   Container,
   Group,
   Paper,
-  SegmentedControl,
   SimpleGrid,
   Stack,
   Text,
@@ -20,7 +18,6 @@ import {
   IconBuildingStore,
   IconCalendar,
   IconClock,
-  IconTag,
   IconUsers,
 } from '@tabler/icons-react';
 import type { BlogIndexLabels, BlogPostItem } from './types';
@@ -44,36 +41,8 @@ function formatDate(isoDate: string, locale: string): string {
 }
 
 export function BlogIndexView({ posts, locale, labels }: BlogIndexViewProps) {
-  const [audienceFilter, setAudienceFilter] = useState<'all' | 'b2b' | 'b2c'>('all');
-  const [activeTag, setActiveTag] = useState<string | null>(null);
-
-  const allTags = useMemo(() => {
-    const unique = new Set<string>();
-    for (const post of posts) {
-      for (const tag of post.tags) {
-        unique.add(tag);
-      }
-    }
-    return Array.from(unique);
-  }, [posts]);
-
-  const filteredPosts = useMemo(() => {
-    return posts.filter((post) => {
-      if (audienceFilter !== 'all' && post.audienceTone !== audienceFilter) {
-        return false;
-      }
-      if (activeTag && !post.tags.includes(activeTag)) {
-        return false;
-      }
-      return true;
-    });
-  }, [posts, audienceFilter, activeTag]);
-
-  const featuredPost =
-    audienceFilter === 'all' && !activeTag && filteredPosts.length > 0
-      ? filteredPosts[0]
-      : null;
-  const gridPosts = featuredPost ? filteredPosts.slice(1) : filteredPosts;
+  const featuredPost = posts.length > 0 ? posts[0] : null;
+  const gridPosts = featuredPost ? posts.slice(1) : posts;
 
   return (
     <Box component="section" className="gts-blog-page-wrap gts-landing-content-z">
@@ -96,58 +65,6 @@ export function BlogIndexView({ posts, locale, labels }: BlogIndexViewProps) {
               {labels.subtitle}
             </Text>
           </Stack>
-
-          {/* Filters */}
-          <Paper p="md" radius="md" className="gts-panel-card gts-blog-filter-bar">
-            <Stack gap="sm">
-              <Group justify="space-between" align="center" wrap="wrap" gap="sm">
-                <SegmentedControl
-                  size="xs"
-                  className="gts-segmented"
-                  value={audienceFilter}
-                  onChange={(v) => setAudienceFilter((v as 'all' | 'b2b' | 'b2c') || 'all')}
-                  data={[
-                    { value: 'all', label: labels.filterAll },
-                    { value: 'b2b', label: labels.filterB2b },
-                    { value: 'b2c', label: labels.filterB2c },
-                  ]}
-                />
-                {(audienceFilter !== 'all' || activeTag) && (
-                  <Button
-                    size="compact-xs"
-                    variant="default"
-                    className="gts-btn-ghost"
-                    onClick={() => {
-                      setAudienceFilter('all');
-                      setActiveTag(null);
-                    }}
-                  >
-                    {labels.resetFilterBtn}
-                  </Button>
-                )}
-              </Group>
-
-              {allTags.length > 0 && (
-                <Group gap="xs" wrap="wrap">
-                  {allTags.map((tag) => {
-                    const selected = activeTag === tag;
-                    return (
-                      <Button
-                        key={tag}
-                        size="compact-xs"
-                        variant="default"
-                        leftSection={<IconTag size={12} />}
-                        className={selected ? 'gts-blog-tag-btn gts-blog-tag-btn-active' : 'gts-blog-tag-btn'}
-                        onClick={() => setActiveTag(selected ? null : tag)}
-                      >
-                        {tag}
-                      </Button>
-                    );
-                  })}
-                </Group>
-              )}
-            </Stack>
-          </Paper>
 
           {/* Featured Post */}
           {featuredPost && (
@@ -230,23 +147,12 @@ export function BlogIndexView({ posts, locale, labels }: BlogIndexViewProps) {
           )}
 
           {/* Grid Posts */}
-          {filteredPosts.length === 0 ? (
+          {posts.length === 0 ? (
             <Paper p="xl" radius="md" className="gts-panel-card">
               <Stack align="center" gap="sm" ta="center">
                 <Text size="sm" className="gts-text-muted">
                   {labels.emptyState}
                 </Text>
-                <Button
-                  size="xs"
-                  variant="default"
-                  className="gts-btn-secondary"
-                  onClick={() => {
-                    setAudienceFilter('all');
-                    setActiveTag(null);
-                  }}
-                >
-                  {labels.resetFilterBtn}
-                </Button>
               </Stack>
             </Paper>
           ) : (

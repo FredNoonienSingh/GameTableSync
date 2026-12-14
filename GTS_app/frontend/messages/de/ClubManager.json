@@ -366,6 +366,7 @@
     "customBotNameDesc": "Ändert den angezeigten Namen des GTS-Bots auf deinem Discord-Server (max. 32 Zeichen, leer lassen für Standardnamen).",
     "customBotNamePlaceholder": "z. B. ServoSkull",
     "checkAnnouncementsChannel": "Top-Level Ankündigungen (#gts-announcements)",
-    "checkLinkedRole": "GTS-Verknüpft Rolle & Mitglieder-Scan (@GTS-Linked)"
+    "checkLinkedRole": "GTS-Verknüpft Rolle & Mitglieder-Scan (@GTS-Linked)",
+    "docsGuide": "Discord-Bot Anleitung"
   }
 }

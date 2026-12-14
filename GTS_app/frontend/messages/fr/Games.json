@@ -12,20 +12,36 @@
   "headerWargaming": "DÉFIS WARGAMING",
   "headerTcg": "DÉFIS TCG",
   "headerRpg": "SESSIONS JDR",
-  "count": "{count} parties",
+  "count": "{count, plural, =1 {1 partie} other {# parties}}",
   "loginRequired": "Veuillez vous connecter pour voir vos parties.",
   "login": "Se connecter",
   "empty": "Aucun défi correspondant trouvé.",
   "createChallenge": "Créer un défi",
   "actionSuccess": "Action effectuée.",
   "actionError": "Échec de l'action.",
+  "warningTitle": "Attention — Inscription impossible",
+  "successTitle": "Enregistré",
+  "joinSuccessTitle": "Vous avez rejoint la partie !",
+  "joinSuccessDetail": "{system} le {date} ({venue}) est maintenant réservé pour vous. Retrouvez ce match à tout moment dans « Mes parties ».",
+  "viewMyGamesBtn": "Voir Mes parties",
   "joinTitle": "ACCEPTER LE DÉFI",
   "team": "Choisir l'équipe",
   "armyList": "Liste d'armée (Obligatoire)",
   "armyListOptional": "Liste d'armée (Optionnel)",
+  "armyListPlaceholder": "Sélectionner une liste d'armée...",
   "cancel": "Annuler",
-  "join": "Rejoindre",
+  "join": "Confirmer et rejoindre",
   "pointsBadge": "{points} PTS",
+  "joinModal": {
+    "whenLabel": "Date & Heure",
+    "whereLabel": "Lieu",
+    "opponentLabel": "Adversaire / Hôte",
+    "openListNotice": "La règle Liste ouverte est active — veuillez sélectionner une liste d'armée importée.",
+    "noListsWarning": "Vous n'avez pas encore importé de liste d'armée. Importez-en une depuis votre compte.",
+    "conflictTitle": "Conflit d'horaire détecté !",
+    "conflictBody": "Vous êtes déjà inscrit à « {system} » ({date}) sur ce créneau. Quittez d'abord l'autre partie ou choisissez un autre horaire.",
+    "confirmHint": "En rejoignant, votre place est réservée et le joueur qui a lancé le défi est automatiquement prévenu."
+  },
   "categories": {
     "wargaming": "Wargaming",
     "tcg": "Jeux de cartes à collectionner (TCG)",
@@ -81,5 +97,6 @@
     "submit": "Lancer le défi",
     "virtualClubLabel": "Club virtuel (optionnel)",
     "virtualClubPlaceholder": "Ouvert à tous ou choisir un club virtuel..."
-  }
+  },
+  "docsGuide": "Guide : Parties Libres"
 }

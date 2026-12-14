@@ -82,12 +82,14 @@ export interface OrganizersShowcaseViewProps {
   pricingHref: string;
   contactHref: string;
   labels: OrganizersShowcaseLabels;
+  beforeFoundingSlot?: React.ReactNode;
 }
 
 export function OrganizersShowcaseView({
   pricingHref,
   contactHref,
   labels,
+  beforeFoundingSlot,
 }: OrganizersShowcaseViewProps) {
   const foundingBullets = [
     labels.foundingBullet1,
@@ -262,6 +264,8 @@ export function OrganizersShowcaseView({
           description={labels.staff.sub3Description}
         />
       </Section>
+
+      {beforeFoundingSlot}
 
       {/* 7. Multi-Store (Fortress of Terra) & Global Founding Partner CTA Banner */}
       <Container size="xl" pb={{ base: 70, md: 110 }}>

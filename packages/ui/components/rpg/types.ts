@@ -157,6 +157,8 @@ export interface RpgAccountHubViewProps {
   initialSystem?: RpgSystemId;
   builderBasePath: string;
   onDeleteCharacter?: (charId: string) => Promise<boolean>;
+  docsHref?: string;
+  docsLabel?: string;
   labels: RpgAccountHubLabels;
 }
 

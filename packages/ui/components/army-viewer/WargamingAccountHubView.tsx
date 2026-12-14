@@ -20,6 +20,7 @@ import {
 } from '@mantine/core';
 import {
   IconAward,
+  IconBook2,
   IconCheck,
   IconCoins,
   IconFileUpload,
@@ -88,6 +89,8 @@ export interface WargamingAccountHubViewProps {
   onDeleteRoster?: (rosterId: string) => Promise<boolean>;
   onLoadRosterDetail?: (rosterId: string) => Promise<WargamingRosterDetailPayload | null>;
   initialSystem?: string;
+  docsHref?: string;
+  docsLabel?: string;
   labels: WargamingAccountHubLabels;
 }
 
@@ -132,6 +135,8 @@ export function WargamingAccountHubView({
   onDeleteRoster,
   onLoadRosterDetail,
   initialSystem = 'Warhammer 40k',
+  docsHref,
+  docsLabel,
   labels,
 }: WargamingAccountHubViewProps) {
   const defaultTab = PRIMARY_WARGAMING_TABS.includes(
@@ -234,15 +239,31 @@ export function WargamingAccountHubView({
   return (
     <Stack gap="md">
       <Paper p="lg" radius="md" className="gts-panel-card">
-        <Stack gap="xs">
-          <Badge variant="outline" size="xs" className="gts-tier-badge">
-            {labels.eyebrow}
-          </Badge>
-          <Title order={2}>{labels.title}</Title>
-          <Text size="sm" c="dimmed">
-            {labels.subtitle}
-          </Text>
-        </Stack>
+        <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
+          <Stack gap="xs">
+            <Badge variant="outline" size="xs" className="gts-tier-badge">
+              {labels.eyebrow}
+            </Badge>
+            <Title order={2}>{labels.title}</Title>
+            <Text size="sm" c="dimmed">
+              {labels.subtitle}
+            </Text>
+          </Stack>
+          {docsHref && docsLabel && (
+            <Button
+              component="a"
+              href={docsHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="xs"
+              variant="default"
+              className="gts-btn-ghost"
+              leftSection={<IconBook2 size={14} />}
+            >
+              {docsLabel}
+            </Button>
+          )}
+        </Group>
       </Paper>
 
       {feedback && (

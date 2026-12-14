@@ -802,3 +802,64 @@
   min-width: 210px;
 }
 
+/* --- Contextual FAQ Accordion Section --- */
+.gts-faq-section {
+  position: relative;
+  padding-block: clamp(44px, 6vw, 76px);
+}
+
+.gts-faq-inner {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.gts-faq-title {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.2;
+  color: var(--gts-text-heading);
+}
+
+.gts-faq-subtitle {
+  color: var(--gts-text-secondary);
+  line-height: 1.6;
+}
+
+.gts-faq-item {
+  background-color: var(--gts-bg-card);
+  border: 1px solid var(--gts-border-subtle);
+  border-left: 3px solid var(--gts-primary);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gts-faq-item[data-active] {
+  border-color: color-mix(in srgb, var(--gts-accent) 60%, var(--gts-border-subtle));
+  border-left-color: var(--gts-accent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--gts-primary) 14%, transparent);
+}
+
+.gts-faq-control {
+  color: var(--gts-text-heading);
+  padding-block: 14px;
+}
+
+.gts-faq-control:hover {
+  background-color: color-mix(in srgb, var(--gts-primary) 8%, transparent);
+}
+
+.gts-faq-question {
+  font-weight: 700;
+  font-size: 0.96rem;
+  line-height: 1.45;
+  color: var(--gts-text-heading);
+}
+
+.gts-faq-chevron {
+  color: var(--gts-accent);
+}
+
+.gts-faq-answer {
+  color: var(--gts-text-secondary);
+  line-height: 1.7;
+}
+
+

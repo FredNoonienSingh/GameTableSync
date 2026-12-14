@@ -7,6 +7,10 @@ export interface DocsNavItem {
   description: string;
   icon: ReactNode;
   badge?: string;
+  /** Optional category key for grouping items in the sidebar */
+  categoryKey?: string;
+  /** Localized category heading shown above the group in the sidebar */
+  categoryLabel?: string;
 }
 
 export interface DocsStepItem {

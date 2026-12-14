@@ -1,0 +1,51 @@
+{
+  "pricing": {
+    "badge": "FAQ • PRICING & BILLING",
+    "title": "FREQUENTLY ASKED QUESTIONS ABOUT LICENSES & PRICING",
+    "subtitle": "Quick answers on plans, non-profit eligibility, extra store slots, turnkey setup, and data migration.",
+    "footerLinkLabel": "All license & setup details in the Documentation",
+    "q1": "Is GameTableSync really `€0.00` forever for players?",
+    "a1": "Yes. Players never pay to discover venues, reserve tables, join tournaments, or use deckbuilders and game companions. GameTableSync is funded entirely by B2B licenses for stores, clubs, and tournament organizers.",
+    "q2": "Who qualifies for the `Outpost` (`€15 / month` or `€12.75` yearly) tier?",
+    "a2": "`Outpost` is built for registered non-profit clubs (e.g., German *e.V.*), university gaming groups, and non-commercial community meetups (subject to a quick non-profit verification during onboarding).",
+    "q3": "Can we switch tiers, add extra stores, or cancel anytime?",
+    "a3": "Yes. Monthly subscriptions can be upgraded or canceled anytime via your billing portal. With **`Fortress of Terra`** (`€149 / month` or `€126.65` yearly incl. 3 Store Pages), you can add extra locations anytime for **`+€25 / month`** per store.",
+    "q4": "What does the `€49.95` System Setup include—and when is it `€0`?",
+    "a4": "We configure your club or store turnkey: gaming tables and dimensions, opening hours, supported game systems, staff roles, and Discord bot linking. With annual billing until `01.06.2027` (and for Q1 2027 Founding Partners), setup is free (`€0.00`).",
+    "q5": "Can you migrate our existing members, ELO, or league data (`from €99.95`)?",
+    "a5": "Yes. If you are moving from spreadsheets, forums, or legacy management tools, we can migrate member lists, historical ELO rankings, league standings, and campaign chronicles (one-time from `€99.95` depending on data volume).",
+    "q6": "Does GameTableSync take a cut of our tournament entry fees?",
+    "a6": "No. GameTableSync handles sign-ups, table scheduling, and pairings—you collect any event or tournament entry fees directly at your register or via your own shop and keep 100%."
+  },
+  "organizers": {
+    "badge": "FAQ • STORE & CLUB OPERATIONS",
+    "title": "FREQUENTLY ASKED QUESTIONS FOR STORES, CLUBS & TOS",
+    "subtitle": "How GameTableSync fits into your existing Discord server, daily venue workflow, and GDPR compliance requirements.",
+    "footerLinkLabel": "Step-by-step guides in the Documentation",
+    "q1": "Do we have to move our community off Discord?",
+    "a1": "No. GameTableSync connects bidirectionally with your existing Discord server—games, events, and pairings post to your channels, and Discord sign-ups stay synced with your web table calendar.",
+    "q1DocsLabel": "Read the Discord Bot Setup Guide",
+    "q2": "We're a private club—can we hide our address and tables from non-members?",
+    "a2": "Yes. Private clubs can restrict their storefront so street address, table calendar, and internal events are visible only to approved club members.",
+    "q2DocsLabel": "View Club Setup & Private Mode Guide",
+    "q3": "How long does it take to set up our store or club?",
+    "a3": "Around 10–15 minutes using the Live Split-View Storefront Builder—or let us handle the full setup for you via our Turnkey Rollout.",
+    "q4": "Is GameTableSync GDPR-compliant?",
+    "a4": "Yes. Infrastructure and PostgreSQL databases are hosted in Germany (`netcup GmbH`, Karlsruhe) inside the EU under strict GDPR standards, with no ad or third-party tracking cookies."
+  },
+  "players": {
+    "badge": "FAQ • FOR PLAYERS",
+    "title": "FREQUENTLY ASKED QUESTIONS FOR PLAYERS",
+    "subtitle": "Everything about supported game systems, NewRecruit JSON roster imports, asynchronous leagues, and mobile play.",
+    "footerLinkLabel": "Explore all feature guides in the Documentation",
+    "q1": "Which game systems are supported?",
+    "a1": "All 24 systems across our three pillars: **Wargaming** (11 systems, including *Warhammer 40k*, *Age of Sigmar*, *Horus Heresy*, *Kill Team*, *Necromunda*, *Trench Crusade*, *The Old World*), **Trading Card Games** (7 systems: *Magic: The Gathering*, *Pokémon*, *Yu-Gi-Oh!*, *One Piece*, *Lorcana*, *Flesh and Blood*, *Star Wars: Unlimited*), and **Tabletop RPGs** (6 systems: *D&D 5e*, *Pathfinder 2e*, *Call of Cthulhu 7e*, *DSA 5*, *Shadowrun*, *Cyberpunk RED*).",
+    "q2": "How do army lists work? Can I import my rosters?",
+    "a2": "Yes. Export your roster as **NewRecruit JSON** and upload it in your Account under *My Systems* to attach it to challenges and tournaments or pull it up cleanly at the table.",
+    "q2DocsLabel": "Roster Import & Companions Guide",
+    "q3": "What are Asynchronous Tournaments?",
+    "a3": "In asynchronous tournaments, rounds run in **days instead of hours** (for example, one round per week). You coordinate a match time directly with your opponent, book an open store table if needed, and submit the score afterward.",
+    "q4": "Do I need to install a mobile app?",
+    "a4": "No. GameTableSync works directly in any mobile browser—ideal for scanning QR codes in-store. Native iOS and Android companion apps are planned for 2027."
+  }
+}

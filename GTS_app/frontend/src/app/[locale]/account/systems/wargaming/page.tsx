@@ -10,6 +10,7 @@ import {
 } from '@gts/ui';
 import { useAuth } from '../../../../../context/AuthContext';
 import { getBearerHeader } from '../../../../../lib/apiClient';
+import { getDocsPageUrl } from '../../../../../lib/legalUrl';
 
 export default function AccountSystemsWargamingPage() {
   const locale = useLocale();
@@ -134,6 +135,8 @@ export default function AccountSystemsWargamingPage() {
       onUploadRoster={handleUploadRoster}
       onDeleteRoster={handleDeleteRoster}
       onLoadRosterDetail={handleLoadRosterDetail}
+      docsHref={getDocsPageUrl(locale, 'companions')}
+      docsLabel={t('docsGuide')}
       labels={{
         eyebrow: t('badge'),
         title: t('title'),

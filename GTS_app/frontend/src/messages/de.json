@@ -23,7 +23,8 @@
       "organizedPlay": "Organized Play",
       "competitive": "Competitive",
       "narrative": "Narrative",
-      "locations": "Locations"
+      "locations": "Locations",
+      "docs": "Dokumentation"
     },
     "home": {
       "badge": "COMMAND HUB ONLINE",
@@ -169,7 +170,8 @@
       "swissPendingSuffix": "SWISS",
       "tbdLabel": "TBD",
       "byeLabel": "FREILOS"
-    }
+    },
+    "docsGuide": "Anleitung: Turniere"
   },
   "Campaigns": {
     "title": "NARRATIVE",
@@ -356,7 +358,8 @@
       "noForceLinked": "Noch keine Streitmacht verknüpft",
       "xpLabel": "EP",
       "scarsLabel": "Narben"
-    }
+    },
+    "docsGuide": "Anleitung: Kampagnen"
   },
   "Locations": {
     "title": "LOCATIONS",
@@ -574,7 +577,8 @@
     "licenses": "Lizenz-Management",
     "logout": "Abmelden",
     "mobileMenuButton": "Club-Menü",
-    "switchClubPlaceholder": "Store / Club wechseln"
+    "switchClubPlaceholder": "Store / Club wechseln",
+    "docsGuide": "Store-Handbuch"
   },
   "ClubOffering": {
     "categoriesLabel": "Kategorien",
