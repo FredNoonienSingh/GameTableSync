@@ -1006,7 +1006,11 @@ def get_games():
                 "description": g.description,
                 "start_time": g.start_time.isoformat(),
                 "end_time": g.end_time.isoformat() if g.end_time else None,
-                "created_at": g.created_at.isoformat() if g.created_at else g.start_time.isoformat(),
+                "created_at": (
+                    g.created_at.isoformat()
+                    if getattr(g, "created_at", None)
+                    else g.start_time.isoformat()
+                ),
                 "club_id": g.club_id,
                 "club_name": club.name if club else None,
                 "club_slug": club.slug if club else None,

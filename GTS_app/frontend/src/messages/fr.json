@@ -117,7 +117,7 @@
     "armyListOptional": "Liste d'armée (optionnelle)",
     "join": "Rejoindre",
     "cancel": "Annuler",
-    "count": "{count} parties"
+    "count": "{count, plural, =1 {1 partie} other {# parties}}"
   },
   "Tournaments": {
     "title": "COMPÉTITIF",
@@ -135,7 +135,7 @@
     "empty": "Aucun tournoi trouvé.",
     "loginRequired": "Connectez-vous pour voir vos tournois.",
     "login": "Se connecter",
-    "count": "{count} tournois",
+    "count": "{count, plural, =1 {1 tournoi} other {# tournois}}",
     "detail": {
       "backToTournaments": "Tous les tournois",
       "notFound": "Tournoi introuvable.",
@@ -189,7 +189,7 @@
     "empty": "Aucune campagne trouvée.",
     "loginRequired": "Connectez-vous pour voir vos campagnes.",
     "login": "Se connecter",
-    "count": "{count} campagnes",
+    "count": "{count, plural, =1 {1 campagne} other {# campagnes}}",
     "actionSuccess": "Action effectuée avec succès.",
     "actionError": "Échec de l'action.",
     "card": {

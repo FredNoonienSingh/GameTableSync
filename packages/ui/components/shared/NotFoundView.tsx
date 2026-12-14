@@ -60,7 +60,7 @@ export function NotFoundView({
         : `${labels.normalRollPrefix}: ${roll} / 20`;
 
   return (
-    <Container size="sm" py="xl" className="gts-not-found-wrap gts-landing-content-z">
+    <Container size="sm" className="gts-not-found-wrap gts-landing-content-z">
       <Paper p="xl" radius="lg" className="gts-panel-card gts-not-found-card">
         <Stack align="center" gap="lg" ta="center">
           <Badge
