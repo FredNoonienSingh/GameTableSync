@@ -8,12 +8,39 @@ const LOCALE_PREFIX_RE = /^\/(de|en|fr|pl)(\/|$)/;
 
 export default function proxy(request: NextRequest) {
   const response = intlMiddleware(request);
-
-  // For non-locale paths (e.g. /pricing, /organizers, /players, /imprint, /blog),
-  // upgrade next-intl's 307 redirect to a 308 Permanent Redirect so search engines
-  // consolidate indexed bare paths cleanly onto localized canonical URLs.
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
   const location = response.headers.get('location');
+
+  // 1. Canonical host enforcement: strip leading "www." with a 301 Permanent Redirect.
+  //    If next-intl also resolved a localized path (e.g. /organizers -> /en/organizers),
+  //    combine both into a single-hop 301 directly to https://gametablesync.com/<locale>/...
+  const rawHost = (request.headers.get('x-forwarded-host') || request.headers.get('host') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+
+  if (rawHost.startsWith('www.')) {
+    const apexHost = rawHost.slice(4);
+    let targetPathAndSearch = `${pathname}${search}`;
+    if (location) {
+      try {
+        const parsed = new URL(location, `https://${rawHost}`);
+        targetPathAndSearch = `${parsed.pathname}${parsed.search}`;
+      } catch {
+        if (location.startsWith('/')) {
+          targetPathAndSearch = location;
+        }
+      }
+    }
+    const permanent = NextResponse.redirect(`https://${apexHost}${targetPathAndSearch}`, 301);
+    const vary = response.headers.get('vary');
+    if (vary) permanent.headers.set('vary', vary);
+    return permanent;
+  }
+
+  // 2. For non-locale paths on the apex host (e.g. /pricing, /organizers, /players, /imprint),
+  //    upgrade next-intl's 307 redirect to a 308 Permanent Redirect so search engines
+  //    consolidate bare paths cleanly onto localized canonical URLs.
   if (
     location &&
     pathname !== '/' &&
