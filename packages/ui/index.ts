@@ -220,6 +220,7 @@ export * from './components/club/CampaignManager';
 export * from './components/club/ShiftPlannerControls';
 export * from './components/admin/AdminStatsView';
 export * from './components/admin/AdminTrialLicenseManager';
+export * from './components/admin/AdminBlogScheduleManager';
 export * from './components/shared/SidebarShell';
 
 // ==========================================

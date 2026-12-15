@@ -1,0 +1,394 @@
+[
+  {
+    "key": "lgsEconomics",
+    "sort_order": 1,
+    "audience_tone": "b2b",
+    "default_week_offset": 0,
+    "locales": {
+      "de": {
+        "slug": "die-oekonomie-des-local-game-stores",
+        "title": "Die Ökonomie des Local Game Stores – warum Community der einzige echte Burggraben ist",
+        "summary": "Online-Händler unterbieten jede Box um 15 Prozent – doch keinen Donnerstagabend am Spieltisch. Eine Analyse zur Ökonomie moderner Hobbyläden."
+      },
+      "en": {
+        "slug": "the-economics-of-a-local-game-store",
+        "title": "The Economics of a Local Game Store—Why Community Is the Only Real Moat",
+        "summary": "Online warehouses can undercut any box by 15%, yet they can never ship a Thursday night game. A deep dive into the unit economics of modern local game stores."
+      },
+      "fr": {
+        "slug": "leconomie-dune-boutique-de-jeux-locale",
+        "title": "L’économie d’une boutique de jeux locale — pourquoi la communauté est le seul vrai rempart",
+        "summary": "Les entrepôts en ligne cassent les prix de 15 %, mais ne livreront jamais une soirée du jeudi. Plongée dans l’économie réelle des boutiques de jeux."
+      },
+      "pl": {
+        "slug": "ekonomia-lokalnego-sklepu-z-grami",
+        "title": "Ekonomia lokalnego sklepu z grami – dlaczego społeczność to jedyna prawdziwa fosa",
+        "summary": "Magazyny internetowe zawsze obniżą cenę pudełka o 15%, ale nigdy nie wyślą czwartkowego wieczoru przy stole. Analiza ekonomii współczesnych sklepów z grami."
+      }
+    }
+  },
+  {
+    "key": "discordTownSquare",
+    "sort_order": 2,
+    "audience_tone": "b2b",
+    "default_week_offset": 0,
+    "locales": {
+      "de": {
+        "slug": "discord-ist-ein-grossartiger-marktplatz-aber-kein-kalender",
+        "title": "Discord ist ein großartiger Marktplatz – aber ein schlechter Kalender",
+        "summary": "Warum Discord als sozialer Treffpunkt unschlagbar ist, bei Terminen, Tischen und Turnieren aber strukturell versagt – und wie beides zusammenspielt."
+      },
+      "en": {
+        "slug": "discord-is-a-great-town-square-not-a-calendar",
+        "title": "Discord Is a Great Town Square—and a Terrible Calendar",
+        "summary": "Why Discord is unbeatable as a social hub yet structurally breaks down for table booking and tournaments—and how bidirectional sync unites both."
+      },
+      "fr": {
+        "slug": "discord-est-une-excellente-place-publique-mais-un-mauvais-calendrier",
+        "title": "Discord est une excellente place publique — mais un mauvais calendrier",
+        "summary": "Pourquoi Discord est imbattable comme lieu de vie mais échoue structurellement pour les tables et tournois — et comment la sync bidirectionnelle réunit les deux."
+      },
+      "pl": {
+        "slug": "discord-to-swietny-rynek-ale-slaby-kalendarz",
+        "title": "Discord to świetny rynek – ale bardzo słaby kalendarz",
+        "summary": "Dlaczego Discord jest bezkonkurencyjny jako centrum społeczności, ale strukturalnie zawodzi przy stołach i turniejach – i jak dwukierunkowa synchronizacja łączy oba światy."
+      }
+    }
+  },
+  {
+    "key": "analogGrowth",
+    "sort_order": 3,
+    "audience_tone": "b2c",
+    "default_week_offset": 0,
+    "locales": {
+      "de": {
+        "slug": "warum-analoges-gaming-in-einer-digitalen-welt-waechst",
+        "title": "Warum analoges Gaming in einer durchdigitalisierten Welt wächst",
+        "summary": "Warum immer mehr Menschen nach acht Stunden Bildschirmarbeit zu Miniaturen, Karten und Würfeln greifen – und welche Rolle Software dabei spielen sollte."
+      },
+      "en": {
+        "slug": "why-analog-gaming-is-growing-in-a-digital-world",
+        "title": "Why Analog Gaming Keeps Growing in a Hyper-Digital World",
+        "summary": "Why screen-fatigued adults are flocking back to miniatures, cards, and dice—and what role software should (and shouldn't) play at the table."
+      },
+      "fr": {
+        "slug": "pourquoi-le-jeu-analogique-grandit-dans-un-monde-numerique",
+        "title": "Pourquoi le jeu analogique continue de grandir dans un monde hyper-numérique",
+        "summary": "Pourquoi de plus en plus d’adultes reviennent aux figurines, cartes et dés après huit heures d’écran — et quel rôle le logiciel doit jouer."
+      },
+      "pl": {
+        "slug": "dlaczego-gry-analogowe-rosna-w-cyfrowym-swiecie",
+        "title": "Dlaczego gry analogowe rosną w maksymalnie zdigitalizowanym świecie",
+        "summary": "Dlaczego coraz więcej osób po ośmiu godzinach przed ekranem sięga po figurki, karty i kości – oraz jaką rolę powinno w tym pełnić oprogramowanie."
+      }
+    }
+  },
+  {
+    "key": "casualVsCompetitive",
+    "sort_order": 4,
+    "audience_tone": "b2c",
+    "default_week_offset": 1,
+    "locales": {
+      "de": {
+        "slug": "casual-oder-kompetitiv-erwartungen-vor-dem-spiel",
+        "title": "Casual oder kompetitiv? Warum das Wort „entspannt“ am Spieltisch nichts bedeutet",
+        "summary": "Warum die meisten einseitigen Tabletop- und Commander-Runden an unklaren Begriffen scheitern – und wie Open-List und Match-Parameter das vorab lösen."
+      },
+      "en": {
+        "slug": "casual-vs-competitive-setting-expectations-before-the-game",
+        "title": "Casual vs. Competitive: Why the Word \"Relaxed\" Means Nothing at the Table",
+        "summary": "Why lopsided tabletop and Commander games rarely come from bad intentions—and how Open-List challenges and explicit match parameters fix mismatches before Turn 1."
+      },
+      "fr": {
+        "slug": "casual-ou-competitif-clarifier-les-attentes-avant-la-partie",
+        "title": "Casual ou compétitif ? Pourquoi le mot « détente » ne veut rien dire à la table",
+        "summary": "Pourquoi les parties à sens unique viennent rarement de mauvaise foi — et comment l’Open-List et des paramètres clairs évitent les malentendus avant le tour 1."
+      },
+      "pl": {
+        "slug": "casual-czy-turniejowo-ustalanie-oczekiwan-przed-gra",
+        "title": "Casual czy turniejowo? Dlaczego słowo „na luzie” przy stole nic nie znaczy",
+        "summary": "Dlaczego jednostronne gry rzadko wynikają ze złej woli – i jak Open-List oraz jasne parametry meczu rozwiązują problem przed pierwszą turą."
+      }
+    }
+  },
+  {
+    "key": "returningPlayer",
+    "sort_order": 5,
+    "audience_tone": "b2c",
+    "default_week_offset": 2,
+    "locales": {
+      "de": {
+        "slug": "wiedereinstieg-ins-tabletop-und-tcg-hobby",
+        "title": "Der Wiedereinstieg – wenn zwischen zwei Spielen fünf Jahre liegen",
+        "summary": "Nach Jahren Pause zurück an den Spieltisch: Wie kleinere Punktgrößen, klare Casual-Matches und digitale Begleiter den Wiedereinstieg leicht machen."
+      },
+      "en": {
+        "slug": "returning-to-the-tabletop-hobby-after-a-long-break",
+        "title": "Returning to the Table When Five Years Passed Between Games",
+        "summary": "Coming back to tabletop gaming after career or family life took over? Here is how smaller games, clear casual matchups, and table companions make re-entry easy."
+      },
+      "fr": {
+        "slug": "reprendre-le-wargame-et-le-tcg-apres-une-longue-pause",
+        "title": "Revenir à la table quand cinq années séparent deux parties",
+        "summary": "De retour au hobby après des années de pause ? Petits formats, parties détente claires et compagnons numériques rendent la reprise simple et agréable."
+      },
+      "pl": {
+        "slug": "powrot-do-tabletopu-i-tcg-po-dlugiej-przerwie",
+        "title": "Powrót do stołu, gdy między dwiema grami minęło pięć lat",
+        "summary": "Wracasz do gier bez prądu po przerwie na pracę lub rodzinę? Zobacz, jak mniejsze formaty, jasne gry casual i cyfrowi asystenci ułatwiają start."
+      }
+    }
+  },
+  {
+    "key": "newCity",
+    "sort_order": 6,
+    "audience_tone": "b2c",
+    "default_week_offset": 3,
+    "locales": {
+      "de": {
+        "slug": "neu-in-der-stadt-als-tabletop-und-tcg-spieler",
+        "title": "Neu in der Stadt – mit Kisten voller Miniaturen und null Mitspielern",
+        "summary": "Wie man nach einem Umzug in einer neuen Stadt schnell Anschluss an lokale Tabletop-Vereine, TCG-Runden und Pen-&-Paper-Gruppen findet."
+      },
+      "en": {
+        "slug": "moving-to-a-new-city-as-a-tabletop-player",
+        "title": "Moving to a New City With Boxes of Miniatures and Zero Opponents",
+        "summary": "Just moved? Here is how tabletop wargamers, TCG players, and RPG fans quickly plug into local game stores, clubs, and pickup matches."
+      },
+      "fr": {
+        "slug": "nouveau-en-ville-avec-des-cartons-de-figurines-et-zero-adversaire",
+        "title": "Nouveau en ville — des cartons de figurines et zéro adversaire",
+        "summary": "Vous venez de déménager ? Voici comment les joueurs de wargame, TCG et JDR rejoignent rapidement les boutiques, clubs et parties locales."
+      },
+      "pl": {
+        "slug": "nowy-w-miescie-z-kartonami-figurek-i-zerem-przeciwnikow",
+        "title": "Nowy w mieście – z kartonami figurek i zerem przeciwników",
+        "summary": "Właśnie się przeprowadziłeś? Zobacz, jak gracze bitewniaków, TCG i RPG szybko odnajdują lokalne sklepy, kluby i otwarte gry."
+      }
+    }
+  },
+  {
+    "key": "narrativeCampaign",
+    "sort_order": 7,
+    "audience_tone": "b2c",
+    "default_week_offset": 4,
+    "locales": {
+      "de": {
+        "slug": "narrative-kampagnen-die-nicht-nach-drei-wochen-sterben",
+        "title": "Wie eine narrative Kampagne die dritte Woche überlebt",
+        "summary": "Warum die meisten Tabletop- und Pen-&-Paper-Kampagnen nach wenigen Wochen einschlafen – und welche Struktur sie dauerhaft am Leben hält."
+      },
+      "en": {
+        "slug": "running-a-narrative-campaign-that-survives-week-three",
+        "title": "Running a Narrative Campaign That Doesn't Die After Week Three",
+        "summary": "Why most wargaming Crusades and RPG campaigns fizzle out after a month—and the lightweight structure that carries them to a real finale."
+      },
+      "fr": {
+        "slug": "mener-une-campagne-narrative-qui-survit-a-la-troisieme-semaine",
+        "title": "Comment une campagne narrative survit à la troisième semaine",
+        "summary": "Pourquoi la plupart des campagnes wargaming et JDR s’essoufflent après un mois — et la structure légère qui les mène jusqu’à un vrai final."
+      },
+      "pl": {
+        "slug": "jak-poprowadzic-kampanie-narracyjna-ktora-przetrwa-trzeci-tydzien",
+        "title": "Jak poprowadzić kampanię narracyjną, która nie umrze po trzecim tygodniu",
+        "summary": "Dlaczego większość kampanii bitewniakowych i RPG wygasa po miesiącu – i jaka lekka struktura pozwala doprowadzić je do prawdziwego finału."
+      }
+    }
+  },
+  {
+    "key": "expensiveShelf",
+    "sort_order": 8,
+    "audience_tone": "b2b",
+    "default_week_offset": 5,
+    "locales": {
+      "de": {
+        "slug": "dein-spieltisch-ist-dein-teuerstes-regal",
+        "title": "Dein Spieltisch ist dein teuerstes Regal",
+        "summary": "Warum ein leerer Spieltisch am Dienstagabend bares Geld kostet – und wie transparente Tischbuchung und Kalender-Blocker Quadratmeter profitabel machen."
+      },
+      "en": {
+        "slug": "your-gaming-table-is-your-most-expensive-shelf",
+        "title": "Your Gaming Table Is Your Most Expensive Shelf",
+        "summary": "Why an empty Tuesday-night table quietly drains retail rent—and how live table booking and calendar blockers turn floor space into steady foot traffic."
+      },
+      "fr": {
+        "slug": "votre-table-de-jeu-est-votre-rayon-le-plus-cher",
+        "title": "Votre table de jeu est votre rayon le plus cher",
+        "summary": "Pourquoi une table vide un mardi soir pèse sur votre loyer — et comment la réservation en direct et les bloqueurs rentabilisent chaque mètre carré."
+      },
+      "pl": {
+        "slug": "twoj-stol-do-gry-to-twoja-najdrozsza-polka",
+        "title": "Twój stół do gry to Twoja najdroższa półka",
+        "summary": "Dlaczego pusty stół we wtorkowy wieczór realnie kosztuje czynsz – oraz jak rezerwacje na żywo i blokady w kalendarzu zamieniają metraż w stałych klientów."
+      }
+    }
+  },
+  {
+    "key": "thatGuy",
+    "sort_order": 9,
+    "audience_tone": "b2b",
+    "default_week_offset": 6,
+    "locales": {
+      "de": {
+        "slug": "das-that-guy-problem-im-tabletop-und-tcg",
+        "title": "Das „That Guy“-Problem – warum ein einziger Spieler fünf Stammgäste kostet",
+        "summary": "Warum stille Abwanderung im Tabletop oft an einzelnen Problem-Spielern liegt – und wie stilles Feedback und saubere Hausverbote Communities schützen."
+      },
+      "en": {
+        "slug": "the-that-guy-problem-in-tabletop-and-tcg",
+        "title": "The \"That Guy\" Problem—Why One Player Costs You Five Regulars",
+        "summary": "Why silent player churn in tabletop and TCG communities often comes down to one bad actor—and how private feedback and scoped venue bans protect your tables."
+      },
+      "fr": {
+        "slug": "le-probleme-that-guy-dans-le-tabletop-et-tcg",
+        "title": "Le problème « That Guy » : pourquoi un seul joueur vous coûte cinq habitués",
+        "summary": "Pourquoi le départ silencieux des joueurs vient souvent d'un seul élément perturbateur — et comment le feedback privé et les bannissements locaux protègent vos tables."
+      },
+      "pl": {
+        "slug": "problem-that-guy-w-grach-bitewnych-i-tcg",
+        "title": "Problem „That Guy” – dlaczego jeden gracz kosztuje Cię pięciu stałych bywalców",
+        "summary": "Dlaczego cichy odpływ graczy w społecznościach bitewniaków i TCG często wynika z jednej osoby – oraz jak prywatny feedback i lokalne bany chronią Twoje stoły."
+      }
+    }
+  },
+  {
+    "key": "quietChurn",
+    "sort_order": 10,
+    "audience_tone": "b2b",
+    "default_week_offset": 7,
+    "locales": {
+      "de": {
+        "slug": "der-stille-kundenverlust-im-local-game-store",
+        "title": "Der stille Kundenverlust im Local Game Store",
+        "summary": "Warum über die Hälfte der Tabletop-Spieler weniger als einmal pro Monat spielt, was ein Stammkunde wert ist – und wie Stores diesen Verlust stoppen."
+      },
+      "en": {
+        "slug": "the-quiet-churn-inside-every-local-game-store",
+        "title": "The Quiet Churn Inside Every Local Game Store",
+        "summary": "Why over half of wargamers play less than once a month, what a regular player spends each year, and how FLGS owners stop silent player churn."
+      },
+      "fr": {
+        "slug": "la-perte-silencieuse-de-clients-en-boutique-de-jeu",
+        "title": "La perte silencieuse de clients en boutique de jeu",
+        "summary": "Pourquoi plus de la moitié des joueurs jouent moins d'une fois par mois, ce que vaut un habitué par an et comment les boutiques stoppent cette hémorragie."
+      },
+      "pl": {
+        "slug": "cicha-utrata-klientow-w-local-game-store",
+        "title": "Cicha utrata klientów w Local Game Store",
+        "summary": "Dlaczego ponad połowa graczy tabletop gra rzadziej niż raz w miesiącu, ile wart jest stały klient i jak sklepy mogą zatrzymać cichy odpływ graczy."
+      }
+    }
+  },
+  {
+    "key": "armyDust",
+    "sort_order": 11,
+    "audience_tone": "b2c",
+    "default_week_offset": 8,
+    "locales": {
+      "de": {
+        "slug": "warum-deine-armee-im-regal-verstaubt",
+        "title": "Warum die Armee im Regal verstaubt",
+        "summary": "Warum die meisten Spieler weniger als einmal im Monat zum Spielen kommen – und wie klare Match-Regeln, Async-Ligen und Tischsuche das ändern."
+      },
+      "en": {
+        "slug": "why-your-army-ends-up-collecting-dust",
+        "title": "Why Your Army Ends Up Collecting Dust",
+        "summary": "Why over half of tabletop players manage less than one game a month—and how clear match rules, async leagues, and live table booking bring you back to the table."
+      },
+      "fr": {
+        "slug": "pourquoi-ton-armee-prend-la-poussiere-sur-letagere",
+        "title": "Pourquoi ton armée prend la poussière sur l'étagère",
+        "summary": "Pourquoi plus de la moitié des joueurs jouent moins d'une fois par mois — et comment des règles claires, les ligues async et la réservation de tables changent tout."
+      },
+      "pl": {
+        "slug": "dlaczego-twoja-armia-kurzy-sie-na-polce",
+        "title": "Dlaczego Twoja armia kurzy się na półce",
+        "summary": "Dlaczego ponad połowa graczy gra rzadziej niż raz w miesiącu — i jak jasne zasady meczów, ligi async oraz rezerwacja stołów przywracają radość z gry."
+      }
+    }
+  },
+  {
+    "key": "orderAtTheTable",
+    "sort_order": 12,
+    "audience_tone": "b2b",
+    "default_week_offset": 9,
+    "locales": {
+      "de": {
+        "slug": "ordnung-am-spieltisch-discord-und-vereinsorganisation",
+        "title": "Warum wir in Chatverläufen nach Spieltischen suchen",
+        "summary": "Wie lokale Game Stores und Tabletop-Clubs Tischreservierungen, Events und bidirektionale Discord-Synchronisation ohne Excel- und Chat-Chaos lösen."
+      },
+      "en": {
+        "slug": "order-at-the-table-discord-and-club-management",
+        "title": "Why We Search Chat Histories for Gaming Tables",
+        "summary": "How local game stores and tabletop clubs solve table reservations, events, and bidirectional Discord sync without spreadsheet or chat chaos."
+      },
+      "fr": {
+        "slug": "ordre-a-la-table-discord-et-gestion-de-club",
+        "title": "Pourquoi nous cherchons des tables de jeu dans des fils de discussion",
+        "summary": "Comment les boutiques de jeux et clubs résolvent les réservations de tables, les événements et la synchronisation bidirectionnelle Discord sans tableurs."
+      },
+      "pl": {
+        "slug": "porzadek-przy-stole-discord-i-organizacja-klubu",
+        "title": "Dlaczego szukamy wolnych stołów w historii czatu",
+        "summary": "Jak lokalne sklepy z grami i kluby rozwiązują rezerwacje stołów, wydarzenia i dwukierunkową synchronizację z Discordem bez arkuszy i chaosu."
+      }
+    }
+  },
+  {
+    "key": "asyncLeagues",
+    "sort_order": 13,
+    "audience_tone": "b2b",
+    "default_week_offset": 10,
+    "locales": {
+      "de": {
+        "slug": "warum-async-ligen-volle-tische-bringen",
+        "title": "Das Wochenende gehört nicht mehr dem Turnier",
+        "summary": "Warum klassische Ganztagesturniere viele Spieler ausschließen und wie asynchrone Swiss-Ligen unter der Woche für volle Spieltische sorgen."
+      },
+      "en": {
+        "slug": "why-async-leagues-fill-tables",
+        "title": "The Weekend No Longer Belongs to the Tournament",
+        "summary": "Why full-day weekend tournaments exclude busy players—and how asynchronous Swiss leagues keep local game store tables full all week."
+      },
+      "fr": {
+        "slug": "pourquoi-les-ligues-asynchrones-remplissent-les-tables",
+        "title": "Le week-end n'appartient plus uniquement au tournoi",
+        "summary": "Pourquoi les tournois d'une journée entière excluent de nombreux joueurs — et comment les ligues suisses asynchrones remplissent les tables toute la semaine."
+      },
+      "pl": {
+        "slug": "dlaczego-ligi-asynchroniczne-zapelniaja-stoly",
+        "title": "Weekend nie należy już wyłącznie do turnieju",
+        "summary": "Dlaczego całodniowe turnieje weekendowe wykluczają wielu graczy i jak asynchroniczne ligi szwajcarskie zapełniają stoły w środku tygodnia."
+      }
+    }
+  },
+  {
+    "key": "serverBrowser",
+    "sort_order": 14,
+    "audience_tone": "b2c",
+    "default_week_offset": 11,
+    "locales": {
+      "de": {
+        "slug": "der-serverbrowser-fuer-analoges-gaming",
+        "title": "Der Serverbrowser für eine analoge Welt",
+        "summary": "Warum analoges Gaming bis heute keinen zentralen Serverbrowser hatte – und wie Spieler kostenlos Tische, Ligen, Deckbuilder und Companions nutzen."
+      },
+      "en": {
+        "slug": "the-server-browser-for-analog-gaming",
+        "title": "The Server Browser for an Analog World",
+        "summary": "Why analog gaming still lacks a central server browser—and how players use free table booking, async leagues, deckbuilders, and companions."
+      },
+      "fr": {
+        "slug": "le-navigateur-de-serveurs-du-jeu-analogique",
+        "title": "Le navigateur de serveurs pour un monde analogique",
+        "summary": "Pourquoi le jeu analogique manquait encore d'un navigateur de serveurs central — et comment les joueurs profitent gratuitement des tables, ligues, deckbuilders et compagnons."
+      },
+      "pl": {
+        "slug": "przegladarka-serwerow-dla-analogowego-gamingu",
+        "title": "Przeglądarka serwerów dla analogowego świata",
+        "summary": "Dlaczego gry bez prądu wciąż nie miały centralnej przeglądarki serwerów — i jak gracze korzystają za darmo z rezerwacji stołów, lig, deckbuilderów i towarzyszy."
+      }
+    }
+  }
+]

@@ -109,7 +109,8 @@
     "system": "BSData & System",
     "companions": "Companions & Bögen",
     "accessDenied": "Zugriff verweigert: Dein Salesman-Account hat nur Zugriff auf Statistiken und Lizenzen.",
-    "backToStats": "Zurück zu den Statistiken"
+    "backToStats": "Zurück zu den Statistiken",
+    "blog": "Blog-Zeitplan"
   },
   "stats": {
     "headerTitle": "PLATTFORM-STATISTIKEN",
@@ -211,5 +212,39 @@
     "deleteClub": "Club konnte nicht gelöscht werden.",
     "sync": "Sync-Fehler.",
     "addRepo": "Fehler beim Hinzufügen."
+  },
+  "blogSchedule": {
+    "headerTitle": "BLOG-VERÖFFENTLICHUNGSPLAN & BROADCAST",
+    "headerSubtitle": "Steuere Veröffentlichungsdaten der Blog-Artikel, globale App-Feed-Ankündigungen und den automatischen Discord-Broadcast an alle verbundenen Server.",
+    "statTotal": "ARTIKEL GESAMT",
+    "statLive": "AKTUELL LIVE",
+    "statScheduled": "GEPLANT",
+    "statAnnounced": "ANGEKÜNDIGT (FEED & DISCORD)",
+    "cadenceTitle": "AUTO-KADENZ ANWENDEN",
+    "cadenceSubtitle": "Setzt den gesamten Veröffentlichungsplan neu: N Artikel sofort live, danach automatisch 1 Artikel alle X Tage.",
+    "liveCountLabel": "Sofort live",
+    "intervalDaysLabel": "Abstand (Tage)",
+    "applyCadenceBtn": "Zeitplan anwenden",
+    "processDueBtn": "Fällige jetzt ausspielen",
+    "colOrder": "#",
+    "colArticle": "Artikel",
+    "colStatus": "Status",
+    "colPublishAt": "Veröffentlichung (Lokalzeit)",
+    "colEnabled": "Aktiv",
+    "colBroadcast": "Feed & Discord",
+    "colActions": "Aktionen",
+    "statusLive": "LIVE",
+    "statusScheduled": "GEPLANT",
+    "statusPaused": "PAUSIERT",
+    "announcedBadge": "Gepusht ({count} Server)",
+    "pendingBroadcastBadge": "Ausstehend",
+    "saveDateTooltip": "Datum speichern",
+    "publishNowTooltip": "Sofort veröffentlichen & ankündigen",
+    "reannounceTooltip": "Jetzt in Feed & alle Discord-Server pushen",
+    "savedNotice": "Zeitplan gespeichert.",
+    "publishedNotice": "Artikel veröffentlicht und angekündigt.",
+    "announcedNotice": "Ankündigung in den Feed & alle Discord-Server gesendet.",
+    "cadenceAppliedNotice": "Auto-Kadenz angewendet.",
+    "processedNotice": "Fällige Blog-Ankündigungen geprüft."
   }
 }

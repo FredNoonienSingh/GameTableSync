@@ -652,3 +652,134 @@ export function getLocalizedSlugMap(postKey: BlogPostKey): Record<BlogLocale, st
 export function getAllBlogPostKeys(): BlogPostKey[] {
   return POST_CONFIGS.map((cfg) => cfg.key);
 }
+
+export interface BlogScheduleEntry {
+  post_key: string;
+  sort_order: number;
+  publish_at: string | null;
+  is_enabled: boolean;
+  is_live: boolean;
+}
+
+const DEFAULT_LIVE_COUNT = 3;
+const DEFAULT_ANCHOR_UTC_MS = Date.UTC(2026, 11, 14, 9, 0, 0);
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+function buildFallbackSchedule(nowMs: number = Date.now()): Map<string, BlogScheduleEntry> {
+  const map = new Map<string, BlogScheduleEntry>();
+  POST_CONFIGS.forEach((cfg, idx) => {
+    const weekOffset = idx < DEFAULT_LIVE_COUNT ? 0 : idx - DEFAULT_LIVE_COUNT + 1;
+    const pubMs = DEFAULT_ANCHOR_UTC_MS + weekOffset * WEEK_MS;
+    map.set(cfg.key, {
+      post_key: cfg.key,
+      sort_order: idx + 1,
+      publish_at: new Date(pubMs).toISOString(),
+      is_enabled: true,
+      is_live: pubMs <= nowMs,
+    });
+  });
+  return map;
+}
+
+export async function fetchBlogScheduleMap(): Promise<Map<string, BlogScheduleEntry>> {
+  const backendBase = (
+    process.env.BACKEND_INTERNAL_URL ||
+    process.env.NEXT_PUBLIC_BACKEND_URL ||
+    ''
+  )
+    .trim()
+    .replace(/\/+$/, '');
+
+  if (!backendBase) {
+    return buildFallbackSchedule();
+  }
+
+  try {
+    const res = await fetch(`${backendBase}/api/blog/schedule`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) {
+      return buildFallbackSchedule();
+    }
+    const data = (await res.json()) as { items?: BlogScheduleEntry[] };
+    if (!Array.isArray(data?.items) || data.items.length === 0) {
+      return buildFallbackSchedule();
+    }
+    const map = new Map<string, BlogScheduleEntry>();
+    for (const item of data.items) {
+      if (item && typeof item.post_key === 'string') {
+        map.set(item.post_key, item);
+      }
+    }
+    return map;
+  } catch {
+    return buildFallbackSchedule();
+  }
+}
+
+export async function getPublishedBlogPosts(locale: string): Promise<BlogPostItem[]> {
+  const scheduleMap = await fetchBlogScheduleMap();
+  const allPosts = getBlogPosts(locale);
+
+  const liveWithSort = allPosts
+    .map((post) => {
+      const sched = scheduleMap.get(post.id);
+      if (!sched || !sched.is_live) return null;
+      const publishedAt =
+        sched.publish_at && sched.publish_at.length >= 10
+          ? sched.publish_at.slice(0, 10)
+          : post.publishedAt;
+      const pubMs = sched.publish_at ? Date.parse(sched.publish_at) || 0 : 0;
+      return {
+        post: { ...post, publishedAt },
+        pubMs,
+        sortOrder: sched.sort_order ?? 999,
+      };
+    })
+    .filter((entry): entry is { post: BlogPostItem; pubMs: number; sortOrder: number } => entry !== null);
+
+  liveWithSort.sort((a, b) => {
+    if (b.pubMs !== a.pubMs) return b.pubMs - a.pubMs;
+    return a.sortOrder - b.sortOrder;
+  });
+
+  return liveWithSort.map((entry) => entry.post);
+}
+
+export async function getPublishedBlogPostKeys(): Promise<BlogPostKey[]> {
+  const scheduleMap = await fetchBlogScheduleMap();
+  return POST_CONFIGS.filter((cfg) => Boolean(scheduleMap.get(cfg.key)?.is_live)).map(
+    (cfg) => cfg.key
+  );
+}
+
+export async function findPublishedBlogPostBySlug(
+  locale: string,
+  slug: string
+): Promise<{ post: BlogPostItem; postKey: BlogPostKey; index: number; allPosts: BlogPostItem[] } | null> {
+  const cleanSlug = decodeURIComponent(slug || '').trim().toLowerCase();
+  if (!cleanSlug) return null;
+
+  let matchedKey: BlogPostKey | null = null;
+  for (const cfg of POST_CONFIGS) {
+    if (cfg.key.toLowerCase() === cleanSlug) {
+      matchedKey = cfg.key;
+      break;
+    }
+    for (const loc of BLOG_LOCALES) {
+      if (CATALOGS[loc].posts[cfg.key].slug.toLowerCase() === cleanSlug) {
+        matchedKey = cfg.key;
+        break;
+      }
+    }
+    if (matchedKey) break;
+  }
+
+  if (!matchedKey) return null;
+
+  const published = await getPublishedBlogPosts(locale);
+  const index = published.findIndex((p) => p.id === matchedKey);
+  if (index < 0) return null;
+  return { post: published[index], postKey: matchedKey, index, allPosts: published };
+}

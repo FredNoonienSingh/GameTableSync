@@ -22,6 +22,7 @@ class Announcement(db.Model):
     )
     title = db.Column(db.String(160), nullable=False)
     body = db.Column(db.Text, nullable=False)
+    link_url = db.Column(db.String(512), nullable=True)
     image_url = db.Column(db.String(512), nullable=True)
     s3_key = db.Column(db.String(512), nullable=True)
     is_pinned = db.Column(db.Boolean, default=False, nullable=False)

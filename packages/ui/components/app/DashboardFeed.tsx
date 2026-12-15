@@ -464,7 +464,14 @@ export function DashboardFeed({
             {visibleItems.map((item) => {
               const km = kindMeta(item);
               const displayTime = formatDateTime(item.event_time || item.timestamp, locale);
-              const targetHref = item.href_path ? `/${locale}${item.href_path}` : null;
+              const isExternalHref = Boolean(
+                item.href_path && /^https?:\/\//i.test(item.href_path)
+              );
+              const targetHref = item.href_path
+                ? isExternalHref
+                  ? item.href_path
+                  : `/${locale}${item.href_path}`
+                : null;
               const clubInitials = item.club?.name
                 ? item.club.name
                     .split(/\s+/)
@@ -642,18 +649,32 @@ export function DashboardFeed({
                         )}
                       </Group>
 
-                      {targetHref && (
-                        <Button
-                          component={Link}
-                          href={targetHref}
-                          variant="default"
-                          size="compact-xs"
-                          className="gts-btn-ghost"
-                          rightSection={<IconArrowRight size={13} />}
-                        >
-                          {labels.openDetails}
-                        </Button>
-                      )}
+                      {targetHref &&
+                        (isExternalHref ? (
+                          <Button
+                            component="a"
+                            href={targetHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="default"
+                            size="compact-xs"
+                            className="gts-btn-ghost"
+                            rightSection={<IconArrowRight size={13} />}
+                          >
+                            {labels.openDetails}
+                          </Button>
+                        ) : (
+                          <Button
+                            component={Link}
+                            href={targetHref}
+                            variant="default"
+                            size="compact-xs"
+                            className="gts-btn-ghost"
+                            rightSection={<IconArrowRight size={13} />}
+                          >
+                            {labels.openDetails}
+                          </Button>
+                        ))}
                     </Group>
 
                     {/* Bidirectional Discord-Mirrored Comments */}

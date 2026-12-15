@@ -79,6 +79,7 @@ export default function DashboardPage() {
           filter: opts.kind,
           limit: String(FEED_BATCH_SIZE),
           offset: String(nextOffset),
+          locale,
         });
         if (opts.clubId) {
           params.set('club_id', opts.clubId);

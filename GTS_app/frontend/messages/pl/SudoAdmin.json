@@ -109,7 +109,8 @@
     "system": "BSData i System",
     "companions": "Companions i Karty",
     "accessDenied": "Brak dostępu: Twoje konto Salesman ma dostęp wyłącznie do Statystyk i Licencji.",
-    "backToStats": "Powrót do Statystyk"
+    "backToStats": "Powrót do Statystyk",
+    "blog": "Harmonogram Bloga"
   },
   "stats": {
     "headerTitle": "STATYSTYKI PLATFORMY",
@@ -211,5 +212,39 @@
     "deleteClub": "Nie udało się usunąć klubu.",
     "sync": "Błąd synchronizacji.",
     "addRepo": "Nie udało się dodać repozytorium."
+  },
+  "blogSchedule": {
+    "headerTitle": "HARMONOGRAM PUBLIKACJI BLOGA I BROADCAST",
+    "headerSubtitle": "Zarządzaj datami publikacji artykułów, ogłoszeniami w tablicy aplikacji GTS oraz automatyczną wysyłką na wszystkie połączone serwery Discord.",
+    "statTotal": "WSZYSTKIE ARTYKUŁY",
+    "statLive": "OPUBLIKOWANE",
+    "statScheduled": "ZAPLANOWANE",
+    "statAnnounced": "OGŁOSZONE (FEED I DISCORD)",
+    "cadenceTitle": "ZASTOSUJ AUTO-HARMONOGRAM",
+    "cadenceSubtitle": "Resetuje harmonogram: N artykułów od razu online, potem automatycznie 1 artykuł co X dni.",
+    "liveCountLabel": "Od razu online",
+    "intervalDaysLabel": "Odstęp (dni)",
+    "applyCadenceBtn": "Zastosuj harmonogram",
+    "processDueBtn": "Przetwórz zaległe teraz",
+    "colOrder": "#",
+    "colArticle": "Artykuł",
+    "colStatus": "Status",
+    "colPublishAt": "Publikacja (czas lokalny)",
+    "colEnabled": "Aktywny",
+    "colBroadcast": "Feed i Discord",
+    "colActions": "Akcje",
+    "statusLive": "ONLINE",
+    "statusScheduled": "ZAPLANOWANY",
+    "statusPaused": "WSTRZYMANY",
+    "announcedBadge": "Wysłano ({count} serwerów)",
+    "pendingBroadcastBadge": "Oczekuje",
+    "saveDateTooltip": "Zapisz datę",
+    "publishNowTooltip": "Opublikuj i ogłoś teraz",
+    "reannounceTooltip": "Wyślij teraz do Feedu i na wszystkie serwery Discord",
+    "savedNotice": "Harmonogram zapisany.",
+    "publishedNotice": "Artykuł opublikowany i ogłoszony.",
+    "announcedNotice": "Ogłoszenie wysłane do Feedu i na wszystkie serwery Discord.",
+    "cadenceAppliedNotice": "Auto-harmonogram zastosowany.",
+    "processedNotice": "Sprawdzono należne ogłoszenia blogowe."
   }
 }

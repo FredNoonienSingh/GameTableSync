@@ -164,5 +164,10 @@
     "tag_completed": "Zakończone",
     "tag_active": "Aktywna",
     "tag_narrative": "Narracyjna"
+  },
+  "blog": {
+    "eyebrow": "GAMETABLESYNC JOURNAL • NOWY ARTYKUŁ",
+    "read_cta": "Czytaj artykuł",
+    "footer": "Blog GameTableSync • Więcej artykułów na gametablesync.com"
   }
 }

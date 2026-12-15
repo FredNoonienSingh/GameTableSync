@@ -2,26 +2,15 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import {
   BLOG_LOCALES,
-  findBlogPostBySlug,
-  getAllBlogPostKeys,
-  getBlogPosts,
+  findPublishedBlogPostBySlug,
   getLocalizedSlugMap,
   resolveBlogLocale,
 } from '../../../../lib/blog';
 import { BlogArticleClient } from './BlogArticleClient';
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://gametablesync.com').replace(/\/+$/, '');
+export const dynamic = 'force-dynamic';
 
-export function generateStaticParams() {
-  const params: { locale: string; slug: string }[] = [];
-  for (const key of getAllBlogPostKeys()) {
-    const slugMap = getLocalizedSlugMap(key);
-    for (const loc of BLOG_LOCALES) {
-      params.push({ locale: loc, slug: slugMap[loc] });
-    }
-  }
-  return params;
-}
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://gametablesync.com').replace(/\/+$/, '');
 
 export async function generateMetadata({
   params,
@@ -30,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = resolveBlogLocale(locale);
-  const found = findBlogPostBySlug(loc, slug);
+  const found = await findPublishedBlogPostBySlug(loc, slug);
   if (!found) {
     return {};
   }
@@ -57,6 +46,7 @@ export async function generateMetadata({
       title: post.seoTitle,
       description: post.metaDescription,
       url: canonicalUrl,
+      siteName: 'GameTableSync',
       type: 'article',
       publishedTime: `${post.publishedAt}T00:00:00Z`,
       tags: post.tags,
@@ -71,7 +61,7 @@ export default async function BlogArticlePage({
 }) {
   const { locale, slug } = await params;
   const loc = resolveBlogLocale(locale);
-  const found = findBlogPostBySlug(loc, slug);
+  const found = await findPublishedBlogPostBySlug(loc, slug);
 
   if (!found) {
     notFound();
@@ -82,7 +72,7 @@ export default async function BlogArticlePage({
     permanentRedirect(`/${loc}/blog/${found.post.slug}`);
   }
 
-  const allPosts = getBlogPosts(loc);
+  const allPosts = found.allPosts;
   const prev = found.index > 0 ? allPosts[found.index - 1] : null;
   const next = found.index < allPosts.length - 1 ? allPosts[found.index + 1] : null;
 

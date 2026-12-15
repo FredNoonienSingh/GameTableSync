@@ -1,0 +1,86 @@
+{
+  "home": {
+    "title": "GameTableSync — Spieltische, Turniere & Discord-Sync für Tabletop, TCG & RPG",
+    "description": "Die All-in-One-Plattform für Local Game Stores, Tabletop-Vereine und Spieler: Live-Tischbuchung, Pickup Games, Swiss/K.O.- & Async-Turniere, Kampagnen, 7-System-TCG-Deckbuilder und bidirektionaler Discord-Bot."
+  },
+  "organizers": {
+    "title": "Für Clubs, Stores & Turnier-Orgas | GameTableSync",
+    "description": "Optimiere deinen Local Game Store oder Tabletop-Verein: eigene Storefront, Live-Tischkalender mit Ein-Klick-Blockern, Swiss/K.O.- & Async-Ligen, Schichtplaner, Hausverbote und 2-Wege-Discord-Bot."
+  },
+  "players": {
+    "title": "Für Spieler — Dauerhaft 0,00 € | GameTableSync",
+    "description": "Finde offene Tabletop-, TCG- & RPG-Spiele, buche freie Tische, lade NewRecruit-JSON-Listen hoch, baue Decks in 7 TCG-Systemen, verfolge dein ELO und nutze Live Battle Companions — komplett kostenlos."
+  },
+  "pricing": {
+    "title": "Preise & Lizenzen für Stores & Vereine | GameTableSync",
+    "description": "Transparente Tarife für Vereine (Outpost ab 15 €/Monat) und Local Game Stores (Stronghold, Citadel, Fortress of Terra) — inklusive e.V.-Rabatt und dauerhaft kostenlosem Zugang für alle Spieler."
+  },
+  "documentation": {
+    "title": "Dokumentation & Benutzerhandbuch | GameTableSync",
+    "description": "Schritt-für-Schritt-Anleitungen mit echten Live-Komponenten für Spieler, Store-Besitzer und Club-Vorstände: Pickup Games, Turniere, Deckbuilder, Store-Setup und Discord-Bot."
+  },
+  "docGettingStarted": {
+    "title": "Erste Schritte & Spieler-Dashboard — Dokumentation | GameTableSync",
+    "description": "In 5 Schritten startklar: kostenlosen Account erstellen, Discord verknüpfen, Stores unter /locations beitreten, Dashboard-Feed nutzen und ELO-Ranglisten verfolgen."
+  },
+  "docPickupGames": {
+    "title": "Pickup Games & Live-Tischbuchung — Dokumentation | GameTableSync",
+    "description": "Wie offene 1v1/2v2-Herausforderungen, Systemfilter, Open/Closed Lists, Zeitkonflikt-Prüfung und automatische Tischreservierung funktionieren."
+  },
+  "docOrganizedPlay": {
+    "title": "Turniere & Kampagnen (Organized Play) — Dokumentation | GameTableSync",
+    "description": "Alles zu Swiss- & K.O.-Turnieren, asynchronen Ligen, dualer Ergebnisbestätigung, Judge-Portal und allen 5 Kampagnen-Archetypen für Wargaming & RPG."
+  },
+  "docDeckbuilders": {
+    "title": "TCG-Deckbuilder (7 Systeme) — Dokumentation | GameTableSync",
+    "description": "Live-Anleitung zum 7-System-TCG-Deckbuilder für Magic, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, Flesh & Blood und Star Wars: Unlimited mit Banlist-Prüfung und Import/Export."
+  },
+  "docCompanions": {
+    "title": "Wargaming & RPG Studios — Dokumentation | GameTableSync",
+    "description": "NewRecruit-JSON Armeelisten-Viewer, Necromunda Gang Studio, Wargaming-Kampagnenkräfte und 6-System-RPG-Charakterbögen inkl. Live-Würfel-Tray."
+  },
+  "docClubSetup": {
+    "title": "Store & Club starten: Basisdaten — Dokumentation | GameTableSync",
+    "description": "Schritt 1 für Stores & Vereine: Store-Slot oder Virtuellen Club anlegen, Adresse, Öffnungszeiten, Spielsysteme und Privat-Modus in 3 Minuten einrichten."
+  },
+  "docClubTables": {
+    "title": "Spieltische & Sperrzeiten verwalten — Dokumentation | GameTableSync",
+    "description": "Schritt 2 für Stores & Vereine: Wargaming- & TCG-Tische anlegen, Live-Belegung überwachen und einzelne oder alle Tische für Events blockieren."
+  },
+  "docClubStorefront": {
+    "title": "Storefront, Themes & Ankündigungen — Dokumentation | GameTableSync",
+    "description": "Schritt 3 für Stores & Vereine: Öffentliche Storefront mit 7 Farb-Themes gestalten, Ladenfotos hochladen und Ankündigungen mit Discord-Sync anpinnen."
+  },
+  "docClubOperations": {
+    "title": "Team, Schichtplaner & Hausverbote — Dokumentation | GameTableSync",
+    "description": "Schritt 4 für Stores & Vereine: Mitglieder freigeben, Keymaster ernennen, Mitarbeiter-Schichten planen und lokale Hausverbote sauber durchsetzen."
+  },
+  "docDiscordBot": {
+    "title": "Discord-Bot einrichten & verknüpfen — Dokumentation | GameTableSync",
+    "description": "Schritt 5: GameTableSync Discord-Bot einladen, Community-Modus aktivieren, im Web-Dashboard verknüpfen, /update ausführen und alle Slash-Befehle nutzen."
+  },
+  "docFeatures": {
+    "title": "Alle Plattform-Features (24 Spielsysteme) — Dokumentation | GameTableSync",
+    "description": "Komplettübersicht aller 24 unterstützten Wargaming-, TCG- und RPG-Systeme sowie aller Tools für Spieler, Stores, Vereine und Turnier-Organisatoren."
+  },
+  "demo40k": {
+    "title": "Warhammer 40k Live Battle Companion Demo | GameTableSync",
+    "description": "Teste den interaktiven Warhammer 40k Battle Companion direkt im Browser: Command Points, Primär- & Sekundärmissionen, Rundenzähler und Schachuhr."
+  },
+  "demoMtg": {
+    "title": "Magic: The Gathering Commander & 1v1 Companion Demo | GameTableSync",
+    "description": "Probiere den interaktiven MTG Battle Companion für 4-Spieler-Commander und 1v1 live im Browser: Lebenspunkte, Commander-Schaden, Giftmarken und Phasen."
+  },
+  "imprint": {
+    "title": "Impressum | GameTableSync",
+    "description": "Rechtliche Angaben und Anbieterkennzeichnung von GameTableSync gemäß § 5 DDG."
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung | GameTableSync",
+    "description": "Informationen zur Verarbeitung personenbezogener Daten, Cookies, Discord-OAuth und deinen DSGVO-Rechten bei GameTableSync."
+  },
+  "terms": {
+    "title": "Allgemeine Geschäftsbedingungen (AGB) | GameTableSync",
+    "description": "Nutzungsbedingungen für Spieler-Accounts und Lizenzbedingungen für Stores, Clubs und Turnier-Organisatoren bei GameTableSync."
+  }
+}

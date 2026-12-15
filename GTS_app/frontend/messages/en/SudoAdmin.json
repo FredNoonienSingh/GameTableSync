@@ -109,7 +109,8 @@
     "system": "BSData & System",
     "companions": "Companions & Sheets",
     "accessDenied": "Access denied: Your Salesman account only has access to Stats and Licenses.",
-    "backToStats": "Back to Stats"
+    "backToStats": "Back to Stats",
+    "blog": "Blog Schedule"
   },
   "stats": {
     "headerTitle": "PLATFORM STATISTICS",
@@ -211,5 +212,39 @@
     "deleteClub": "Could not delete club.",
     "sync": "Sync error.",
     "addRepo": "Failed to add repository."
+  },
+  "blogSchedule": {
+    "headerTitle": "BLOG PUBLICATION SCHEDULE & BROADCAST",
+    "headerSubtitle": "Manage article release dates, global GTS App Feed announcements, and automatic Discord broadcasts to every connected server.",
+    "statTotal": "TOTAL ARTICLES",
+    "statLive": "LIVE NOW",
+    "statScheduled": "SCHEDULED",
+    "statAnnounced": "ANNOUNCED (FEED & DISCORD)",
+    "cadenceTitle": "APPLY AUTO-CADENCE",
+    "cadenceSubtitle": "Resets the release schedule: N articles live immediately, then automatically 1 article every X days.",
+    "liveCountLabel": "Live immediately",
+    "intervalDaysLabel": "Interval (days)",
+    "applyCadenceBtn": "Apply Schedule",
+    "processDueBtn": "Process Due Now",
+    "colOrder": "#",
+    "colArticle": "Article",
+    "colStatus": "Status",
+    "colPublishAt": "Publish At (Local Time)",
+    "colEnabled": "Active",
+    "colBroadcast": "Feed & Discord",
+    "colActions": "Actions",
+    "statusLive": "LIVE",
+    "statusScheduled": "SCHEDULED",
+    "statusPaused": "PAUSED",
+    "announcedBadge": "Broadcast ({count} servers)",
+    "pendingBroadcastBadge": "Pending",
+    "saveDateTooltip": "Save date",
+    "publishNowTooltip": "Publish & announce now",
+    "reannounceTooltip": "Push to App Feed & all Discord servers now",
+    "savedNotice": "Schedule saved.",
+    "publishedNotice": "Article published and announced.",
+    "announcedNotice": "Announcement pushed to App Feed & all Discord servers.",
+    "cadenceAppliedNotice": "Auto-cadence applied.",
+    "processedNotice": "Checked due blog announcements."
   }
 }

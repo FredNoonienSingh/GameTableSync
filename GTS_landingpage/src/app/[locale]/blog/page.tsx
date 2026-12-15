@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
-import { BLOG_LOCALES, getBlogCatalog, getBlogPosts, resolveBlogLocale } from '../../../lib/blog';
+import {
+  BLOG_LOCALES,
+  getBlogCatalog,
+  getPublishedBlogPosts,
+  resolveBlogLocale,
+} from '../../../lib/blog';
 import { BlogIndexClient } from './BlogIndexClient';
+
+export const dynamic = 'force-dynamic';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://gametablesync.com').replace(/\/+$/, '');
 
@@ -30,6 +37,7 @@ export async function generateMetadata({
       title: catalog.meta.title,
       description: catalog.meta.description,
       url: `${SITE_URL}/${loc}/blog`,
+      siteName: 'GameTableSync',
       type: 'website',
     },
   };
@@ -42,7 +50,7 @@ export default async function BlogIndexPage({
 }) {
   const { locale } = await params;
   const loc = resolveBlogLocale(locale);
-  const posts = getBlogPosts(loc);
+  const posts = await getPublishedBlogPosts(loc);
 
   return <BlogIndexClient locale={loc} posts={posts} />;
 }

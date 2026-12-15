@@ -21,6 +21,7 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
+  IconBook2,
   IconBrandDiscord,
   IconBuildingStore,
   IconChartBar,
@@ -276,6 +277,12 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
                 label: t('nav.announcements'),
                 href: `${base}/announcements`,
                 icon: <IconSpeakerphone size={18} />,
+              },
+              {
+                key: 'blog',
+                label: t('nav.blog'),
+                href: `${base}/blog`,
+                icon: <IconBook2 size={18} />,
               },
               {
                 key: 'clubs',

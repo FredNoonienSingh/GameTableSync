@@ -55,6 +55,9 @@ class BackendClient:
     async def health(self) -> tuple[int, dict[str, Any]]:
         return await self.request("GET", "/api/bot/health")
 
+    async def process_due_blog_announcements(self) -> tuple[int, dict[str, Any]]:
+        return await self.request("POST", "/api/bot/blog/process-due")
+
     async def get_guild_club(self, guild_id: int | str) -> tuple[int, dict[str, Any]]:
         return await self.request("GET", f"/api/bot/guilds/{guild_id}")
 

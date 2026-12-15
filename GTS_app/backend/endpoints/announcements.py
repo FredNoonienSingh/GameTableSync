@@ -7,6 +7,7 @@ from sqlalchemy import or_
 from extensions import db
 from models import (
     Announcement,
+    BlogPostSchedule,
     Campaign,
     Club,
     ClubEmployee,
@@ -15,6 +16,7 @@ from models import (
     Game,
     Tournament,
 )
+from services.blog_publisher import get_catalog_by_key, get_landing_url
 from storage import upload_stream_to_s3
 from services.discord import (
     create_announcement_discord_post,
@@ -58,6 +60,7 @@ def _serialize_announcement(a: Announcement) -> dict:
         "is_global": a.club_id is None,
         "title": a.title,
         "body": a.body,
+        "link_url": getattr(a, "link_url", None),
         "image_url": a.image_url,
         "is_pinned": bool(a.is_pinned),
         "created_at": a.created_at.isoformat() if a.created_at else None,
@@ -157,6 +160,17 @@ def get_dashboard_feed():
     all_items: list[dict] = []
 
     # 1. Announcements (Global platform + connected stores/clubs)
+    req_locale = (request.args.get("locale") or "de").strip().lower()
+    if req_locale not in ("de", "en", "fr", "pl"):
+        req_locale = "de"
+
+    blog_by_ann_id = {
+        str(b.announcement_id): b
+        for b in BlogPostSchedule.query.filter(BlogPostSchedule.announcement_id.isnot(None)).all()
+    }
+    blog_catalog = get_catalog_by_key() if blog_by_ann_id else {}
+    landing_url = get_landing_url() if blog_by_ann_id else ""
+
     if club_ids:
         ann_query = Announcement.query.filter(
             or_(Announcement.club_id.is_(None), Announcement.club_id.in_(club_ids))
@@ -167,21 +181,37 @@ def get_dashboard_feed():
     for a in ann_query.order_by(Announcement.is_pinned.desc(), Announcement.created_at.desc()).all():
         if club_filter and str(a.club_id or "") != club_filter:
             continue
+        title = a.title
+        summary = a.body
+        href_path = getattr(a, "link_url", None) or (f"/s/{a.club.slug}" if a.club else None)
+        blog_row = blog_by_ann_id.get(str(a.id))
+        if blog_row:
+            if not blog_row.is_live(now):
+                continue
+            entry = blog_catalog.get(blog_row.post_key) or {}
+            loc_data = (entry.get("locales") or {}).get(req_locale) or {}
+            if loc_data.get("title"):
+                title = loc_data["title"]
+            if loc_data.get("summary"):
+                summary = loc_data["summary"]
+            if loc_data.get("slug"):
+                href_path = f"{landing_url}/{req_locale}/blog/{loc_data['slug']}"
+
         all_items.append({
             "id": f"announcement:{a.id}",
             "entity_id": a.id,
             "kind": "announcement",
             "is_global": a.club_id is None,
             "is_pinned": bool(a.is_pinned),
-            "title": a.title,
-            "summary": a.body,
+            "title": title,
+            "summary": summary,
             "image_url": a.image_url,
             "timestamp": a.created_at.isoformat() if a.created_at else now.isoformat(),
             "event_time": None,
             "club": _serialize_club_brief(a.club),
             "author_name": a.author.display_name if a.author else None,
-            "meta": {},
-            "href_path": f"/s/{a.club.slug}" if a.club else None,
+            "meta": {"blog_post_key": blog_row.post_key} if blog_row else {},
+            "href_path": href_path,
         })
 
     # 2. Connected Store Events
