@@ -11,7 +11,7 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from extensions import db
 from models import BlogPostSchedule
-from endpoints.utils import is_app_admin
+from .utils import is_app_admin
 from services.blog_publisher import (
     announce_blog_post,
     apply_auto_cadence,
