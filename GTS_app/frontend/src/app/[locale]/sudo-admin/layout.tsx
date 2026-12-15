@@ -91,6 +91,11 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     verifySession();
+    const onAuthChanged = () => {
+      verifySession();
+    };
+    window.addEventListener('gts-user-updated', onAuthChanged);
+    return () => window.removeEventListener('gts-user-updated', onAuthChanged);
   }, [verifySession]);
 
   const handleSudoLogin = async (e: React.FormEvent) => {
@@ -131,12 +136,15 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
   const handleLock = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('access_token');
+    localStorage.removeItem('gts_token');
     localStorage.removeItem('is_admin');
     localStorage.removeItem('is_app_admin');
     localStorage.removeItem('is_salesman');
     localStorage.removeItem('gts_user');
+    localStorage.removeItem('gts_club_roles');
     window.dispatchEvent(new Event('gts-user-updated'));
     setRole(null);
+    window.location.assign(`/${locale}`);
   };
 
   if (role === 'loading') {

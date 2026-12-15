@@ -16,7 +16,11 @@ from models import (
     Game,
     Tournament,
 )
-from services.blog_publisher import get_catalog_by_key, get_landing_url
+from services.blog_publisher import (
+    ensure_live_blog_feed_announcements,
+    get_catalog_by_key,
+    get_landing_url,
+)
 from storage import upload_stream_to_s3
 from services.discord import (
     create_announcement_discord_post,
@@ -160,6 +164,7 @@ def get_dashboard_feed():
     all_items: list[dict] = []
 
     # 1. Announcements (Global platform + connected stores/clubs)
+    ensure_live_blog_feed_announcements()
     req_locale = (request.args.get("locale") or "de").strip().lower()
     if req_locale not in ("de", "en", "fr", "pl"):
         req_locale = "de"

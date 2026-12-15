@@ -130,6 +130,25 @@ def admin_list_blog_schedule():
     )
 
 
+def _build_announce_feedback(res: dict | None, *, default_ok_msg: str) -> tuple[str, bool]:
+    """Returns (message, is_warning) reflecting actual GTS Feed + Discord broadcast outcome."""
+    if not isinstance(res, dict):
+        return default_ok_msg, False
+    delivered = int(res.get("delivered_guilds") or 0)
+    total = int(res.get("total_guilds") or 0)
+    if res.get("discord_ok") is False or res.get("discord_error"):
+        err = res.get("discord_error") or "Discord-Bot nicht erreichbar"
+        return (
+            f"Im App-Feed veröffentlicht, aber Discord-Broadcast fehlgeschlagen ({delivered}/{total} Server): {err}",
+            True,
+        )
+    if res.get("already_announced"):
+        return f"Bereits angekündigt ({delivered} Discord-Server).", False
+    if total > 0:
+        return f"{default_ok_msg} ({delivered}/{total} Discord-Server)", False
+    return default_ok_msg, False
+
+
 @blog_bp.route("/api/admin/blog-schedule/<string:post_key>", methods=["PATCH"])
 @jwt_required()
 def admin_update_blog_schedule(post_key: str):
@@ -165,11 +184,15 @@ def admin_update_blog_schedule(post_key: str):
     if row.is_live() and row.announced_at is None:
         announce_res = announce_blog_post(row, force=False, author_id=get_jwt_identity())
 
+    msg, warning = _build_announce_feedback(
+        announce_res, default_ok_msg="Blog-Zeitplan aktualisiert."
+    )
     catalog_map = get_catalog_by_key()
     return (
         jsonify(
             {
-                "msg": "Blog-Zeitplan aktualisiert.",
+                "msg": msg,
+                "warning": warning,
                 "item": serialize_blog_schedule_row(row, catalog_map.get(row.post_key)),
                 "announcement_result": announce_res,
             }
@@ -194,11 +217,15 @@ def admin_publish_blog_now(post_key: str):
     db.session.commit()
 
     res = announce_blog_post(row, force=False, author_id=get_jwt_identity())
+    msg, warning = _build_announce_feedback(
+        res, default_ok_msg="Artikel sofort veröffentlicht und angekündigt."
+    )
     catalog_map = get_catalog_by_key()
     return (
         jsonify(
             {
-                "msg": "Artikel sofort veröffentlicht und angekündigt.",
+                "msg": msg,
+                "warning": warning,
                 "item": serialize_blog_schedule_row(row, catalog_map.get(row.post_key)),
                 "announcement_result": res,
             }
@@ -218,12 +245,29 @@ def admin_announce_blog_post(post_key: str):
     if not row:
         return jsonify({"msg": f"Blog-Eintrag '{post_key}' nicht gefunden."}), 404
 
+    # Pushing an article manually ensures it is also live in the GTS App Feed immediately
+    now = datetime.utcnow()
+    changed = False
+    if not row.is_enabled:
+        row.is_enabled = True
+        changed = True
+    if not row.publish_at or row.publish_at > now:
+        row.publish_at = now
+        changed = True
+    if changed:
+        db.session.commit()
+
     res = announce_blog_post(row, force=True, author_id=get_jwt_identity())
+    msg, warning = _build_announce_feedback(
+        res,
+        default_ok_msg="Ankündigung im Feed erstellt und an alle verbundenen Discord-Server gepusht.",
+    )
     catalog_map = get_catalog_by_key()
     return (
         jsonify(
             {
-                "msg": "Ankündigung im Feed erstellt und an alle verbundenen Discord-Server gepusht.",
+                "msg": msg,
+                "warning": warning,
                 "item": serialize_blog_schedule_row(row, catalog_map.get(row.post_key)),
                 "announcement_result": res,
             }
@@ -250,11 +294,21 @@ def admin_apply_auto_cadence():
         live_count=live_count, interval_days=interval_days, start_at=start_at
     )
     due_res = process_due_blog_announcements()
+    failed = [
+        r for r in (due_res.get("results") or []) if isinstance(r, dict) and r.get("discord_ok") is False
+    ]
+    msg = f"Zeitplan gesetzt: {live_count} sofort live, danach 1 Artikel alle {interval_days} Tage."
+    warning = False
+    if failed:
+        warning = True
+        first_err = failed[0].get("discord_error") or "Discord-Broadcast fehlgeschlagen"
+        msg = f"{msg} — Warnung: {len(failed)} Discord-Broadcast(s) fehlgeschlagen ({first_err})."
     catalog_map = get_catalog_by_key()
     return (
         jsonify(
             {
-                "msg": f"Zeitplan gesetzt: {live_count} sofort live, danach 1 Artikel alle {interval_days} Tage.",
+                "msg": msg,
+                "warning": warning,
                 "items": [
                     serialize_blog_schedule_row(r, catalog_map.get(r.post_key)) for r in rows
                 ],
@@ -272,7 +326,26 @@ def admin_process_due_blogs():
         return jsonify({"msg": "Sudo-Zugriff verweigert (Nur AppAdmin)."}), 403
 
     res = process_due_blog_announcements()
-    return jsonify({"msg": "Fällige Blog-Ankündigungen verarbeitet.", **res}), 200
+    results = res.get("results") or []
+    failed = [r for r in results if isinstance(r, dict) and r.get("discord_ok") is False]
+    delivered_total = sum(
+        int(r.get("delivered_guilds") or 0)
+        for r in results
+        if isinstance(r, dict) and r.get("discord_ok") is not False
+    )
+    if failed:
+        first_err = failed[0].get("discord_error") or "Discord-Broadcast fehlgeschlagen"
+        msg = (
+            f"Fällige Artikel im App-Feed aktiv, aber {len(failed)}/{len(results)} Discord-Broadcast(s) "
+            f"fehlgeschlagen: {first_err}"
+        )
+        return jsonify({"msg": msg, "warning": True, **res}), 200
+    msg = (
+        f"Fällige Blog-Ankündigungen verarbeitet ({len(results)} Artikel, {delivered_total} Discord-Zustellungen)."
+        if results
+        else "Keine unangekündigten fälligen Blog-Artikel vorhanden."
+    )
+    return jsonify({"msg": msg, "warning": False, **res}), 200
 
 
 # ==========================================

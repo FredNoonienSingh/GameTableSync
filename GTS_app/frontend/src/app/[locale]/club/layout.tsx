@@ -123,12 +123,14 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('access_token');
+    localStorage.removeItem('gts_token');
     localStorage.removeItem('is_admin');
     localStorage.removeItem('is_app_admin');
+    localStorage.removeItem('is_salesman');
     localStorage.removeItem('gts_user');
     localStorage.removeItem('gts_club_roles');
     window.dispatchEvent(new Event('gts-user-updated'));
-    window.location.href = `/${locale}`;
+    window.location.assign(`/${locale}`);
   };
 
   const handleDiscordLogin = () => {

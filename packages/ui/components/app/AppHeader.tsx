@@ -313,6 +313,8 @@ export function AppHeader({
       onLogout();
     } else {
       localStorage.removeItem('token');
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('gts_token');
       localStorage.removeItem('is_admin');
       localStorage.removeItem('is_app_admin');
       localStorage.removeItem('is_salesman');
@@ -322,7 +324,8 @@ export function AppHeader({
       setLocalAdmin(false);
       setLocalUser(null);
       setLocalClubRoles([]);
-      window.location.reload();
+      window.dispatchEvent(new Event('gts-user-updated'));
+      window.location.assign(`/${resolvedLocale}`);
     }
   };
 
