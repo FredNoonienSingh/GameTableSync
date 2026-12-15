@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import threading
 import time
 from datetime import datetime, timedelta
@@ -11,8 +12,20 @@ from typing import Any
 
 from extensions import db
 from models import Announcement, BlogPostSchedule, Club
-from endpoints.utils import is_demo_instance, log
 from services.discord import bot_broadcast_blog_post
+
+
+def log(msg: str) -> None:
+    print(msg, file=sys.stderr, flush=True)
+
+
+def is_demo_instance() -> bool:
+    return os.environ.get("IS_DEMO_INSTANCE", "false").strip().lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
 
 
 _CATALOG_CACHE: list[dict[str, Any]] | None = None
