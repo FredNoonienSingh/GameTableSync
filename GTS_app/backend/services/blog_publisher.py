@@ -67,7 +67,7 @@ def _default_anchor_utc() -> datetime:
 
 
 def seed_default_blog_schedule() -> int:
-    """Idempotently creates BlogPostSchedule rows for any catalog entries not yet in DB."""
+    """Idempotently creates BlogPostSchedule rows for any catalog entries not yet in DB and heals broken rows."""
     catalog = load_blog_catalog()
     if not catalog:
         return 0
@@ -96,6 +96,64 @@ def seed_default_blog_schedule() -> int:
     if created > 0:
         db.session.commit()
         log(f"📰 Seeded {created} default blog schedule entries (3 live now + 1/week).")
+
+    # Heal any rows where a previous failed broadcast left announced_at set without an Announcement or Discord delivery
+    healed = (
+        BlogPostSchedule.query.filter(
+            BlogPostSchedule.announced_at.isnot(None),
+            BlogPostSchedule.announcement_id.is_(None),
+            BlogPostSchedule.announced_guild_count == 0,
+        ).update({"announced_at": None}, synchronize_session=False)
+    )
+    if healed > 0:
+        db.session.commit()
+        log(f"🩹 Reset {healed} previously failed blog broadcast row(s) so they will retry cleanly.")
+
+    ensure_live_blog_feed_announcements()
+    return created
+
+
+def ensure_live_blog_feed_announcements(author_id: str | None = None) -> int:
+    """Guarantees every live BlogPostSchedule row has a global GTS App Feed Announcement (club_id=None)."""
+    now = datetime.utcnow()
+    live_rows = (
+        BlogPostSchedule.query.filter(
+            BlogPostSchedule.is_enabled.is_(True),
+            BlogPostSchedule.publish_at <= now,
+        )
+        .order_by(BlogPostSchedule.publish_at.asc(), BlogPostSchedule.sort_order.asc())
+        .all()
+    )
+    if not live_rows:
+        return 0
+
+    catalog_map = get_catalog_by_key()
+    created = 0
+    for row in live_rows:
+        entry = catalog_map.get(row.post_key)
+        if not entry:
+            continue
+        ann = db.session.get(Announcement, row.announcement_id) if row.announcement_id else None
+        if ann is not None:
+            continue
+        title_de, summary_de, url_de = _localized_article_payload(entry, "de")
+        ann = Announcement(
+            club_id=None,
+            author_id=author_id,
+            title=title_de[:160],
+            body=summary_de,
+            link_url=url_de,
+            is_pinned=False,
+            created_at=row.publish_at if row.publish_at <= now else now,
+        )
+        db.session.add(ann)
+        db.session.flush()
+        row.announcement_id = ann.id
+        created += 1
+
+    if created > 0:
+        db.session.commit()
+        log(f"📰 Created {created} global GTS App Feed announcement(s) for live blog post(s).")
     return created
 
 
@@ -140,7 +198,8 @@ def _build_club_announcement_channel_map() -> dict[str, str]:
         gid = str(club.discord_guild_id or "").strip()
         if not gid:
             continue
-        cfg = club.discord_channel_config if isinstance(club.discord_channel_config, dict) else {}
+        raw_cfg = getattr(club, "discord_config", None)
+        cfg = raw_cfg if isinstance(raw_cfg, dict) else {}
         chan_id = (
             cfg.get("announcements_channel_id")
             or cfg.get("hub_channel_id")
@@ -162,40 +221,13 @@ def _localized_article_payload(entry: dict[str, Any], locale: str = "de") -> tup
     return title, summary, url
 
 
-def announce_blog_post(
+def _ensure_announcement_for_row(
     row: BlogPostSchedule,
+    entry: dict[str, Any],
     *,
-    force: bool = False,
+    now: datetime,
     author_id: str | None = None,
-) -> dict[str, Any]:
-    """
-    Publishes a global GTS App Feed Announcement for a blog post and broadcasts it
-    to EVERY Discord server connected to the GTS Discord Bot.
-    Idempotent unless force=True.
-    """
-    catalog_map = get_catalog_by_key()
-    entry = catalog_map.get(row.post_key)
-    if not entry:
-        return {"ok": False, "error": f"Unknown blog post key: {row.post_key}"}
-
-    now = datetime.utcnow()
-
-    if not force:
-        # Atomic guard so concurrent workers / pollers cannot double-broadcast
-        claimed = (
-            db.session.query(BlogPostSchedule)
-            .filter(
-                BlogPostSchedule.post_key == row.post_key,
-                BlogPostSchedule.announced_at.is_(None),
-            )
-            .update({"announced_at": now}, synchronize_session=False)
-        )
-        db.session.commit()
-        if claimed == 0:
-            return {"ok": True, "already_announced": True, "delivered_guilds": row.announced_guild_count}
-        db.session.refresh(row)
-
-    # 1. Create or refresh the Global App Feed Announcement (club_id=None)
+) -> Announcement:
     title_de, summary_de, url_de = _localized_article_payload(entry, "de")
     ann: Announcement | None = (
         db.session.get(Announcement, row.announcement_id) if row.announcement_id else None
@@ -217,11 +249,67 @@ def announce_blog_post(
         ann.title = title_de[:160]
         ann.body = summary_de
         ann.link_url = url_de
+    return ann
+
+
+def announce_blog_post(
+    row: BlogPostSchedule,
+    *,
+    force: bool = False,
+    author_id: str | None = None,
+) -> dict[str, Any]:
+    """
+    Publishes a global GTS App Feed Announcement for a blog post and broadcasts it
+    to EVERY Discord server connected to the GTS Discord Bot.
+    Idempotent unless force=True. Automatically retries if Discord broadcast fails.
+    """
+    catalog_map = get_catalog_by_key()
+    entry = catalog_map.get(row.post_key)
+    if not entry:
+        return {"ok": False, "feed_ok": False, "discord_ok": False, "error": f"Unknown blog post key: {row.post_key}"}
+
+    now = datetime.utcnow()
+    previous_announced_at = row.announced_at
+
+    # 1. Always create/refresh and commit the Global App Feed Announcement FIRST
+    #    so the GTS App Feed is never blocked or rolled back by a Discord outage.
+    _ensure_announcement_for_row(row, entry, now=now, author_id=author_id)
+    db.session.commit()
+
+    if not force:
+        # Atomic guard so concurrent workers / pollers cannot double-broadcast
+        claimed = (
+            db.session.query(BlogPostSchedule)
+            .filter(
+                BlogPostSchedule.post_key == row.post_key,
+                BlogPostSchedule.announced_at.is_(None),
+            )
+            .update({"announced_at": now}, synchronize_session=False)
+        )
+        db.session.commit()
+        if claimed == 0:
+            db.session.refresh(row)
+            return {
+                "ok": True,
+                "feed_ok": True,
+                "discord_ok": True,
+                "already_announced": True,
+                "post_key": row.post_key,
+                "announcement_id": row.announcement_id,
+                "delivered_guilds": int(row.announced_guild_count or 0),
+                "total_guilds": int(row.announced_guild_count or 0),
+                "failed_guilds": [],
+                "discord_error": None,
+            }
+        db.session.refresh(row)
 
     # 2. Broadcast to EVERY connected Discord server (skipped on demo instance so demo never spams prod servers)
     delivered_count = 0
     total_guilds = 0
-    discord_error = None
+    failed_guilds: list[dict[str, str]] = []
+    discord_error: str | None = None
+    discord_ok = True
+
     if not is_demo_instance():
         landing_url = get_landing_url()
         channel_map = _build_club_announcement_channel_map()
@@ -235,24 +323,56 @@ def announce_blog_post(
         if status < 400 and isinstance(res, dict):
             delivered_count = int(res.get("delivered_count", 0))
             total_guilds = int(res.get("total_guilds", 0))
+            raw_failed = res.get("failed_guilds")
+            if isinstance(raw_failed, list):
+                failed_guilds = raw_failed
+            warning = res.get("warning")
+            if warning:
+                discord_ok = False
+                discord_error = str(warning)
+            elif total_guilds == 0:
+                discord_ok = False
+                discord_error = "Bot ist aktuell mit keinem Discord-Server verbunden (0 Server)."
+            elif delivered_count == 0:
+                discord_ok = False
+                reasons = "; ".join(
+                    f"{f.get('guild_id', '?')}: {f.get('reason', 'unknown')}"
+                    for f in failed_guilds[:3]
+                )
+                discord_error = (
+                    f"Zustellung an 0/{total_guilds} Discord-Servern ({reasons or 'keine Schreibrechte'})."
+                )
         else:
-            discord_error = (res or {}).get("error") if isinstance(res, dict) else f"HTTP {status}"
+            discord_ok = False
+            discord_error = (
+                (res or {}).get("error") if isinstance(res, dict) else None
+            ) or f"HTTP {status}"
             log(f"⚠️ Blog Discord broadcast for '{row.post_key}' returned {status}: {discord_error}")
 
-    row.announced_at = now
-    row.announced_guild_count = delivered_count
-    db.session.commit()
+    if discord_ok:
+        row.announced_at = now
+        row.announced_guild_count = delivered_count
+        db.session.commit()
+    else:
+        # Never poison announced_at on failure: restore previous state (None if never delivered)
+        # so the 5-minute poller automatically retries once Discord is ready / writable.
+        row.announced_at = previous_announced_at if force else None
+        db.session.commit()
 
     log(
-        f"📣 Blog post '{row.post_key}' announced in GTS Feed (announcement={row.announcement_id}) "
-        f"and broadcast to {delivered_count}/{total_guilds} Discord server(s)."
+        f"📣 Blog post '{row.post_key}' feed_ok=True discord_ok={discord_ok} "
+        f"(announcement={row.announcement_id}, delivered={delivered_count}/{total_guilds}"
+        f"{f', error={discord_error}' if discord_error else ''})."
     )
     return {
-        "ok": True,
+        "ok": discord_ok,
+        "feed_ok": True,
+        "discord_ok": discord_ok,
         "post_key": row.post_key,
         "announcement_id": row.announcement_id,
         "delivered_guilds": delivered_count,
         "total_guilds": total_guilds,
+        "failed_guilds": failed_guilds,
         "discord_error": discord_error,
     }
 

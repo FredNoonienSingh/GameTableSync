@@ -85,9 +85,15 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('gts_token');
     localStorage.removeItem('is_admin');
+    localStorage.removeItem('is_app_admin');
+    localStorage.removeItem('is_salesman');
     localStorage.removeItem('gts_user');
-    window.location.href = `/${locale}`;
+    localStorage.removeItem('gts_club_roles');
+    window.dispatchEvent(new Event('gts-user-updated'));
+    window.location.assign(`/${locale}`);
   };
 
   return (

@@ -70,7 +70,10 @@ export default function SudoAdminBlogSchedulePage() {
         setNotice({ tone: 'danger', text: data.msg || t('errors.sync') });
         return;
       }
-      setNotice({ tone: 'success', text: data.msg || t('blogSchedule.savedNotice') });
+      setNotice({
+        tone: data.warning ? 'danger' : 'success',
+        text: data.msg || t('blogSchedule.savedNotice'),
+      });
       await loadSchedule();
     } catch {
       setNotice({ tone: 'danger', text: t('login.errorUnreachable') });
@@ -95,7 +98,10 @@ export default function SudoAdminBlogSchedulePage() {
         setNotice({ tone: 'danger', text: data.msg || t('errors.sync') });
         return;
       }
-      setNotice({ tone: 'success', text: data.msg || t('blogSchedule.publishedNotice') });
+      setNotice({
+        tone: data.warning ? 'danger' : 'success',
+        text: data.msg || t('blogSchedule.publishedNotice'),
+      });
       await loadSchedule();
     } catch {
       setNotice({ tone: 'danger', text: t('login.errorUnreachable') });
@@ -120,7 +126,10 @@ export default function SudoAdminBlogSchedulePage() {
         setNotice({ tone: 'danger', text: data.msg || t('errors.sync') });
         return;
       }
-      setNotice({ tone: 'success', text: data.msg || t('blogSchedule.announcedNotice') });
+      setNotice({
+        tone: data.warning ? 'danger' : 'success',
+        text: data.msg || t('blogSchedule.announcedNotice'),
+      });
       await loadSchedule();
     } catch {
       setNotice({ tone: 'danger', text: t('login.errorUnreachable') });
@@ -143,7 +152,10 @@ export default function SudoAdminBlogSchedulePage() {
         setNotice({ tone: 'danger', text: data.msg || t('errors.sync') });
         return;
       }
-      setNotice({ tone: 'success', text: data.msg || t('blogSchedule.cadenceAppliedNotice') });
+      setNotice({
+        tone: data.warning ? 'danger' : 'success',
+        text: data.msg || t('blogSchedule.cadenceAppliedNotice'),
+      });
       await loadSchedule();
     } catch {
       setNotice({ tone: 'danger', text: t('login.errorUnreachable') });
@@ -166,8 +178,8 @@ export default function SudoAdminBlogSchedulePage() {
         return;
       }
       setNotice({
-        tone: 'info',
-        text: `${data.msg || t('blogSchedule.processedNotice')} (${data.processed_count ?? 0})`,
+        tone: data.warning ? 'danger' : 'info',
+        text: data.msg || `${t('blogSchedule.processedNotice')} (${data.processed_count ?? 0})`,
       });
       await loadSchedule();
     } catch {

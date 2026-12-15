@@ -24,10 +24,16 @@ def _bot_bridge_enabled() -> bool:
     return bool((os.environ.get("DISCORD_BOT_SERVICE_TOKEN") or "").strip())
 
 
-def _bot_request(method: str, path: str, payload: dict | None = None) -> tuple[int, dict]:
+def _bot_request(
+    method: str,
+    path: str,
+    payload: dict | None = None,
+    *,
+    timeout: float = 6.0,
+) -> tuple[int, dict]:
     url = f"{_bot_base_url()}{path}"
     try:
-        res = requests.request(method, url, headers=_bot_headers(), json=payload, timeout=6.0)
+        res = requests.request(method, url, headers=_bot_headers(), json=payload, timeout=timeout)
         try:
             body = res.json()
         except Exception:
@@ -79,6 +85,7 @@ def bot_broadcast_blog_post(
             "locales": locales,
             "club_channel_map": club_channel_map or {},
         },
+        timeout=25.0,
     )
 
 

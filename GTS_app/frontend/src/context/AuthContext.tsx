@@ -219,12 +219,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('gts_token');
     localStorage.removeItem('is_admin');
     localStorage.removeItem('is_app_admin');
+    localStorage.removeItem('is_salesman');
     localStorage.removeItem('gts_user');
     localStorage.removeItem('gts_club_roles');
     setToken(null);
     setUser(null);
     setIsAdmin(false);
-    window.location.reload();
+    window.dispatchEvent(new Event('gts-user-updated'));
+    window.location.assign(`/${locale}`);
   };
 
   const handleApiLogin = async (payload: { email: string; password: string }) => {
