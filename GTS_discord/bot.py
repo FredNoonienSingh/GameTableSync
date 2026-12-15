@@ -8,7 +8,7 @@ import os
 from typing import Optional
 from aiohttp import web
 import discord
-from discord.ext import commands
+from discord.ext import commands, tasks
 from dotenv import load_dotenv
 
 from backend_client import BackendClient
@@ -68,6 +68,25 @@ class GameTableSyncBot(commands.Bot):
 
     async def on_ready(self) -> None:
         log.info("GTS Discord Bot online as %s across %d guild(s).", self.user, len(self.guilds))
+        if not self.blog_schedule_poll_loop.is_running():
+            self.blog_schedule_poll_loop.start()
+
+    @tasks.loop(minutes=5)
+    async def blog_schedule_poll_loop(self) -> None:
+        try:
+            status, payload = await self.backend.process_due_blog_announcements()
+            if status < 400 and isinstance(payload, dict) and payload.get("processed_count", 0) > 0:
+                log.info(
+                    "Blog schedule poller processed %d due blog post(s).",
+                    payload["processed_count"],
+                )
+        except Exception as exc:
+            log.warning("Blog schedule poller tick failed: %s", exc)
+
+    @blog_schedule_poll_loop.before_loop
+    async def _wait_for_ready_before_blog_poll(self) -> None:
+        await self.wait_until_ready()
+        await asyncio.sleep(10)
 
     async def start_internal_http_server(self) -> None:
         if self._http_runner is not None:

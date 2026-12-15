@@ -109,7 +109,8 @@
     "system": "BSData & Système",
     "companions": "Compagnons & Fiches",
     "accessDenied": "Accès refusé : votre compte Salesman n'a accès qu'aux statistiques et aux licences.",
-    "backToStats": "Retour aux statistiques"
+    "backToStats": "Retour aux statistiques",
+    "blog": "Calendrier Blog"
   },
   "stats": {
     "headerTitle": "STATISTIQUES DE LA PLATEFORME",
@@ -211,5 +212,39 @@
     "deleteClub": "Impossible de supprimer le club.",
     "sync": "Erreur de synchronisation.",
     "addRepo": "Échec de l'ajout."
+  },
+  "blogSchedule": {
+    "headerTitle": "CALENDRIER DE PUBLICATION BLOG & DIFFUSION",
+    "headerSubtitle": "Gérez les dates de sortie des articles, les annonces dans le fil GTS et la diffusion automatique sur tous les serveurs Discord connectés.",
+    "statTotal": "ARTICLES AU TOTAL",
+    "statLive": "EN LIGNE",
+    "statScheduled": "PROGRAMMÉS",
+    "statAnnounced": "ANNONCÉS (FIL & DISCORD)",
+    "cadenceTitle": "APPLIQUER UNE CADENCE AUTO",
+    "cadenceSubtitle": "Réinitialise le calendrier : N articles publiés immédiatement, puis 1 article tous les X jours.",
+    "liveCountLabel": "En ligne tout de suite",
+    "intervalDaysLabel": "Intervalle (jours)",
+    "applyCadenceBtn": "Appliquer le calendrier",
+    "processDueBtn": "Traiter les sorties dues",
+    "colOrder": "#",
+    "colArticle": "Article",
+    "colStatus": "Statut",
+    "colPublishAt": "Publication (heure locale)",
+    "colEnabled": "Actif",
+    "colBroadcast": "Fil & Discord",
+    "colActions": "Actions",
+    "statusLive": "EN LIGNE",
+    "statusScheduled": "PROGRAMMÉ",
+    "statusPaused": "EN PAUSE",
+    "announcedBadge": "Diffusé ({count} serveurs)",
+    "pendingBroadcastBadge": "En attente",
+    "saveDateTooltip": "Enregistrer la date",
+    "publishNowTooltip": "Publier et annoncer maintenant",
+    "reannounceTooltip": "Diffuser dans le fil et tous les serveurs Discord",
+    "savedNotice": "Calendrier enregistré.",
+    "publishedNotice": "Article publié et annoncé.",
+    "announcedNotice": "Annonce envoyée au fil et à tous les serveurs Discord.",
+    "cadenceAppliedNotice": "Cadence automatique appliquée.",
+    "processedNotice": "Vérification des annonces blog terminée."
   }
 }

@@ -9,10 +9,13 @@ import expensiveShelf from './expensive-shelf.jpg';
 import thatGuy from './that-guy.jpg';
 import quietChurn from './quiet-churn.jpg';
 import armyDust from './army-dust.jpg';
+import orderAtTheTable from './order-at-the-table.jpg';
+import asyncLeagues from './async-leagues.jpg';
+import serverBrowser from './server-browser.jpg';
 
 export type BlogCoverAsset = { src: string; width?: number; height?: number };
 
-export const BlogAssets: Partial<Record<string, BlogCoverAsset>> = {
+export const BlogAssets: Record<string, BlogCoverAsset> = {
   lgsEconomics,
   discordTownSquare,
   analogGrowth,
@@ -24,4 +27,7 @@ export const BlogAssets: Partial<Record<string, BlogCoverAsset>> = {
   thatGuy,
   quietChurn,
   armyDust,
+  orderAtTheTable,
+  asyncLeagues,
+  serverBrowser,
 };

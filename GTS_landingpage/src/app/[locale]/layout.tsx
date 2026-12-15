@@ -8,23 +8,29 @@ import { notFound } from 'next/navigation';
 import { MantineProvider, mantineHtmlProps } from '@mantine/core';
 import { theme } from '@gts/ui';
 import { Orbitron } from 'next/font/google';
+import { buildPageMetadata, SITE_URL } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'GameTableSync — Tabletop, TCG & RPG Command Hub',
-  description:
-    'Table management, pickup games, tournaments, and narrative campaigns for wargaming, TCG, and RPG communities.',
-  applicationName: 'GameTableSync',
-  manifest: '/manifest.webmanifest',
-  appleWebApp: {
-    capable: true,
-    title: 'GameTableSync',
-    statusBarStyle: 'black-translucent',
-  },
-  icons: {
-    icon: [{ url: '/icon.png', sizes: '512x512', type: 'image/png' }],
-    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const base = buildPageMetadata(locale, 'home', '');
+  return {
+    ...base,
+    manifest: '/manifest.webmanifest',
+    appleWebApp: {
+      capable: true,
+      title: 'GameTableSync',
+      statusBarStyle: 'black-translucent',
+    },
+    icons: {
+      icon: [{ url: '/icon.png', sizes: '512x512', type: 'image/png' }],
+      apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#070d1a',
@@ -35,6 +41,14 @@ const orbitron = Orbitron({
   weight: ['400', '600', '700', '800'],
   variable: '--font-orbitron',
 });
+
+const WEBSITE_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'GameTableSync',
+  alternateName: 'GTS',
+  url: `${SITE_URL}/`,
+};
 
 export default async function RootLayout({
   children,
@@ -82,6 +96,10 @@ export default async function RootLayout({
             font-family: var(--font-orbitron), 'Orbitron', sans-serif;
           }
         `}</style>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_JSON_LD) }}
+        />
       </head>
       <body>
         <NextIntlClientProvider messages={messages}>

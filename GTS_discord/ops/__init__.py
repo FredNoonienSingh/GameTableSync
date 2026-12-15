@@ -1,3 +1,4 @@
+from .broadcast import broadcast_blog_post
 from .channels import create_channel, delete_channel, list_channels, move_members_to_voice
 from .common import DiscordOpError, build_embed, get_guild, parse_color
 from .messaging import delete_message, edit_message, send_message, set_message_pinned
@@ -21,6 +22,7 @@ __all__ = [
     "DiscordOpError",
     "REQUIRED_PERMISSIONS",
     "audit_guild_permissions",
+    "broadcast_blog_post",
     "ensure_server_structure",
     "list_bot_guilds",
     "set_bot_nickname",

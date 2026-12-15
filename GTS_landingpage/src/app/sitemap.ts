@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { BLOG_LOCALES, getAllBlogPostKeys, getLocalizedSlugMap } from '../lib/blog';
+import { BLOG_LOCALES, getLocalizedSlugMap, getPublishedBlogPostKeys } from '../lib/blog';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://gametablesync.com').replace(/\/+$/, '');
 
@@ -34,7 +34,7 @@ const ROUTES: RouteDef[] = [
   { path: '/terms', changeFrequency: 'yearly', priority: 0.3 },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   const entries: MetadataRoute.Sitemap = [];
 
@@ -56,8 +56,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
-  // Localized Blog Posts with per-locale SEO slugs & hreflang alternates
-  for (const postKey of getAllBlogPostKeys()) {
+  // Localized Blog Posts with per-locale SEO slugs & hreflang alternates (published only)
+  const publishedKeys = await getPublishedBlogPostKeys();
+  for (const postKey of publishedKeys) {
     const slugMap = getLocalizedSlugMap(postKey);
     const languages: Record<string, string> = {};
     for (const loc of BLOG_LOCALES) {

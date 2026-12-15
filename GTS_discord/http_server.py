@@ -317,7 +317,20 @@ def create_bot_http_app(bot: discord.Client) -> web.Application:
         res = await ops.set_bot_nickname(bot, guild_id, data.get("nickname"))
         return web.json_response(res)
 
+    async def handle_broadcast_blog(request: web.Request) -> web.Response:
+        data = await request.json()
+        res = await ops.broadcast_blog_post(
+            bot,
+            post_key=str(data.get("post_key") or ""),
+            audience_tone=str(data.get("audience_tone") or "b2b"),
+            landing_url=str(data.get("landing_url") or "https://gametablesync.com"),
+            locales=data.get("locales") or {},
+            club_channel_map=data.get("club_channel_map") or {},
+        )
+        return web.json_response(res)
+
     app.router.add_get("/health", handle_health)
+    app.router.add_post("/broadcast/blog", handle_broadcast_blog)
     app.router.add_get("/guilds", handle_list_guilds)
     app.router.add_post("/guilds/{guild_id}/provision", handle_provision_guild)
     app.router.add_put("/guilds/{guild_id}/nickname", handle_set_nickname)

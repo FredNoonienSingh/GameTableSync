@@ -10,6 +10,7 @@ from flask_jwt_extended import JWTManager
 from sqlalchemy import func
 from flasgger import Swagger
 from services.bsdata_sync import start_catalog_scheduler
+from services.blog_publisher import seed_default_blog_schedule, start_blog_scheduler
 from services.mailer import generate_safe_password, send_admin_credentials_email
 
 from extensions import db, limiter
@@ -152,6 +153,9 @@ def _ensure_club_columns():
         db.session.execute(
             db.text("ALTER TABLE clubs ADD COLUMN IF NOT EXISTS is_virtual BOOLEAN NOT NULL DEFAULT FALSE")
         )
+        db.session.execute(
+            db.text("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS link_url VARCHAR(512)")
+        )
         db.session.commit()
     except Exception as exc:
         db.session.rollback()
@@ -164,6 +168,7 @@ def init_db_and_admin():
         _ensure_user_profile_columns()
         _ensure_club_columns()
         init_factions()
+        seed_default_blog_schedule()
 
         admin_username = os.environ.get("ADMIN_USERNAME")
         admin_email = os.environ.get("ADMIN_EMAIL")
@@ -342,4 +347,5 @@ def purge_mock_data_command():
 if __name__ == "__main__":
     init_db_and_admin()
     start_catalog_scheduler(app)
+    start_blog_scheduler(app)
     app.run(host="0.0.0.0", port=5000)

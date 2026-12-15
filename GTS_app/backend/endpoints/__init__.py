@@ -11,6 +11,7 @@ from .catalog import catalog_bp
 from .bot import bot_bp
 from .contact import contact_bp
 from .announcements import announcements_bp
+from .blog import blog_bp
 from .campaigns import campaigns_bp
 from .comments import comments_bp
 
@@ -29,5 +30,6 @@ def register_blueprints(app):
     app.register_blueprint(bot_bp)
     app.register_blueprint(contact_bp)
     app.register_blueprint(announcements_bp)
+    app.register_blueprint(blog_bp)
     app.register_blueprint(campaigns_bp)
     app.register_blueprint(comments_bp)

@@ -1,0 +1,86 @@
+{
+  "home": {
+    "title": "GameTableSync — Tables, Tournois & Sync Discord pour Wargame, TCG & JDR",
+    "description": "La plateforme tout-en-un pour boutiques de jeux, clubs et joueurs : réservation de tables en direct, parties libres, tournois Suisse/KO et ligues asynchrones, campagnes, deckbuilder 7 TCG et bot Discord bidirectionnel."
+  },
+  "organizers": {
+    "title": "Pour Clubs, Boutiques & Organisateurs | GameTableSync",
+    "description": "Pilotez votre boutique ou club sans chaos : vitrine dédiée, calendrier de tables avec bloqueurs, tournois Suisse/KO & ligues asynchrones, planning d’équipe, bannissements locaux et bot Discord."
+  },
+  "players": {
+    "title": "Pour les Joueurs — Gratuit à vie (0,00 €) | GameTableSync",
+    "description": "Trouvez des parties de wargame, TCG & JDR, réservez des tables, importez vos listes NewRecruit JSON, construisez vos decks sur 7 TCG et suivez votre ELO — 100 % gratuit."
+  },
+  "pricing": {
+    "title": "Tarifs & Licences pour Boutiques & Clubs | GameTableSync",
+    "description": "Tarifs clairs pour clubs (Outpost dès 15 €/mois) et boutiques de jeux (Stronghold, Citadel, Fortress of Terra) — accès joueur gratuit à vie."
+  },
+  "documentation": {
+    "title": "Documentation & Guide utilisateur | GameTableSync",
+    "description": "Guides interactifs étape par étape avec les vrais composants UI pour joueurs, gérants de boutiques et responsables de clubs."
+  },
+  "docGettingStarted": {
+    "title": "Premiers pas & Tableau de bord — Documentation | GameTableSync",
+    "description": "Prêt en 5 étapes : compte gratuit, lien Discord, adhésion aux boutiques dans /locations, fil d’actualité et classements ELO."
+  },
+  "docPickupGames": {
+    "title": "Parties libres & Réservation de table — Documentation | GameTableSync",
+    "description": "Comment fonctionnent les défis 1v1/2v2, filtres de systèmes, listes Open/Closed, conflits d’horaire et réservations en direct."
+  },
+  "docOrganizedPlay": {
+    "title": "Tournois & Campagnes (Jeu organisé) — Documentation | GameTableSync",
+    "description": "Tout sur les tournois Suisses et KO, ligues asynchrones, validation croisée des scores, portail Arbitre et les 5 archétypes de campagne."
+  },
+  "docDeckbuilders": {
+    "title": "Deckbuilders TCG (7 systèmes) — Documentation | GameTableSync",
+    "description": "Guide interactif du Deckbuilder 7 TCG (Magic, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, Flesh & Blood, Star Wars: Unlimited) avec vérification de banlist."
+  },
+  "docCompanions": {
+    "title": "Studios Wargaming & JDR — Documentation | GameTableSync",
+    "description": "Lecteur NewRecruit JSON, Necromunda Gang Studio, Forces de campagne Wargaming et fiches JDR 6 systèmes avec lanceur de dés en direct."
+  },
+  "docClubSetup": {
+    "title": "Démarrer sa boutique : Bases — Documentation | GameTableSync",
+    "description": "Étape 1 : créer votre boutique ou club virtuel, renseigner adresse, horaires, systèmes de jeu et mode Club privé en 3 minutes."
+  },
+  "docClubTables": {
+    "title": "Tables & Bloqueurs d’événements — Documentation | GameTableSync",
+    "description": "Étape 2 : configurer vos tables Wargaming & TCG, suivre l’occupation en direct et bloquer des tables ou toute la salle en un clic."
+  },
+  "docClubStorefront": {
+    "title": "Vitrine, Thèmes & Annonces — Documentation | GameTableSync",
+    "description": "Étape 3 : personnaliser votre vitrine publique avec 7 thèmes, ajouter vos photos et épingler des annonces synchronisées avec Discord."
+  },
+  "docClubOperations": {
+    "title": "Équipe, Planning & Bannissements — Documentation | GameTableSync",
+    "description": "Étape 4 : valider les membres, nommer des Keymasters, planifier les équipes et gérer proprement les bannissements locaux."
+  },
+  "docDiscordBot": {
+    "title": "Configuration du Bot Discord — Documentation | GameTableSync",
+    "description": "Étape 5 : inviter le bot GameTableSync, activer le mode Communauté, lier le club depuis le tableau de bord web et utiliser /update."
+  },
+  "docFeatures": {
+    "title": "Toutes les fonctionnalités (24 systèmes) — Documentation | GameTableSync",
+    "description": "Vue complète des 24 systèmes Wargaming, TCG et JDR pris en charge ainsi que de tous les outils de la plateforme."
+  },
+  "demo40k": {
+    "title": "Démo Battle Companion Warhammer 40k | GameTableSync",
+    "description": "Testez le Battle Companion Warhammer 40k en direct : points de commandement, missions primaires et secondaires, tours et chronomètre."
+  },
+  "demoMtg": {
+    "title": "Démo Companion Magic: The Gathering Commander & 1v1 | GameTableSync",
+    "description": "Essayez le Companion MTG pour Commander 4 joueurs et 1v1 en direct : points de vie, dégâts de commandant, marqueurs poison et phases."
+  },
+  "imprint": {
+    "title": "Mentions légales | GameTableSync",
+    "description": "Mentions légales et informations sur l’éditeur de GameTableSync."
+  },
+  "privacy": {
+    "title": "Politique de confidentialité | GameTableSync",
+    "description": "Informations sur la protection des données personnelles, cookies, Discord OAuth et vos droits RGPD sur GameTableSync."
+  },
+  "terms": {
+    "title": "Conditions générales d’utilisation (CGU) | GameTableSync",
+    "description": "Conditions d’utilisation pour les joueurs et conditions de licence pour les boutiques, clubs et organisateurs sur GameTableSync."
+  }
+}

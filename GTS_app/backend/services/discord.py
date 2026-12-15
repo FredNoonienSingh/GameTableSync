@@ -59,6 +59,29 @@ def bot_provision_guild(guild_id: str, existing_config: dict | None = None) -> t
     )
 
 
+def bot_broadcast_blog_post(
+    *,
+    post_key: str,
+    audience_tone: str,
+    landing_url: str,
+    locales: dict,
+    club_channel_map: dict[str, str] | None = None,
+) -> tuple[int, dict]:
+    if not _bot_bridge_enabled():
+        return 503, {"error": "DISCORD_BOT_SERVICE_TOKEN is not configured."}
+    return _bot_request(
+        "POST",
+        "/broadcast/blog",
+        {
+            "post_key": post_key,
+            "audience_tone": audience_tone,
+            "landing_url": landing_url,
+            "locales": locales,
+            "club_channel_map": club_channel_map or {},
+        },
+    )
+
+
 def bot_sync_thread_participants(
     guild_id: str,
     thread_id: str,
