@@ -2,11 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   ActionIcon,
   Alert,
   Badge,
+  Button,
   Center,
   Group,
   Loader,
@@ -26,6 +28,7 @@ import {
   IconExternalLink,
   IconRefresh,
   IconSearch,
+  IconSettings,
   IconTrash,
 } from '@tabler/icons-react';
 
@@ -46,6 +49,7 @@ import { getAuthJsonHeaders } from '../../../../lib/apiClient';
 
 export default function SudoAdminClubsPage() {
   const locale = useLocale();
+  const router = useRouter();
   const t = useTranslations('SudoAdmin');
 
   const [clubs, setClubs] = useState<AdminClubRow[]>([]);
@@ -130,6 +134,13 @@ export default function SudoAdminClubsPage() {
       msg: data.msg || (res.ok ? t('licenses.updateSuccess') : t('errors.tierUpdate')),
     });
     if (res.ok) await loadClubs();
+  };
+
+  const handleTakeoverClub = (club: AdminClubRow) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('gts_selected_club_id', club.id);
+    }
+    router.push(`/${locale}/club?club=${encodeURIComponent(club.id)}`);
   };
 
   const handleDeleteClub = async (club: AdminClubRow) => {
@@ -273,6 +284,17 @@ export default function SudoAdminClubsPage() {
                       </Table.Td>
                       <Table.Td ta="right">
                         <Group gap={6} justify="flex-end" wrap="nowrap">
+                          <Tooltip label={t('clubs.takeoverTooltip')}>
+                            <Button
+                              size="xs"
+                              variant="default"
+                              className="gts-btn-primary"
+                              leftSection={<IconSettings size={14} />}
+                              onClick={() => handleTakeoverClub(club)}
+                            >
+                              {t('clubs.takeoverBtn')}
+                            </Button>
+                          </Tooltip>
                           <ActionIcon
                             component={Link}
                             href={`/${locale}/s/${club.slug}`}

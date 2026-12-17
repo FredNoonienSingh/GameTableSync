@@ -42,6 +42,8 @@ export interface ClubRoleSummary {
   tier: string;
   tier_limits: TierConfig;
   is_owner: boolean;
+  is_sudo_takeover?: boolean;
+  owner_name?: string | null;
   role_title?: string;
   is_keymaster: boolean;
   can_manage_tournaments: boolean;
@@ -186,6 +188,8 @@ interface ClubManagementContextType {
   authState: ClubAuthState;
   currentUser: { username?: string; email?: string } | null;
   isAppAdmin: boolean;
+  isSudoTakeover: boolean;
+  takeoverOwnerName: string | null;
   clubRoles: ClubRoleSummary[];
   selectedClubId: string | null;
   setSelectedClubId: (id: string) => void;
@@ -267,7 +271,7 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
 
       const data = await meRes.json();
       setCurrentUser(data.user ? { username: data.user.username, email: data.user.email } : null);
-      const roles: ClubRoleSummary[] = Array.isArray(data.club_roles) ? data.club_roles : [];
+      let roles: ClubRoleSummary[] = Array.isArray(data.club_roles) ? data.club_roles : [];
       const appAdmin = Boolean(data.user?.is_app_admin);
 
       const licRes = await fetch('/api/billing/licenses', { headers });
@@ -283,6 +287,37 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
         return;
       }
 
+      // SudoAdmin can take over & configure any store or club on the platform
+      if (appAdmin) {
+        try {
+          const allClubsRes = await fetch('/api/admin/clubs', { headers });
+          if (allClubsRes.ok) {
+            const allClubs = await allClubsRes.json();
+            if (Array.isArray(allClubs)) {
+              const existingIds = new Set(roles.map((r) => r.club_id));
+              const sudoRoles: ClubRoleSummary[] = allClubs
+                .filter((c: any) => c?.id && !existingIds.has(c.id))
+                .map((c: any) => ({
+                  club_id: String(c.id),
+                  club_name: String(c.name || c.slug || c.id),
+                  club_slug: String(c.slug || ''),
+                  tier: String(c.tier || 'tier_1'),
+                  tier_limits: c.tier_limits || ({ name: c.tier || 'tier_1' } as TierConfig),
+                  is_owner: true,
+                  is_sudo_takeover: true,
+                  owner_name: c.owner_name || null,
+                  is_keymaster: true,
+                  can_manage_tournaments: true,
+                  can_manage_events: true,
+                }));
+              roles = [...roles, ...sudoRoles];
+            }
+          }
+        } catch {
+          // Keep personal roles if admin list fetch fails
+        }
+      }
+
       if (data.user) {
         localStorage.setItem('gts_user', JSON.stringify(data.user));
       }
@@ -292,11 +327,20 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
       setClubRoles(roles);
       setAuthState('authorized');
 
+      const queryClubId =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('club')
+          : null;
       const savedClubId = localStorage.getItem('gts_selected_club_id');
       const targetClubId =
+        roles.find((r) => r.club_id === queryClubId)?.club_id ||
         roles.find((r) => r.club_id === savedClubId)?.club_id ||
         roles[0]?.club_id ||
         null;
+
+      if (targetClubId && queryClubId === targetClubId) {
+        localStorage.setItem('gts_selected_club_id', targetClubId);
+      }
 
       setSelectedClubIdState(targetClubId);
       if (targetClubId) {
@@ -340,6 +384,8 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
     return clubRoles.find((r) => r.club_id === selectedClubId) || null;
   }, [clubRoles, selectedClubId]);
 
+  const isSudoTakeover = Boolean(isAppAdmin && activeRole?.is_sudo_takeover);
+  const takeoverOwnerName = activeRole?.owner_name || null;
   const isOwner = Boolean(activeRole?.is_owner || isAppAdmin);
   const isKeymaster = Boolean(isOwner || activeRole?.is_keymaster);
   const canManageTournaments = Boolean(isKeymaster || activeRole?.can_manage_tournaments);
@@ -354,6 +400,8 @@ export function ClubManagementProvider({ children }: { children: React.ReactNode
         authState,
         currentUser,
         isAppAdmin,
+        isSudoTakeover,
+        takeoverOwnerName,
         clubRoles,
         selectedClubId,
         setSelectedClubId,

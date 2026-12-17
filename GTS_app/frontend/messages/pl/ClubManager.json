@@ -47,7 +47,10 @@
     "noClubAccessDesc": "Jesteś zalogowany jako {account}, ale nie masz obecnie roli właściciela/personelu klubu ani aktywnej licencji.",
     "backToDashboardBtn": "Wróć do panelu",
     "openAccountBtn": "Otwórz moje konto",
-    "switchAccountBtn": "Wyloguj / zmień konto"
+    "switchAccountBtn": "Wyloguj / zmień konto",
+    "sudoTakeoverTitle": "TRYB PRZEJĘCIA SUDO AKTYWNY",
+    "sudoTakeoverDesc": "Zarządzasz obecnie „{club}” (Właściciel: {owner}) z pełnymi uprawnieniami SudoAdmin. Wszystkie zmiany dotyczą bezpośrednio tego sklepu / klubu.",
+    "sudoBackToAdminBtn": "Powrót do SudoAdmin"
   },
   "overview": {
     "onboardingBadge": "KONFIGURACJA SKLEPU",

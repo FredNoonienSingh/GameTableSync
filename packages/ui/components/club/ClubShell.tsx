@@ -69,6 +69,7 @@ export interface ClubShellProps {
   labels: ClubShellLabels;
   docsHref?: string;
   docsLabel?: string;
+  sudoBanner?: React.ReactNode;
   onLogout?: () => void;
   children: React.ReactNode;
 }
@@ -82,6 +83,7 @@ export function ClubShell({
   labels,
   docsHref,
   docsLabel,
+  sudoBanner,
   onLogout,
   children,
 }: ClubShellProps) {
@@ -127,6 +129,7 @@ export function ClubShell({
             {clubs.length > 1 && onSelectClub && (
               <Select
                 size="xs"
+                searchable
                 placeholder={labels.switchClubPlaceholder || 'Store wechseln'}
                 value={club?.id || null}
                 onChange={(val) => {
@@ -343,6 +346,7 @@ export function ClubShell({
 
         {/* Subpage Content Area */}
         <Box component="main" p={{ base: 'md', md: 'xl' }} className="gts-account-main-content">
+          {sudoBanner && <Box mb="md">{sudoBanner}</Box>}
           {children}
         </Box>
       </Box>

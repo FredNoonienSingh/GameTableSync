@@ -47,7 +47,10 @@
     "noClubAccessDesc": "You are signed in as {account}, but currently have no Club Owner/Staff role or active Club License.",
     "backToDashboardBtn": "Back to Dashboard",
     "openAccountBtn": "Open My Account",
-    "switchAccountBtn": "Sign out / switch account"
+    "switchAccountBtn": "Sign out / switch account",
+    "sudoTakeoverTitle": "SUDO TAKEOVER MODE ACTIVE",
+    "sudoTakeoverDesc": "You are managing \"{club}\" (Owner: {owner}) with full SudoAdmin privileges. All changes apply directly to this store / club.",
+    "sudoBackToAdminBtn": "Back to SudoAdmin"
   },
   "overview": {
     "onboardingBadge": "STORE ONBOARDING",

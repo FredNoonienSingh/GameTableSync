@@ -107,6 +107,7 @@ class Translator:
         self,
         guild_id: int | str | None,
         key: str,
+        /,
         *,
         locale_override: str | None = None,
         **kwargs: Any,
@@ -132,6 +133,7 @@ translator = Translator()
 def t(
     guild_id: int | str | None,
     key: str,
+    /,
     *,
     locale_override: str | None = None,
     **kwargs: Any,
