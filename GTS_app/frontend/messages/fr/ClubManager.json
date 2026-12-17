@@ -47,7 +47,10 @@
     "noClubAccessDesc": "Vous êtes connecté en tant que {account}, mais vous n'avez actuellement aucun rôle de club ni licence active.",
     "backToDashboardBtn": "Retour au tableau de bord",
     "openAccountBtn": "Ouvrir mon compte",
-    "switchAccountBtn": "Se déconnecter / changer de compte"
+    "switchAccountBtn": "Se déconnecter / changer de compte",
+    "sudoTakeoverTitle": "MODE PRISE DE CONTRÔLE SUDO ACTIF",
+    "sudoTakeoverDesc": "Vous gérez actuellement « {club} » (Propriétaire : {owner}) avec tous les droits SudoAdmin. Toutes les modifications s'appliquent directement à ce store / club.",
+    "sudoBackToAdminBtn": "Retour au SudoAdmin"
   },
   "overview": {
     "onboardingBadge": "CONFIGURATION BOUTIQUE",

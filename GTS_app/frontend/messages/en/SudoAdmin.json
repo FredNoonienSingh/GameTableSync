@@ -75,7 +75,9 @@
     "empty": "No clubs found.",
     "colMode": "Mode",
     "modeVirtual": "Virtual",
-    "modeInPerson": "In-Person"
+    "modeInPerson": "In-Person",
+    "takeoverBtn": "Manage",
+    "takeoverTooltip": "Take over store / club as SudoAdmin to configure it"
   },
   "users": {
     "title": "GLOBAL USER MANAGEMENT",

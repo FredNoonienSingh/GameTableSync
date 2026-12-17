@@ -47,7 +47,10 @@
     "noClubAccessDesc": "Du bist als {account} angemeldet, hast aber aktuell keine Club-Besitzer-, Mitarbeiter-Rolle oder aktive Club-Lizenz.",
     "backToDashboardBtn": "Zurück zum Dashboard",
     "openAccountBtn": "Mein Account öffnen",
-    "switchAccountBtn": "Abmelden / anderes Konto nutzen"
+    "switchAccountBtn": "Abmelden / anderes Konto nutzen",
+    "sudoTakeoverTitle": "SUDO-ÜBERNAHMEMODUS AKTIV",
+    "sudoTakeoverDesc": "Du verwaltest gerade \"{club}\" (Besitzer: {owner}) mit vollen SudoAdmin-Rechten. Alle Änderungen wirken direkt auf diesen Store / Club.",
+    "sudoBackToAdminBtn": "Zurück zum SudoAdmin"
   },
   "overview": {
     "onboardingBadge": "STORE ONBOARDING",

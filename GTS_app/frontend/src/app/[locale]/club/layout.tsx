@@ -8,6 +8,7 @@ import {
   Center,
   Container,
   Divider,
+  Group,
   Paper,
   Stack,
   Badge,
@@ -27,6 +28,7 @@ import {
   IconBrandDiscord,
   IconArrowLeft,
   IconLogout,
+  IconShieldCheck,
 } from '@tabler/icons-react';
 import {
   AppHeader,
@@ -53,6 +55,8 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const {
     authState,
     currentUser,
+    isSudoTakeover,
+    takeoverOwnerName,
     clubRoles,
     selectedClubId,
     setSelectedClubId,
@@ -312,7 +316,13 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
     name: r.club_name,
     slug: r.club_slug,
     tier_label: r.tier_limits?.name || r.tier,
-    role_label: r.is_owner ? 'OWNER' : r.is_keymaster ? 'KEYMASTER' : r.role_title || 'STAFF',
+    role_label: r.is_sudo_takeover
+      ? 'SUDO'
+      : r.is_owner
+        ? 'OWNER'
+        : r.is_keymaster
+          ? 'KEYMASTER'
+          : r.role_title || 'STAFF',
   }));
 
   const activeClubSummary: ClubShellClubSummary | null = clubDetail
@@ -321,9 +331,43 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
         name: clubDetail.name,
         slug: clubDetail.slug,
         tier_label: clubDetail.tier_limits?.name || clubDetail.tier,
-        role_label: isOwner ? 'OWNER' : isKeymaster ? 'KEYMASTER' : 'STAFF',
+        role_label: isSudoTakeover
+          ? 'SUDO'
+          : isOwner
+            ? 'OWNER'
+            : isKeymaster
+              ? 'KEYMASTER'
+              : 'STAFF',
       }
     : clubsList.find((c) => c.id === selectedClubId) || null;
+
+  const sudoTakeoverBanner = isSudoTakeover ? (
+    <Alert
+      className="gts-alert"
+      data-tone="warning"
+      icon={<IconShieldCheck size={18} />}
+      title={tMgr('layout.sudoTakeoverTitle')}
+    >
+      <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+        <Text size="sm">
+          {tMgr('layout.sudoTakeoverDesc', {
+            club: activeClubSummary?.name || '',
+            owner: takeoverOwnerName || '—',
+          })}
+        </Text>
+        <Button
+          component={Link}
+          href={`/${locale}/sudo-admin/clubs`}
+          size="xs"
+          variant="default"
+          className="gts-btn-ghost"
+          leftSection={<IconArrowLeft size={14} />}
+        >
+          {tMgr('layout.sudoBackToAdminBtn')}
+        </Button>
+      </Group>
+    </Alert>
+  ) : undefined;
 
   return (
     <div className="gts-club-root">
@@ -338,6 +382,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
         onSelectClub={setSelectedClubId}
         docsHref={getDocsPageUrl(locale, 'club-setup')}
         docsLabel={tClubNav('docsGuide')}
+        sudoBanner={sudoTakeoverBanner}
         onLogout={handleLogout}
         labels={{
           title: tClubNav('title'),

@@ -75,7 +75,9 @@
     "empty": "Nie znaleziono klubów.",
     "colMode": "Tryb",
     "modeVirtual": "Wirtualny",
-    "modeInPerson": "Stacjonarny"
+    "modeInPerson": "Stacjonarny",
+    "takeoverBtn": "Zarządzaj",
+    "takeoverTooltip": "Przejmij sklep / klub jako SudoAdmin, aby go skonfigurować"
   },
   "users": {
     "title": "GLOBALNE ZARZĄDZANIE UŻYTKOWNIKAMI",

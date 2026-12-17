@@ -36,6 +36,7 @@ from .games import (
 )
 from .utils import (
     log,
+    is_app_admin,
     is_banned_from_club,
     is_club_keymaster,
     is_club_only_venue,
@@ -945,7 +946,9 @@ def club_list_available_discord_guilds(club_id):
         return jsonify({"msg": "Ein aktives Abo ist für die Discord-Bot-Verknüpfung erforderlich."}), 403
 
     user = db.session.get(User, user_id)
-    status, res = bot_list_guilds(user.discord_id if user and user.discord_id else None)
+    # SudoAdmin taking over a store can see & link any unlinked server the bot is on
+    member_filter = None if is_app_admin() else (user.discord_id if user and user.discord_id else None)
+    status, res = bot_list_guilds(member_filter)
     if status >= 400:
         return jsonify(res), status
 
