@@ -8,6 +8,9 @@ x-logging: &default-logging
 networks:
   gts-net:
     driver: bridge
+  ext-proxy:
+    name: gts-ext-proxy
+    driver: bridge
 
 volumes:
   pgdata:
@@ -22,12 +25,15 @@ services:
     restart: unless-stopped
     networks:
       - gts-net
+      - ext-proxy
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro  # Direct read-only mount to the host's physical certs
+      - /var/www/certbot:/var/www/certbot:ro  # ACME HTTP-01 webroot for zero-downtime cert issuance
+      - /etc/nginx/gts-extra-sites:/etc/nginx/extra-sites:ro  # Optional isolated sidecar vhosts (e.g. GC)
     depends_on:
       app-frontend:
         condition: service_started
