@@ -1,4 +1,5 @@
 // packages/ui/index.ts
+/// <reference path="./image-assets.d.ts" />
 import './styles.css';
 
 // ==========================================

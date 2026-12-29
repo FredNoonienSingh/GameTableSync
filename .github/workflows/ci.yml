@@ -83,6 +83,11 @@ jobs:
       - name: ESLint — GTS_app/frontend
         run: npm --workspace=GTS_app/frontend run lint
 
+      - name: Generate Next.js route & image types
+        run: |
+          npx --workspace=GTS_app/frontend next typegen
+          npx --workspace=GTS_landingpage next typegen
+
       - name: TypeScript check — GTS_app/frontend
         run: npx --workspace=GTS_app/frontend tsc --noEmit
 
@@ -131,7 +136,7 @@ jobs:
 
       - name: Install backend & test dependencies
         run: |
-          pip install --no-cache-dir -r GTS_app/backend/requirements.txt -r GTS_app/backend/requirements-dev.txt
+          pip install -r GTS_app/backend/requirements.txt -r GTS_app/backend/requirements-dev.txt
 
       - name: Run Pytest suite (unit + live PostgreSQL integration tests)
         working-directory: GTS_app/backend
@@ -161,7 +166,7 @@ jobs:
 
       - name: Install Discord bot & test dependencies
         run: |
-          pip install --no-cache-dir -r GTS_discord/requirements.txt pytest
+          pip install -r GTS_discord/requirements.txt pytest
 
       - name: Run Discord bot tests
         working-directory: GTS_discord

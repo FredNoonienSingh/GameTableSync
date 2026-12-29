@@ -41,7 +41,7 @@ def test_register_login_and_account_me(client):
 
     me = client.get("/api/account/me", headers=_auth(data["access_token"]))
     assert me.status_code == 200
-    assert me.get_json()["user"]["display_name"] == "TestCommander"
+    assert me.get_json()["user"]["username"] == "TestCommander"
 
 
 def test_sudo_admin_mandatory_2fa_and_cli_reset(flask_app, client):
@@ -154,7 +154,7 @@ def test_public_storefront_on_request_virtual_games_and_qr(flask_app, client):
             owner_id=owner.id,
             name="Iron Dice Store",
             slug="iron-dice-store",
-            city="Berlin",
+            address_city="Berlin",
             opening_hours_on_request=True,
             allow_virtual_games=True,
         )

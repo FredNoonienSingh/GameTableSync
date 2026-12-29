@@ -1,8 +1,8 @@
 """Unit tests for RFC 6238 TOTP 2FA, backup codes, Fernet encryption, and SVG QR generation."""
 
 import base64
+from flask import Flask
 import pyotp
-import pytest
 
 from services.totp import (
     build_provisioning_uri,
@@ -21,13 +21,17 @@ def test_totp_secret_encryption_roundtrip():
     secret = generate_totp_secret()
     assert len(secret) >= 16
 
-    key = "unit-test-master-secret-key"
-    token = encrypt_totp_secret(secret, key)
-    assert token != secret
-    assert decrypt_totp_secret(token, key) == secret
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = "unit-test-master-secret-key"
+    with app.app_context():
+        token = encrypt_totp_secret(secret)
+        assert token != secret
+        assert decrypt_totp_secret(token) == secret
 
-    with pytest.raises(Exception):
-        decrypt_totp_secret(token, "completely-different-key")
+    other_app = Flask(__name__)
+    other_app.config["SECRET_KEY"] = "completely-different-key"
+    with other_app.app_context():
+        assert decrypt_totp_secret(token) is None
 
 
 def test_totp_code_verification():
