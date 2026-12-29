@@ -7,21 +7,34 @@ import requests
 from flask import Blueprint, current_app, request, jsonify, redirect, Response, stream_with_context
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
+from flask_jwt_extended import create_access_token, jwt_required, get_jwt, get_jwt_identity
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 from extensions import db, limiter
 from models import LicenseStatus, User
 from services.mailer import is_mail_mock_mode, is_smtp_configured, send_password_reset_email
+from services.totp import (
+    TOTP_ISSUER,
+    build_provisioning_uri,
+    consume_backup_code,
+    decrypt_totp_secret,
+    encrypt_totp_secret,
+    generate_backup_codes,
+    generate_qr_svg_data_uri,
+    generate_totp_secret,
+    verify_totp_code,
+)
 from storage import mirror_remote_image_to_s3, stream_object_from_s3
-from .utils import log, get_user_club_roles, is_demo_instance
+from .utils import log, get_user_club_roles, is_demo_instance, user_requires_2fa
 
 auth_bp = Blueprint("auth", __name__)
 
 DISCORD_API_BASE = "https://discord.com/api/v10"
 ALLOWED_LOCALES = {"de", "en", "fr", "pl"}
 PASSWORD_RESET_SALT = os.environ.get("PASSWORD_RESET_SALT", "gts-password-reset-v1")
+MFA_LOGIN_SALT = os.environ.get("MFA_LOGIN_SALT", "gts-mfa-login-v1")
+MFA_CHALLENGE_MAX_AGE_SEC = 300
 ALLOWED_IMAGE_MIMES = {
     "image/png": "png",
     "image/jpeg": "jpg",
@@ -272,6 +285,8 @@ def _exchange_discord_code_for_user(code: str, redirect_uri: str = None) -> tupl
 
 
 def _serialize_user(user: User) -> dict:
+    totp_enabled = bool(getattr(user, "totp_enabled", False))
+    totp_required = user_requires_2fa(user)
     return {
         "id": user.id,
         "username": user.display_name,
@@ -288,6 +303,9 @@ def _serialize_user(user: User) -> dict:
         "has_password": bool(user.password_hash),
         "is_app_admin": bool(user.is_app_admin),
         "is_salesman": bool(getattr(user, "is_salesman", False)),
+        "totp_enabled": totp_enabled,
+        "totp_required": totp_required,
+        "backup_codes_remaining": len(getattr(user, "totp_backup_codes", None) or []),
         "has_active_license": any(
             lic.status == LicenseStatus.ACTIVE.value and not lic.is_expired
             for lic in user.club_licenses.all()
@@ -295,23 +313,68 @@ def _serialize_user(user: User) -> dict:
     }
 
 
-def _issue_gts_jwt_payload(user: User) -> dict:
+def _issue_gts_jwt_payload(user: User, *, mfa_verified: bool = False) -> dict:
     salesman_flag = bool(getattr(user, "is_salesman", False))
+    totp_enabled = bool(getattr(user, "totp_enabled", False))
+    requires_setup = bool(user_requires_2fa(user) and not totp_enabled)
     access_token = create_access_token(
         identity=str(user.id),
         additional_claims={
             "username": user.display_name,
             "is_app_admin": user.is_app_admin,
             "is_salesman": salesman_flag,
+            "mfa_verified": bool(mfa_verified),
         },
     )
     return {
         "access_token": access_token,
         "is_app_admin": user.is_app_admin,
         "is_salesman": salesman_flag,
+        "mfa_verified": bool(mfa_verified),
+        "requires_2fa_setup": requires_setup,
         "club_roles": get_user_club_roles(str(user.id)),
         "user": _serialize_user(user),
     }
+
+
+def _issue_mfa_challenge_token(user: User) -> str:
+    serializer = _get_reset_serializer()
+    return serializer.dumps(
+        {
+            "uid": str(user.id),
+            "scope": "mfa_pending",
+        },
+        salt=MFA_LOGIN_SALT,
+    )
+
+
+def _verify_mfa_challenge_token(raw_token: str) -> tuple[User | None, str | None]:
+    serializer = _get_reset_serializer()
+    try:
+        payload = serializer.loads(
+            raw_token,
+            salt=MFA_LOGIN_SALT,
+            max_age=MFA_CHALLENGE_MAX_AGE_SEC,
+        )
+    except SignatureExpired:
+        return None, "2FA-Sitzung abgelaufen. Bitte melde dich erneut an."
+    except BadSignature:
+        return None, "Ungültiges 2FA-Challenge-Token."
+
+    if not isinstance(payload, dict) or payload.get("scope") != "mfa_pending":
+        return None, "Ungültiges 2FA-Challenge-Token."
+
+    uid = payload.get("uid")
+    user = db.session.get(User, uid) if uid else None
+    if not user:
+        return None, "Benutzer nicht gefunden."
+    return user, None
+
+
+def _should_prompt_2fa(user: User) -> bool:
+    if is_demo_instance():
+        return False
+    return bool(getattr(user, "totp_enabled", False) and getattr(user, "totp_secret_enc", None))
 
 
 @auth_bp.route("/api/auth/demo-session", methods=["POST"])
@@ -410,11 +473,206 @@ def login():
         }), 401
 
     if user and user.password_hash and check_password_hash(user.password_hash, password):
+        if _should_prompt_2fa(user):
+            log(f"DEBUG [Auth]: Password OK for user ID={user.id}; awaiting Google Authenticator 2FA.")
+            return jsonify({
+                "requires_2fa": True,
+                "mfa_token": _issue_mfa_challenge_token(user),
+                "is_app_admin": bool(user.is_app_admin),
+                "is_salesman": bool(getattr(user, "is_salesman", False)),
+                "msg": "Bitte gib deinen 6-stelligen Google-Authenticator-Code ein.",
+            }), 200
         log(f"DEBUG [Auth]: Login successful for user ID={user.id} ({user.display_name})")
-        return jsonify(_issue_gts_jwt_payload(user)), 200
+        return jsonify(_issue_gts_jwt_payload(user, mfa_verified=False)), 200
 
     log(f"DEBUG [Auth]: Login failed for email={email}")
     return jsonify({"msg": "Falsche E-Mail oder Passwort"}), 401
+
+
+@auth_bp.route("/api/login/2fa", methods=["POST"])
+@limiter.limit("12 per minute")
+def verify_login_2fa():
+    """Completes a 2FA-protected login (Email/Password or Discord OAuth) using a TOTP or backup code."""
+    data = request.get_json(silent=True) or {}
+    mfa_token = (data.get("mfa_token") or "").strip()
+    code = (data.get("code") or "").strip()
+
+    if not mfa_token or not code:
+        return jsonify({"msg": "Bitte gib deinen 6-stelligen Authenticator-Code (oder einen Backup-Code) ein."}), 400
+
+    user, err = _verify_mfa_challenge_token(mfa_token)
+    if err or not user:
+        return jsonify({"msg": err or "Ungültige 2FA-Anfrage."}), 401
+
+    secret = decrypt_totp_secret(getattr(user, "totp_secret_enc", None))
+    used_backup_code = False
+
+    if verify_totp_code(secret, code):
+        verified = True
+    else:
+        ok_backup, remaining = consume_backup_code(getattr(user, "totp_backup_codes", None), code)
+        if ok_backup:
+            user.totp_backup_codes = remaining
+            db.session.commit()
+            used_backup_code = True
+            verified = True
+        else:
+            verified = False
+
+    if not verified:
+        return jsonify({"msg": "Ungültiger 2FA- oder Backup-Code. Bitte prüfe die Uhrzeit deiner Authenticator-App."}), 401
+
+    payload = _issue_gts_jwt_payload(user, mfa_verified=True)
+    payload["used_backup_code"] = used_backup_code
+    payload["backup_codes_remaining"] = len(getattr(user, "totp_backup_codes", None) or [])
+    return jsonify(payload), 200
+
+
+# ==========================================
+# GOOGLE AUTHENTICATOR (TOTP) 2FA MANAGEMENT
+# ==========================================
+
+@auth_bp.route("/api/auth/2fa/status", methods=["GET"])
+@jwt_required()
+def get_2fa_status():
+    user = db.session.get(User, get_jwt_identity())
+    if not user:
+        return jsonify({"msg": "Benutzer nicht gefunden."}), 404
+    claims = get_jwt()
+    totp_required = user_requires_2fa(user)
+    return jsonify({
+        "totp_enabled": bool(getattr(user, "totp_enabled", False)),
+        "totp_required": totp_required,
+        "can_disable": not totp_required,
+        "mfa_verified": bool(claims.get("mfa_verified", False)),
+        "backup_codes_remaining": len(getattr(user, "totp_backup_codes", None) or []),
+    }), 200
+
+
+@auth_bp.route("/api/auth/2fa/setup", methods=["POST"])
+@jwt_required()
+@limiter.limit("10 per minute")
+def setup_2fa():
+    """Generates a new TOTP secret & scannable QR code for Google Authenticator (pending confirmation)."""
+    user = db.session.get(User, get_jwt_identity())
+    if not user:
+        return jsonify({"msg": "Benutzer nicht gefunden."}), 404
+
+    secret = generate_totp_secret()
+    uri = build_provisioning_uri(secret, user.email, issuer=TOTP_ISSUER)
+    qr_data_uri = generate_qr_svg_data_uri(uri)
+
+    user.totp_pending_secret_enc = encrypt_totp_secret(secret)
+    db.session.commit()
+
+    return jsonify({
+        "secret": secret,
+        "issuer": TOTP_ISSUER,
+        "account_name": user.email,
+        "otpauth_uri": uri,
+        "qr_svg_data_uri": qr_data_uri,
+    }), 200
+
+
+@auth_bp.route("/api/auth/2fa/confirm", methods=["POST"])
+@jwt_required()
+@limiter.limit("12 per minute")
+def confirm_2fa():
+    """Verifies the first 6-digit Google Authenticator code, activates 2FA & returns fresh MFA-verified JWT + backup codes."""
+    user = db.session.get(User, get_jwt_identity())
+    if not user:
+        return jsonify({"msg": "Benutzer nicht gefunden."}), 404
+
+    data = request.get_json(silent=True) or {}
+    code = (data.get("code") or "").strip()
+    pending_secret = decrypt_totp_secret(getattr(user, "totp_pending_secret_enc", None))
+    if not pending_secret:
+        return jsonify({"msg": "Keine offene 2FA-Einrichtung gefunden. Bitte starte das Setup erneut."}), 400
+
+    if not verify_totp_code(pending_secret, code):
+        return jsonify({"msg": "Ungültiger 6-stelliger Code. Bitte prüfe deine Google Authenticator App."}), 400
+
+    plain_codes, hashed_codes = generate_backup_codes()
+    user.totp_secret_enc = encrypt_totp_secret(pending_secret)
+    user.totp_pending_secret_enc = None
+    user.totp_enabled = True
+    user.totp_backup_codes = hashed_codes
+    db.session.commit()
+
+    payload = _issue_gts_jwt_payload(user, mfa_verified=True)
+    payload["msg"] = "2FA mit Google Authenticator erfolgreich aktiviert!"
+    payload["backup_codes"] = plain_codes
+    return jsonify(payload), 200
+
+
+@auth_bp.route("/api/auth/2fa/backup-codes", methods=["POST"])
+@jwt_required()
+@limiter.limit("5 per minute")
+def regenerate_2fa_backup_codes():
+    """Generates a fresh set of 8 single-use recovery codes after verifying a live 6-digit TOTP code."""
+    user = db.session.get(User, get_jwt_identity())
+    if not user or not getattr(user, "totp_enabled", False):
+        return jsonify({"msg": "2FA ist für diesen Account nicht aktiviert."}), 400
+
+    data = request.get_json(silent=True) or {}
+    code = (data.get("code") or "").strip()
+    secret = decrypt_totp_secret(getattr(user, "totp_secret_enc", None))
+    if not verify_totp_code(secret, code):
+        return jsonify({"msg": "Ungültiger 6-stelliger Authenticator-Code."}), 401
+
+    plain_codes, hashed_codes = generate_backup_codes()
+    user.totp_backup_codes = hashed_codes
+    db.session.commit()
+    return jsonify({
+        "msg": "Neue Backup-Codes erstellt. Die bisherigen Codes sind jetzt ungültig.",
+        "backup_codes": plain_codes,
+        "backup_codes_remaining": len(hashed_codes),
+    }), 200
+
+
+@auth_bp.route("/api/auth/2fa/disable", methods=["POST"])
+@jwt_required()
+@limiter.limit("10 per minute")
+def disable_2fa():
+    """Disables optional 2FA for standard/store-owner accounts. Strictly forbidden for SudoAdmin & Salesman."""
+    user = db.session.get(User, get_jwt_identity())
+    if not user:
+        return jsonify({"msg": "Benutzer nicht gefunden."}), 404
+
+    if user_requires_2fa(user):
+        return jsonify({
+            "msg": "2FA ist für SudoAdmin- und Sales-Accounts verpflichtend und kann nicht deaktiviert werden."
+        }), 403
+
+    if not getattr(user, "totp_enabled", False):
+        return jsonify({"msg": "2FA ist bereits deaktiviert."}), 200
+
+    data = request.get_json(silent=True) or {}
+    code = (data.get("code") or "").strip()
+    password = data.get("password") or ""
+
+    if user.password_hash and not check_password_hash(user.password_hash, password):
+        return jsonify({"msg": "Aktuelles Passwort ist nicht korrekt."}), 401
+
+    secret = decrypt_totp_secret(getattr(user, "totp_secret_enc", None))
+    valid_totp = verify_totp_code(secret, code)
+    valid_backup = False
+    if not valid_totp:
+        valid_backup, _ = consume_backup_code(getattr(user, "totp_backup_codes", None), code)
+
+    if not valid_totp and not valid_backup:
+        return jsonify({"msg": "Bitte bestätige mit einem gültigen 6-stelligen Authenticator- oder Backup-Code."}), 401
+
+    user.totp_enabled = False
+    user.totp_secret_enc = None
+    user.totp_pending_secret_enc = None
+    user.totp_backup_codes = []
+    db.session.commit()
+
+    return jsonify({
+        "msg": "2FA wurde deaktiviert.",
+        "user": _serialize_user(user),
+    }), 200
 
 
 def _password_hash_fingerprint(password_hash: str | None) -> str:
@@ -589,10 +847,18 @@ def discord_oauth_callback():
     if err or not user:
         return redirect(f"{frontend_url}/{locale}?error={urllib.parse.quote(err or 'oauth_failed')}")
 
-    payload = _issue_gts_jwt_payload(user)
+    if _should_prompt_2fa(user):
+        mfa_query = urllib.parse.urlencode({
+            "requires_2fa": "true",
+            "mfa_token": _issue_mfa_challenge_token(user),
+        })
+        return redirect(f"{frontend_url}/{locale}/auth/discord-callback?{mfa_query}")
+
+    payload = _issue_gts_jwt_payload(user, mfa_verified=False)
     query = urllib.parse.urlencode({
         "access_token": payload["access_token"],
         "is_app_admin": str(payload["is_app_admin"]).lower(),
+        "is_salesman": str(payload["is_salesman"]).lower(),
     })
     return redirect(f"{frontend_url}/{locale}/auth/discord-callback?{query}")
 
@@ -616,7 +882,16 @@ def discord_oauth_code_exchange():
     if err or not user:
         return jsonify({"msg": err or "Discord-Anmeldung fehlgeschlagen."}), 400
 
-    return jsonify(_issue_gts_jwt_payload(user)), 200
+    if _should_prompt_2fa(user):
+        return jsonify({
+            "requires_2fa": True,
+            "mfa_token": _issue_mfa_challenge_token(user),
+            "is_app_admin": bool(user.is_app_admin),
+            "is_salesman": bool(getattr(user, "is_salesman", False)),
+            "msg": "Bitte gib deinen 6-stelligen Google-Authenticator-Code ein.",
+        }), 200
+
+    return jsonify(_issue_gts_jwt_payload(user, mfa_verified=False)), 200
 
 
 @auth_bp.route("/api/account/discord/link", methods=["POST"])

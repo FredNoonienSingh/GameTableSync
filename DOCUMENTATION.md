@@ -199,14 +199,133 @@ npm run dev            # Runs GTS_landingpage (:3000) & GTS_app/frontend (:3001)
 
 ### Key Environment Variables
 
-- **Backend (`GTS_app/.env` / `.env.local`)**: `DATABASE_URL`, `JWT_SECRET_KEY`, `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME`, `STRIPE_MOCK_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_BOT_URL`, `DISCORD_BOT_SERVICE_TOKEN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `SMTP_USE_SSL`, `SMTP_USE_TLS`, `CONTACT_RECEIVER_EMAIL`, `MAIL_MOCK_MODE`, `PASSWORD_RESET_EXPIRES_MINUTES`, `FRONTEND_URL`, `GEOCODER_URL`.
+- **Backend (`GTS_app/.env` / `.env.local`)**: `DATABASE_URL`, `JWT_SECRET_KEY`, `APP_ADMIN_EMAIL`, `APP_ADMIN_PASSWORD`, `S3_ENDPOINT`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_BUCKET_NAME`, `STRIPE_MOCK_MODE`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, `DISCORD_BOT_URL`, `DISCORD_BOT_SERVICE_TOKEN`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `SMTP_USE_SSL`, `SMTP_USE_TLS`, `CONTACT_RECEIVER_EMAIL`, `MAIL_MOCK_MODE`, `PASSWORD_RESET_EXPIRES_MINUTES`, `FRONTEND_URL`, `GEOCODER_URL`, `GITHUB_BUG_REPORT_TOKEN`, `GITHUB_BUG_REPORT_REPO`.
 - **Discord Bot (`GTS_discord/.env`)**: `DISCORD_BOT_TOKEN`, `DISCORD_BOT_SERVICE_TOKEN`, `BACKEND_API_URL`, `BOT_HTTP_PORT`, `BOT_HTTP_HOST`.
 - **Frontends**: `BACKEND_INTERNAL_URL` (server-side proxy destination, e.g. `http://app-backend:5000` or `http://127.0.0.1:5001`), `NEXT_PUBLIC_LANDING_URL` (canonical landing-page base URL for shared legal pages, default `http://localhost:3000`), `NEXT_PUBLIC_DISCORD_URL`.
 
+### Two-Factor Authentication (Google Authenticator / TOTP) & Emergency Recovery
+
+- **Enforcement Policy**:
+  - **SudoAdmin (`is_app_admin`)** and **Salesman (`is_salesman`)** accounts are strictly required to enroll TOTP 2FA (Google Authenticator / any RFC 6238 app) before any `/api/admin/*` endpoint or `/sudo-admin` view is unlocked. They cannot disable 2FA themselves.
+  - **Store Owners & Standard Accounts** can optionally enable/disable Google Authenticator 2FA under **Account → Settings**.
+  - Once enabled on an account, 2FA is enforced on **both** Email/Password logins (`POST /api/login` → `POST /api/login/2fa`) and Discord OAuth logins (`/api/auth/discord/callback` → `/{locale}/auth/discord-callback?requires_2fa=true&mfa_token=...`).
+  - Secrets are Fernet-encrypted at rest (`users.totp_secret_enc`) using `SECRET_KEY` / `JWT_SECRET_KEY`, and 8 hashed single-use recovery backup codes (`users.totp_backup_codes`) are generated on activation.
+- **Resetting 2FA for a Locked-Out Store Owner / Salesman**:
+  - Use the **Reset 2FA** action in `/sudo-admin/users` (`POST /api/admin/users/<user_id>/reset-2fa`, requires SudoAdmin password confirmation).
+- **Emergency Server CLI Reset (Root SudoAdmin Recovery)**:
+  - If the sole root SudoAdmin loses both their authenticator device and backup codes, reset 2FA directly inside the backend container on the host server:
+
+```bash
+docker compose exec app-backend python -c "from app import reset_user_2fa; reset_user_2fa('your@email.com')"
+```
+
+  - After running this command, log in as usual and `/sudo-admin` will prompt immediately to scan a fresh Google Authenticator QR code and generate new backup codes.
+
+### In-App Bug Reporting → GitHub Issues
+
+- **Architecture & Data Flow**:
+  1. **Frontend ([BugReportCard.tsx](file:///Users/Frederic/GameTableSync/packages/ui/components/shared/BugReportCard.tsx) + [BugReportSection.tsx](file:///Users/Frederic/GameTableSync/GTS_app/frontend/src/components/BugReportSection.tsx))**: Mounted in **User Account Settings** (`/{locale}/account/settings`) and **Store Owner Settings** (`/{locale}/club` → **Settings** tab). Automatically collects non-sensitive client diagnostics (current route URL, viewport dimensions, mobile/native platform, locale, user agent, and active store/club context).
+  2. **Backend API ([bug_reports.py](file:///Users/Frederic/GameTableSync/GTS_app/backend/endpoints/bug_reports.py) + [bug_report.py](file:///Users/Frederic/GameTableSync/GTS_app/backend/models/bug_report.py))**: `POST /api/bug-reports` (`@jwt_required`, rate-limited to `5 per hour; 20 per day`) validates the payload and persists every report in PostgreSQL (`bug_reports`) so no submission is ever lost. Users can inspect their last 10 submissions via `GET /api/bug-reports/mine`.
+  3. **GitHub REST Sync ([github_issues.py](file:///Users/Frederic/GameTableSync/GTS_app/backend/services/github_issues.py))**: Calls `POST https://api.github.com/repos/{owner}/{repo}/issues` with a formatted Markdown diagnostics table and auto-labels (`bug`, `user-report` / `store-owner-report`, `severity:*`, `area:*`; automatically retries without labels on HTTP 422). Personal email addresses are **never** sent to GitHub.
+  4. **Demo Isolation**: `demo-backend` sets `IS_DEMO_INSTANCE=true` and `GITHUB_BUG_REPORT_TOKEN=""` in [docker-compose.yaml](file:///Users/Frederic/GameTableSync/docker-compose.yaml) so demo traffic never creates real GitHub issues (`github_sync_status = "demo_skipped"`).
+- **Enabling Live GitHub Issue Creation on the Server**:
+  1. Open GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+  2. Set **Repository access** to **Only select repositories** → `FredNoonienSingh/GameTableSync`.
+  3. Under **Repository permissions**, set **Issues** to **Read and write** (leave every other permission at *No access*).
+  4. Add the token to your server `.env` (never commit `.env` to Git):
+
+```env
+GITHUB_BUG_REPORT_TOKEN=github_pat_...
+GITHUB_BUG_REPORT_REPO=FredNoonienSingh/GameTableSync
+```
+
+  5. Apply on the server:
+
+```bash
+docker compose up -d --build --force-recreate app-backend app-frontend
+```
+
+  6. **Troubleshooting**: If `github_sync_status` is `"not_configured"`, check that `GITHUB_BUG_REPORT_TOKEN` is loaded into `gts-app-backend`; if `"failed"`, inspect `docker compose logs app-backend` for HTTP `401` (expired/invalid token) or `403` (missing `Issues: Read and write` permission).
+
 ---
 
-## 8. Current Known Follow-Ups
+## 8. Automated Test Suite, GitHub Actions CI & `main` Branch Protection
 
-1. **Docker Backend Rebuild for `Flask-Limiter`**: [extensions.py](file:///Users/Frederic/GameTableSync/GTS_app/backend/extensions.py) currently includes a safe `_NoOpLimiter` fallback when `flask_limiter` is not installed in an older container image. Run `docker compose -f compose.dev.yaml up -d --build app-backend` to activate real rate-limiting in Docker.
-2. **Pre-existing Mantine v9 Type Error in Catalog**: [SystemCatalogTab.tsx](file:///Users/Frederic/GameTableSync/GTS_app/frontend/src/app/[locale]/catalog/SystemCatalogTab.tsx#L149) still uses `<Grid gutter="xl">` (Mantine v9 expects `gap="xl"`).
-3. **Account Hub Live Data & Companion Launch**: Wire `/account` overview and `/account/games` to live `GET /api/account/overview` data and add an optional Battle Companion launch drawer on matched 40k/MTG games (tracked in [WEEKLY_PLAN.md](file:///Users/Frederic/GameTableSync/WEEKLY_PLAN.md)).
+### Running Tests & Linters Locally
+
+```bash
+# 1. Monorepo static checks (4-locale i18n parity, secret/env guardrails, Mantine v9, dependency alignment)
+npm test
+
+# 2. Frontend ESLint + TypeScript typecheck
+npm run lint
+npm run typecheck
+
+# 3. Backend Python unit & PostgreSQL integration tests
+cd GTS_app/backend
+pip install -r requirements.txt -r requirements-dev.txt
+pytest -v                       # Runs unit tests; set DATABASE_URL=postgresql://... to include live DB integration tests
+
+# 4. Discord bot tests (i18n parity, translator kwarg safety, byte-compile)
+cd GTS_discord
+pytest -v
+```
+
+### GitHub Actions CI Pipeline ([.github/workflows/ci.yml](file:///Users/Frederic/GameTableSync/.github/workflows/ci.yml))
+
+Every pull request and push to `main` or `dev` automatically runs four parallel jobs plus a single merge gate:
+
+| Job | What It Verifies |
+| :--- | :--- |
+| **`Static Checks & Monorepo Tests`** | `node --test tests/*.test.mjs` (4-locale i18n key + placeholder parity across App, Landingpage, and Discord; zero tracked `.env`/secrets; no hardcoded localhost URLs; Mantine v9 prop checks; workspace dependency alignment; blog image uniqueness), `ruff check`, Python `compileall`, and `docker compose config --quiet` on prod & dev Compose files. |
+| **`Frontend Lint, Typecheck & Build`** | `eslint` + `tsc --noEmit` + full production `next build` on both `GTS_app/frontend` and `GTS_landingpage`. |
+| **`Backend Tests (PostgreSQL 16)`** | Spins up a real `postgres:16-alpine` service container and runs `pytest -v` covering TOTP 2FA & backup codes, SudoAdmin mandatory 2FA + CLI reset, QR codes & allowlist, public unauthenticated storefronts, seasonal league scoring, and Bug Reports + mocked GitHub Issues API. |
+| **`Discord Bot Tests`** | Runs `GTS_discord/tests/` verifying 4-locale catalog parity, `t(guild_id, ...)` kwarg collision safety, and Python compilation. |
+| **`CI Gate (Required for main)`** | Aggregates all 4 jobs into one required status check. |
+
+### Blocking Merges into `main` on GitHub
+
+To enforce that no PR can merge into `main` unless linting, tests, and builds pass:
+
+1. Open your GitHub repository → **Settings → Branches** (or **Rules → Rulesets**).
+2. Add a branch protection rule for `main`.
+3. Enable **Require a pull request before merging**.
+4. Enable **Require status checks to pass before merging** (and optionally **Require branches to be up to date before merging**).
+5. Search for and add **`CI Gate (Required for main)`** (or select all 4 individual jobs).
+6. Save changes.
+
+### Automatic Production Deployment via SSH ([.github/workflows/deploy.yml](file:///Users/Frederic/GameTableSync/.github/workflows/deploy.yml))
+
+Every push or merged PR into `main` automatically deploys to the production VPS **only after** `CI — Lint, Test & Build` succeeds (it can also be triggered manually via **Actions → Deploy Production (SSH) → Run workflow**, with optional single-service rebuild or `--no-cache`).
+
+- **What the pipeline executes over SSH**:
+  1. `git fetch origin main && git checkout main && git pull --ff-only origin main` (preserves all server-side untracked `.env` files).
+  2. Exports `GIT_COMMIT_HASH` from the deployed commit so `/api/sanity` and SudoAdmin display the live build hash.
+  3. Validates `docker compose config --quiet` and runs `docker compose up -d --build --remove-orphans`.
+  4. Runs a 60-second post-deploy health check against `app-backend` (`/api/sanity`) and prints container logs if it fails.
+  5. Prunes dangling Docker images (`docker image prune -f`) to keep VPS disk usage clean.
+- **One-time Server & GitHub Setup**:
+  1. On your production server (`gtsadmin@GTS-1`), generate a dedicated ED25519 deploy key and authorize it:
+
+```bash
+ssh-keygen -t ed25519 -C "github-actions-gts-deploy" -f ~/.ssh/gts_github_deploy -N ""
+cat ~/.ssh/gts_github_deploy.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+cat ~/.ssh/gts_github_deploy   # Copy this full private key into GitHub Secret SSH_PRIVATE_KEY
+```
+
+  2. In GitHub → **Settings → Secrets and variables → Actions** (or under the **`production`** Environment), add:
+     - `SSH_HOST` — Server IP or hostname (e.g. your VPS IP)
+     - `SSH_USER` — SSH user (e.g. `gtsadmin`)
+     - `SSH_PRIVATE_KEY` — The full contents of `~/.ssh/gts_github_deploy`
+     - `SSH_PORT` *(optional, defaults to `22`)*
+     - `DEPLOY_PATH` *(optional, defaults to `~/GameTableSync`)*
+     - `SSH_KNOWN_HOSTS` *(optional; output of `ssh-keyscan -H <SSH_HOST>` to pin the server host key)*
+
+---
+
+## 9. Current Known Follow-Ups
+
+1. **GitHub Branch Protection & Deploy Secrets**: Enable branch protection on `main` requiring `CI Gate (Required for main)`, add SSH deploy secrets (`SSH_HOST`, `SSH_USER`, `SSH_PRIVATE_KEY`), and add `GITHUB_BUG_REPORT_TOKEN` to server `.env`.
+2. **Go-Live Commercial Cutover (01.01.2027)**: Switch Stripe to live keys (`STRIPE_MOCK_MODE=false`) and retire the `demo-backend` / `demo-db` services once the pre-launch demo window ends.
+3. **Frontend Polish & Backlog**: Unify `TcgAccountHubView` / `RpgAccountHubView` action bars, add collapsible mobile filter drawer to `GameFilterBar`, wrap remaining wide club tables in `Table.ScrollContainer`, and wire Battle Companion launch shortcuts into `/account/games`.

@@ -4,7 +4,7 @@ import uuid
 import secrets
 import stripe
 from datetime import date, datetime, time, timedelta
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, Response, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from extensions import db, limiter
@@ -45,8 +45,10 @@ from storage import upload_stream_to_s3
 from .auth import ALLOWED_IMAGE_MIMES
 from services.discord import update_game_webhook
 from services.geocoding import geocode_address, geocode_query
+from services.totp import generate_qr_svg_bytes, generate_qr_svg_data_uri
 from .utils import (
     log,
+    get_frontend_url,
     is_club_owner,
     is_club_keymaster,
     can_manage_club_events,
@@ -2560,3 +2562,76 @@ def review_club_time_off_request(club_id, request_id):
     db.session.commit()
 
     return jsonify(_serialize_time_off(req)), 200
+
+
+# ==========================================
+# SHAREABLE QR CODES (STORE, TOURNAMENTS, CAMPAIGNS)
+# ==========================================
+
+@clubs_bp.route("/api/qr", methods=["GET"])
+@limiter.limit("60 per minute")
+def generate_entity_qr_code():
+    """
+    Generates a crisp vector SVG QR code strictly for verified GameTableSync entities:
+    - kind=store      -> /{locale}/s/{club.slug}
+    - kind=tournament -> /{locale}/tournaments/{tournament.id}
+    - kind=campaign   -> /{locale}/campaigns/{campaign.id}
+    """
+    kind = (request.args.get("kind") or "").strip().lower()
+    target = (request.args.get("target") or "").strip()
+    locale = (request.args.get("locale") or "de").strip().lower()
+    if locale not in ("de", "en", "fr", "pl"):
+        locale = "de"
+
+    if kind not in ("store", "tournament", "campaign") or not target:
+        return jsonify({"msg": "Ungültige QR-Code-Anfrage."}), 400
+
+    base_url = get_frontend_url() or request.host_url.rstrip("/")
+    title = ""
+    safe_slug = ""
+    path = ""
+
+    if kind == "store":
+        club = Club.query.filter_by(slug=target).first() or db.session.get(Club, target)
+        if not club:
+            return jsonify({"msg": "Store oder Club nicht gefunden."}), 404
+        title = club.name
+        safe_slug = club.slug
+        path = f"/{locale}/s/{club.slug}"
+    elif kind == "tournament":
+        tourney = db.session.get(Tournament, target)
+        if not tourney:
+            return jsonify({"msg": "Turnier nicht gefunden."}), 404
+        title = tourney.name
+        safe_slug = slugify(tourney.name) or tourney.id[:8]
+        path = f"/{locale}/tournaments/{tourney.id}"
+    else:
+        campaign = db.session.get(Campaign, target)
+        if not campaign:
+            return jsonify({"msg": "Kampagne nicht gefunden."}), 404
+        title = campaign.name
+        safe_slug = slugify(campaign.name) or campaign.id[:8]
+        path = f"/{locale}/campaigns/{campaign.id}"
+
+    full_url = f"{base_url}{path}"
+    filename_base = f"gts-{kind}-{safe_slug}"
+
+    if (request.args.get("download") or "").strip().lower() == "svg":
+        svg_bytes = generate_qr_svg_bytes(full_url, box_size=10, border=3)
+        return Response(
+            svg_bytes,
+            mimetype="image/svg+xml",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename_base}.svg"',
+                "Cache-Control": "public, max-age=300",
+            },
+        )
+
+    svg_data_uri = generate_qr_svg_data_uri(full_url)
+    return jsonify({
+        "kind": kind,
+        "title": title,
+        "url": full_url,
+        "filename": filename_base,
+        "svg_data_uri": svg_data_uri,
+    }), 200

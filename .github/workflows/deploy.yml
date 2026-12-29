@@ -1,0 +1,157 @@
+# Automatic Production Deployment via SSH to VPS (GTS-1).
+# Runs automatically whenever "CI — Lint, Test & Build" succeeds on `main`
+# (covering both direct pushes and merged Pull Requests into `main`),
+# and can also be triggered manually via workflow_dispatch.
+name: Deploy Production (SSH)
+
+on:
+  workflow_run:
+    workflows:
+      - "CI — Lint, Test & Build"
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      services:
+        description: "Optional space-separated Docker Compose services to rebuild (leave empty for full stack)"
+        required: false
+        default: ""
+        type: string
+      no_cache:
+        description: "Force Docker rebuild without cache (--no-cache)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy main to Production Server
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Validate required SSH secrets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_PRIVATE_KEY" ]; then
+            echo "::error::Missing required GitHub Secrets. Set SSH_HOST, SSH_USER, and SSH_PRIVATE_KEY in Repository or 'production' Environment secrets."
+            exit 1
+          fi
+
+      - name: Configure SSH client
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if [ -n "$SSH_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          fi
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Pull latest main and redeploy Docker Compose stack
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || '~/GameTableSync' }}
+          SERVICES: ${{ github.event.inputs.services || '' }}
+          NO_CACHE: ${{ github.event.inputs.no_cache || 'false' }}
+        run: |
+          Q_DEPLOY_PATH=$(printf '%q' "$DEPLOY_PATH")
+          Q_SERVICES=$(printf '%q' "$SERVICES")
+          Q_NO_CACHE=$(printf '%q' "$NO_CACHE")
+
+          ssh -i ~/.ssh/deploy_key \
+              -p "$SSH_PORT" \
+              -o BatchMode=yes \
+              -o ServerAliveInterval=30 \
+              -o ServerAliveCountMax=20 \
+              "${SSH_USER}@${SSH_HOST}" \
+              "bash -s -- ${Q_DEPLOY_PATH} ${Q_SERVICES} ${Q_NO_CACHE}" <<'REMOTE_EOF'
+          set -euo pipefail
+
+          DEPLOY_PATH="${1:-~/GameTableSync}"
+          SERVICES="${2:-}"
+          NO_CACHE="${3:-false}"
+
+          # Expand leading tilde safely
+          TARGET_DIR="${DEPLOY_PATH/#\~/$HOME}"
+          echo "=== Deploying GameTableSync in ${TARGET_DIR} ==="
+          cd "$TARGET_DIR"
+
+          # Verify repository state and fast-forward main cleanly (keeps untracked .env files intact)
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+
+          export GIT_COMMIT_HASH="$(git rev-parse --short HEAD)"
+          echo "=== Deploying commit ${GIT_COMMIT_HASH} ==="
+
+          # Validate compose config before touching running containers
+          docker compose config --quiet
+
+          if [ "$NO_CACHE" = "true" ]; then
+            if [ -n "$SERVICES" ]; then
+              # shellcheck disable=SC2086
+              docker compose build --no-cache $SERVICES
+              # shellcheck disable=SC2086
+              docker compose up -d --remove-orphans $SERVICES
+            else
+              docker compose build --no-cache
+              docker compose up -d --remove-orphans
+            fi
+          else
+            if [ -n "$SERVICES" ]; then
+              # shellcheck disable=SC2086
+              docker compose up -d --build --remove-orphans $SERVICES
+            else
+              docker compose up -d --build --remove-orphans
+            fi
+          fi
+
+          # Post-deploy health check (wait up to 60s for app-backend /api/sanity)
+          echo "=== Waiting for app-backend health check ==="
+          for i in $(seq 1 20); do
+            if docker compose exec -T app-backend python -c \
+              "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:5000/api/sanity', timeout=3); assert r.status == 200" \
+              2>/dev/null; then
+              echo "✅ app-backend is healthy on commit ${GIT_COMMIT_HASH}"
+              break
+            fi
+            if [ "$i" -eq 20 ]; then
+              echo "❌ app-backend failed post-deploy health check!"
+              docker compose logs --tail=60 app-backend
+              exit 1
+            fi
+            sleep 3
+          done
+
+          docker compose ps
+
+          # Clean up dangling layers to prevent disk exhaustion on VPS
+          docker image prune -f >/dev/null 2>&1 || true
+          echo "=== Deploy complete (${GIT_COMMIT_HASH}) ==="
+          REMOTE_EOF
+
+      - name: Clean up ephemeral SSH key
+        if: always()
+        run: rm -rf ~/.ssh/deploy_key ~/.ssh/known_hosts

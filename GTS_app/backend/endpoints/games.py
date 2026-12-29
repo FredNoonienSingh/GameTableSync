@@ -878,6 +878,154 @@ def get_factions_structure():
 # GAME FINDER ENDPOINTS
 # ==========================================
 
+def _serialize_game(g, *, viewer_id, club, sys_cfg):
+    club_only = is_club_only_venue(club)
+    if g.is_virtual or not club:
+        location_type = "virtual"
+    elif club_only:
+        location_type = "club"
+    else:
+        location_type = "store"
+
+    uses_points = bool(sys_cfg.uses_points) if sys_cfg else (g.required_table_type == "wargaming")
+
+    serialized_restrictions = []
+    seen_restriction_keys = set()
+    for rv in (g.restriction_values or []):
+        r_def = rv.restriction_def
+        if not r_def:
+            continue
+        dedup_key = (r_def.key or "").strip().lower()
+        dedup_label = (r_def.label_en or r_def.label_de or "").strip().lower()
+        if dedup_key in seen_restriction_keys or (dedup_label and dedup_label in seen_restriction_keys):
+            continue
+        seen_restriction_keys.add(dedup_key)
+        if dedup_label:
+            seen_restriction_keys.add(dedup_label)
+        display_en = rv.value
+        display_de = rv.value
+        if r_def.field_type == "boolean":
+            is_true = rv.value.lower() == "true"
+            display_en = "Yes" if is_true else "No"
+            display_de = "Ja" if is_true else "Nein"
+        elif r_def.field_type == "select":
+            matched_opt = next((o for o in (r_def.options or []) if o.value == rv.value), None)
+            if matched_opt:
+                display_en = matched_opt.label_en
+                display_de = matched_opt.label_de
+        serialized_restrictions.append({
+            "restriction_id": r_def.id,
+            "key": r_def.key,
+            "label": r_def.label_en,
+            "label_en": r_def.label_en,
+            "label_de": r_def.label_de,
+            "field_type": r_def.field_type,
+            "value": rv.value,
+            "display_value": display_en,
+            "display_value_en": display_en,
+            "display_value_de": display_de,
+        })
+
+    players = []
+    for p in g.participations:
+        army_name = p.faction.name if p.faction else (p.custom_army or None)
+        show_list = bool(
+            g.is_open_list
+            or (viewer_id and str(p.user_id) == str(viewer_id))
+        )
+        players.append(
+            {
+                "user_id": p.user.id,
+                "display_name": p.user.display_name,
+                "discord_account": p.user.discord_account,
+                "army": army_name,
+                "team": p.team,
+                "score": p.score,
+                "faction_id": p.faction_id,
+                "custom_army": p.custom_army,
+                "army_list_id": p.army_list_id if show_list else None,
+                "army_list_name": (
+                    p.army_list.name if (show_list and p.army_list) else None
+                ),
+            }
+        )
+
+    return {
+        "id": g.id,
+        "system": g.system,
+        "category": sys_cfg.category if sys_cfg else g.required_table_type,
+        "uses_points": uses_points,
+        "is_structured": g.is_structured,
+        "is_open_list": bool(g.is_open_list),
+        "format_type": g.format_type,
+        "points": g.points if uses_points else None,
+        "restrictions": serialized_restrictions,
+        "description": g.description,
+        "start_time": g.start_time.isoformat(),
+        "end_time": g.end_time.isoformat() if g.end_time else None,
+        "created_at": (
+            g.created_at.isoformat()
+            if getattr(g, "created_at", None)
+            else g.start_time.isoformat()
+        ),
+        "club_id": g.club_id,
+        "club_name": club.name if club else None,
+        "club_slug": club.slug if club else None,
+        "club_logo_url": (club.logo_url or (club.theme_config or {}).get("logo_url")) if club else None,
+        "club_city": club.address_city if club else None,
+        "club_latitude": club.latitude if club else None,
+        "club_longitude": club.longitude if club else None,
+        "is_club_only": club_only,
+        "location_type": location_type,
+        "table_id": g.table_id,
+        "required_table_type": g.required_table_type,
+        "status": g.status,
+        "is_virtual": g.is_virtual,
+        "is_approved": g.is_approved,
+        "created_by_id": g.created_by_id,
+        "players": players,
+    }
+
+
+@games_bp.route("/api/games/<string:game_id>", methods=["GET"])
+def get_game_detail(game_id):
+    _ensure_default_game_systems()
+    viewer_id = get_optional_jwt_user_id()
+
+    try:
+        normalized_id = str(uuid.UUID(str(game_id)))
+    except (ValueError, TypeError):
+        return jsonify({"msg": "Spiel nicht gefunden."}), 404
+
+    g = Game.query.get(normalized_id)
+    if not g:
+        return jsonify({"msg": "Spiel nicht gefunden."}), 404
+
+    banned_clubs = get_banned_club_ids(viewer_id)
+    if g.club_id and g.club_id in banned_clubs:
+        return jsonify({"msg": "Kein Zugriff auf dieses Spiel."}), 403
+
+    club = Club.query.get(g.club_id) if g.club_id else None
+    club_only = is_club_only_venue(club)
+    if club and club_only:
+        accessible_private_clubs = get_accessible_private_club_ids(viewer_id)
+        is_participant = bool(
+            viewer_id
+            and (
+                str(g.created_by_id) == str(viewer_id)
+                or any(str(p.user_id) == str(viewer_id) for p in g.participations)
+            )
+        )
+        if g.club_id not in accessible_private_clubs and not is_participant:
+            return jsonify({"msg": "Dieses Spiel ist nur für Club-Mitglieder sichtbar."}), 403
+
+    sys_cfg = GameSystemConfig.query.filter(
+        func.lower(GameSystemConfig.name) == (g.system or "").lower()
+    ).first()
+
+    return jsonify(_serialize_game(g, viewer_id=viewer_id, club=club, sys_cfg=sys_cfg)), 200
+
+
 @games_bp.route("/api/games", methods=["GET"])
 def get_games():
     _ensure_default_game_systems()
@@ -924,116 +1072,8 @@ def get_games():
             if g.club_id not in accessible_private_clubs and not is_participant:
                 continue
 
-        if g.is_virtual or not club:
-            location_type = "virtual"
-        elif club_only:
-            location_type = "club"
-        else:
-            location_type = "store"
-
         sys_cfg = sys_configs.get((g.system or "").lower())
-        uses_points = bool(sys_cfg.uses_points) if sys_cfg else (g.required_table_type == "wargaming")
-
-        serialized_restrictions = []
-        seen_restriction_keys = set()
-        for rv in (g.restriction_values or []):
-            r_def = rv.restriction_def
-            if not r_def:
-                continue
-            dedup_key = (r_def.key or "").strip().lower()
-            dedup_label = (r_def.label_en or r_def.label_de or "").strip().lower()
-            if dedup_key in seen_restriction_keys or (dedup_label and dedup_label in seen_restriction_keys):
-                continue
-            seen_restriction_keys.add(dedup_key)
-            if dedup_label:
-                seen_restriction_keys.add(dedup_label)
-            display_en = rv.value
-            display_de = rv.value
-            if r_def.field_type == "boolean":
-                is_true = rv.value.lower() == "true"
-                display_en = "Yes" if is_true else "No"
-                display_de = "Ja" if is_true else "Nein"
-            elif r_def.field_type == "select":
-                matched_opt = next((o for o in (r_def.options or []) if o.value == rv.value), None)
-                if matched_opt:
-                    display_en = matched_opt.label_en
-                    display_de = matched_opt.label_de
-            serialized_restrictions.append({
-                "restriction_id": r_def.id,
-                "key": r_def.key,
-                "label": r_def.label_en,
-                "label_en": r_def.label_en,
-                "label_de": r_def.label_de,
-                "field_type": r_def.field_type,
-                "value": rv.value,
-                "display_value": display_en,
-                "display_value_en": display_en,
-                "display_value_de": display_de,
-            })
-
-        players = []
-        for p in g.participations:
-            army_name = (
-                p.faction.name if p.faction else (p.custom_army or None)
-            )
-            show_list = bool(
-                g.is_open_list
-                or (viewer_id and str(p.user_id) == str(viewer_id))
-            )
-            players.append(
-                {
-                    "user_id": p.user.id,
-                    "display_name": p.user.display_name,
-                    "discord_account": p.user.discord_account,
-                    "army": army_name,
-                    "team": p.team,
-                    "score": p.score,
-                    "faction_id": p.faction_id,
-                    "custom_army": p.custom_army,
-                    "army_list_id": p.army_list_id if show_list else None,
-                    "army_list_name": (
-                        p.army_list.name if (show_list and p.army_list) else None
-                    ),
-                }
-            )
-
-        result.append(
-            {
-                "id": g.id,
-                "system": g.system,
-                "category": sys_cfg.category if sys_cfg else g.required_table_type,
-                "uses_points": uses_points,
-                "is_structured": g.is_structured,
-                "is_open_list": bool(g.is_open_list),
-                "format_type": g.format_type,
-                "points": g.points if uses_points else None,
-                "restrictions": serialized_restrictions,
-                "description": g.description,
-                "start_time": g.start_time.isoformat(),
-                "end_time": g.end_time.isoformat() if g.end_time else None,
-                "created_at": (
-                    g.created_at.isoformat()
-                    if getattr(g, "created_at", None)
-                    else g.start_time.isoformat()
-                ),
-                "club_id": g.club_id,
-                "club_name": club.name if club else None,
-                "club_slug": club.slug if club else None,
-                "club_logo_url": (club.logo_url or (club.theme_config or {}).get("logo_url")) if club else None,
-                "club_city": club.address_city if club else None,
-                "club_latitude": club.latitude if club else None,
-                "club_longitude": club.longitude if club else None,
-                "is_club_only": club_only,
-                "location_type": location_type,
-                "table_id": g.table_id,
-                "required_table_type": g.required_table_type,
-                "status": g.status,
-                "is_virtual": g.is_virtual,
-                "is_approved": g.is_approved,
-                "created_by_id": g.created_by_id,
-                "players": players,
-            }
-        )
+        result.append(_serialize_game(g, viewer_id=viewer_id, club=club, sys_cfg=sys_cfg))
 
     return jsonify(result), 200
 

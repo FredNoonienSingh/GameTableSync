@@ -18,6 +18,16 @@ function stripLocalePrefix(pathname: string): string {
 
 function isProtectedAppPath(pathname: string): boolean {
   const path = stripLocalePrefix(pathname);
+
+  // Allow direct shared links to public detail pages (tournaments, campaigns, pickup matches)
+  // so recipients opening a shared link can preview the event before signing in to join.
+  if (path.startsWith('/games/match/')) return false;
+  const publicCollectionSubpages = new Set(['live', 'archive', 'mine']);
+  const tourneyMatch = path.match(/^\/tournaments\/([^/]+)$/);
+  if (tourneyMatch && !publicCollectionSubpages.has(tourneyMatch[1])) return false;
+  const campMatch = path.match(/^\/campaigns\/([^/]+)$/);
+  if (campMatch && !publicCollectionSubpages.has(campMatch[1])) return false;
+
   const protectedPrefixes = [
     '/account',
     '/games',
@@ -70,6 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loginOpened, setLoginOpened] = useState(false);
   const [modalMode, setModalMode] = useState<AuthModalMode>('login');
   const [resetToken, setResetToken] = useState('');
+  const [pendingMfaToken, setPendingMfaToken] = useState<string | null>(null);
 
   // Modal request state
   const [isLoading, setIsLoading] = useState(false);
@@ -184,19 +195,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSuccessMsg(null);
     setModalMode('login');
     setResetToken('');
+    setPendingMfaToken(null);
   }, []);
 
   const login = (
     newToken: string,
     newIsAdmin: boolean,
     newUser?: AuthUser | null,
-    clubRoles?: unknown[]
+    clubRoles?: unknown[],
+    newIsSalesman?: boolean
   ) => {
     if (typeof window !== 'undefined') {
       window.sessionStorage.removeItem('gts_demo_manual_logout');
     }
     localStorage.setItem('token', newToken);
+    localStorage.setItem('access_token', newToken);
     localStorage.setItem('is_admin', String(newIsAdmin));
+    localStorage.setItem('is_app_admin', String(newIsAdmin));
+    if (typeof newIsSalesman === 'boolean') {
+      localStorage.setItem('is_salesman', String(newIsSalesman));
+    }
     if (newUser) {
       localStorage.setItem('gts_user', JSON.stringify(newUser));
       setUser(newUser);
@@ -206,6 +224,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setToken(newToken);
     setIsAdmin(newIsAdmin);
+    setPendingMfaToken(null);
     setLoginOpened(false);
     window.location.reload();
   };
@@ -244,11 +263,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setErrorMsg(data.msg || tAuth('loginFailed'));
         return;
       }
+      if (data.requires_2fa && data.mfa_token) {
+        setPendingMfaToken(String(data.mfa_token));
+        setModalMode('mfa');
+        return;
+      }
       login(
         data.access_token,
         Boolean(data.is_app_admin),
         data.user || null,
-        data.club_roles
+        data.club_roles,
+        Boolean(data.is_salesman)
+      );
+    } catch {
+      setErrorMsg(tAuth('serverUnreachable'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleVerify2FA = async (code: string) => {
+    if (!pendingMfaToken) return;
+    setIsLoading(true);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch('/api/login/2fa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mfa_token: pendingMfaToken, code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data.msg || tAuth('loginFailed'));
+        return;
+      }
+      login(
+        data.access_token,
+        Boolean(data.is_app_admin),
+        data.user || null,
+        data.club_roles,
+        Boolean(data.is_salesman)
       );
     } catch {
       setErrorMsg(tAuth('serverUnreachable'));
@@ -362,6 +417,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         onRegister={handleApiRegister}
         onRequestPasswordReset={handleRequestPasswordReset}
         onConfirmPasswordReset={handleConfirmPasswordReset}
+        onVerify2FA={handleVerify2FA}
+        onCancel2FA={() => {
+          setPendingMfaToken(null);
+          setModalMode('login');
+          setErrorMsg(null);
+        }}
         onClearFeedback={clearFeedback}
         initialMode={modalMode}
         initialResetToken={resetToken}

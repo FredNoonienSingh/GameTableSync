@@ -44,14 +44,21 @@ import {
   IconExternalLink,
   IconUpload,
   IconDeviceDesktop,
+  IconQrcode,
 } from '@tabler/icons-react';
-import { TacticalTableGrid, type TacticalTableProps } from '@gts/ui';
+import {
+  BugReportSource,
+  QRCodeModal,
+  TacticalTableGrid,
+  type TacticalTableProps,
+} from '@gts/ui';
 import {
   useClubManagement,
   getClubAuthHeaders,
   type ClubTableDto,
 } from '../../../context/ClubManagementContext';
 import { ClubOfferingFields } from '../../../components/club/ClubOfferingFields';
+import { BugReportSection } from '../../../components/BugReportSection';
 import type { GameCategory } from '../../../lib/gameCategory';
 
 
@@ -109,6 +116,8 @@ const DEFAULT_OPENING_HOURS: Record<
 export default function ClubOverviewPage() {
   const locale = useLocale();
   const tMgr = useTranslations('ClubManager');
+  const tQr = useTranslations('QRCode');
+  const [qrOpen, setQrOpen] = useState(false);
   const {
     clubDetail,
     selectedClubId,
@@ -704,6 +713,15 @@ export default function ClubOverviewPage() {
               leftSection={<IconSettings size={14} />}
             >
               {tMgr('overview.setupPreviewBtn')}
+            </Button>
+            <Button
+              size="xs"
+              variant="default"
+              className="gts-btn-ghost"
+              leftSection={<IconQrcode size={14} />}
+              onClick={() => setQrOpen(true)}
+            >
+              {tQr('storeBtn')}
             </Button>
             <Button
               component={Link}
@@ -1339,14 +1357,15 @@ export default function ClubOverviewPage() {
            ========================================================= */}
         {isOwner && (
           <Tabs.Panel value="settings">
-            <Paper
-              component="form"
-              onSubmit={handleSaveClubSettings}
-              p="lg"
-              radius="md"
-              withBorder
-              className="gts-panel-card gts-form"
-            >
+            <Stack gap="lg">
+              <Paper
+                component="form"
+                onSubmit={handleSaveClubSettings}
+                p="lg"
+                radius="md"
+                withBorder
+                className="gts-panel-card gts-form"
+              >
               <Stack gap="md">
                 {/* Privacy & Virtual Club Toggles + Public Subdomain / URL */}
                 <Group justify="space-between" align="center" wrap="wrap">
@@ -1643,9 +1662,38 @@ export default function ClubOverviewPage() {
                 </Group>
               </Stack>
             </Paper>
-          </Tabs.Panel>
+
+            <BugReportSection
+              source={BugReportSource.STORE_SETTINGS}
+              clubId={clubDetail.id}
+              clubName={clubDetail.name}
+            />
+          </Stack>
+        </Tabs.Panel>
         )}
       </Tabs>
+
+      <QRCodeModal
+        opened={qrOpen}
+        onClose={() => setQrOpen(false)}
+        kind="store"
+        target={clubDetail.slug}
+        title={clubDetail.name}
+        subtitle={clubDetail.address?.city || null}
+        locale={locale}
+        labels={{
+          modalTitle: tQr('modalTitle'),
+          kindStore: tQr('kindStore'),
+          kindTournament: tQr('kindTournament'),
+          kindCampaign: tQr('kindCampaign'),
+          scanHint: tQr('scanHint'),
+          copyLinkBtn: tQr('copyLinkBtn'),
+          copiedLabel: tQr('copiedLabel'),
+          downloadPngBtn: tQr('downloadPngBtn'),
+          downloadSvgBtn: tQr('downloadSvgBtn'),
+          loadError: tQr('loadError'),
+        }}
+      />
     </Stack>
   );
 }

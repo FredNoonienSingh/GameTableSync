@@ -37,6 +37,7 @@ import {
   IconUsers,
 } from '@tabler/icons-react';
 import type { UICampaign } from './CampaignCard';
+import { ShareButton } from '../shared/ShareButton';
 import {
   CampaignArchetypePanel,
   type CampaignArchetypeLabels,
@@ -115,6 +116,8 @@ export interface CampaignDetailLabels {
   editorAddSessionCta?: string;
   editorToggleStatusTooltip?: string;
   editorDeleteSessionTooltip?: string;
+  shareLabel?: string;
+  copiedLabel?: string;
 }
 
 export interface CampaignDetailViewProps {
@@ -265,24 +268,35 @@ export function CampaignDetailView({
           {labels.backToCampaigns}
         </Button>
 
-        {campaign.club && (
-          <Button
-            component={Link}
-            href={`/${locale}/s/${campaign.club.slug}`}
-            variant="default"
+        <Group gap="xs" wrap="wrap">
+          {campaign.club && (
+            <Button
+              component={Link}
+              href={`/${locale}/s/${campaign.club.slug}`}
+              variant="default"
+              size="xs"
+              className="gts-feed-store-pill"
+              leftSection={
+                campaign.club.logo_url ? (
+                  <Avatar src={campaign.club.logo_url} alt={campaign.club.name} size={16} radius="sm" />
+                ) : (
+                  <IconBuildingStore size={14} />
+                )
+              }
+            >
+              {campaign.club.name}
+            </Button>
+          )}
+          <ShareButton
+            url={`/${locale}/campaigns/${campaign.id}`}
+            title={`${campaign.name} · ${campaign.system}`}
+            text={`${campaign.name} (${campaign.system}${campaign.setting ? ` · ${campaign.setting}` : ''}${campaign.club?.name ? ` @ ${campaign.club.name}` : ''})`}
+            label={labels.shareLabel || 'Share'}
+            copiedLabel={labels.copiedLabel || 'Copied'}
+            mode="button"
             size="xs"
-            className="gts-feed-store-pill"
-            leftSection={
-              campaign.club.logo_url ? (
-                <Avatar src={campaign.club.logo_url} alt={campaign.club.name} size={16} radius="sm" />
-              ) : (
-                <IconBuildingStore size={14} />
-              )
-            }
-          >
-            {campaign.club.name}
-          </Button>
-        )}
+          />
+        </Group>
       </Group>
 
       <Box className="gts-tournament-detail-grid">

@@ -35,31 +35,46 @@ def is_demo_instance() -> bool:
     )
 
 
+def user_requires_2fa(user: User | None) -> bool:
+    """True when the account must use Google Authenticator 2FA (SudoAdmin & Salesman, outside demo)."""
+    if not user or is_demo_instance():
+        return False
+    return bool(user.is_app_admin or getattr(user, "is_salesman", False))
+
+
 def is_app_admin() -> bool:
-    """True if the current JWT belongs to a platform-level AppAdmin (sudo)."""
+    """True if the current JWT belongs to an MFA-verified platform AppAdmin (sudo)."""
     try:
         claims = get_jwt()
-        if claims.get("is_app_admin") is True:
-            return True
         uid = get_jwt_identity()
-        if uid:
-            u = db.session.get(User, uid)
-            return bool(u and u.is_app_admin)
+        u = db.session.get(User, uid) if uid else None
+        if not u or not u.is_app_admin:
+            return False
+        if not is_demo_instance():
+            if not bool(getattr(u, "totp_enabled", False)):
+                return False
+            if claims.get("mfa_verified") is not True:
+                return False
+        return True
     except Exception:
         pass
     return False
 
 
 def is_salesman() -> bool:
-    """True if the current JWT belongs to a platform Salesman (stats + trial licenses only)."""
+    """True if the current JWT belongs to an MFA-verified platform Salesman (stats + trial licenses only)."""
     try:
         claims = get_jwt()
-        if claims.get("is_salesman") is True:
-            return True
         uid = get_jwt_identity()
-        if uid:
-            u = db.session.get(User, uid)
-            return bool(u and getattr(u, "is_salesman", False))
+        u = db.session.get(User, uid) if uid else None
+        if not u or not getattr(u, "is_salesman", False):
+            return False
+        if not is_demo_instance():
+            if not bool(getattr(u, "totp_enabled", False)):
+                return False
+            if claims.get("mfa_verified") is not True:
+                return False
+        return True
     except Exception:
         pass
     return False

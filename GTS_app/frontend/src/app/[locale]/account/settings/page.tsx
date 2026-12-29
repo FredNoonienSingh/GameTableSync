@@ -2,15 +2,22 @@
 
 import React, { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import { Stack } from '@mantine/core';
 import {
   AccountSettingsPanel,
+  BugReportSource,
+  TwoFactorSetupCard,
   type AccountSettingsUser,
   type AccountSettingsProfilePayload,
   type AccountSettingsPasswordPayload,
+  type TwoFactorSetupPayload,
 } from '@gts/ui';
+import { getAuthJsonHeaders } from '../../../../lib/apiClient';
+import { BugReportSection } from '../../../../components/BugReportSection';
 
 export default function AccountSettingsPage() {
   const t = useTranslations('Account.settings');
+  const t2fa = useTranslations('Account.settings.twoFactor');
   const locale = useLocale();
 
   const [user, setUser] = useState<AccountSettingsUser | null>(null);
@@ -171,6 +178,78 @@ export default function AccountSettingsPage() {
     }
   };
 
+  const handleStart2faSetup = async (): Promise<TwoFactorSetupPayload | null> => {
+    const res = await fetch('/api/auth/2fa/setup', {
+      method: 'POST',
+      headers: getAuthJsonHeaders(),
+    });
+    if (!res.ok) return null;
+    return res.json();
+  };
+
+  const handleConfirm2faSetup = async (code: string) => {
+    const res = await fetch('/api/auth/2fa/confirm', {
+      method: 'POST',
+      headers: getAuthJsonHeaders(),
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: data.msg || t2fa('verifyError') };
+    }
+    if (data.access_token) {
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('access_token', data.access_token);
+    }
+    if (data.user) {
+      syncUserToStorageAndSidebar(data.user);
+    }
+    return {
+      ok: true,
+      backupCodes: Array.isArray(data.backup_codes) ? data.backup_codes : [],
+      message: data.msg,
+    };
+  };
+
+  const handleRegenerateBackupCodes = async (code: string) => {
+    const res = await fetch('/api/auth/2fa/backup-codes', {
+      method: 'POST',
+      headers: getAuthJsonHeaders(),
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: data.msg || t2fa('verifyError') };
+    }
+    if (user && typeof data.backup_codes_remaining === 'number') {
+      syncUserToStorageAndSidebar({
+        ...user,
+        backup_codes_remaining: data.backup_codes_remaining,
+      });
+    }
+    return {
+      ok: true,
+      backupCodes: Array.isArray(data.backup_codes) ? data.backup_codes : [],
+      message: data.msg,
+    };
+  };
+
+  const handleDisable2fa = async (payload: { password: string; code: string }) => {
+    const res = await fetch('/api/auth/2fa/disable', {
+      method: 'POST',
+      headers: getAuthJsonHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: data.msg || t2fa('disableError') };
+    }
+    if (data.user) {
+      syncUserToStorageAndSidebar(data.user);
+    }
+    return { ok: true, message: data.msg };
+  };
+
   return (
     <AccountSettingsPanel
       user={user}
@@ -182,6 +261,54 @@ export default function AccountSettingsPage() {
       isUploadingAvatar={isUploadingAvatar}
       isSavingPassword={isSavingPassword}
       statusMessage={statusMessage}
+      extraSecuritySlot={
+        <Stack gap="lg">
+          <TwoFactorSetupCard
+            totpEnabled={Boolean(user?.totp_enabled)}
+            totpRequired={Boolean(user?.totp_required)}
+            hasPassword={user?.has_password !== false}
+            backupCodesRemaining={user?.backup_codes_remaining ?? 0}
+            onStartSetup={handleStart2faSetup}
+            onConfirmSetup={handleConfirm2faSetup}
+            onRegenerateBackupCodes={handleRegenerateBackupCodes}
+            onDisable={handleDisable2fa}
+            labels={{
+              badge: t2fa('badge'),
+              title: t2fa('title'),
+              description: t2fa('description'),
+              mandatoryNotice: t2fa('mandatoryNotice'),
+              statusEnabled: t2fa('statusEnabled'),
+              statusDisabled: t2fa('statusDisabled'),
+              statusRequired: t2fa('statusRequired'),
+              backupRemainingLabel: String(t2fa.raw('backupRemainingLabel')),
+              startSetupBtn: t2fa('startSetupBtn'),
+              step1Title: t2fa('step1Title'),
+              step1Desc: t2fa('step1Desc'),
+              manualKeyLabel: t2fa('manualKeyLabel'),
+              copyKeyBtn: t2fa('copyKeyBtn'),
+              copiedLabel: t2fa('copiedLabel'),
+              step2Title: t2fa('step2Title'),
+              step2Desc: t2fa('step2Desc'),
+              confirmBtn: t2fa('confirmBtn'),
+              cancelBtn: t2fa('cancelBtn'),
+              backupCodesTitle: t2fa('backupCodesTitle'),
+              backupCodesDesc: t2fa('backupCodesDesc'),
+              copyAllCodesBtn: t2fa('copyAllCodesBtn'),
+              continueAfterBackupBtn: t2fa('continueAfterBackupBtn'),
+              regenSectionTitle: t2fa('regenSectionTitle'),
+              regenCodePlaceholder: t2fa('regenCodePlaceholder'),
+              regenBtn: t2fa('regenBtn'),
+              disableSectionTitle: t2fa('disableSectionTitle'),
+              disablePasswordLabel: t2fa('disablePasswordLabel'),
+              disableCodeLabel: t2fa('disableCodeLabel'),
+              disableCodePlaceholder: t2fa('disableCodePlaceholder'),
+              disableBtn: t2fa('disableBtn'),
+              mandatoryNoDisableHint: t2fa('mandatoryNoDisableHint'),
+            }}
+          />
+          <BugReportSection source={BugReportSource.USER_SETTINGS} />
+        </Stack>
+      }
       labels={{
         badge: t('badge'),
         title: t('title'),

@@ -453,7 +453,13 @@
     "resetRequestSuccess": "Falls ein Account mit dieser E-Mail existiert, wurde ein Link zum Zurücksetzen gesendet.",
     "resetConfirmFailed": "Passwort konnte nicht zurückgesetzt werden.",
     "resetConfirmSuccess": "Passwort erfolgreich aktualisiert. Du kannst dich jetzt einloggen.",
-    "serverUnreachable": "Server nicht erreichbar. Bitte versuche es erneut."
+    "serverUnreachable": "Server nicht erreichbar. Bitte versuche es erneut.",
+    "mfaTitle": "2FA-BESTÄTIGUNG (AUTHENTICATOR)",
+    "mfaDescription": "Öffne deine Google Authenticator App (oder nutze einen 8-stelligen Backup-Code) und gib den aktuellen Code ein.",
+    "mfaCodeLabel": "6-stelliger Authenticator-Code oder Backup-Code",
+    "mfaCodePlaceholder": "123456 oder ABCD-EF12",
+    "mfaSubmit": "Code bestätigen & einloggen",
+    "discordSyncing": "Discord-Profil und Avatar werden synchronisiert..."
   },
   "DashboardFeed": {
     "title": "COMMAND FEED",
@@ -648,5 +654,72 @@
     "critFailMsg": "Natürliche 1 — Kritischer Fehlschlag!",
     "critSuccessMsg": "Natürliche 20! Immer noch 404 — aber ein legendärer Wurf!",
     "normalRollPrefix": "Gewürfelt"
+  },
+  "QRCode": {
+    "openBtn": "QR-Code",
+    "openTooltip": "QR-Code erstellen & herunterladen",
+    "storeBtn": "Store-QR-Code",
+    "modalTitle": "QR-CODE TEILEN & DRUCKEN",
+    "kindStore": "Store & Club",
+    "kindTournament": "Turnier",
+    "kindCampaign": "Kampagne",
+    "scanHint": "Perfekt für Thekenaufsteller, Aushänge, Poster oder Flyer — Spieler landen nach dem Scan direkt auf der Seite.",
+    "copyLinkBtn": "Link kopieren",
+    "copiedLabel": "Kopiert",
+    "downloadPngBtn": "PNG herunterladen (Druck)",
+    "downloadSvgBtn": "SVG herunterladen (Vektor)",
+    "loadError": "QR-Code konnte nicht geladen werden."
+  },
+  "BugReport": {
+    "badge": "GITHUB ISSUES",
+    "title": "FEHLER MELDEN (BUG-REPORT)",
+    "descriptionUser": "Du hast einen Fehler gefunden oder etwas verhält sich unerwartet? Melde ihn direkt an unser Entwickler-Team — es wird automatisch ein GitHub-Issue angelegt.",
+    "descriptionStore": "Problem im Store-Portal, bei Turnieren, Tischen oder dem Discord-Bot entdeckt? Melde es direkt mit deinem Club-Kontext an unser Entwickler-Team.",
+    "titleLabel": "Kurztitel",
+    "titlePlaceholder": "z. B. Tischbuchung speichert keine Sonderzeiten auf dem Handy",
+    "categoryLabel": "Bereich",
+    "severityLabel": "Schweregrad",
+    "descriptionLabel": "Was ist passiert?",
+    "descriptionPlaceholder": "Beschreibe das Problem möglichst konkret (was hast du erwartet, was ist stattdessen passiert?).",
+    "stepsLabel": "Schritte zum Reproduzieren (optional)",
+    "stepsPlaceholder": "1. Öffne ...\n2. Klicke auf ...\n3. Fehler erscheint",
+    "diagnosticsHint": "Aktuelle Seite, Bildschirmgröße, Sprache und Plattform werden automatisch als Diagnose angehängt.",
+    "submitBtn": "Bug-Report absenden",
+    "successGithubCreated": "Danke! Dein Bug-Report wurde erfolgreich als GitHub-Issue #{number} angelegt.",
+    "successSavedOnly": "Danke! Dein Bug-Report wurde gespeichert und an unser Team übermittelt.",
+    "errorFallback": "Bug-Report konnte nicht gesendet werden. Bitte versuche es später erneut.",
+    "validationShortTitle": "Bitte gib einen aussagekräftigen Titel mit mindestens 5 Zeichen ein.",
+    "validationShortDesc": "Bitte beschreibe das Problem mit mindestens 10 Zeichen.",
+    "recentReportsTitle": "DEINE LETZTEN MELDUNGEN",
+    "viewOnGithubLabel": "Auf GitHub öffnen",
+    "savedLocallyBadge": "Gespeichert",
+    "categories": {
+      "ui": "UI / Layout / Darstellung",
+      "booking": "Tischbuchung & Pickup-Games",
+      "tournaments": "Turniere & Pairings",
+      "campaigns": "Kampagnen",
+      "leagues": "Ligen & ELO",
+      "discord": "Discord-Bot & Integration",
+      "mobile": "Mobile Ansicht / App",
+      "account": "Account, Login & 2FA",
+      "store": "Store- & Club-Verwaltung",
+      "other": "Sonstiges"
+    },
+    "severities": {
+      "low": "Niedrig (Kosmetisch / Kleinigkeit)",
+      "medium": "Mittel (Funktion eingeschränkt)",
+      "high": "Hoch (Wichtiger Ablauf defekt)",
+      "critical": "Kritisch (Absturz / Blocker)"
+    }
+  },
+  "Share": {
+    "shareBtn": "Teilen",
+    "copiedLabel": "Link kopiert",
+    "backToGames": "Alle Pickup-Games",
+    "gameNotFound": "Dieses Pickup-Game wurde nicht gefunden oder ist privat.",
+    "gameLoadError": "Pickup-Game konnte nicht geladen werden.",
+    "loginToJoinGame": "Anmelden, um diesem Spiel beizutreten",
+    "actionSuccess": "Aktion erfolgreich ausgeführt.",
+    "actionError": "Aktion fehlgeschlagen."
   }
 }

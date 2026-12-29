@@ -711,3 +711,36 @@
   line-height: 1.6;
 }
 
+/* ==========================================================================
+   21. MOBILE MODE ZOOM LOCK & TOUCH ERGONOMICS
+   Blocks pinch-zoom, double-tap zoom, and iOS input-focus auto-zoom while
+   keeping single-finger scrolling and rapid taps (e.g. life counters) snappy.
+   ========================================================================== */
+html[data-gts-mobile-mode='true'],
+html[data-gts-mobile-mode='true'] body {
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-x: none;
+}
+
+html[data-gts-mobile-mode='true'] button,
+html[data-gts-mobile-mode='true'] a,
+html[data-gts-mobile-mode='true'] [role='button'],
+html[data-gts-mobile-mode='true'] label {
+  touch-action: manipulation;
+}
+
+html[data-gts-mobile-mode='true'] input,
+html[data-gts-mobile-mode='true'] textarea,
+html[data-gts-mobile-mode='true'] select,
+html[data-gts-mobile-mode='true'] .mantine-Input-input,
+html[data-gts-mobile-mode='true'] .mantine-Select-input,
+html[data-gts-mobile-mode='true'] .mantine-Textarea-input,
+html[data-gts-mobile-mode='true'] .mantine-NumberInput-input,
+html[data-gts-mobile-mode='true'] .mantine-PasswordInput-innerInput {
+  font-size: 16px !important;
+  touch-action: manipulation;
+}
+
+

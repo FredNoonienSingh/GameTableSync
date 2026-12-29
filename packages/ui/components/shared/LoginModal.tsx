@@ -12,13 +12,18 @@ import {
 } from '@tabler/icons-react';
 import { useIsDemoInstance } from '../../utils/platform';
 
-export type AuthModalMode = 'login' | 'register' | 'forgot' | 'reset';
+export type AuthModalMode = 'login' | 'register' | 'forgot' | 'reset' | 'mfa';
 
 export interface LoginModalLabels {
   loginTitle: string;
   registerTitle: string;
   forgotTitle: string;
   resetTitle: string;
+  mfaTitle: string;
+  mfaDescription: string;
+  mfaCodeLabel: string;
+  mfaCodePlaceholder: string;
+  mfaSubmit: string;
   usernameLabel: string;
   usernamePlaceholder: string;
   discordLabel: string;
@@ -65,6 +70,8 @@ export interface LoginModalProps {
     token: string;
     new_password: string;
   }) => Promise<boolean> | void;
+  onVerify2FA?: (code: string) => Promise<void> | void;
+  onCancel2FA?: () => void;
   onClearFeedback?: () => void;
   onDiscordLogin?: () => void;
   initialMode?: AuthModalMode;
@@ -90,6 +97,8 @@ export function LoginModal({
   onRegister,
   onRequestPasswordReset,
   onConfirmPasswordReset,
+  onVerify2FA,
+  onCancel2FA,
   onClearFeedback,
   onDiscordLogin,
   initialMode = 'login',
@@ -119,12 +128,14 @@ export function LoginModal({
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [resetToken, setResetToken] = useState(initialResetToken);
+  const [mfaCode, setMfaCode] = useState('');
   const [localError, setLocalError] = useState('');
 
   useEffect(() => {
     if (opened) {
       setMode(initialMode);
       setResetToken(initialResetToken || '');
+      setMfaCode('');
       setLocalError('');
     }
   }, [opened, initialMode, initialResetToken]);
@@ -218,6 +229,13 @@ export function LoginModal({
       return;
     }
 
+    if (mode === 'mfa') {
+      if (onVerify2FA && mfaCode.trim()) {
+        await onVerify2FA(mfaCode.trim());
+      }
+      return;
+    }
+
     onLogin({ email, password });
   };
 
@@ -232,22 +250,26 @@ export function LoginModal({
   const displayError = localError || errorMsg;
 
   const modalTitle =
-    mode === 'register'
-      ? t('registerTitle')
-      : mode === 'forgot'
-        ? t('forgotTitle')
-        : mode === 'reset'
-          ? t('resetTitle')
-          : t('loginTitle');
+    mode === 'mfa'
+      ? t('mfaTitle')
+      : mode === 'register'
+        ? t('registerTitle')
+        : mode === 'forgot'
+          ? t('forgotTitle')
+          : mode === 'reset'
+            ? t('resetTitle')
+            : t('loginTitle');
 
   const submitLabel =
-    mode === 'register'
-      ? t('registerSubmit')
-      : mode === 'forgot'
-        ? t('forgotSubmit')
-        : mode === 'reset'
-          ? t('resetSubmit')
-          : t('loginSubmit');
+    mode === 'mfa'
+      ? t('mfaSubmit')
+      : mode === 'register'
+        ? t('registerSubmit')
+        : mode === 'forgot'
+          ? t('forgotSubmit')
+          : mode === 'reset'
+            ? t('resetSubmit')
+            : t('loginSubmit');
 
   const submitIcon =
     mode === 'register' ? (
@@ -319,7 +341,25 @@ export function LoginModal({
             </>
           )}
 
-          {mode !== 'reset' && (
+          {mode === 'mfa' && (
+            <>
+              <Text size="sm" className="gts-modal-description">
+                {t('mfaDescription')}
+              </Text>
+              <TextInput
+                label={t('mfaCodeLabel')}
+                placeholder={t('mfaCodePlaceholder')}
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value)}
+                required
+                autoFocus
+                autoComplete="one-time-code"
+                classNames={inputClassNames}
+              />
+            </>
+          )}
+
+          {mode !== 'reset' && mode !== 'mfa' && (
             <TextInput
               label={t('emailLabel')}
               type="email"
@@ -420,7 +460,15 @@ export function LoginModal({
             size="xs"
             ta="center"
             className="gts-modal-toggle-link"
-            onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+            onClick={() => {
+              if (mode === 'mfa') {
+                setMfaCode('');
+                onCancel2FA?.();
+                switchMode('login');
+                return;
+              }
+              switchMode(mode === 'login' ? 'register' : 'login');
+            }}
           >
             {mode === 'login'
               ? t('noAccountRegister')

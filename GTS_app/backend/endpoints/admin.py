@@ -104,6 +104,7 @@ def get_all_users():
             "discord_account": u.discord_account,
             "is_app_admin": u.is_app_admin,
             "is_salesman": bool(getattr(u, "is_salesman", False)),
+            "totp_enabled": bool(getattr(u, "totp_enabled", False)),
             "owned_clubs_count": u.owned_clubs.count(),
             "created_at": u.created_at.isoformat() if u.created_at else None,
         }
@@ -171,6 +172,37 @@ def sudo_delete_user(user_id):
     db.session.delete(user_to_delete)
     db.session.commit()
     return jsonify({"msg": f"Benutzer '{user_to_delete.display_name}' global gelöscht."}), 200
+
+
+@admin_bp.route("/api/admin/users/<string:user_id>/reset-2fa", methods=["POST"])
+@jwt_required()
+def sudo_reset_user_2fa(user_id):
+    """Allows an MFA-verified AppAdmin to reset 2FA for a locked-out Store Owner, Salesman, or User."""
+    if not is_app_admin():
+        return jsonify({"msg": "Sudo-Zugriff verweigert."}), 403
+
+    data = request.get_json(silent=True) or {}
+    admin_password = data.get("password") or ""
+    admin_id = get_jwt_identity()
+    admin_user = db.session.get(User, admin_id)
+    if (
+        not admin_user
+        or (admin_user.password_hash and not check_password_hash(admin_user.password_hash, admin_password))
+    ):
+        return jsonify({"msg": "Falsches AppAdmin-Passwort. 2FA-Reset abgebrochen."}), 401
+
+    target = db.session.get(User, user_id)
+    if not target:
+        return jsonify({"msg": "Benutzer nicht gefunden."}), 404
+
+    target.totp_enabled = False
+    target.totp_secret_enc = None
+    target.totp_pending_secret_enc = None
+    target.totp_backup_codes = []
+    db.session.commit()
+    return jsonify({
+        "msg": f"2FA für '{target.display_name}' zurückgesetzt. Bei der nächsten Anmeldung kann Google Authenticator neu eingerichtet werden.",
+    }), 200
 
 
 @admin_bp.route("/api/admin/clubs", methods=["GET"])

@@ -83,3 +83,28 @@ export interface DateRange {
     start: Date,
     end: Date
 }
+
+export enum BugReportCategory {
+    UI = 'ui',
+    BOOKING = 'booking',
+    TOURNAMENTS = 'tournaments',
+    CAMPAIGNS = 'campaigns',
+    LEAGUES = 'leagues',
+    DISCORD = 'discord',
+    MOBILE = 'mobile',
+    ACCOUNT = 'account',
+    STORE = 'store',
+    OTHER = 'other',
+}
+
+export enum BugReportSeverity {
+    LOW = 'low',
+    MEDIUM = 'medium',
+    HIGH = 'high',
+    CRITICAL = 'critical',
+}
+
+export enum BugReportSource {
+    USER_SETTINGS = 'user_settings',
+    STORE_SETTINGS = 'store_settings',
+}

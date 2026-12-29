@@ -76,3 +76,29 @@ class CommentEntityType(str, Enum):
     EVENT = "event"
     TOURNAMENT = "tournament"
     CAMPAIGN = "campaign"
+
+
+class BugReportCategory(str, Enum):
+    UI = "ui"
+    BOOKING = "booking"
+    TOURNAMENTS = "tournaments"
+    CAMPAIGNS = "campaigns"
+    LEAGUES = "leagues"
+    DISCORD = "discord"
+    MOBILE = "mobile"
+    ACCOUNT = "account"
+    STORE = "store"
+    OTHER = "other"
+
+
+class BugReportSeverity(str, Enum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class BugReportSource(str, Enum):
+    USER_SETTINGS = "user_settings"
+    STORE_SETTINGS = "store_settings"
+

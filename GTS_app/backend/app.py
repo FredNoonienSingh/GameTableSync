@@ -169,6 +169,18 @@ def _ensure_club_columns():
         db.session.execute(
             db.text("ALTER TABLE games ADD COLUMN IF NOT EXISTS elo_processed BOOLEAN NOT NULL DEFAULT FALSE")
         )
+        db.session.execute(
+            db.text("ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret_enc TEXT")
+        )
+        db.session.execute(
+            db.text("ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_pending_secret_enc TEXT")
+        )
+        db.session.execute(
+            db.text("ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_enabled BOOLEAN NOT NULL DEFAULT FALSE")
+        )
+        db.session.execute(
+            db.text("ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_backup_codes JSONB NOT NULL DEFAULT '[]'::jsonb")
+        )
         db.session.commit()
     except Exception as exc:
         db.session.rollback()
@@ -355,6 +367,22 @@ def purge_mock_data_command():
             f"licenses={deleted_licenses}, games={deleted_games}, announcements={deleted_ann}, "
             f"campaigns={deleted_mock_campaigns}, tournaments={deleted_mock_tournaments}"
         )
+
+
+def reset_user_2fa(email: str) -> bool:
+    """Emergency CLI helper to reset 2FA for a user (e.g. lost phone on sole root admin)."""
+    with app.app_context():
+        user = User.query.filter(db.func.lower(User.email) == email.strip().lower()).first()
+        if not user:
+            log(f"⚠️ reset_user_2fa: No user found with email '{email}'.")
+            return False
+        user.totp_enabled = False
+        user.totp_secret_enc = None
+        user.totp_pending_secret_enc = None
+        user.totp_backup_codes = []
+        db.session.commit()
+        log(f"🔓 2FA reset for '{user.display_name}' ({user.email}).")
+        return True
 
 
 if __name__ == "__main__":

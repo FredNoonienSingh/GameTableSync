@@ -98,7 +98,10 @@
     "createModalTitle": "Créer un utilisateur / admin",
     "discordOptional": "Pseudo Discord (optionnel)",
     "grantSalesmanLabel": "Accorder les droits Salesman (Statistiques & Licences)",
-    "grantAdminLabel": "Accorder les droits AppAdmin (Sudo)"
+    "grantAdminLabel": "Accorder les droits AppAdmin (Sudo)",
+    "mfaOnBadge": "2FA Active",
+    "mfaOffBadge": "Sans 2FA",
+    "reset2faTooltip": "Réinitialiser la 2FA (urgence)"
   },
   "nav": {
     "title": "SUDO ADMIN",
@@ -248,5 +251,10 @@
     "announcedNotice": "Annonce envoyée au fil et à tous les serveurs Discord.",
     "cadenceAppliedNotice": "Cadence automatique appliquée.",
     "processedNotice": "Vérification des annonces blog terminée."
+  },
+  "reset2faModal": {
+    "title": "RÉINITIALISER LA 2FA",
+    "body": "Réinitialiser Google Authenticator 2FA pour « {name} » ({email}) ? L'utilisateur devra la reconfigurer.",
+    "confirm": "Réinitialiser la 2FA"
   }
 }

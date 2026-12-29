@@ -1,0 +1,278 @@
+"""End-to-end Flask API integration tests against PostgreSQL 16."""
+
+from unittest.mock import patch
+import pyotp
+import pytest
+from werkzeug.security import generate_password_hash
+
+pytestmark = pytest.mark.integration
+
+
+def _auth(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_sanity_endpoint(client):
+    res = client.get("/api/sanity")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["status"] == "ok"
+
+
+def test_register_login_and_account_me(client):
+    reg = client.post(
+        "/api/register",
+        json={
+            "username": "TestCommander",
+            "email": "commander@example.test",
+            "password": "StrongPassword123!",
+        },
+    )
+    assert reg.status_code == 201
+
+    login = client.post(
+        "/api/login",
+        json={"email": "commander@example.test", "password": "StrongPassword123!"},
+    )
+    assert login.status_code == 200
+    data = login.get_json()
+    assert "access_token" in data
+    assert data["requires_2fa_setup"] is False
+
+    me = client.get("/api/account/me", headers=_auth(data["access_token"]))
+    assert me.status_code == 200
+    assert me.get_json()["user"]["display_name"] == "TestCommander"
+
+
+def test_sudo_admin_mandatory_2fa_and_cli_reset(flask_app, client):
+    from app import reset_user_2fa
+    from extensions import db
+    from models import User
+
+    with flask_app.app_context():
+        admin = User(
+            display_name="RootSudoCI",
+            email="sudo-ci@example.test",
+            password_hash=generate_password_hash("AdminPass123!"),
+            is_app_admin=True,
+        )
+        db.session.add(admin)
+        db.session.commit()
+
+    # 1. Initial login before 2FA enrollment flags requires_2fa_setup=True
+    login = client.post(
+        "/api/login",
+        json={"email": "sudo-ci@example.test", "password": "AdminPass123!"},
+    )
+    assert login.status_code == 200
+    body = login.get_json()
+    assert body["requires_2fa_setup"] is True
+    token = body["access_token"]
+
+    # 2. Admin routes are strictly blocked (403) until 2FA is enrolled
+    blocked = client.get("/api/admin/stats", headers=_auth(token))
+    assert blocked.status_code == 403
+
+    # 3. Enroll 2FA via setup -> confirm
+    setup = client.post("/api/auth/2fa/setup", headers=_auth(token))
+    assert setup.status_code == 200
+    secret = setup.get_json()["secret"]
+    assert setup.get_json()["qr_svg_data_uri"].startswith("data:image/svg+xml;base64,")
+
+    code = pyotp.TOTP(secret).now()
+    confirm = client.post(
+        "/api/auth/2fa/confirm",
+        headers=_auth(token),
+        json={"code": code},
+    )
+    assert confirm.status_code == 200
+    confirmed_data = confirm.get_json()
+    assert len(confirmed_data["backup_codes"]) == 8
+    mfa_token_jwt = confirmed_data["access_token"]
+
+    # 4. Admin routes now succeed with MFA-verified JWT
+    allowed = client.get("/api/admin/stats", headers=_auth(mfa_token_jwt))
+    assert allowed.status_code == 200
+
+    # 5. SudoAdmin cannot self-disable 2FA
+    disable = client.post(
+        "/api/auth/2fa/disable",
+        headers=_auth(mfa_token_jwt),
+        json={"password": "AdminPass123!", "code": pyotp.TOTP(secret).now()},
+    )
+    assert disable.status_code == 403
+
+    # 6. Next login prompts for 2FA challenge -> backup code works once, fails on reuse
+    login2 = client.post(
+        "/api/login",
+        json={"email": "sudo-ci@example.test", "password": "AdminPass123!"},
+    )
+    assert login2.status_code == 200
+    assert login2.get_json()["requires_2fa"] is True
+    challenge_token = login2.get_json()["mfa_token"]
+
+    first_backup = confirmed_data["backup_codes"][0]
+    verify_backup = client.post(
+        "/api/login/2fa",
+        json={"mfa_token": challenge_token, "code": first_backup},
+    )
+    assert verify_backup.status_code == 200
+    assert "access_token" in verify_backup.get_json()
+
+    reuse_backup = client.post(
+        "/api/login/2fa",
+        json={"mfa_token": challenge_token, "code": first_backup},
+    )
+    assert reuse_backup.status_code == 401
+
+    # 7. Emergency CLI reset clears 2FA cleanly
+    with flask_app.app_context():
+        assert reset_user_2fa("sudo-ci@example.test") is True
+
+    login3 = client.post(
+        "/api/login",
+        json={"email": "sudo-ci@example.test", "password": "AdminPass123!"},
+    )
+    assert login3.status_code == 200
+    assert login3.get_json()["requires_2fa_setup"] is True
+
+
+def test_public_storefront_on_request_virtual_games_and_qr(flask_app, client):
+    from extensions import db
+    from models import Club, User
+
+    with flask_app.app_context():
+        owner = User(
+            display_name="ShopOwnerCI",
+            email="owner-ci@example.test",
+            password_hash=generate_password_hash("OwnerPass123!"),
+        )
+        db.session.add(owner)
+        db.session.flush()
+
+        club = Club(
+            owner_id=owner.id,
+            name="Iron Dice Store",
+            slug="iron-dice-store",
+            city="Berlin",
+            opening_hours_on_request=True,
+            allow_virtual_games=True,
+        )
+        db.session.add(club)
+        db.session.commit()
+
+    # Unauthenticated guest can view public storefront
+    pub = client.get("/api/clubs/iron-dice-store/public")
+    assert pub.status_code == 200
+    pub_data = pub.get_json()
+    assert pub_data["name"] == "Iron Dice Store"
+    assert pub_data["opening_hours_on_request"] is True
+    assert pub_data["allow_virtual_games"] is True
+
+    # QR code generation for valid store
+    qr_ok = client.get("/api/qr?kind=store&target=iron-dice-store&locale=de")
+    assert qr_ok.status_code == 200
+    qr_json = qr_ok.get_json()
+    assert qr_json["url"].endswith("/de/s/iron-dice-store")
+    assert qr_json["svg_data_uri"].startswith("data:image/svg+xml;base64,")
+
+    # QR code SVG download mode
+    qr_svg = client.get("/api/qr?kind=store&target=iron-dice-store&locale=de&download=svg")
+    assert qr_svg.status_code == 200
+    assert qr_svg.mimetype == "image/svg+xml"
+    assert b"<svg" in qr_svg.data
+
+    # Strict allowlist blocks arbitrary kinds & unknown slugs
+    assert client.get("/api/qr?kind=external&target=https://evil.test").status_code == 400
+    assert client.get("/api/qr?kind=store&target=does-not-exist").status_code == 404
+
+
+def test_public_game_detail_endpoint_for_share_previews(flask_app, client):
+    from datetime import datetime, timedelta
+    from extensions import db
+    from models import Game, GamePlayer, User
+
+    with flask_app.app_context():
+        host = User.query.filter_by(email="commander@example.test").first()
+        start = datetime.utcnow() + timedelta(days=1)
+        game = Game(
+            system="Warhammer 40k",
+            format_type="1v1",
+            points=2000,
+            required_table_type="wargaming",
+            start_time=start,
+            end_time=start + timedelta(hours=3),
+            is_virtual=True,
+            is_approved=True,
+            created_by_id=host.id,
+            description="Matched Play Pariah Nexus",
+        )
+        db.session.add(game)
+        db.session.flush()
+        db.session.add(GamePlayer(game_id=game.id, user_id=host.id, team="Team 1"))
+        db.session.commit()
+        game_id = game.id
+
+    # Guest / social unfurler can read public pickup game detail
+    res = client.get(f"/api/games/{game_id}")
+    assert res.status_code == 200
+    payload = res.get_json()
+    assert payload["id"] == game_id
+    assert payload["system"] == "Warhammer 40k"
+    assert payload["points"] == 2000
+    assert len(payload["players"]) == 1
+
+    # Invalid ID returns 404 cleanly
+    assert client.get("/api/games/not-a-uuid").status_code == 404
+
+
+def test_bug_report_endpoint_validation_persistence_and_github_sync(client):
+    # Unauthenticated request rejected
+    unauth = client.post("/api/bug-reports", json={"title": "Test bug", "description": "Something broke here"})
+    assert unauth.status_code == 401
+
+    # Login existing user from earlier test
+    login = client.post(
+        "/api/login",
+        json={"email": "commander@example.test", "password": "StrongPassword123!"},
+    )
+    token = login.get_json()["access_token"]
+
+    # Validation check: short title rejected
+    bad = client.post(
+        "/api/bug-reports",
+        headers=_auth(token),
+        json={"title": "Bug", "description": "This description is long enough."},
+    )
+    assert bad.status_code == 400
+
+    # Valid report persisted and synced to mocked GitHub Issues API
+    with patch(
+        "endpoints.bug_reports.create_github_issue",
+        return_value=(77, "https://github.com/FredNoonienSingh/GameTableSync/issues/77", "created"),
+    ):
+        ok = client.post(
+            "/api/bug-reports",
+            headers=_auth(token),
+            json={
+                "title": "Mobile pinch zoom triggered on modal",
+                "description": "Pinching inside the match score modal zoomed the viewport.",
+                "steps_to_reproduce": "1. Open match modal\n2. Pinch with two fingers",
+                "category": "mobile",
+                "severity": "medium",
+                "source": "user_settings",
+                "page_url": "https://app.gametablesync.com/de/account/settings",
+                "client_meta": {"locale": "de", "viewport": "390x844", "platform": "mobile-web"},
+            },
+        )
+
+    assert ok.status_code == 201
+    report = ok.get_json()["report"]
+    assert report["github_issue_number"] == 77
+    assert report["github_sync_status"] == "created"
+
+    # Report appears in user's history
+    mine = client.get("/api/bug-reports/mine", headers=_auth(token))
+    assert mine.status_code == 200
+    reports = mine.get_json()["reports"]
+    assert any(r["id"] == report["id"] and r["github_issue_number"] == 77 for r in reports)

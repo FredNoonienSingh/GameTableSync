@@ -25,6 +25,7 @@ import {
   IconMapPin,
   IconChevronDown,
 } from '@tabler/icons-react';
+import { ShareButton } from '../shared/ShareButton';
 
 export interface UIPlayer {
   user_id: number | string;
@@ -271,6 +272,17 @@ export function GameCard({
     e.stopPropagation();
     fn();
   };
+
+  const shareLabels = {
+    de: { share: 'Teilen', copied: 'Link kopiert' },
+    en: { share: 'Share', copied: 'Link copied' },
+    fr: { share: 'Partager', copied: 'Lien copié' },
+    pl: { share: 'Udostępnij', copied: 'Skopiowano link' },
+  }[localeKey];
+  const gameShareUrl = `/${locale}/games/match/${game.id}`;
+  const gameShareTitle = `${game.system}${game.format_type ? ` (${game.format_type})` : ''}${showPoints ? ` · ${game.points} Pkt` : ''}`;
+  const gameSharePlace = isVirtual ? t('badges.publicVirtual') : game.club_name || '';
+  const gameShareText = `${gameShareTitle}${gameSharePlace ? ` @ ${gameSharePlace}` : ''}`;
 
   // Deduplicate restrictions by normalized key & label
   const uniqueRestrictions = (() => {
@@ -545,9 +557,17 @@ export function GameCard({
                   </div>
                 </Box>
 
-                {isAuthenticated && (
                   <div className="gts-game-row-actions">
-                    {!isMatched && !userIsInGame && onJoinClick && (
+                    <ShareButton
+                      url={gameShareUrl}
+                      title={gameShareTitle}
+                      text={gameShareText}
+                      label={shareLabels.share}
+                      copiedLabel={shareLabels.copied}
+                      mode="button"
+                      size="xs"
+                    />
+                    {isAuthenticated && !isMatched && !userIsInGame && onJoinClick && (
                       <Button
                         size="sm"
                         radius="md"
@@ -559,7 +579,7 @@ export function GameCard({
                         {t('card.acceptChallenge')}
                       </Button>
                     )}
-                    {userIsInGame && !isCreator && onLeaveClick && (
+                    {isAuthenticated && userIsInGame && !isCreator && onLeaveClick && (
                       <Button
                         size="sm"
                         radius="md"
@@ -572,7 +592,7 @@ export function GameCard({
                         {t('card.leaveMatch')}
                       </Button>
                     )}
-                    {isCreator && onDeleteClick && (
+                    {isAuthenticated && isCreator && onDeleteClick && (
                       <Button
                         size="sm"
                         radius="md"
@@ -586,7 +606,6 @@ export function GameCard({
                       </Button>
                     )}
                   </div>
-                )}
               </div>
             </Stack>
           </div>
@@ -753,48 +772,57 @@ export function GameCard({
             </Box>
 
             {/* Bottom Action CTA */}
-            {isAuthenticated && (
-              <Stack gap="xs">
-                {!isMatched && !userIsInGame && onJoinClick && (
-                  <Button
-                    fullWidth
-                    radius="md"
-                    variant="default"
-                    leftSection={<IconSwords size={18} />}
-                    className="brand-logo gts-game-cta-join"
-                    onClick={stopAnd(() => onJoinClick(game.id))}
-                  >
-                    {t('card.acceptChallenge')}
-                  </Button>
-                )}
-                {userIsInGame && !isCreator && onLeaveClick && (
-                  <Button
-                    fullWidth
-                    radius="md"
-                    variant="outline"
-                    color="gray"
-                    leftSection={<IconDoorExit size={16} />}
-                    className="brand-logo"
-                    onClick={stopAnd(() => onLeaveClick(game.id))}
-                  >
-                    {t('card.leaveMatch')}
-                  </Button>
-                )}
-                {isCreator && onDeleteClick && (
-                  <Button
-                    fullWidth
-                    radius="md"
-                    variant="outline"
-                    color="red"
-                    leftSection={<IconTrash size={16} />}
-                    className="brand-logo"
-                    onClick={stopAnd(() => onDeleteClick(game.id))}
-                  >
-                    {t('card.deleteChallenge')}
-                  </Button>
-                )}
-              </Stack>
-            )}
+            <Stack gap="xs">
+              {isAuthenticated && !isMatched && !userIsInGame && onJoinClick && (
+                <Button
+                  fullWidth
+                  radius="md"
+                  variant="default"
+                  leftSection={<IconSwords size={18} />}
+                  className="brand-logo gts-game-cta-join"
+                  onClick={stopAnd(() => onJoinClick(game.id))}
+                >
+                  {t('card.acceptChallenge')}
+                </Button>
+              )}
+              {isAuthenticated && userIsInGame && !isCreator && onLeaveClick && (
+                <Button
+                  fullWidth
+                  radius="md"
+                  variant="outline"
+                  color="gray"
+                  leftSection={<IconDoorExit size={16} />}
+                  className="brand-logo"
+                  onClick={stopAnd(() => onLeaveClick(game.id))}
+                >
+                  {t('card.leaveMatch')}
+                </Button>
+              )}
+              {isAuthenticated && isCreator && onDeleteClick && (
+                <Button
+                  fullWidth
+                  radius="md"
+                  variant="outline"
+                  color="red"
+                  leftSection={<IconTrash size={16} />}
+                  className="brand-logo"
+                  onClick={stopAnd(() => onDeleteClick(game.id))}
+                >
+                  {t('card.deleteChallenge')}
+                </Button>
+              )}
+              <Group justify="flex-end">
+                <ShareButton
+                  url={gameShareUrl}
+                  title={gameShareTitle}
+                  text={gameShareText}
+                  label={shareLabels.share}
+                  copiedLabel={shareLabels.copied}
+                  mode="button"
+                  size="xs"
+                />
+              </Group>
+            </Stack>
           </Stack>
         </div>
       )}

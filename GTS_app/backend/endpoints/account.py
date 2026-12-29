@@ -1,7 +1,7 @@
 import secrets
 from datetime import datetime, timedelta
 from flask import Blueprint, jsonify, request
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from flask_jwt_extended import jwt_required, get_jwt, get_jwt_identity
 from sqlalchemy import func, or_, text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -624,8 +624,10 @@ def get_current_account_profile():
     if not user:
         return jsonify({"msg": "Benutzer nicht gefunden."}), 404
 
+    claims = get_jwt()
     return jsonify({
         "user": _serialize_user(user),
+        "mfa_verified": bool(claims.get("mfa_verified", False)),
         "club_roles": get_user_club_roles(str(user.id)),
     }), 200
 

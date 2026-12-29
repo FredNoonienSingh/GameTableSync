@@ -54,9 +54,11 @@ import {
   IconUsers,
   IconWorld,
   IconLayoutGrid,
+  IconQrcode,
 } from '@tabler/icons-react';
 import {
   GalleryShowcase,
+  QRCodeModal,
   TacticalTableGrid,
   TournamentCard,
   TournamentBracketGraphic,
@@ -115,6 +117,8 @@ export default function ClubPublicPageSetup() {
   const locale = (params?.locale as string) || 'de';
   const tMgr = useTranslations('ClubManager');
   const tSf = useTranslations('Storefront');
+  const tQr = useTranslations('QRCode');
+  const [qrOpen, setQrOpen] = useState(false);
 
   const { selectedClubId, clubDetail, isOwner, isKeymaster, refreshClubData } =
     useClubManagement();
@@ -1343,6 +1347,16 @@ export default function ClubPublicPageSetup() {
             />
 
             <Button
+              size="xs"
+              variant="default"
+              className="gts-btn-ghost"
+              leftSection={<IconQrcode size={14} />}
+              onClick={() => setQrOpen(true)}
+            >
+              {tQr('storeBtn')}
+            </Button>
+
+            <Button
               component={Link}
               href={`/${locale}/s/${clubDetail.slug}`}
               target="_blank"
@@ -1392,6 +1406,28 @@ export default function ClubPublicPageSetup() {
           <Grid.Col span={{ base: 12, xl: 7 }}>{renderLivePreview()}</Grid.Col>
         </Grid>
       )}
+
+      <QRCodeModal
+        opened={qrOpen}
+        onClose={() => setQrOpen(false)}
+        kind="store"
+        target={clubDetail.slug}
+        title={editName || clubDetail.name}
+        subtitle={editCity || clubDetail.address?.city || null}
+        locale={locale}
+        labels={{
+          modalTitle: tQr('modalTitle'),
+          kindStore: tQr('kindStore'),
+          kindTournament: tQr('kindTournament'),
+          kindCampaign: tQr('kindCampaign'),
+          scanHint: tQr('scanHint'),
+          copyLinkBtn: tQr('copyLinkBtn'),
+          copiedLabel: tQr('copiedLabel'),
+          downloadPngBtn: tQr('downloadPngBtn'),
+          downloadSvgBtn: tQr('downloadSvgBtn'),
+          loadError: tQr('loadError'),
+        }}
+      />
     </Stack>
   );
 }

@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Paper, Stack, Text, Title } from '@mantine/core';
 import {
   CampaignManager,
+  QRCodeModal,
   type AddCampaignSessionPayload,
   type CreateCampaignPayload,
   type UICampaign,
@@ -13,8 +14,11 @@ import { useClubManagement } from '../../../../context/ClubManagementContext';
 import { getAuthJsonHeaders } from '../../../../lib/apiClient';
 
 export default function ClubCampaignsPage() {
+  const locale = useLocale();
   const t = useTranslations('Campaigns');
+  const tQr = useTranslations('QRCode');
   const { selectedClubId, clubDetail, canManageEvents } = useClubManagement();
+  const [qrCampaign, setQrCampaign] = useState<UICampaign | null>(null);
 
   const [campaigns, setCampaigns] = useState<UICampaign[]>([]);
   const [systemOptionsByCategory, setSystemOptionsByCategory] = useState<{
@@ -204,6 +208,7 @@ export default function ClubCampaignsPage() {
         onAdvanceChapter={handleAdvanceChapter}
         onAddSession={handleAddSession}
         onDelete={handleDelete}
+        onOpenQr={setQrCampaign}
         labels={{
           formTitle: t('manager.formTitle'),
           formSubtitle: t('manager.formSubtitle'),
@@ -245,6 +250,33 @@ export default function ClubCampaignsPage() {
           sessionDateLabel: t('manager.sessionDateLabel'),
           saveSessionCta: t('manager.saveSessionCta'),
           deleteTooltip: t('manager.deleteTooltip'),
+          qrTooltip: tQr('openTooltip'),
+        }}
+      />
+
+      <QRCodeModal
+        opened={Boolean(qrCampaign)}
+        onClose={() => setQrCampaign(null)}
+        kind="campaign"
+        target={qrCampaign?.id || null}
+        title={qrCampaign?.name || ''}
+        subtitle={
+          qrCampaign
+            ? `${qrCampaign.system}${qrCampaign.campaign_type ? ` · ${qrCampaign.campaign_type}` : ''}`
+            : null
+        }
+        locale={locale}
+        labels={{
+          modalTitle: tQr('modalTitle'),
+          kindStore: tQr('kindStore'),
+          kindTournament: tQr('kindTournament'),
+          kindCampaign: tQr('kindCampaign'),
+          scanHint: tQr('scanHint'),
+          copyLinkBtn: tQr('copyLinkBtn'),
+          copiedLabel: tQr('copiedLabel'),
+          downloadPngBtn: tQr('downloadPngBtn'),
+          downloadSvgBtn: tQr('downloadSvgBtn'),
+          loadError: tQr('loadError'),
         }}
       />
     </Stack>

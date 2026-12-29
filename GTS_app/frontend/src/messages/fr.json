@@ -453,7 +453,13 @@
     "resetRequestSuccess": "Si un compte existe avec cet e-mail, un lien de réinitialisation a été envoyé.",
     "resetConfirmFailed": "Impossible de réinitialiser le mot de passe.",
     "resetConfirmSuccess": "Mot de passe mis à jour avec succès. Tu peux maintenant te connecter.",
-    "serverUnreachable": "Serveur inaccessible. Veuillez réessayer."
+    "serverUnreachable": "Serveur inaccessible. Veuillez réessayer.",
+    "mfaTitle": "VÉRIFICATION 2FA (AUTHENTICATOR)",
+    "mfaDescription": "Ouvrez votre application Google Authenticator (ou utilisez un code de secours à 8 caractères) et saisissez le code actuel.",
+    "mfaCodeLabel": "Code Authenticator à 6 chiffres ou code de secours",
+    "mfaCodePlaceholder": "123456 ou ABCD-EF12",
+    "mfaSubmit": "Vérifier et se connecter",
+    "discordSyncing": "Synchronisation du profil et de l'avatar Discord..."
   },
   "DashboardFeed": {
     "title": "FIL D'ACTUALITÉ",
@@ -648,5 +654,72 @@
     "critFailMsg": "1 Naturel — Échec critique !",
     "critSuccessMsg": "20 Naturel ! Toujours une 404 — mais quel lancer !",
     "normalRollPrefix": "Résultat"
+  },
+  "QRCode": {
+    "openBtn": "Code QR",
+    "openTooltip": "Générer et télécharger le code QR",
+    "storeBtn": "Code QR boutique",
+    "modalTitle": "PARTAGER ET IMPRIMER LE CODE QR",
+    "kindStore": "Boutique & Club",
+    "kindTournament": "Tournoi",
+    "kindCampaign": "Campagne",
+    "scanHint": "Idéal pour les présentoirs de comptoir, affiches ou flyers — un scan mène les joueurs directement à cette page.",
+    "copyLinkBtn": "Copier le lien",
+    "copiedLabel": "Copié",
+    "downloadPngBtn": "Télécharger PNG (Impression)",
+    "downloadSvgBtn": "Télécharger SVG (Vecteur)",
+    "loadError": "Impossible de générer le code QR."
+  },
+  "BugReport": {
+    "badge": "GITHUB ISSUES",
+    "title": "SIGNALER UN BUG",
+    "descriptionUser": "Vous avez repéré un bug ou un comportement inattendu ? Signalez-le directement à notre équipe — une issue GitHub sera créée automatiquement.",
+    "descriptionStore": "Un problème dans le portail boutique, les tournois, les tables ou le bot Discord ? Signalez-le avec le contexte de votre club à notre équipe.",
+    "titleLabel": "Titre court",
+    "titlePlaceholder": "ex. La réservation de table n'enregistre pas les horaires sur mobile",
+    "categoryLabel": "Catégorie",
+    "severityLabel": "Gravité",
+    "descriptionLabel": "Que s'est-il passé ?",
+    "descriptionPlaceholder": "Décrivez le problème aussi précisément que possible (résultat attendu vs. résultat observé).",
+    "stepsLabel": "Étapes pour reproduire (optionnel)",
+    "stepsPlaceholder": "1. Ouvrir ...\n2. Cliquer sur ...\n3. L'erreur apparaît",
+    "diagnosticsHint": "La page actuelle, la taille d'écran, la langue et la plateforme sont jointes automatiquement.",
+    "submitBtn": "Envoyer le rapport",
+    "successGithubCreated": "Merci ! Votre rapport a été créé en tant qu'issue GitHub #{number}.",
+    "successSavedOnly": "Merci ! Votre rapport de bug a été enregistré pour notre équipe.",
+    "errorFallback": "Impossible d'envoyer le rapport de bug. Veuillez réessayer plus tard.",
+    "validationShortTitle": "Veuillez saisir un titre d'au moins 5 caractères.",
+    "validationShortDesc": "Veuillez décrire le problème en au moins 10 caractères.",
+    "recentReportsTitle": "VOS RAPPORTS RÉCENTS",
+    "viewOnGithubLabel": "Voir sur GitHub",
+    "savedLocallyBadge": "Enregistré",
+    "categories": {
+      "ui": "Interface / Mise en page",
+      "booking": "Réservation de tables & parties",
+      "tournaments": "Tournois & appariements",
+      "campaigns": "Campagnes",
+      "leagues": "Ligues & ELO",
+      "discord": "Bot Discord & intégration",
+      "mobile": "Vue mobile / App",
+      "account": "Compte, connexion & 2FA",
+      "store": "Gestion boutique & club",
+      "other": "Autre"
+    },
+    "severities": {
+      "low": "Faible (Cosmétique / Mineur)",
+      "medium": "Moyen (Fonction dégradée)",
+      "high": "Élevé (Parcours bloqué)",
+      "critical": "Critique (Crash / Bloquant)"
+    }
+  },
+  "Share": {
+    "shareBtn": "Partager",
+    "copiedLabel": "Lien copié",
+    "backToGames": "Toutes les parties",
+    "gameNotFound": "Cette partie est introuvable ou privée.",
+    "gameLoadError": "Impossible de charger cette partie.",
+    "loginToJoinGame": "Connectez-vous pour rejoindre cette partie",
+    "actionSuccess": "Action effectuée avec succès.",
+    "actionError": "L'action a échoué."
   }
 }

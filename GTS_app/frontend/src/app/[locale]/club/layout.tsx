@@ -50,6 +50,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   const tCamp = useTranslations('Campaigns');
   const tClubNav = useTranslations('ClubNav');
   const tMgr = useTranslations('ClubManager');
+  const tAuth = useTranslations('Auth');
   const pathname = usePathname() || `/${locale}/club`;
 
   const {
@@ -69,8 +70,41 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
   // Unlisted Club Login Mask state
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [pendingMfaToken, setPendingMfaToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+
+  const finalizeClubLoginResponse = async (data: any) => {
+    const roles = Array.isArray(data.club_roles) ? data.club_roles : [];
+    const appAdmin = Boolean(data.is_app_admin);
+
+    const licRes = await fetch('/api/billing/licenses', {
+      headers: { Authorization: `Bearer ${data.access_token}` },
+    });
+    const userLicenses = licRes.ok ? await licRes.json() : [];
+
+    if (roles.length === 0 && !appAdmin && userLicenses.length === 0) {
+      setLoginError(tMgr('layout.accessDenied'));
+      return;
+    }
+
+    localStorage.setItem('token', data.access_token);
+    localStorage.setItem('access_token', data.access_token);
+    localStorage.setItem('is_admin', String(appAdmin));
+    localStorage.setItem('is_app_admin', String(appAdmin));
+    localStorage.setItem('is_salesman', String(Boolean(data.is_salesman)));
+    if (data.user) {
+      localStorage.setItem('gts_user', JSON.stringify(data.user));
+    }
+    localStorage.setItem('gts_club_roles', JSON.stringify(roles));
+    window.dispatchEvent(new Event('gts-user-updated'));
+
+    setLoginPassword('');
+    setPendingMfaToken(null);
+    setMfaCode('');
+    await refreshSession();
+  };
 
   const handleClubLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +112,21 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
     setLoginError(null);
 
     try {
+      if (pendingMfaToken) {
+        const res = await fetch('/api/login/2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mfa_token: pendingMfaToken, code: mfaCode.trim() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setLoginError(data.msg || tAuth('loginFailed'));
+          return;
+        }
+        await finalizeClubLoginResponse(data);
+        return;
+      }
+
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -89,34 +138,17 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setLoginError(data.msg || 'Anmeldung fehlgeschlagen.');
+        setLoginError(data.msg || tAuth('loginFailed'));
         return;
       }
 
-      const roles = Array.isArray(data.club_roles) ? data.club_roles : [];
-      const appAdmin = Boolean(data.is_app_admin);
-
-      const licRes = await fetch('/api/billing/licenses', {
-        headers: { Authorization: `Bearer ${data.access_token}` },
-      });
-      const userLicenses = licRes.ok ? await licRes.json() : [];
-
-      if (roles.length === 0 && !appAdmin && userLicenses.length === 0) {
-        setLoginError(tMgr('layout.accessDenied'));
+      if (data.requires_2fa && data.mfa_token) {
+        setPendingMfaToken(String(data.mfa_token));
+        setMfaCode('');
         return;
       }
 
-      localStorage.setItem('token', data.access_token);
-      localStorage.setItem('access_token', data.access_token);
-      localStorage.setItem('is_admin', String(appAdmin));
-      if (data.user) {
-        localStorage.setItem('gts_user', JSON.stringify(data.user));
-      }
-      localStorage.setItem('gts_club_roles', JSON.stringify(roles));
-      window.dispatchEvent(new Event('gts-user-updated'));
-
-      setLoginPassword('');
-      await refreshSession();
+      await finalizeClubLoginResponse(data);
     } catch {
       setLoginError(tMgr('layout.backendUnreachable'));
     } finally {
@@ -265,32 +297,74 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
 
                 <form onSubmit={handleClubLogin}>
                   <Stack gap="sm">
-                    <TextInput
-                      label={tMgr('layout.emailLabel')}
-                      placeholder="store@gametablesync.com"
-                      leftSection={<IconMail size={16} />}
-                      required
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.currentTarget.value)}
-                    />
-                    <PasswordInput
-                      label={tMgr('layout.passwordLabel')}
-                      placeholder="••••••••"
-                      leftSection={<IconLock size={16} />}
-                      required
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.currentTarget.value)}
-                    />
-                    <Button
-                      type="submit"
-                      variant="default"
-                      className="gts-btn-primary"
-                      fullWidth
-                      mt="sm"
-                      loading={loginLoading}
-                    >
-                      {tMgr('layout.openCommandCenterBtn')}
-                    </Button>
+                    {pendingMfaToken ? (
+                      <>
+                        <Text size="xs" className="gts-text-secondary">
+                          {tAuth('mfaDescription')}
+                        </Text>
+                        <TextInput
+                          label={tAuth('mfaCodeLabel')}
+                          placeholder={tAuth('mfaCodePlaceholder')}
+                          leftSection={<IconShieldCheck size={16} />}
+                          required
+                          autoFocus
+                          autoComplete="one-time-code"
+                          value={mfaCode}
+                          onChange={(e) => setMfaCode(e.currentTarget.value)}
+                        />
+                        <Button
+                          type="submit"
+                          variant="default"
+                          className="gts-btn-primary"
+                          fullWidth
+                          mt="sm"
+                          loading={loginLoading}
+                        >
+                          {tAuth('mfaSubmit')}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="subtle"
+                          size="xs"
+                          onClick={() => {
+                            setPendingMfaToken(null);
+                            setMfaCode('');
+                            setLoginError(null);
+                          }}
+                        >
+                          {tAuth('backToLogin')}
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        <TextInput
+                          label={tMgr('layout.emailLabel')}
+                          placeholder="store@gametablesync.com"
+                          leftSection={<IconMail size={16} />}
+                          required
+                          value={loginEmail}
+                          onChange={(e) => setLoginEmail(e.currentTarget.value)}
+                        />
+                        <PasswordInput
+                          label={tMgr('layout.passwordLabel')}
+                          placeholder="••••••••"
+                          leftSection={<IconLock size={16} />}
+                          required
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.currentTarget.value)}
+                        />
+                        <Button
+                          type="submit"
+                          variant="default"
+                          className="gts-btn-primary"
+                          fullWidth
+                          mt="sm"
+                          loading={loginLoading}
+                        >
+                          {tMgr('layout.openCommandCenterBtn')}
+                        </Button>
+                      </>
+                    )}
                   </Stack>
                 </form>
 

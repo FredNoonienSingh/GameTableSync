@@ -57,6 +57,7 @@ import {
   CampaignCard,
   GalleryShowcase,
   LeagueStandingsCard,
+  ShareButton,
   TacticalTableGrid,
   TournamentCard,
   TournamentBracketGraphic,
@@ -88,6 +89,7 @@ export default function PublicClubStorePage() {
   const tCamp = useTranslations('Campaigns');
   const tTour = useTranslations('Tournaments');
   const tLeagues = useTranslations('Leagues');
+  const tShare = useTranslations('Share');
   const { token, user, openLogin } = useAuth();
 
   const [club, setClub] = useState<any>(null);
@@ -625,6 +627,18 @@ export default function PublicClubStorePage() {
                   {isOutpost ? t('hero.requestJoinBtn') : t('hero.connectStoreBtn')}
                 </Button>
               )}
+              <ShareButton
+                url={`/${locale}/s/${club.slug}`}
+                title={`${club.name} — GameTableSync`}
+                text={
+                  club.description ||
+                  `${club.name}${club.address?.city ? ` (${club.address.city})` : ''} — GameTableSync`
+                }
+                label={tShare('shareBtn')}
+                copiedLabel={tShare('copiedLabel')}
+                mode="button"
+                size="xs"
+              />
             </Stack>
           </Group>
         </Paper>

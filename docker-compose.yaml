@@ -140,6 +140,8 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY must be set in .env}
       DISCORD_BOT_URL: http://discord-bot:8080
       DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-}
+      GITHUB_BUG_REPORT_TOKEN: ${GITHUB_BUG_REPORT_TOKEN:-}
+      GITHUB_BUG_REPORT_REPO: ${GITHUB_BUG_REPORT_REPO:-FredNoonienSingh/GameTableSync}
     expose:
       - "5000"
     depends_on:
@@ -222,6 +224,7 @@ services:
       SMTP_HOST: ""
       SMTP_USER: ""
       SMTP_PASS: ""
+      GITHUB_BUG_REPORT_TOKEN: ""
     expose:
       - "5000"
     depends_on:
@@ -258,6 +261,8 @@ services:
       S3_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY must be set in .env}
       DISCORD_BOT_URL: http://discord-bot:8080
       DISCORD_BOT_SERVICE_TOKEN: ${DISCORD_BOT_SERVICE_TOKEN:-}
+      GITHUB_BUG_REPORT_TOKEN: ${GITHUB_BUG_REPORT_TOKEN:-}
+      GITHUB_BUG_REPORT_REPO: ${GITHUB_BUG_REPORT_REPO:-FredNoonienSingh/GameTableSync}
     command: ["rq", "worker", "default", "--url", "redis://redis:6379/0"]
     depends_on:
       db:

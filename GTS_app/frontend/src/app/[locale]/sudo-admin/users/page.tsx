@@ -27,6 +27,7 @@ import {
   IconPlus,
   IconRefresh,
   IconSearch,
+  IconShieldOff,
   IconTrash,
 } from '@tabler/icons-react';
 
@@ -37,6 +38,7 @@ interface AdminUserRow {
   discord_account: string | null;
   is_app_admin: boolean;
   is_salesman: boolean;
+  totp_enabled?: boolean;
   owned_clubs_count: number;
   created_at: string | null;
 }
@@ -62,6 +64,10 @@ export default function SudoAdminUsersPage() {
   const [deleteTarget, setDeleteTarget] = useState<AdminUserRow | null>(null);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [deleting, setDeleting] = useState(false);
+
+  const [reset2faTarget, setReset2faTarget] = useState<AdminUserRow | null>(null);
+  const [reset2faPassword, setReset2faPassword] = useState('');
+  const [resetting2fa, setResetting2fa] = useState(false);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -149,6 +155,32 @@ export default function SudoAdminUsersPage() {
       }
     } finally {
       setCreating(false);
+    }
+  };
+
+  const handleConfirmReset2fa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reset2faTarget || !reset2faPassword) return;
+    setResetting2fa(true);
+    setBanner(null);
+    try {
+      const res = await fetch(`/api/admin/users/${reset2faTarget.id}/reset-2fa`, {
+        method: 'POST',
+        headers: getAuthJsonHeaders(),
+        body: JSON.stringify({ password: reset2faPassword }),
+      });
+      const data = await res.json().catch(() => ({}));
+      setBanner({
+        type: res.ok ? 'success' : 'error',
+        msg: data.msg || (res.ok ? t('licenses.updateSuccess') : t('errors.roleToggle')),
+      });
+      if (res.ok) {
+        setReset2faTarget(null);
+        setReset2faPassword('');
+        await loadUsers();
+      }
+    } finally {
+      setResetting2fa(false);
     }
   };
 
@@ -283,6 +315,20 @@ export default function SudoAdminUsersPage() {
                                 ? t('users.roleSalesman')
                                 : t('users.roleStandard')}
                           </Badge>
+                          <Badge
+                            variant="outline"
+                            size="xs"
+                            className="gts-status-badge"
+                            data-tone={
+                              u.totp_enabled
+                                ? 'success'
+                                : u.is_app_admin || u.is_salesman
+                                  ? 'warning'
+                                  : 'muted'
+                            }
+                          >
+                            {u.totp_enabled ? t('users.mfaOnBadge') : t('users.mfaOffBadge')}
+                          </Badge>
                         </Group>
                       </Table.Td>
                       <Table.Td>
@@ -317,20 +363,38 @@ export default function SudoAdminUsersPage() {
                         />
                       </Table.Td>
                       <Table.Td ta="right">
-                        <Tooltip label={t('users.deleteTooltip')}>
-                          <ActionIcon
-                            variant="default"
-                            size="md"
-                            className="gts-btn-danger"
-                            aria-label={t('users.deleteTooltip')}
-                            onClick={() => {
-                              setDeleteTarget(u);
-                              setConfirmPassword('');
-                            }}
-                          >
-                            <IconTrash size={15} />
-                          </ActionIcon>
-                        </Tooltip>
+                        <Group gap={6} justify="flex-end" wrap="nowrap">
+                          {u.totp_enabled && (
+                            <Tooltip label={t('users.reset2faTooltip')}>
+                              <ActionIcon
+                                variant="default"
+                                size="md"
+                                className="gts-btn-ghost"
+                                aria-label={t('users.reset2faTooltip')}
+                                onClick={() => {
+                                  setReset2faTarget(u);
+                                  setReset2faPassword('');
+                                }}
+                              >
+                                <IconShieldOff size={15} />
+                              </ActionIcon>
+                            </Tooltip>
+                          )}
+                          <Tooltip label={t('users.deleteTooltip')}>
+                            <ActionIcon
+                              variant="default"
+                              size="md"
+                              className="gts-btn-danger"
+                              aria-label={t('users.deleteTooltip')}
+                              onClick={() => {
+                                setDeleteTarget(u);
+                                setConfirmPassword('');
+                              }}
+                            >
+                              <IconTrash size={15} />
+                            </ActionIcon>
+                          </Tooltip>
+                        </Group>
                       </Table.Td>
                     </Table.Tr>
                   ))}
@@ -436,6 +500,50 @@ export default function SudoAdminUsersPage() {
               </Button>
               <Button type="submit" loading={deleting} variant="default" className="gts-btn-danger">
                 {t('deleteModal.confirm')}
+              </Button>
+            </Group>
+          </Stack>
+        </form>
+      </Modal>
+
+      <Modal
+        opened={Boolean(reset2faTarget)}
+        onClose={() => setReset2faTarget(null)}
+        title={t('reset2faModal.title')}
+        classNames={{
+          content: 'gts-modal-content',
+          header: 'gts-modal-header',
+          title: 'gts-modal-title',
+        }}
+      >
+        <form onSubmit={handleConfirmReset2fa}>
+          <Stack gap="md">
+            <Text size="sm" className="gts-text-secondary">
+              {reset2faTarget
+                ? t('reset2faModal.body', {
+                    name: reset2faTarget.display_name,
+                    email: reset2faTarget.email,
+                  })
+                : ''}
+            </Text>
+            <PasswordInput
+              label={t('deleteModal.passwordLabel')}
+              placeholder={t('deleteModal.passwordPlaceholder')}
+              value={reset2faPassword}
+              onChange={(e) => setReset2faPassword(e.currentTarget.value)}
+              required
+              className="gts-input"
+            />
+            <Group justify="flex-end" gap="xs">
+              <Button
+                variant="default"
+                className="gts-btn-ghost"
+                onClick={() => setReset2faTarget(null)}
+              >
+                {t('deleteModal.cancel')}
+              </Button>
+              <Button type="submit" loading={resetting2fa} variant="default" className="gts-btn-danger">
+                {t('reset2faModal.confirm')}
               </Button>
             </Group>
           </Stack>

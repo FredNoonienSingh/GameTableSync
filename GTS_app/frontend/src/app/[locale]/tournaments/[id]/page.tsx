@@ -14,6 +14,7 @@ export default function TournamentDetailPage() {
   const tournamentId = String(params?.id || '');
   const locale = useLocale();
   const t = useTranslations('Tournaments');
+  const tShare = useTranslations('Share');
   const { token, user, openLogin } = useAuth();
 
   const [tournament, setTournament] = useState<UITournament | null>(null);
@@ -138,6 +139,8 @@ export default function TournamentDetailPage() {
           swissPendingSuffix: t('detail.swissPendingSuffix'),
           tbdLabel: t('detail.tbdLabel'),
           byeLabel: t('detail.byeLabel'),
+          shareLabel: tShare('shareBtn'),
+          copiedLabel: tShare('copiedLabel'),
         }}
       />
     </Stack>
