@@ -521,6 +521,28 @@ def get_account_overview():
         },
     ]
 
+    # Append earned persistent UserAchievements (e.g., Club/Store League Season Champion trophies)
+    from models import UserAchievement
+    from services.leagues import process_expired_leagues
+
+    process_expired_leagues()
+    earned_achievements = (
+        UserAchievement.query.filter_by(user_id=user.id)
+        .order_by(UserAchievement.awarded_at.desc())
+        .all()
+    )
+    for ach in earned_achievements:
+        badges_payload.append({
+            "id": f"ach-{ach.id}",
+            "code": ach.code,
+            "tier": ach.tier or "gold",
+            "icon": ach.icon or "crown",
+            "earned": True,
+            "custom_title": ach.title,
+            "custom_description": ach.description or "",
+            "progress_label": ach.awarded_at.strftime("%d.%m.%Y") if ach.awarded_at else "",
+        })
+
     # 9. Table Reservations
     raw_reservations = (
         ClubTableReservation.query.filter_by(user_id=user.id)
@@ -540,6 +562,9 @@ def get_account_overview():
             "end_time": r.end_time.isoformat() if r.end_time else None,
             "status": r.status,
             "note": r.note,
+            "opening_hours_on_request": bool(
+                r.club and getattr(r.club, "opening_hours_on_request", False)
+            ),
         }
         for r in raw_reservations
         if r.club_id not in banned_clubs

@@ -52,6 +52,12 @@ export enum CampaignStatus {
     COMPLETED = 'Completed',
 }
 
+export enum LeagueStatus {
+    UPCOMING = 'Upcoming',
+    ACTIVE = 'Active',
+    COMPLETED = 'Completed',
+}
+
 export enum CampaignArchetype {
     SKIRMISH_LEAGUE = 'skirmish_league',
     ARMY_NARRATIVE = 'army_narrative',

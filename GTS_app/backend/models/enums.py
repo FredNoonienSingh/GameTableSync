@@ -43,6 +43,12 @@ class CampaignStatus(str, Enum):
     COMPLETED = "Completed"
 
 
+class LeagueStatus(str, Enum):
+    UPCOMING = "Upcoming"
+    ACTIVE = "Active"
+    COMPLETED = "Completed"
+
+
 class CampaignArchetype(str, Enum):
     SKIRMISH_LEAGUE = "skirmish_league"
     ARMY_NARRATIVE = "army_narrative"

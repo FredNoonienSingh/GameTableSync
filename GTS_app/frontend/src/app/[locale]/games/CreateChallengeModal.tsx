@@ -76,7 +76,13 @@ export function CreateChallengeModal({
   const [createVirtualClubId, setCreateVirtualClubId] = useState<string | null>(null);
 
   const physicalClubs = useMemo(() => clubs.filter((c) => !c.is_virtual), [clubs]);
-  const virtualClubs = useMemo(() => clubs.filter((c) => Boolean(c.is_virtual)), [clubs]);
+  const virtualClubs = useMemo(
+    () =>
+      clubs.filter((c) =>
+        Boolean(c.is_virtual || c.allow_virtual_games || c.accepts_virtual_games)
+      ),
+    [clubs]
+  );
 
   useEffect(() => {
     if (!opened) return;

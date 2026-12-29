@@ -409,7 +409,8 @@
     "upcomingGames": "Anstehende Spiele",
     "openTournaments": "Offene Turniere",
     "virtual": "Online",
-    "virtualBadge": "Online / Virtuell"
+    "virtualBadge": "Online / Virtuell",
+    "onRequestBadge": "Auf Anfrage"
   },
   "Auth": {
     "loginTitle": "LOGIN",
@@ -578,7 +579,8 @@
     "logout": "Abmelden",
     "mobileMenuButton": "Club-Menü",
     "switchClubPlaceholder": "Store / Club wechseln",
-    "docsGuide": "Store-Handbuch"
+    "docsGuide": "Store-Handbuch",
+    "leagues": "Saison-Ligen"
   },
   "ClubOffering": {
     "categoriesLabel": "Kategorien",

@@ -30,7 +30,8 @@
     "status": "Status",
     "action": "Action",
     "system": "System",
-    "player": "Player"
+    "player": "Player",
+    "onRequestShort": "On Request"
   },
   "layout": {
     "accessDenied": "Access denied: This account has no Club Owner, Keymaster, or Staff permissions.",
@@ -136,7 +137,12 @@
     "virtualBadge": "ONLINE / VIRTUAL",
     "onlineContactDivider": "Contact & Online Links",
     "discordSettingsMovedDesc": "All Discord bot, server, and channel settings are managed centrally under Discord Integration.",
-    "openDiscordSettingsBtn": "Open Discord Integration"
+    "openDiscordSettingsBtn": "Open Discord Integration",
+    "onRequestSwitchLabel": "Opening Hours by Appointment (On Request)",
+    "onRequestSwitchDesc": "No fixed weekly hours — table reservations and visits are requested flexibly and confirmed by a keymaster.",
+    "onRequestInfoBanner": "On-Request Mode active: Players can request any open time slot. Every table reservation and in-person game requires keymaster approval.",
+    "allowVirtualGamesLabel": "Allow associating virtual games with this store/club",
+    "allowVirtualGamesDesc": "When enabled, virtual/online games created on your Discord server are linked to this club by default and count toward your leagues."
   },
   "employees": {
     "pageTitle": "STAFF & MONTHLY PLANNER",

@@ -24,6 +24,7 @@ import {
   IconWorld,
   IconCalendarEvent,
   IconCompass,
+  IconMedal,
   IconSpeakerphone,
   IconTrophy,
   IconPhoto,
@@ -42,6 +43,7 @@ export interface ClubShellLabels {
   events: string;
   tournaments: string;
   campaigns?: string;
+  leagues?: string;
   pictures: string;
   banlist: string;
   employees: string;
@@ -211,6 +213,19 @@ export function ClubShell({
             label={labels.campaigns}
             leftSection={<IconCompass size={18} />}
             active={isRouteActive(p('campaigns'))}
+            onClick={closeMobile}
+            variant="light"
+            className="gts-shell-navlink"
+          />
+        )}
+
+        {labels.leagues && (
+          <NavLink
+            component={Link}
+            href={p('leagues')}
+            label={labels.leagues}
+            leftSection={<IconMedal size={18} />}
+            active={isRouteActive(p('leagues'))}
             onClick={closeMobile}
             variant="light"
             className="gts-shell-navlink"

@@ -30,7 +30,8 @@
     "status": "Status",
     "action": "Aktion",
     "system": "System",
-    "player": "Spieler"
+    "player": "Spieler",
+    "onRequestShort": "Auf Anfrage"
   },
   "layout": {
     "accessDenied": "Zugriff verweigert: Dieser Account besitzt keine Club-Owner-, Keymaster- oder Mitarbeiter-Berechtigung.",
@@ -136,7 +137,12 @@
     "virtualBadge": "ONLINE / VIRTUELL",
     "onlineContactDivider": "Kontakt & Online-Links",
     "discordSettingsMovedDesc": "Alle Discord-Bot-, Server- und Kanal-Einstellungen werden zentral im Bereich Discord Integration verwaltet.",
-    "openDiscordSettingsBtn": "Discord Integration öffnen"
+    "openDiscordSettingsBtn": "Discord Integration öffnen",
+    "onRequestSwitchLabel": "Öffnungszeiten nach Vereinbarung (Auf Anfrage)",
+    "onRequestSwitchDesc": "Keine festen Öffnungszeiten — Spieltische & Besuche werden flexibel angefragt und vom Schlüsselmeister bestätigt.",
+    "onRequestInfoBanner": "Auf-Anfrage-Modus aktiv: Spieler können Wunschzeiten frei anfragen. Jede Tischreservierung und jedes Vor-Ort-Spiel wartet auf Bestätigung durch einen Schlüsselmeister.",
+    "allowVirtualGamesLabel": "Virtuelle Spiele mit diesem Store/Club verknüpfen erlauben",
+    "allowVirtualGamesDesc": "Wenn aktiv, werden auf eurem Discord-Server erstellte Online-/TTS-Spiele standardmäßig diesem Club zugeordnet und zählen für eure Ligen."
   },
   "employees": {
     "pageTitle": "MITARBEITER & MONATSPLANER",

@@ -409,7 +409,8 @@
     "upcomingGames": "Upcoming games",
     "openTournaments": "Open tournaments",
     "virtual": "Online",
-    "virtualBadge": "Online / Virtual"
+    "virtualBadge": "Online / Virtual",
+    "onRequestBadge": "On Request"
   },
   "Auth": {
     "loginTitle": "LOGIN",
@@ -578,7 +579,8 @@
     "logout": "Log out",
     "mobileMenuButton": "Club Menu",
     "switchClubPlaceholder": "Switch store / club",
-    "docsGuide": "Store Handbook"
+    "docsGuide": "Store Handbook",
+    "leagues": "Seasonal Leagues"
   },
   "ClubOffering": {
     "categoriesLabel": "Categories",

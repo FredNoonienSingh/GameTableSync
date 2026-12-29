@@ -45,6 +45,7 @@ export {
   MatchStatus,
   CampaignStatus,
   CampaignArchetype,
+  LeagueStatus,
   ClubRole,
   CommentSource,
 } from './components/types';
@@ -217,6 +218,8 @@ export {
 } from './components/account/overview/AccountOverviewView';
 export * from './components/club/ClubShell';
 export * from './components/club/CampaignManager';
+export * from './components/club/LeagueManager';
+export * from './components/leagues/LeagueStandingsCard';
 export * from './components/club/ShiftPlannerControls';
 export * from './components/admin/AdminStatsView';
 export * from './components/admin/AdminTrialLicenseManager';

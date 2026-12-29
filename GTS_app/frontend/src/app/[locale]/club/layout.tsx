@@ -392,6 +392,7 @@ function ClubLayoutInner({ children }: { children: React.ReactNode }) {
           events: tClubNav('events'),
           tournaments: tClubNav('tournaments'),
           campaigns: tCamp('navLabel'),
+          leagues: tClubNav('leagues'),
           pictures: tClubNav('pictures'),
           banlist: tClubNav('banlist'),
           employees: tClubNav('employees'),

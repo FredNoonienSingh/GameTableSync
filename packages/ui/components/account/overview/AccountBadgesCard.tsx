@@ -63,9 +63,10 @@ export function AccountBadgesCard({ badges, labels }: AccountBadgesCardProps) {
 
         <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="sm">
           {badges.map((b) => {
-            const copy = labels.badgeCatalog[b.code] || {
-              title: b.code,
-              description: '',
+            const catalogCopy = labels.badgeCatalog[b.code];
+            const copy = {
+              title: b.custom_title || catalogCopy?.title || b.code,
+              description: b.custom_description ?? catalogCopy?.description ?? '',
             };
             return (
               <Paper

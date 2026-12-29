@@ -154,7 +154,20 @@ def _ensure_club_columns():
             db.text("ALTER TABLE clubs ADD COLUMN IF NOT EXISTS is_virtual BOOLEAN NOT NULL DEFAULT FALSE")
         )
         db.session.execute(
+            db.text(
+                "ALTER TABLE clubs ADD COLUMN IF NOT EXISTS opening_hours_on_request BOOLEAN NOT NULL DEFAULT FALSE"
+            )
+        )
+        db.session.execute(
+            db.text(
+                "ALTER TABLE clubs ADD COLUMN IF NOT EXISTS allow_virtual_games BOOLEAN NOT NULL DEFAULT FALSE"
+            )
+        )
+        db.session.execute(
             db.text("ALTER TABLE announcements ADD COLUMN IF NOT EXISTS link_url VARCHAR(512)")
+        )
+        db.session.execute(
+            db.text("ALTER TABLE games ADD COLUMN IF NOT EXISTS elo_processed BOOLEAN NOT NULL DEFAULT FALSE")
         )
         db.session.commit()
     except Exception as exc:

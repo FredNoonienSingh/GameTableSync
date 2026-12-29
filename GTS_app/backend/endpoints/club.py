@@ -27,8 +27,10 @@ from models import (
     TournamentParticipant,
     Campaign,
     Event,
+    League,
 )
 from models.club import ClubCategory, ReservationStatus, MembershipStatus
+from services.leagues import process_expired_leagues, serialize_league
 from models.licence import (
     ClubLicense,
     LicenseTier,
@@ -116,6 +118,8 @@ def find_available_club_tables(
 
 def serialize_club(c: Club, include_internal: bool = False) -> dict:
     is_virtual = bool(getattr(c, "is_virtual", False))
+    on_request = bool(getattr(c, "opening_hours_on_request", False))
+    allow_virtual = bool(getattr(c, "allow_virtual_games", False))
     payload = {
         "id": c.id,
         "owner_id": c.owner_id,
@@ -125,6 +129,9 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
         "logo_url": c.logo_url or (c.theme_config or {}).get("logo_url"),
         "is_private": bool(c.is_private),
         "is_virtual": is_virtual,
+        "opening_hours_on_request": on_request,
+        "allow_virtual_games": allow_virtual,
+        "accepts_virtual_games": bool(is_virtual or allow_virtual),
         "tier": c.tier,
         "tier_limits": c.tier_limits,
         "address": None if is_virtual else {
@@ -150,7 +157,11 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
         "longitude": None if is_virtual else c.longitude,
         "game_systems": list(c.game_systems or []),
         "categories": [cat for cat in (c.categories or []) if cat in VALID_CATEGORIES],
-        "opening_hours": None if is_virtual else c.opening_hours,
+        "opening_hours": (
+            c.opening_hours
+            if include_internal and not is_virtual
+            else (None if (is_virtual or on_request) else c.opening_hours)
+        ),
         "tables": [] if is_virtual else [
             {
                 "id": t.id,
@@ -1011,7 +1022,18 @@ def get_public_club_page(slug_or_id):
         ],
         "tournaments": [serialize_tournament(t) for t in club_tournaments],
         "campaigns": [serialize_campaign(c) for c in club_campaigns],
+        "leagues": _get_serialized_club_leagues(club.id, viewer_id),
     }), 200
+
+
+def _get_serialized_club_leagues(club_id: str, viewer_id: str | None) -> list[dict]:
+    process_expired_leagues()
+    rows = (
+        League.query.filter_by(club_id=club_id)
+        .order_by(League.status.asc(), League.starts_at.desc())
+        .all()
+    )
+    return [serialize_league(lg, viewer_user_id=viewer_id, include_standings=True) for lg in rows]
 
 
 @clubs_bp.route("/api/clubs/<string:club_id>/manage", methods=["GET"])
@@ -1176,6 +1198,12 @@ def update_club_settings(club_id):
             club.latitude = None
             club.longitude = None
             club.geocoded_at = None
+
+    if "opening_hours_on_request" in data:
+        club.opening_hours_on_request = bool(data["opening_hours_on_request"])
+
+    if "allow_virtual_games" in data:
+        club.allow_virtual_games = bool(data["allow_virtual_games"])
 
     if "game_systems" in data:
         club.game_systems = _clean_game_systems(data["game_systems"])
@@ -1734,6 +1762,13 @@ def manage_table_reservations(club_id):
     if end_time <= start_time:
         return jsonify({"msg": "Endzeit muss nach der Startzeit liegen."}), 400
 
+    if not table.is_open_during(start_time, end_time):
+        return jsonify({
+            "msg": (
+                "Dieser Tisch ist im gewählten Zeitraum gesperrt oder außerhalb der Öffnungszeiten."
+            )
+        }), 400
+
     auto_approve = is_club_keymaster(user_id, club_id)
     new_res = ClubTableReservation(
         club_id=club_id,
@@ -1748,10 +1783,16 @@ def manage_table_reservations(club_id):
     db.session.add(new_res)
     db.session.commit()
 
+    is_on_request = bool(getattr(club, "opening_hours_on_request", False))
     return jsonify({
-        "msg": "Tisch-Reservierung eingetragen!",
+        "msg": (
+            "Tisch-Anfrage eingetragen! Ein Schlüsselmeister bestätigt deinen Wunschtermin."
+            if (is_on_request and not auto_approve)
+            else "Tisch-Reservierung eingetragen!"
+        ),
         "id": new_res.id,
         "status": new_res.status,
+        "opening_hours_on_request": is_on_request,
     }), 201
 
 

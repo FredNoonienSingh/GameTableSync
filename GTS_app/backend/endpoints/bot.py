@@ -59,6 +59,7 @@ from services.discord import (
     update_event_webhook,
     update_tournament_match_widget,
 )
+from services.leagues import sync_game_league_associations
 
 bot_bp = Blueprint("bot", __name__)
 
@@ -390,6 +391,8 @@ def bot_guild_game_options(guild_id):
             "id": club.id,
             "name": club.name,
             "is_virtual": bool(getattr(club, "is_virtual", False)),
+            "opening_hours_on_request": bool(getattr(club, "opening_hours_on_request", False)),
+            "allow_virtual_games": bool(club.accepts_virtual_games),
             "categories": list(club.categories or []),
             "game_systems": list(club.game_systems or []),
         },
@@ -501,9 +504,16 @@ def bot_create_guild_game(guild_id):
     is_approved = (
         True
         if is_virtual
-        or (not is_club_only_venue(club) or is_club_keymaster(user.id, club.id))
+        or (
+            (not is_club_only_venue(club) and not getattr(club, "opening_hours_on_request", False))
+            or is_club_keymaster(user.id, club.id)
+        )
         else False
     )
+
+    # Associate Discord virtual games with the club by default ONLY when the club allows virtual games.
+    # Otherwise club_id stays None so the game auto-associates with all running leagues containing all match players.
+    assigned_club_id = club.id if (not is_virtual or club.accepts_virtual_games) else None
 
     new_game = Game(
         system=system,
@@ -515,7 +525,7 @@ def bot_create_guild_game(guild_id):
         start_time=start_time,
         end_time=end_time,
         status=GameStatus.OPEN.value,
-        club_id=club.id,
+        club_id=assigned_club_id,
         required_table_type=required_table_type,
         table_id=free_tables[0].id if (free_tables and not is_virtual) else None,
         is_virtual=is_virtual,
@@ -536,7 +546,7 @@ def bot_create_guild_game(guild_id):
     db.session.add(creator_player)
     db.session.flush()
 
-    create_game_webhook(new_game)
+    create_game_webhook(new_game, target_club=club)
     db.session.commit()
 
     return jsonify({
@@ -598,7 +608,11 @@ def bot_toggle_game_join(game_id):
     player = GamePlayer(game_id=game.id, user_id=user.id, team="Team 2" if game.format_type == "2v2" else None)
     db.session.add(player)
     if game.is_virtual and len(current_players) + 1 >= max_players:
-        game.status = "Matched"
+        game.status = GameStatus.MATCHED.value
+
+    db.session.flush()
+    if game.status == GameStatus.MATCHED.value:
+        sync_game_league_associations(game)
 
     db.session.commit()
     update_game_webhook(game)

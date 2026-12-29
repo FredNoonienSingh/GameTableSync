@@ -32,7 +32,8 @@
     "statusFree": "Frei",
     "noteLabel": "Notiz (optional)",
     "notePlaceholder": "z.B. 2000 Pkt. Match",
-    "requestBtn": "Tisch-Reservierung anfragen"
+    "requestBtn": "Tisch-Reservierung anfragen",
+    "onRequestNotice": "Auf-Anfrage-Modus: Wähle einfach deinen Wunschtermin — deine Reservierung wird vom Club-Team bzw. Schlüsselmeister bestätigt."
   },
   "hero": {
     "privateBadge": "PRIVAT",
@@ -60,7 +61,9 @@
   },
   "hours": {
     "sectionTitle": "ÖFFNUNGSZEITEN",
-    "closed": "Geschlossen"
+    "closed": "Geschlossen",
+    "onRequestBadge": "Auf Anfrage",
+    "onRequestDesc": "Dieser Club hat keine festen Öffnungszeiten. Tische und Spieltermine werden individuell auf Anfrage vereinbart und vom Schlüsselmeister bestätigt."
   },
   "events": {
     "sectionTitle": "ANSTEHENDE EVENTS ({count})",

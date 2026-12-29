@@ -14,6 +14,7 @@ from .announcements import announcements_bp
 from .blog import blog_bp
 from .campaigns import campaigns_bp
 from .comments import comments_bp
+from .leagues import leagues_bp
 
 
 def register_blueprints(app):
@@ -33,3 +34,4 @@ def register_blueprints(app):
     app.register_blueprint(blog_bp)
     app.register_blueprint(campaigns_bp)
     app.register_blueprint(comments_bp)
+    app.register_blueprint(leagues_bp)

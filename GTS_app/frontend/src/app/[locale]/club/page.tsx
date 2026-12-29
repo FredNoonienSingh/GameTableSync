@@ -140,6 +140,8 @@ export default function ClubOverviewPage() {
   const [editSystems, setEditSystems] = useState<string[]>([]);
   const [editIsPrivate, setEditIsPrivate] = useState(false);
   const [editIsVirtual, setEditIsVirtual] = useState(false);
+  const [editOnRequest, setEditOnRequest] = useState(false);
+  const [editAllowVirtualGames, setEditAllowVirtualGames] = useState(false);
   const [editStreet, setEditStreet] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editZip, setEditZip] = useState('');
@@ -188,6 +190,8 @@ export default function ClubOverviewPage() {
       setEditSystems(clubDetail.game_systems || []);
       setEditIsPrivate(Boolean(clubDetail.is_private));
       setEditIsVirtual(Boolean(clubDetail.is_virtual));
+      setEditOnRequest(Boolean(clubDetail.opening_hours_on_request));
+      setEditAllowVirtualGames(Boolean(clubDetail.allow_virtual_games));
       setEditStreet(clubDetail.address?.street || '');
       setEditCity(clubDetail.address?.city || '');
       setEditZip(clubDetail.address?.postal_code || '');
@@ -320,6 +324,8 @@ export default function ClubOverviewPage() {
           game_systems: editSystems,
           is_private: editIsPrivate,
           is_virtual: editIsVirtual,
+          opening_hours_on_request: editIsVirtual ? false : editOnRequest,
+          allow_virtual_games: editIsVirtual ? true : editAllowVirtualGames,
           address_street: editIsVirtual ? null : editStreet.trim(),
           address_city: editIsVirtual ? null : editCity.trim(),
           address_postal_code: editIsVirtual ? null : editZip.trim(),
@@ -903,7 +909,7 @@ export default function ClubOverviewPage() {
                       <div
                         key={cell.dateStr}
                         className="gts-calendar-cell"
-                        data-closed={!dayHourCfg.is_open}
+                        data-closed={!editOnRequest && !dayHourCfg.is_open}
                         data-selected={isSelected}
                         data-today={cell.dateStr === todayStr}
                         data-has-blocker={dayBlockers.length > 0}
@@ -913,9 +919,11 @@ export default function ClubOverviewPage() {
                         <div className="gts-calendar-cell-head">
                           <span className="gts-calendar-daynum">{cell.dayNum}</span>
                           <span className="gts-calendar-hours">
-                            {dayHourCfg.is_open
-                              ? `${dayHourCfg.open}–${dayHourCfg.close}`
-                              : tMgr('common.closedShort')}
+                            {editOnRequest
+                              ? tMgr('common.onRequestShort')
+                              : dayHourCfg.is_open
+                                ? `${dayHourCfg.open}–${dayHourCfg.close}`
+                                : tMgr('common.closedShort')}
                           </span>
                         </div>
 
@@ -1355,6 +1363,15 @@ export default function ClubOverviewPage() {
                       checked={editIsVirtual}
                       onChange={(e) => setEditIsVirtual(e.currentTarget.checked)}
                     />
+                    {!editIsVirtual && (
+                      <Switch
+                        size="sm"
+                        label={tMgr('overview.allowVirtualGamesLabel')}
+                        description={tMgr('overview.allowVirtualGamesDesc')}
+                        checked={editAllowVirtualGames}
+                        onChange={(e) => setEditAllowVirtualGames(e.currentTarget.checked)}
+                      />
+                    )}
                   </Group>
                   <Badge
                     variant="outline"
@@ -1453,6 +1470,19 @@ export default function ClubOverviewPage() {
                       labelPosition="left"
                     />
 
+                    <Switch
+                      size="sm"
+                      label={tMgr('overview.onRequestSwitchLabel')}
+                      description={tMgr('overview.onRequestSwitchDesc')}
+                      checked={editOnRequest}
+                      onChange={(e) => setEditOnRequest(e.currentTarget.checked)}
+                    />
+
+                    {editOnRequest ? (
+                      <Alert className="gts-alert" data-tone="info">
+                        {tMgr('overview.onRequestInfoBanner')}
+                      </Alert>
+                    ) : (
                     <Stack gap="xs">
                       {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
                         const cfg = openingHours[dayKey] || {
@@ -1513,6 +1543,7 @@ export default function ClubOverviewPage() {
                         );
                       })}
                     </Stack>
+                    )}
                   </>
                 )}
 

@@ -32,7 +32,8 @@
     "statusFree": "Wolny",
     "noteLabel": "Notatka (opcjonalnie)",
     "notePlaceholder": "np. gra na 2000 pkt",
-    "requestBtn": "Wyślij prośbę o rezerwację"
+    "requestBtn": "Wyślij prośbę o rezerwację",
+    "onRequestNotice": "Tryb na zapytanie: wybierz preferowany termin — Twoja prośba o rezerwację zostanie potwierdzona przez obsługę klubu."
   },
   "hero": {
     "privateBadge": "PRYWATNE",
@@ -60,7 +61,9 @@
   },
   "hours": {
     "sectionTitle": "GODZINY OTWARCIA",
-    "closed": "Zamknięte"
+    "closed": "Zamknięte",
+    "onRequestBadge": "Na zapytanie",
+    "onRequestDesc": "Ten klub nie ma stałych godzin otwarcia. Stoły i terminy gier są ustalane indywidualnie na zapytanie i potwierdzane przez klucznika."
   },
   "events": {
     "sectionTitle": "NADCHODZĄCE WYDARZENIA ({count})",

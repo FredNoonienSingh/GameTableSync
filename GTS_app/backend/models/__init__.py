@@ -7,6 +7,7 @@ from .enums import (
     GameCategory,
     GameFormat,
     GameStatus,
+    LeagueStatus,
     MatchStatus,
     TournamentStatus,
 )
@@ -35,6 +36,12 @@ from .campaign import (
     CampaignSession,
     CampaignJournalEntry,
     CampaignArchetypeState,
+)
+from .league import (
+    League,
+    LeagueParticipant,
+    LeagueGame,
+    UserAchievement,
 )
 from .licence import (
     ClubLicense,

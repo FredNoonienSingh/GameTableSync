@@ -100,6 +100,9 @@ export interface ClubManageDetailDto {
   logo_url?: string | null;
   is_private?: boolean;
   is_virtual?: boolean;
+  opening_hours_on_request?: boolean;
+  allow_virtual_games?: boolean;
+  accepts_virtual_games?: boolean;
   tier: string;
   tier_limits: TierConfig;
   address: {

@@ -25,6 +25,11 @@ from services.discord import (
     update_game_webhook,
     delete_game_webhook,
 )
+from services.leagues import (
+    apply_pickup_game_elo,
+    recalculate_league_standings,
+    sync_game_league_associations,
+)
 from .utils import (
     log,
     is_app_admin,
@@ -1063,6 +1068,10 @@ def create_game():
 
         if getattr(club, "is_virtual", False):
             is_virtual = True
+        elif is_virtual and not club.accepts_virtual_games:
+            return jsonify({
+                "msg": "Dieser Store/Club erlaubt keine Verknüpfung mit virtuellen Spielen."
+            }), 400
     elif not is_virtual:
         return jsonify({
             "msg": "Bitte wähle einen Store oder Club für ein Vor-Ort-Spiel aus."
@@ -1155,7 +1164,7 @@ def create_game():
         or (
             club
             and (
-                not is_club_only_venue(club)
+                (not is_club_only_venue(club) and not getattr(club, "opening_hours_on_request", False))
                 or is_club_keymaster(user.id, club.id)
             )
         )
@@ -1333,7 +1342,9 @@ def join_game(game_id):
         db.session.add(new_player)
 
         if current_players + 1 == max_players:
-            game.status = "Matched"
+            game.status = GameStatus.MATCHED.value
+            db.session.flush()
+            sync_game_league_associations(game)
             msg = "Match bestätigt! Bereite deine Truppen vor."
         else:
             msg = "Herausforderung angenommen! Warte auf weitere Spieler."
@@ -1432,6 +1443,18 @@ def submit_game_result(game_id):
         if uid_str in scores and scores[uid_str] is not None:
             p.score = int(scores[uid_str])
 
-    game.status = "Completed"
+    game.status = GameStatus.COMPLETED.value
+    db.session.flush()
+
+    linked_leagues = sync_game_league_associations(game)
+    elo_changes = apply_pickup_game_elo(game)
+
+    for lg in linked_leagues:
+        recalculate_league_standings(lg)
+
     db.session.commit()
-    return jsonify({"msg": "Spielergebnis gespeichert!"}), 200
+    return jsonify({
+        "msg": "Spielergebnis gespeichert!",
+        "elo_changes": elo_changes,
+        "linked_leagues": [{"id": lg.id, "name": lg.name} for lg in linked_leagues],
+    }), 200

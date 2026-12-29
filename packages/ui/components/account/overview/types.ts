@@ -80,6 +80,8 @@ export interface AccountEarnedBadge {
   icon: 'swords' | 'trophy' | 'crown' | 'shield' | 'compass' | 'gavel' | 'flame' | string;
   earned: boolean;
   progress_label?: string | null;
+  custom_title?: string | null;
+  custom_description?: string | null;
 }
 
 export interface AccountTableReservationItem {
@@ -94,6 +96,7 @@ export interface AccountTableReservationItem {
   end_time?: string | null;
   status: 'Approved' | 'Pending' | 'Rejected' | string;
   note?: string | null;
+  opening_hours_on_request?: boolean;
 }
 
 export interface AccountOverviewData {

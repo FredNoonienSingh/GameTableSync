@@ -25,6 +25,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     Companions,
     BattleCompanion40k,
     BattleCompanionMtg,
+    Leagues,
   ] = await Promise.all([
     import(`../messages/${locale}.json`)
       .catch(() => import('../messages/en.json'))
@@ -40,6 +41,7 @@ export default getRequestConfig(async ({ requestLocale }) => {
     loadMsg(locale, 'Companions.json'),
     loadMsg(locale, 'BattleCompanion40k.json'),
     loadMsg(locale, 'BattleCompanionMtg.json'),
+    loadMsg(locale, 'Leagues.json'),
   ]);
 
   return {
@@ -89,6 +91,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
       BattleCompanionMtg: {
         ...(baseMessages.default?.BattleCompanionMtg || {}),
         ...BattleCompanionMtg.default,
+      },
+      Leagues: {
+        ...(baseMessages.default?.Leagues || {}),
+        ...Leagues.default,
       },
     },
   };

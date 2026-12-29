@@ -131,6 +131,8 @@ export default function ClubPublicPageSetup() {
   const [editCategories, setEditCategories] = useState<GameCategory[]>([]);
   const [editIsPrivate, setEditIsPrivate] = useState(false);
   const [editIsVirtual, setEditIsVirtual] = useState(false);
+  const [editOnRequest, setEditOnRequest] = useState(false);
+  const [editAllowVirtualGames, setEditAllowVirtualGames] = useState(false);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [editStreet, setEditStreet] = useState('');
   const [editCity, setEditCity] = useState('');
@@ -171,6 +173,8 @@ export default function ClubPublicPageSetup() {
     setEditCategories((clubDetail.categories as GameCategory[]) || []);
     setEditIsPrivate(Boolean(clubDetail.is_private));
     setEditIsVirtual(Boolean(clubDetail.is_virtual));
+    setEditOnRequest(Boolean(clubDetail.opening_hours_on_request));
+    setEditAllowVirtualGames(Boolean(clubDetail.allow_virtual_games));
     setLogoPreviewUrl(clubDetail.logo_url || null);
     setEditStreet(clubDetail.address?.street || '');
     setEditCity(clubDetail.address?.city || '');
@@ -347,6 +351,8 @@ export default function ClubPublicPageSetup() {
           categories: editCategories,
           is_private: editIsPrivate,
           is_virtual: editIsVirtual,
+          opening_hours_on_request: editIsVirtual ? false : editOnRequest,
+          allow_virtual_games: editIsVirtual ? true : editAllowVirtualGames,
           address_street: editIsVirtual ? null : editStreet,
           address_city: editIsVirtual ? null : editCity,
           address_postal_code: editIsVirtual ? null : editPostal,
@@ -724,28 +730,39 @@ export default function ClubPublicPageSetup() {
                           {tSf('hours.sectionTitle')}
                         </Text>
                       </Group>
-                      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-                        {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
-                          const cfg = openingHours[dayKey];
-                          const isOpen = cfg && cfg.is_open !== false;
-                          return (
-                            <Group key={dayKey} justify="space-between" className="gts-store-hours-row">
-                              <Text size="xs" className="gts-text-secondary" fw={600}>
-                                {tMgr(`weekdaysLong.${dayKey}`)}
-                              </Text>
-                              {isOpen ? (
-                                <Text size="xs" className="gts-text-success" fw={700}>
-                                  {cfg.open} – {cfg.close}
+                      {editOnRequest ? (
+                        <Stack gap={6}>
+                          <Badge size="sm" variant="outline" className="gts-status-badge" data-tone="accent">
+                            {tSf('hours.onRequestBadge')}
+                          </Badge>
+                          <Text size="xs" className="gts-text-secondary">
+                            {tSf('hours.onRequestDesc')}
+                          </Text>
+                        </Stack>
+                      ) : (
+                        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+                          {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
+                            const cfg = openingHours[dayKey];
+                            const isOpen = cfg && cfg.is_open !== false;
+                            return (
+                              <Group key={dayKey} justify="space-between" className="gts-store-hours-row">
+                                <Text size="xs" className="gts-text-secondary" fw={600}>
+                                  {tMgr(`weekdaysLong.${dayKey}`)}
                                 </Text>
-                              ) : (
-                                <Text size="xs" className="gts-text-muted">
-                                  {tMgr('common.closed')}
-                                </Text>
-                              )}
-                            </Group>
-                          );
-                        })}
-                      </SimpleGrid>
+                                {isOpen ? (
+                                  <Text size="xs" className="gts-text-success" fw={700}>
+                                    {cfg.open} – {cfg.close}
+                                  </Text>
+                                ) : (
+                                  <Text size="xs" className="gts-text-muted">
+                                    {tMgr('common.closed')}
+                                  </Text>
+                                )}
+                              </Group>
+                            );
+                          })}
+                        </SimpleGrid>
+                      )}
                     </Paper>
                   )}
                 </SimpleGrid>
@@ -902,6 +919,15 @@ export default function ClubPublicPageSetup() {
               checked={editIsVirtual}
               onChange={(e) => setEditIsVirtual(e.currentTarget.checked)}
             />
+            {!editIsVirtual && (
+              <Switch
+                size="sm"
+                label={tMgr('overview.allowVirtualGamesLabel')}
+                disabled={!isOwner}
+                checked={editAllowVirtualGames}
+                onChange={(e) => setEditAllowVirtualGames(e.currentTarget.checked)}
+              />
+            )}
           </Group>
         </Group>
 
@@ -1189,6 +1215,16 @@ export default function ClubPublicPageSetup() {
               className="gts-divider"
             />
 
+            <Switch
+              size="sm"
+              label={tMgr('overview.onRequestSwitchLabel')}
+              description={tMgr('overview.onRequestSwitchDesc')}
+              disabled={!isOwner}
+              checked={editOnRequest}
+              onChange={(e) => setEditOnRequest(e.currentTarget.checked)}
+            />
+
+            {!editOnRequest && (
             <Stack gap="xs">
               {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
                 const cfg = openingHours[dayKey] || {
@@ -1249,6 +1285,7 @@ export default function ClubPublicPageSetup() {
                 );
               })}
             </Stack>
+            )}
           </>
         )}
 

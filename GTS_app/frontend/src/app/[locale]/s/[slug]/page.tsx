@@ -49,17 +49,20 @@ import {
   IconCompass,
   IconLayoutGrid,
   IconDeviceDesktop,
+  IconMedal,
 } from '@tabler/icons-react';
 import {
   AnimatedBackground,
   AppHeader,
   CampaignCard,
   GalleryShowcase,
+  LeagueStandingsCard,
   TacticalTableGrid,
   TournamentCard,
   TournamentBracketGraphic,
   SwissTournamentGraphic,
   TournamentStandingsTable,
+  type LeagueDto,
   type TacticalTableProps,
   type BracketRound,
   type SwissRound,
@@ -84,6 +87,7 @@ export default function PublicClubStorePage() {
   const t = useTranslations('Storefront');
   const tCamp = useTranslations('Campaigns');
   const tTour = useTranslations('Tournaments');
+  const tLeagues = useTranslations('Leagues');
   const { token, user, openLogin } = useAuth();
 
   const [club, setClub] = useState<any>(null);
@@ -91,6 +95,7 @@ export default function PublicClubStorePage() {
   const [error, setError] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
+  const [busyLeagueId, setBusyLeagueId] = useState<string | null>(null);
 
   // Tournament Bracket / Swiss Animation Modal
   const [activeTourneyCategory, setActiveTourneyCategory] = useState<'tabletop' | 'tcg'>('tabletop');
@@ -233,6 +238,32 @@ export default function PublicClubStorePage() {
     setActionMsg(data.msg || (res.ok ? tCamp('actionSuccess') : tCamp('actionError')));
     if (res.ok) {
       await loadPublicPage();
+    }
+  };
+
+  const handleToggleLeague = async (leagueId: string, join: boolean) => {
+    const activeToken = token || getAuthToken();
+    if (!activeToken) {
+      openLogin();
+      return;
+    }
+    setBusyLeagueId(leagueId);
+    setActionMsg(null);
+    try {
+      const res = await fetch(`/api/leagues/${leagueId}/${join ? 'join' : 'leave'}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${activeToken}`,
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      setActionMsg(data.msg || (res.ok ? tLeagues('notices.joined') : tLeagues('errors.action')));
+      if (res.ok) {
+        await loadPublicPage();
+      }
+    } finally {
+      setBusyLeagueId(null);
     }
   };
 
@@ -633,7 +664,13 @@ export default function PublicClubStorePage() {
         ) : (
           <Stack gap="xl" w="100%">
             {/* 0. LOCATION, CONTACT & GLOBAL OPENING HOURS ROW (Full width 2-col row) */}
-            <SimpleGrid cols={{ base: 1, md: club.is_virtual || !club.opening_hours ? 1 : 2 }} spacing="xl">
+            <SimpleGrid
+              cols={{
+                base: 1,
+                md: club.is_virtual || (!club.opening_hours && !club.opening_hours_on_request) ? 1 : 2,
+              }}
+              spacing="xl"
+            >
                 <Paper p="lg" radius="md" className="gts-panel-card">
                   <Stack gap="sm">
                     <Text className="gts-section-heading">
@@ -732,32 +769,45 @@ export default function PublicClubStorePage() {
                   </Stack>
                 </Paper>
 
-                {!club.is_virtual && club.opening_hours && (
+                {!club.is_virtual && (club.opening_hours || club.opening_hours_on_request) && (
                   <Paper p="lg" radius="md" className="gts-panel-card">
-                    <Group gap="xs" mb="sm">
-                      <IconClock size={16} className="gts-section-icon" />
-                      <Text className="gts-section-heading">{t('hours.sectionTitle')}</Text>
+                    <Group gap="xs" mb="sm" justify="space-between" wrap="wrap">
+                      <Group gap="xs">
+                        <IconClock size={16} className="gts-section-icon" />
+                        <Text className="gts-section-heading">{t('hours.sectionTitle')}</Text>
+                      </Group>
+                      {club.opening_hours_on_request && (
+                        <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="accent">
+                          {t('hours.onRequestBadge')}
+                        </Badge>
+                      )}
                     </Group>
 
-                    <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-                      {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dKey) => {
-                        const cfg = club.opening_hours[dKey];
-                        if (!cfg) return null;
-                        return (
-                          <Group key={dKey} justify="space-between" className="gts-store-hours-row">
-                            <Text size="xs" fw={600} className="gts-text-secondary">
-                              {t(`weekdays.${dKey}`)}
-                            </Text>
-                            <Text
-                              size="xs"
-                              className={cfg.is_open ? 'gts-text-body' : 'gts-text-muted'}
-                            >
-                              {cfg.is_open ? `${cfg.open} – ${cfg.close}` : t('hours.closed')}
-                            </Text>
-                          </Group>
-                        );
-                      })}
-                    </SimpleGrid>
+                    {club.opening_hours_on_request ? (
+                      <Text size="sm" className="gts-text-secondary">
+                        {t('hours.onRequestDesc')}
+                      </Text>
+                    ) : (
+                      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
+                        {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dKey) => {
+                          const cfg = club.opening_hours[dKey];
+                          if (!cfg) return null;
+                          return (
+                            <Group key={dKey} justify="space-between" className="gts-store-hours-row">
+                              <Text size="xs" fw={600} className="gts-text-secondary">
+                                {t(`weekdays.${dKey}`)}
+                              </Text>
+                              <Text
+                                size="xs"
+                                className={cfg.is_open ? 'gts-text-body' : 'gts-text-muted'}
+                              >
+                                {cfg.is_open ? `${cfg.open} – ${cfg.close}` : t('hours.closed')}
+                              </Text>
+                            </Group>
+                          );
+                        })}
+                      </SimpleGrid>
+                    )}
                   </Paper>
                 )}
               </SimpleGrid>
@@ -805,6 +855,11 @@ export default function PublicClubStorePage() {
                       className="gts-reservation-panel gts-form"
                     >
                       <Stack gap="sm">
+                        {club.opening_hours_on_request && (
+                          <Alert className="gts-alert" data-tone="info" icon={<IconClock size={16} />}>
+                            {t('reservation.onRequestNotice')}
+                          </Alert>
+                        )}
                         <SimpleGrid
                           cols={{ base: 1, sm: 4 }}
                           spacing="sm"
@@ -1084,6 +1139,62 @@ export default function PublicClubStorePage() {
                       />
                     );
                   })}
+                </Stack>
+              )}
+            </Paper>
+
+            {/* 5. SEASONAL LEAGUES (PICKUP GAME AGGREGATE + ELO + SEASON CHAMPION ACHIEVEMENT) */}
+            <Paper p="lg" radius="md" className="gts-panel-card">
+              <Group justify="space-between" mb="md" wrap="wrap">
+                <Group gap="xs">
+                  <IconMedal size={20} className="gts-section-icon" />
+                  <Title order={3} className="brand-logo gts-army-title">
+                    {tLeagues('storeSectionTitle', { count: (club.leagues || []).length })}
+                  </Title>
+                </Group>
+              </Group>
+
+              {(club.leagues || []).length === 0 ? (
+                <Text size="xs" className="gts-empty-state">
+                  {tLeagues('emptyStore')}
+                </Text>
+              ) : (
+                <Stack gap="lg">
+                  {(club.leagues as LeagueDto[]).map((lg) => (
+                    <LeagueStandingsCard
+                      key={lg.id}
+                      league={lg}
+                      locale={locale}
+                      isAuthenticated={Boolean(token)}
+                      busy={busyLeagueId === lg.id}
+                      onJoin={(id) => handleToggleLeague(id, true)}
+                      onLeave={(id) => handleToggleLeague(id, false)}
+                      onRequireLogin={openLogin}
+                      labels={{
+                        statusActive: tLeagues('card.statusActive'),
+                        statusUpcoming: tLeagues('card.statusUpcoming'),
+                        statusCompleted: tLeagues('card.statusCompleted'),
+                        allSystemsLabel: tLeagues('card.allSystemsLabel'),
+                        daysLeftLabel: String(tLeagues.raw('card.daysLeftLabel')),
+                        seasonEndedLabel: tLeagues('card.seasonEndedLabel'),
+                        playersUnit: tLeagues('card.playersUnit'),
+                        gamesUnit: tLeagues('card.gamesUnit'),
+                        winnerBannerPrefix: tLeagues('card.winnerBannerPrefix'),
+                        scoringHint: String(tLeagues.raw('card.scoringHint')),
+                        joinBtn: tLeagues('card.joinBtn'),
+                        leaveBtn: tLeagues('card.leaveBtn'),
+                        loginToJoinBtn: tLeagues('card.loginToJoinBtn'),
+                        emptyStandings: tLeagues('card.emptyStandings'),
+                        colRank: tLeagues('card.colRank'),
+                        colPlayer: tLeagues('card.colPlayer'),
+                        colGames: tLeagues('card.colGames'),
+                        colRecord: tLeagues('card.colRecord'),
+                        colWinRate: tLeagues('card.colWinRate'),
+                        colScore: tLeagues('card.colScore'),
+                        colElo: tLeagues('card.colElo'),
+                      }}
+                    />
+                  ))}
                 </Stack>
               )}
             </Paper>
