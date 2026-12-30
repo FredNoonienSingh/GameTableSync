@@ -52,6 +52,7 @@ export {
   BugReportCategory,
   BugReportSeverity,
   BugReportSource,
+  BugReportType,
 } from './components/types';
 export type { Badge, Player } from './components/player/interfaces';
 export type { Tournament, Trophy, Round, Team, MatchingAlgo } from './components/tournament/interfaces';

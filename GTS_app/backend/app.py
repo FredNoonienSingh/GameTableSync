@@ -181,6 +181,9 @@ def _ensure_club_columns():
         db.session.execute(
             db.text("ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_backup_codes JSONB NOT NULL DEFAULT '[]'::jsonb")
         )
+        db.session.execute(
+            db.text("ALTER TABLE bug_reports ADD COLUMN IF NOT EXISTS report_type VARCHAR(16) NOT NULL DEFAULT 'bug'")
+        )
         db.session.commit()
     except Exception as exc:
         db.session.rollback()

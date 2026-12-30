@@ -9,6 +9,7 @@ import {
   Divider,
   Group,
   Paper,
+  SegmentedControl,
   Select,
   SimpleGrid,
   Stack,
@@ -18,28 +19,33 @@ import {
 } from '@mantine/core';
 import {
   IconAlertTriangle,
-  IconBrandGithub,
   IconBug,
+  IconBulb,
   IconCheck,
-  IconExternalLink,
   IconSend,
 } from '@tabler/icons-react';
-import { BugReportCategory, BugReportSeverity, BugReportSource } from '../types';
+import {
+  BugReportCategory,
+  BugReportSeverity,
+  BugReportSource,
+  BugReportType,
+} from '../types';
 import { getNativePlatform, isNativeApp } from '../../utils/platform';
 
 export interface BugReportItem {
   id: string;
+  report_type?: BugReportType | string;
   title: string;
   category: string;
   severity: string;
   source: string;
-  github_issue_number: number | null;
-  github_issue_url: string | null;
-  github_sync_status: string;
+  ticket_number?: number | null;
+  status?: string;
   created_at: string | null;
 }
 
 export interface SubmitBugReportPayload {
+  report_type: BugReportType;
   title: string;
   description: string;
   steps_to_reproduce?: string;
@@ -66,24 +72,34 @@ export interface BugReportCardLabels {
   badge: string;
   title: string;
   description: string;
+  typeBugTab: string;
+  typeFeatureTab: string;
+  typeBugBadge: string;
+  typeFeatureBadge: string;
   titleLabel: string;
   titlePlaceholder: string;
+  featureTitleLabel: string;
+  featureTitlePlaceholder: string;
   categoryLabel: string;
   severityLabel: string;
   descriptionLabel: string;
   descriptionPlaceholder: string;
+  featureDescriptionLabel: string;
+  featureDescriptionPlaceholder: string;
   stepsLabel: string;
   stepsPlaceholder: string;
+  featureBenefitLabel: string;
+  featureBenefitPlaceholder: string;
   diagnosticsHint: string;
-  submitBtn: string;
-  successGithubCreated: string;
+  submitBugBtn: string;
+  submitFeatureBtn: string;
+  successTicketCreated: string;
   successSavedOnly: string;
   errorFallback: string;
   validationShortTitle: string;
   validationShortDesc: string;
   recentReportsTitle: string;
-  viewOnGithubLabel: string;
-  savedLocallyBadge: string;
+  submittedBadge: string;
   categories: Record<BugReportCategory, string>;
   severities: Record<BugReportSeverity, string>;
 }
@@ -119,6 +135,7 @@ export function BugReportCard({
       ? BugReportCategory.STORE
       : BugReportCategory.UI;
 
+  const [reportType, setReportType] = useState<BugReportType>(BugReportType.BUG);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<BugReportCategory>(defaultCategory);
   const [severity, setSeverity] = useState<BugReportSeverity>(BugReportSeverity.MEDIUM);
@@ -128,9 +145,9 @@ export function BugReportCard({
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
-    issueUrl?: string | null;
-    issueNumber?: number | null;
   } | null>(null);
+
+  const isFeature = reportType === BugReportType.FEATURE;
 
   const categoryOptions = useMemo(
     () =>
@@ -188,11 +205,12 @@ export function BugReportCard({
     setSubmitting(true);
     try {
       const res = await onSubmit({
+        report_type: reportType,
         title: trimmedTitle,
         description: trimmedDesc,
         steps_to_reproduce: steps.trim() || undefined,
         category,
-        severity,
+        severity: isFeature ? BugReportSeverity.LOW : severity,
         source,
         club_id: clubId || null,
         page_url: pageUrl,
@@ -212,19 +230,12 @@ export function BugReportCard({
         return;
       }
 
-      const report = res.report;
-      const issueNum = report?.github_issue_number ?? null;
-      const issueUrl = report?.github_issue_url ?? null;
-      const msg = issueNum
-        ? labels.successGithubCreated.replace('{number}', String(issueNum))
+      const ticketNum = res.report?.ticket_number ?? null;
+      const msg = ticketNum
+        ? labels.successTicketCreated.replace('{number}', String(ticketNum))
         : labels.successSavedOnly;
 
-      setFeedback({
-        type: 'success',
-        message: msg,
-        issueUrl,
-        issueNumber: issueNum,
-      });
+      setFeedback({ type: 'success', message: msg });
       setTitle('');
       setDescription('');
       setSteps('');
@@ -248,7 +259,11 @@ export function BugReportCard({
       <Stack gap="md">
         <Group justify="space-between" align="center" wrap="wrap" gap="sm">
           <Group gap="xs" wrap="nowrap">
-            <IconBug size={20} className="gts-section-icon" />
+            {isFeature ? (
+              <IconBulb size={20} className="gts-section-icon" />
+            ) : (
+              <IconBug size={20} className="gts-section-icon" />
+            )}
             <Box>
               <Text fw={700} size="sm" className="brand-logo gts-text-heading">
                 {labels.title}
@@ -264,16 +279,42 @@ export function BugReportCard({
                 {clubName}
               </Badge>
             )}
-            <Badge
-              variant="outline"
-              size="xs"
-              className="brand-logo gts-game-meta-tag"
-              leftSection={<IconBrandGithub size={12} />}
-            >
+            <Badge variant="outline" size="xs" className="brand-logo gts-game-meta-tag">
               {labels.badge}
             </Badge>
           </Group>
         </Group>
+
+        <SegmentedControl
+          fullWidth
+          size="sm"
+          className="gts-segmented"
+          value={reportType}
+          onChange={(val) => {
+            setReportType(val as BugReportType);
+            setFeedback(null);
+          }}
+          data={[
+            {
+              value: BugReportType.BUG,
+              label: (
+                <Group gap={6} justify="center" wrap="nowrap">
+                  <IconBug size={15} />
+                  <span>{labels.typeBugTab}</span>
+                </Group>
+              ),
+            },
+            {
+              value: BugReportType.FEATURE,
+              label: (
+                <Group gap={6} justify="center" wrap="nowrap">
+                  <IconBulb size={15} />
+                  <span>{labels.typeFeatureTab}</span>
+                </Group>
+              ),
+            },
+          ]}
+        />
 
         <Divider className="gts-divider" />
 
@@ -291,29 +332,13 @@ export function BugReportCard({
             withCloseButton
             onClose={() => setFeedback(null)}
           >
-            <Group justify="space-between" align="center" wrap="wrap" gap="xs">
-              <Text size="sm">{feedback.message}</Text>
-              {feedback.issueUrl && feedback.issueNumber && (
-                <Button
-                  component="a"
-                  href={feedback.issueUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="xs"
-                  variant="default"
-                  className="gts-btn-ghost"
-                  rightSection={<IconExternalLink size={14} />}
-                >
-                  #{feedback.issueNumber} · {labels.viewOnGithubLabel}
-                </Button>
-              )}
-            </Group>
+            {feedback.message}
           </Alert>
         )}
 
         <TextInput
-          label={labels.titleLabel}
-          placeholder={labels.titlePlaceholder}
+          label={isFeature ? labels.featureTitleLabel : labels.titleLabel}
+          placeholder={isFeature ? labels.featureTitlePlaceholder : labels.titlePlaceholder}
           value={title}
           onChange={(e) => setTitle(e.currentTarget.value)}
           required
@@ -321,7 +346,7 @@ export function BugReportCard({
           classNames={inputClassNames}
         />
 
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
+        <SimpleGrid cols={{ base: 1, sm: isFeature ? 1 : 2 }} spacing="md">
           <Select
             label={labels.categoryLabel}
             value={category}
@@ -331,20 +356,24 @@ export function BugReportCard({
             data={categoryOptions}
             classNames={inputClassNames}
           />
-          <Select
-            label={labels.severityLabel}
-            value={severity}
-            onChange={(val) => {
-              if (val) setSeverity(val as BugReportSeverity);
-            }}
-            data={severityOptions}
-            classNames={inputClassNames}
-          />
+          {!isFeature && (
+            <Select
+              label={labels.severityLabel}
+              value={severity}
+              onChange={(val) => {
+                if (val) setSeverity(val as BugReportSeverity);
+              }}
+              data={severityOptions}
+              classNames={inputClassNames}
+            />
+          )}
         </SimpleGrid>
 
         <Textarea
-          label={labels.descriptionLabel}
-          placeholder={labels.descriptionPlaceholder}
+          label={isFeature ? labels.featureDescriptionLabel : labels.descriptionLabel}
+          placeholder={
+            isFeature ? labels.featureDescriptionPlaceholder : labels.descriptionPlaceholder
+          }
           value={description}
           onChange={(e) => setDescription(e.currentTarget.value)}
           required
@@ -355,8 +384,8 @@ export function BugReportCard({
         />
 
         <Textarea
-          label={labels.stepsLabel}
-          placeholder={labels.stepsPlaceholder}
+          label={isFeature ? labels.featureBenefitLabel : labels.stepsLabel}
+          placeholder={isFeature ? labels.featureBenefitPlaceholder : labels.stepsPlaceholder}
           value={steps}
           onChange={(e) => setSteps(e.currentTarget.value)}
           minRows={2}
@@ -376,54 +405,50 @@ export function BugReportCard({
             leftSection={<IconSend size={16} />}
             className="gts-btn-primary brand-logo"
           >
-            {labels.submitBtn}
+            {isFeature ? labels.submitFeatureBtn : labels.submitBugBtn}
           </Button>
         </Group>
 
         {recentReports.length > 0 && (
           <>
-            <Divider className="gts-divider" label={labels.recentReportsTitle} labelPosition="left" />
+            <Divider
+              className="gts-divider"
+              label={labels.recentReportsTitle}
+              labelPosition="left"
+            />
             <Stack gap="xs">
-              {recentReports.slice(0, 5).map((item) => (
-                <Paper key={item.id} p="xs" radius="md" className="gts-subcard">
-                  <Group justify="space-between" align="center" wrap="wrap" gap="xs">
-                    <Group gap="xs" wrap="nowrap">
+              {recentReports.slice(0, 5).map((item) => {
+                const itemIsFeature = item.report_type === BugReportType.FEATURE;
+                return (
+                  <Paper key={item.id} p="xs" radius="md" className="gts-subcard">
+                    <Group justify="space-between" align="center" wrap="wrap" gap="xs">
+                      <Group gap="xs" wrap="nowrap">
+                        <Badge
+                          size="xs"
+                          variant="outline"
+                          className="gts-status-badge"
+                          data-tone={itemIsFeature ? 'accent' : SEVERITY_TONE[item.severity] || 'muted'}
+                        >
+                          {itemIsFeature
+                            ? labels.typeFeatureBadge
+                            : labels.typeBugBadge}
+                        </Badge>
+                        <Text size="xs" fw={600} className="gts-text-heading">
+                          {item.title}
+                        </Text>
+                      </Group>
                       <Badge
                         size="xs"
                         variant="outline"
                         className="gts-status-badge"
-                        data-tone={SEVERITY_TONE[item.severity] || 'muted'}
+                        data-tone="muted"
                       >
-                        {labels.severities[item.severity as BugReportSeverity] || item.severity}
+                        {item.ticket_number ? `#${item.ticket_number}` : labels.submittedBadge}
                       </Badge>
-                      <Text size="xs" fw={600} className="gts-text-heading">
-                        {item.title}
-                      </Text>
                     </Group>
-                    <Group gap="xs">
-                      {item.github_issue_number && item.github_issue_url ? (
-                        <Button
-                          component="a"
-                          href={item.github_issue_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          size="compact-xs"
-                          variant="default"
-                          className="gts-btn-ghost"
-                          leftSection={<IconBrandGithub size={12} />}
-                          rightSection={<IconExternalLink size={12} />}
-                        >
-                          #{item.github_issue_number}
-                        </Button>
-                      ) : (
-                        <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="muted">
-                          {labels.savedLocallyBadge}
-                        </Badge>
-                      )}
-                    </Group>
-                  </Group>
-                </Paper>
-              ))}
+                  </Paper>
+                );
+              })}
             </Stack>
           </>
         )}

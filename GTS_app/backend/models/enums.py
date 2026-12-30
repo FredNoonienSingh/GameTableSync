@@ -102,3 +102,8 @@ class BugReportSource(str, Enum):
     USER_SETTINGS = "user_settings"
     STORE_SETTINGS = "store_settings"
 
+
+class BugReportType(str, Enum):
+    BUG = "bug"
+    FEATURE = "feature"
+

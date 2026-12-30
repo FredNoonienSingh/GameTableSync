@@ -1,1 +1,0 @@
-GIT_COMMIT_HASH=$(git rev-parse --short HEAD) docker compose up -d
