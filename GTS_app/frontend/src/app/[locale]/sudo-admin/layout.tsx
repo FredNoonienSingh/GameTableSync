@@ -39,8 +39,10 @@ import {
   AnimatedBackground,
   AppHeader,
   SidebarShell,
+  TwoFactorSetupCard,
   useIsDemoInstance,
   type SidebarShellGroup,
+  type TwoFactorSetupPayload,
 } from '@gts/ui';
 
 import { getAuthJsonHeaders as getAuthHeaders } from '../../../lib/apiClient';
@@ -52,12 +54,18 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
   const isDemo = useIsDemoInstance();
   const pathname = usePathname() || `/${locale}/sudo-admin`;
   const t = useTranslations('SudoAdmin');
+  const tAuth = useTranslations('Auth');
+  const t2fa = useTranslations('Account.settings.twoFactor');
   const base = `/${locale}/sudo-admin`;
 
   const [role, setRole] = useState<PanelRole | 'loading'>('loading');
+  const [requires2faSetup, setRequires2faSetup] = useState(false);
+  const [awaitingBackupContinue, setAwaitingBackupContinue] = useState(false);
   const [buildVersion, setBuildVersion] = useState<string>('...');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [pendingMfaToken, setPendingMfaToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
 
@@ -72,22 +80,39 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
         if (sData?.version) setBuildVersion(sData.version);
       }
       if (!meRes.ok) {
+        setRequires2faSetup(false);
         setRole(null);
         return;
       }
       const meData = await meRes.json().catch(() => null);
       const u = meData?.user;
-      if (u?.is_app_admin) {
-        setRole('admin');
-      } else if (u?.is_salesman) {
-        setRole('salesman');
-      } else {
+      const isPrivileged = Boolean(u?.is_app_admin || u?.is_salesman);
+      if (!isPrivileged) {
+        setRequires2faSetup(false);
         setRole(null);
+        return;
       }
+
+      if (!isDemo && u?.totp_required) {
+        if (!u?.totp_enabled) {
+          setRequires2faSetup(true);
+          setRole(u.is_app_admin ? 'admin' : 'salesman');
+          return;
+        }
+        if (!meData?.mfa_verified) {
+          setRequires2faSetup(false);
+          setRole(null);
+          return;
+        }
+      }
+
+      setRequires2faSetup(false);
+      setRole(u.is_app_admin ? 'admin' : 'salesman');
     } catch {
+      setRequires2faSetup(false);
       setRole(null);
     }
-  }, []);
+  }, [isDemo]);
 
   useEffect(() => {
     verifySession();
@@ -98,11 +123,45 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
     return () => window.removeEventListener('gts-user-updated', onAuthChanged);
   }, [verifySession]);
 
+  const applySudoSession = (data: any) => {
+    localStorage.setItem('token', data.access_token);
+    localStorage.setItem('access_token', data.access_token);
+    localStorage.setItem('is_admin', String(Boolean(data.is_app_admin)));
+    localStorage.setItem('is_app_admin', String(Boolean(data.is_app_admin)));
+    localStorage.setItem('is_salesman', String(Boolean(data.is_salesman)));
+    if (data.user) localStorage.setItem('gts_user', JSON.stringify(data.user));
+    window.dispatchEvent(new Event('gts-user-updated'));
+    setLoginPassword('');
+    setPendingMfaToken(null);
+    setMfaCode('');
+    setRequires2faSetup(Boolean(!isDemo && data.requires_2fa_setup));
+    setRole(data.is_app_admin ? 'admin' : 'salesman');
+  };
+
   const handleSudoLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginLoading(true);
     setLoginError(null);
     try {
+      if (pendingMfaToken) {
+        const res = await fetch('/api/login/2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mfa_token: pendingMfaToken, code: mfaCode.trim() }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setLoginError(data.msg || t('login.errorFailed'));
+          return;
+        }
+        if (!data.is_app_admin && !data.is_salesman) {
+          setLoginError(t('login.errorDenied'));
+          return;
+        }
+        applySudoSession(data);
+        return;
+      }
+
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -117,20 +176,49 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
         setLoginError(t('login.errorDenied'));
         return;
       }
-      localStorage.setItem('token', data.access_token);
-      localStorage.setItem('access_token', data.access_token);
-      localStorage.setItem('is_admin', String(Boolean(data.is_app_admin)));
-      localStorage.setItem('is_app_admin', String(Boolean(data.is_app_admin)));
-      localStorage.setItem('is_salesman', String(Boolean(data.is_salesman)));
-      if (data.user) localStorage.setItem('gts_user', JSON.stringify(data.user));
-      window.dispatchEvent(new Event('gts-user-updated'));
-      setLoginPassword('');
-      setRole(data.is_app_admin ? 'admin' : 'salesman');
+      if (data.requires_2fa && data.mfa_token) {
+        setPendingMfaToken(String(data.mfa_token));
+        setMfaCode('');
+        return;
+      }
+      applySudoSession(data);
     } catch {
       setLoginError(t('login.errorUnreachable'));
     } finally {
       setLoginLoading(false);
     }
+  };
+
+  const handleStartMandatory2fa = async (): Promise<TwoFactorSetupPayload | null> => {
+    const res = await fetch('/api/auth/2fa/setup', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) return null;
+    return res.json();
+  };
+
+  const handleConfirmMandatory2fa = async (code: string) => {
+    const res = await fetch('/api/auth/2fa/confirm', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ code }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: data.msg || t('login.errorFailed') };
+    }
+    if (data.access_token) {
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('access_token', data.access_token);
+      if (data.user) localStorage.setItem('gts_user', JSON.stringify(data.user));
+    }
+    setAwaitingBackupContinue(true);
+    return {
+      ok: true,
+      backupCodes: Array.isArray(data.backup_codes) ? data.backup_codes : [],
+      message: data.msg,
+    };
   };
 
   const handleLock = () => {
@@ -191,52 +279,161 @@ export default function SudoAdminLayout({ children }: { children: React.ReactNod
                   </Alert>
                 )}
 
-                <TextInput
-                  label={t('login.emailLabel')}
-                  placeholder={t('login.emailPlaceholder')}
-                  leftSection={<IconMail size={16} />}
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.currentTarget.value)}
-                  required
-                  className="gts-input"
-                />
-                <PasswordInput
-                  label={t('login.passwordLabel')}
-                  placeholder={t('login.passwordPlaceholder')}
-                  leftSection={<IconLock size={16} />}
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.currentTarget.value)}
-                  required
-                  className="gts-input"
-                />
-                <Button
-                  type="submit"
-                  fullWidth
-                  loading={loginLoading}
-                  variant="default"
-                  className="gts-btn-primary"
-                >
-                  {t('login.submit')}
-                </Button>
-                {!isDemo && (
+                {pendingMfaToken ? (
                   <>
-                    <Divider label={t('login.orDivider')} labelPosition="center" className="gts-divider" />
+                    <Text size="xs" className="gts-text-secondary" ta="center">
+                      {tAuth('mfaDescription')}
+                    </Text>
+                    <TextInput
+                      label={tAuth('mfaCodeLabel')}
+                      placeholder={tAuth('mfaCodePlaceholder')}
+                      leftSection={<IconShieldLock size={16} />}
+                      value={mfaCode}
+                      onChange={(e) => setMfaCode(e.currentTarget.value)}
+                      required
+                      autoFocus
+                      autoComplete="one-time-code"
+                      className="gts-input"
+                    />
                     <Button
+                      type="submit"
                       fullWidth
+                      loading={loginLoading}
                       variant="default"
-                      className="gts-btn-discord"
-                      leftSection={<IconBrandDiscord size={18} />}
+                      className="gts-btn-primary"
+                    >
+                      {tAuth('mfaSubmit')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="subtle"
+                      size="xs"
                       onClick={() => {
-                        window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
+                        setPendingMfaToken(null);
+                        setMfaCode('');
+                        setLoginError(null);
                       }}
                     >
-                      {t('login.discordBtn')}
+                      {tAuth('backToLogin')}
                     </Button>
+                  </>
+                ) : (
+                  <>
+                    <TextInput
+                      label={t('login.emailLabel')}
+                      placeholder={t('login.emailPlaceholder')}
+                      leftSection={<IconMail size={16} />}
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.currentTarget.value)}
+                      required
+                      className="gts-input"
+                    />
+                    <PasswordInput
+                      label={t('login.passwordLabel')}
+                      placeholder={t('login.passwordPlaceholder')}
+                      leftSection={<IconLock size={16} />}
+                      value={loginPassword}
+                      onChange={(e) => setLoginPassword(e.currentTarget.value)}
+                      required
+                      className="gts-input"
+                    />
+                    <Button
+                      type="submit"
+                      fullWidth
+                      loading={loginLoading}
+                      variant="default"
+                      className="gts-btn-primary"
+                    >
+                      {t('login.submit')}
+                    </Button>
+                    {!isDemo && (
+                      <>
+                        <Divider label={t('login.orDivider')} labelPosition="center" className="gts-divider" />
+                        <Button
+                          fullWidth
+                          variant="default"
+                          className="gts-btn-discord"
+                          leftSection={<IconBrandDiscord size={18} />}
+                          onClick={() => {
+                            window.location.href = `/api/auth/discord/login?locale=${encodeURIComponent(locale)}`;
+                          }}
+                        >
+                          {t('login.discordBtn')}
+                        </Button>
+                      </>
+                    )}
                   </>
                 )}
               </Stack>
             </form>
           </Paper>
+        </Container>
+      </div>
+    );
+  }
+
+  if (requires2faSetup || awaitingBackupContinue) {
+    return (
+      <div className="gts-shell-root">
+        <AppHeader locale={locale} />
+        <AnimatedBackground />
+        <Container size="sm" py="xl">
+          <Stack gap="md">
+            <TwoFactorSetupCard
+              totpEnabled={awaitingBackupContinue}
+              totpRequired
+              forceSetupMode
+              onStartSetup={handleStartMandatory2fa}
+              onConfirmSetup={handleConfirmMandatory2fa}
+              onContinueAfterBackup={() => {
+                setAwaitingBackupContinue(false);
+                setRequires2faSetup(false);
+                window.dispatchEvent(new Event('gts-user-updated'));
+                void verifySession();
+              }}
+              labels={{
+                badge: t2fa('badge'),
+                title: t2fa('title'),
+                description: t2fa('description'),
+                mandatoryNotice: t2fa('mandatoryNotice'),
+                statusEnabled: t2fa('statusEnabled'),
+                statusDisabled: t2fa('statusDisabled'),
+                statusRequired: t2fa('statusRequired'),
+                backupRemainingLabel: String(t2fa.raw('backupRemainingLabel')),
+                startSetupBtn: t2fa('startSetupBtn'),
+                step1Title: t2fa('step1Title'),
+                step1Desc: t2fa('step1Desc'),
+                manualKeyLabel: t2fa('manualKeyLabel'),
+                copyKeyBtn: t2fa('copyKeyBtn'),
+                copiedLabel: t2fa('copiedLabel'),
+                step2Title: t2fa('step2Title'),
+                step2Desc: t2fa('step2Desc'),
+                confirmBtn: t2fa('confirmBtn'),
+                cancelBtn: t2fa('cancelBtn'),
+                backupCodesTitle: t2fa('backupCodesTitle'),
+                backupCodesDesc: t2fa('backupCodesDesc'),
+                copyAllCodesBtn: t2fa('copyAllCodesBtn'),
+                continueAfterBackupBtn: t2fa('continueAfterBackupBtn'),
+                regenSectionTitle: t2fa('regenSectionTitle'),
+                regenCodePlaceholder: t2fa('regenCodePlaceholder'),
+                regenBtn: t2fa('regenBtn'),
+                disableSectionTitle: t2fa('disableSectionTitle'),
+                disablePasswordLabel: t2fa('disablePasswordLabel'),
+                disableCodeLabel: t2fa('disableCodeLabel'),
+                disableCodePlaceholder: t2fa('disableCodePlaceholder'),
+                disableBtn: t2fa('disableBtn'),
+                mandatoryNoDisableHint: t2fa('mandatoryNoDisableHint'),
+              }}
+            />
+            <Button
+              variant="default"
+              className="gts-btn-danger"
+              leftSection={<IconLogout size={16} />}
+              onClick={handleLock}
+            >
+              {t('header.lockTooltip')}
+            </Button>
+          </Stack>
         </Container>
       </div>
     );

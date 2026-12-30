@@ -130,6 +130,7 @@ class Game(db.Model):
     is_virtual = db.Column(db.Boolean, default=False, nullable=False)
     is_approved = db.Column(db.Boolean, default=False, nullable=False)
     is_open_list = db.Column(db.Boolean, default=False)
+    elo_processed = db.Column(db.Boolean, default=False, nullable=False)
     discord_channel_id = db.Column(db.String(100), nullable=True)
     discord_thread_id = db.Column(db.String(100), nullable=True, index=True)
     discord_message_id = db.Column(db.String(100), nullable=True)

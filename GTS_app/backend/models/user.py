@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from extensions import db
 from .base import event_attendees
 
@@ -41,6 +41,10 @@ class User(db.Model):
     
     is_app_admin = db.Column(db.Boolean, default=False, nullable=False)
     is_salesman = db.Column(db.Boolean, default=False, nullable=False)
+    totp_secret_enc = db.Column(db.Text, nullable=True)
+    totp_pending_secret_enc = db.Column(db.Text, nullable=True)
+    totp_enabled = db.Column(db.Boolean, default=False, nullable=False)
+    totp_backup_codes = db.Column(JSONB, default=list, nullable=False)
     stripe_customer_id = db.Column(db.String(128), unique=True, nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 

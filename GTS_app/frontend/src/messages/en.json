@@ -409,7 +409,8 @@
     "upcomingGames": "Upcoming games",
     "openTournaments": "Open tournaments",
     "virtual": "Online",
-    "virtualBadge": "Online / Virtual"
+    "virtualBadge": "Online / Virtual",
+    "onRequestBadge": "On Request"
   },
   "Auth": {
     "loginTitle": "LOGIN",
@@ -452,7 +453,13 @@
     "resetRequestSuccess": "If an account with this email exists, a password reset link has been sent.",
     "resetConfirmFailed": "Could not reset password.",
     "resetConfirmSuccess": "Password updated successfully. You can now sign in.",
-    "serverUnreachable": "Server unreachable. Please try again."
+    "serverUnreachable": "Server unreachable. Please try again.",
+    "mfaTitle": "2FA VERIFICATION (AUTHENTICATOR)",
+    "mfaDescription": "Open your Google Authenticator app (or use an 8-character backup code) and enter the current code.",
+    "mfaCodeLabel": "6-digit Authenticator Code or Backup Code",
+    "mfaCodePlaceholder": "123456 or ABCD-EF12",
+    "mfaSubmit": "Verify Code & Sign In",
+    "discordSyncing": "Syncing Discord profile and avatar..."
   },
   "DashboardFeed": {
     "title": "COMMAND FEED",
@@ -578,7 +585,8 @@
     "logout": "Log out",
     "mobileMenuButton": "Club Menu",
     "switchClubPlaceholder": "Switch store / club",
-    "docsGuide": "Store Handbook"
+    "docsGuide": "Store Handbook",
+    "leagues": "Seasonal Leagues"
   },
   "ClubOffering": {
     "categoriesLabel": "Categories",
@@ -646,5 +654,72 @@
     "critFailMsg": "Natural 1 — Critical Miss!",
     "critSuccessMsg": "Natural 20! Still a 404 — but what a roll!",
     "normalRollPrefix": "Rolled"
+  },
+  "QRCode": {
+    "openBtn": "QR Code",
+    "openTooltip": "Generate & download QR code",
+    "storeBtn": "Store QR Code",
+    "modalTitle": "SHARE & PRINT QR CODE",
+    "kindStore": "Store & Club",
+    "kindTournament": "Tournament",
+    "kindCampaign": "Campaign",
+    "scanHint": "Ideal for counter displays, posters, or flyers — scanning takes players straight to this page.",
+    "copyLinkBtn": "Copy Link",
+    "copiedLabel": "Copied",
+    "downloadPngBtn": "Download PNG (Print)",
+    "downloadSvgBtn": "Download SVG (Vector)",
+    "loadError": "Could not generate QR code."
+  },
+  "BugReport": {
+    "badge": "GITHUB ISSUES",
+    "title": "REPORT A BUG",
+    "descriptionUser": "Spotted a glitch or unexpected behavior? Report it straight to our dev team — a tracked GitHub issue will be created automatically.",
+    "descriptionStore": "Found an issue in the Store Portal, tournaments, table bookings, or Discord bot? Report it with your club context straight to our dev team.",
+    "titleLabel": "Short Title",
+    "titlePlaceholder": "e.g. Table booking fails to save custom hours on mobile",
+    "categoryLabel": "Area",
+    "severityLabel": "Severity",
+    "descriptionLabel": "What happened?",
+    "descriptionPlaceholder": "Describe the bug as clearly as possible (what you expected vs. what actually happened).",
+    "stepsLabel": "Steps to Reproduce (optional)",
+    "stepsPlaceholder": "1. Open ...\n2. Click ...\n3. Error occurs",
+    "diagnosticsHint": "Current page URL, screen size, locale, and platform are automatically attached for diagnostics.",
+    "submitBtn": "Submit Bug Report",
+    "successGithubCreated": "Thank you! Your bug report was created as GitHub issue #{number}.",
+    "successSavedOnly": "Thank you! Your bug report has been saved for our team to review.",
+    "errorFallback": "Could not submit bug report. Please try again later.",
+    "validationShortTitle": "Please enter a descriptive title (at least 5 characters).",
+    "validationShortDesc": "Please describe the issue in at least 10 characters.",
+    "recentReportsTitle": "YOUR RECENT REPORTS",
+    "viewOnGithubLabel": "View on GitHub",
+    "savedLocallyBadge": "Saved",
+    "categories": {
+      "ui": "UI / Layout / Display",
+      "booking": "Table Booking & Pickup Games",
+      "tournaments": "Tournaments & Pairings",
+      "campaigns": "Campaigns",
+      "leagues": "Leagues & ELO",
+      "discord": "Discord Bot & Integration",
+      "mobile": "Mobile View / App",
+      "account": "Account, Login & 2FA",
+      "store": "Store & Club Management",
+      "other": "Other"
+    },
+    "severities": {
+      "low": "Low (Cosmetic / Minor)",
+      "medium": "Medium (Feature degraded)",
+      "high": "High (Key workflow broken)",
+      "critical": "Critical (Crash / Blocker)"
+    }
+  },
+  "Share": {
+    "shareBtn": "Share",
+    "copiedLabel": "Link copied",
+    "backToGames": "All Pickup Games",
+    "gameNotFound": "This pickup game was not found or is private.",
+    "gameLoadError": "Could not load this pickup game.",
+    "loginToJoinGame": "Sign in to join this match",
+    "actionSuccess": "Action completed successfully.",
+    "actionError": "Action failed."
   }
 }

@@ -23,6 +23,7 @@ export default function CampaignDetailPage() {
   const campaignId = String(params?.id || '');
   const locale = useLocale();
   const t = useTranslations('Campaigns');
+  const tShare = useTranslations('Share');
   const { token, user, openLogin } = useAuth();
 
   const [campaign, setCampaign] = useState<UICampaign | null>(null);
@@ -492,6 +493,8 @@ export default function CampaignDetailPage() {
           editorAddSessionCta: t('manager.saveSessionCta'),
           editorToggleStatusTooltip: t('detail.editorToggleStatusTooltip'),
           editorDeleteSessionTooltip: t('detail.editorDeleteSessionTooltip'),
+          shareLabel: tShare('shareBtn'),
+          copiedLabel: tShare('copiedLabel'),
         }}
       />
     </Stack>

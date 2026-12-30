@@ -52,6 +52,12 @@ export enum CampaignStatus {
     COMPLETED = 'Completed',
 }
 
+export enum LeagueStatus {
+    UPCOMING = 'Upcoming',
+    ACTIVE = 'Active',
+    COMPLETED = 'Completed',
+}
+
 export enum CampaignArchetype {
     SKIRMISH_LEAGUE = 'skirmish_league',
     ARMY_NARRATIVE = 'army_narrative',
@@ -76,4 +82,29 @@ export enum CommentSource {
 export interface DateRange {
     start: Date,
     end: Date
+}
+
+export enum BugReportCategory {
+    UI = 'ui',
+    BOOKING = 'booking',
+    TOURNAMENTS = 'tournaments',
+    CAMPAIGNS = 'campaigns',
+    LEAGUES = 'leagues',
+    DISCORD = 'discord',
+    MOBILE = 'mobile',
+    ACCOUNT = 'account',
+    STORE = 'store',
+    OTHER = 'other',
+}
+
+export enum BugReportSeverity {
+    LOW = 'low',
+    MEDIUM = 'medium',
+    HIGH = 'high',
+    CRITICAL = 'critical',
+}
+
+export enum BugReportSource {
+    USER_SETTINGS = 'user_settings',
+    STORE_SETTINGS = 'store_settings',
 }

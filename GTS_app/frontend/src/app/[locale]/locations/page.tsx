@@ -62,6 +62,8 @@ interface ApiLocation {
   tier: string;
   is_private?: boolean;
   is_virtual?: boolean;
+  opening_hours_on_request?: boolean;
+  allow_virtual_games?: boolean;
   membership_status?: 'Approved' | 'Pending' | null;
   address?: { street?: string | null; city?: string | null; postal_code?: string | null } | null;
   opening_hours?: Record<string, OpeningDay> | null;
@@ -549,7 +551,8 @@ function LocationRow({
   const t = useTranslations('Locations');
   const isClub = loc.tier === 'tier_1';
   const isVirtual = Boolean(loc.is_virtual);
-  const open = isVirtual ? null : isOpenNow(loc.opening_hours);
+  const onRequest = Boolean(loc.opening_hours_on_request);
+  const open = isVirtual || onRequest ? null : isOpenNow(loc.opening_hours);
   const allSystems = locationSystems(loc);
   const highlighted = new Set(highlightSystems.map((s) => s.toLowerCase()));
   const shownSystems = [...allSystems]
@@ -618,6 +621,11 @@ function LocationRow({
             <Text size="xs" fw={700} className="gts-text-accent">
               {distanceKm < 10 ? distanceKm.toFixed(1) : Math.round(distanceKm)} km
             </Text>
+          )}
+          {!isVirtual && onRequest && (
+            <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="accent">
+              {t('onRequestBadge')}
+            </Badge>
           )}
           {open !== null && (
             <Group gap={6} wrap="nowrap">

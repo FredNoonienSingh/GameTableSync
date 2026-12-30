@@ -59,6 +59,8 @@ class Club(db.Model):
     logo_url = db.Column(db.String(512), nullable=True)
     is_private = db.Column(db.Boolean, default=False, nullable=False)
     is_virtual = db.Column(db.Boolean, default=False, nullable=False)
+    opening_hours_on_request = db.Column(db.Boolean, default=False, nullable=False)
+    allow_virtual_games = db.Column(db.Boolean, default=False, nullable=False)
 
     # Physical Address
     address_street = db.Column(db.String(256), nullable=True)
@@ -135,6 +137,10 @@ class Club(db.Model):
     @property
     def tier_limits(self) -> dict:
         return get_tier_limits(self.tier)
+
+    @property
+    def accepts_virtual_games(self) -> bool:
+        return bool(self.is_virtual or self.allow_virtual_games)
 
 
 class ClubBan(db.Model):
@@ -264,7 +270,8 @@ class ClubTable(db.Model):
         target_date = start_time.date()
         weekday_str = str(start_time.weekday())
 
-        store_hours = self.club.opening_hours if self.club else None
+        on_request = bool(self.club and getattr(self.club, "opening_hours_on_request", False))
+        store_hours = None if on_request else (self.club.opening_hours if self.club else None)
         if isinstance(store_hours, dict) and weekday_str in store_hours:
             day_cfg = store_hours[weekday_str] or {}
             if not day_cfg.get("is_open", True):

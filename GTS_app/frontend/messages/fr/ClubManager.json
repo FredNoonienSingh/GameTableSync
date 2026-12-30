@@ -30,7 +30,8 @@
     "status": "Statut",
     "action": "Action",
     "system": "Système",
-    "player": "Joueur"
+    "player": "Joueur",
+    "onRequestShort": "Sur demande"
   },
   "layout": {
     "accessDenied": "Accès refusé : ce compte ne dispose d'aucun droit de propriétaire, Keymaster ou membre du personnel.",
@@ -136,7 +137,12 @@
     "virtualBadge": "EN LIGNE / VIRTUEL",
     "onlineContactDivider": "Contact & Liens en ligne",
     "discordSettingsMovedDesc": "Tous les paramètres du bot, du serveur et des salons Discord sont gérés dans Intégration Discord.",
-    "openDiscordSettingsBtn": "Ouvrir l'intégration Discord"
+    "openDiscordSettingsBtn": "Ouvrir l'intégration Discord",
+    "onRequestSwitchLabel": "Horaires sur rendez-vous (Sur demande)",
+    "onRequestSwitchDesc": "Pas d'horaires fixes — les tables et visites sont demandées librement et confirmées par un responsable.",
+    "onRequestInfoBanner": "Mode sur demande actif : les joueurs peuvent proposer n'importe quel créneau. Chaque réservation et partie sur place nécessite une confirmation.",
+    "allowVirtualGamesLabel": "Autoriser l'association des parties virtuelles à ce store/club",
+    "allowVirtualGamesDesc": "Si activé, les parties en ligne créées sur votre serveur Discord sont liées par défaut à ce club et comptent pour vos ligues."
   },
   "employees": {
     "pageTitle": "ÉQUIPE & PLANNING MENSUEL",

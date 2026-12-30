@@ -34,6 +34,7 @@ import {
   type SwissRound,
 } from '../animations/SwissTournamentGraphic';
 import { TournamentStandingsTable } from './TournamentStandingsTable';
+import { ShareButton } from '../shared/ShareButton';
 import type { UITournament } from './TournamentCard';
 import type { UITournamentMatch } from './TournamentMatchupGraphic';
 
@@ -66,6 +67,8 @@ export interface TournamentDetailLabels {
   swissPendingSuffix: string;
   tbdLabel: string;
   byeLabel: string;
+  shareLabel?: string;
+  copiedLabel?: string;
 }
 
 export interface TournamentDetailViewProps {
@@ -351,24 +354,35 @@ export function TournamentDetailView({
           {labels.backToTournaments}
         </Button>
 
-        {tournament.club && (
-          <Button
-            component={Link}
-            href={`/${locale}/s/${tournament.club.slug}`}
-            variant="default"
+        <Group gap="xs" wrap="wrap">
+          {tournament.club && (
+            <Button
+              component={Link}
+              href={`/${locale}/s/${tournament.club.slug}`}
+              variant="default"
+              size="xs"
+              className="gts-feed-store-pill"
+              leftSection={
+                tournament.club.logo_url ? (
+                  <Avatar src={tournament.club.logo_url} alt={tournament.club.name} size={16} radius="sm" />
+                ) : (
+                  <IconBuildingStore size={14} />
+                )
+              }
+            >
+              {tournament.club.name}
+            </Button>
+          )}
+          <ShareButton
+            url={`/${locale}/tournaments/${tournament.id}`}
+            title={`${tournament.name} · ${tournament.system}`}
+            text={`${tournament.name} (${tournament.system}${tournament.format_type ? ` · ${tournament.format_type}` : ''}${tournament.club?.name ? ` @ ${tournament.club.name}` : ''})`}
+            label={labels.shareLabel || 'Share'}
+            copiedLabel={labels.copiedLabel || 'Copied'}
+            mode="button"
             size="xs"
-            className="gts-feed-store-pill"
-            leftSection={
-              tournament.club.logo_url ? (
-                <Avatar src={tournament.club.logo_url} alt={tournament.club.name} size={16} radius="sm" />
-              ) : (
-                <IconBuildingStore size={14} />
-              )
-            }
-          >
-            {tournament.club.name}
-          </Button>
-        )}
+          />
+        </Group>
       </Group>
 
       {/* Main Split: Big Bracket Stage + ELO Players Sidebar */}

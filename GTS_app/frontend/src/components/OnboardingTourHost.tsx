@@ -124,7 +124,7 @@ export function OnboardingTourHost() {
       opened={opened}
       steps={steps}
       labels={{
-        stepOf: t('stepOf'),
+        stepOf: String(t.raw('stepOf')),
         skip: t('skip'),
         back: t('back'),
         next: t('next'),

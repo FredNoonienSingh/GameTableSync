@@ -409,7 +409,8 @@
     "upcomingGames": "Nadchodzące gry",
     "openTournaments": "Otwarte turnieje",
     "virtual": "Online",
-    "virtualBadge": "Online / Wirtualny"
+    "virtualBadge": "Online / Wirtualny",
+    "onRequestBadge": "Na zapytanie"
   },
   "Auth": {
     "loginTitle": "LOGOWANIE",
@@ -452,7 +453,13 @@
     "resetRequestSuccess": "Jeśli konto z tym adresem e-mail istnieje, wysłaliśmy link do zresetowania hasła.",
     "resetConfirmFailed": "Nie udało się zresetować hasła.",
     "resetConfirmSuccess": "Hasło zostało zaktualizowane. Możesz się teraz zalogować.",
-    "serverUnreachable": "Serwer jest nieosiągalny. Spróbuj ponownie."
+    "serverUnreachable": "Serwer jest nieosiągalny. Spróbuj ponownie.",
+    "mfaTitle": "WERYFIKACJA 2FA (AUTHENTICATOR)",
+    "mfaDescription": "Otwórz aplikację Google Authenticator (lub użyj 8-znakowego kodu zapasowego) i wpisz aktualny kod.",
+    "mfaCodeLabel": "6-cyfrowy kod Authenticator lub kod zapasowy",
+    "mfaCodePlaceholder": "123456 lub ABCD-EF12",
+    "mfaSubmit": "Potwierdź kod i zaloguj się",
+    "discordSyncing": "Synchronizacja profilu i awatara Discord..."
   },
   "DashboardFeed": {
     "title": "TABLICA AKTYWNOŚCI",
@@ -578,7 +585,8 @@
     "logout": "Wyloguj się",
     "mobileMenuButton": "Menu Klubu",
     "switchClubPlaceholder": "Zmień sklep / klub",
-    "docsGuide": "Podręcznik Sklepu"
+    "docsGuide": "Podręcznik Sklepu",
+    "leagues": "Ligi sezonowe"
   },
   "ClubOffering": {
     "categoriesLabel": "Kategorie",
@@ -646,5 +654,72 @@
     "critFailMsg": "Naturalna 1 — Krytyczna porażka!",
     "critSuccessMsg": "Naturalna 20! Nadal 404 — ale rzut mistrzowski!",
     "normalRollPrefix": "Wyrzucono"
+  },
+  "QRCode": {
+    "openBtn": "Kod QR",
+    "openTooltip": "Wygeneruj i pobierz kod QR",
+    "storeBtn": "Kod QR sklepu",
+    "modalTitle": "UDOSTĘPNIJ I WYDRUKUJ KOD QR",
+    "kindStore": "Sklep i Klub",
+    "kindTournament": "Turniej",
+    "kindCampaign": "Kampania",
+    "scanHint": "Idealny na stojaki przy ladzie, plakaty i ulotki — po zeskanowaniu gracze trafiają prosto na stronę.",
+    "copyLinkBtn": "Kopiuj link",
+    "copiedLabel": "Skopiowano",
+    "downloadPngBtn": "Pobierz PNG (Druk)",
+    "downloadSvgBtn": "Pobierz SVG (Wektor)",
+    "loadError": "Nie udało się wygenerować kodu QR."
+  },
+  "BugReport": {
+    "badge": "GITHUB ISSUES",
+    "title": "ZGŁOŚ BŁĄD (BUG REPORT)",
+    "descriptionUser": "Znalazłeś błąd lub nieoczekiwane zachowanie? Zgłoś go bezpośrednio naszemu zespołowi — automatycznie utworzymy zgłoszenie na GitHubie.",
+    "descriptionStore": "Problem w panelu sklepu, turniejach, rezerwacjach stołów lub bocie Discord? Zgłoś go z kontekstem swojego klubu bezpośrednio do naszego zespołu.",
+    "titleLabel": "Krótki tytuł",
+    "titlePlaceholder": "np. Rezerwacja stołu nie zapisuje godzin na telefonie",
+    "categoryLabel": "Obszar",
+    "severityLabel": "Priorytet",
+    "descriptionLabel": "Co się stało?",
+    "descriptionPlaceholder": "Opisz problem jak najdokładniej (czego oczekiwałeś, a co faktycznie się wydarzyło).",
+    "stepsLabel": "Kroki do odtworzenia (opcjonalnie)",
+    "stepsPlaceholder": "1. Otwórz ...\n2. Kliknij ...\n3. Pojawia się błąd",
+    "diagnosticsHint": "Bieżąca strona, rozdzielczość ekranu, język i platforma są dołączane automatycznie.",
+    "submitBtn": "Wyślij zgłoszenie",
+    "successGithubCreated": "Dziękujemy! Zgłoszenie zostało utworzone jako GitHub Issue #{number}.",
+    "successSavedOnly": "Dziękujemy! Zgłoszenie zostało zapisane dla naszego zespołu.",
+    "errorFallback": "Nie udało się wysłać zgłoszenia. Spróbuj ponownie później.",
+    "validationShortTitle": "Wpisz opisowy tytuł (co najmniej 5 znaków).",
+    "validationShortDesc": "Opisz problem w co najmniej 10 znakach.",
+    "recentReportsTitle": "TWOJE OSTATNIE ZGŁOSZENIA",
+    "viewOnGithubLabel": "Zobacz na GitHubie",
+    "savedLocallyBadge": "Zapisano",
+    "categories": {
+      "ui": "UI / Układ / Wyświetlanie",
+      "booking": "Rezerwacja stołów i gry",
+      "tournaments": "Turnieje i parowania",
+      "campaigns": "Kampanie",
+      "leagues": "Ligi i ELO",
+      "discord": "Bot Discord i integracja",
+      "mobile": "Widok mobilny / Aplikacja",
+      "account": "Konto, logowanie i 2FA",
+      "store": "Zarządzanie sklepem i klubem",
+      "other": "Inne"
+    },
+    "severities": {
+      "low": "Niski (Kosmetyczny / Drobny)",
+      "medium": "Średni (Ograniczona funkcja)",
+      "high": "Wysoki (Uszkodzony proces)",
+      "critical": "Krytyczny (Awaria / Bloker)"
+    }
+  },
+  "Share": {
+    "shareBtn": "Udostępnij",
+    "copiedLabel": "Skopiowano link",
+    "backToGames": "Wszystkie gry",
+    "gameNotFound": "Nie znaleziono tej gry lub jest prywatna.",
+    "gameLoadError": "Nie udało się wczytać tej gry.",
+    "loginToJoinGame": "Zaloguj się, aby dołączyć do gry",
+    "actionSuccess": "Akcja zakończona sukcesem.",
+    "actionError": "Akcja nie powiodła się."
   }
 }

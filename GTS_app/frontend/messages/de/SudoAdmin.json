@@ -98,7 +98,10 @@
     "createModalTitle": "Neuen Benutzer / Admin erstellen",
     "discordOptional": "Discord-Handle (optional)",
     "grantSalesmanLabel": "Salesman-Rechte vergeben (Statistiken & Lizenzen)",
-    "grantAdminLabel": "AppAdmin (Sudo) Rechte vergeben"
+    "grantAdminLabel": "AppAdmin (Sudo) Rechte vergeben",
+    "mfaOnBadge": "2FA Aktiv",
+    "mfaOffBadge": "Kein 2FA",
+    "reset2faTooltip": "2FA zurücksetzen (Notfall-Reset)"
   },
   "nav": {
     "title": "SUDO ADMIN",
@@ -248,5 +251,10 @@
     "announcedNotice": "Ankündigung in den Feed & alle Discord-Server gesendet.",
     "cadenceAppliedNotice": "Auto-Kadenz angewendet.",
     "processedNotice": "Fällige Blog-Ankündigungen geprüft."
+  },
+  "reset2faModal": {
+    "title": "2FA ZURÜCKSETZEN",
+    "body": "Soll Google Authenticator 2FA für \"{name}\" ({email}) wirklich zurückgesetzt werden? Der Benutzer muss 2FA anschließend neu einrichten.",
+    "confirm": "2FA zurücksetzen"
   }
 }

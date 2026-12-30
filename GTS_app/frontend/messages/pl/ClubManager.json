@@ -30,7 +30,8 @@
     "status": "Status",
     "action": "Akcja",
     "system": "System",
-    "player": "Gracz"
+    "player": "Gracz",
+    "onRequestShort": "Na zapytanie"
   },
   "layout": {
     "accessDenied": "Brak dostępu: to konto nie posiada uprawnień właściciela klubu, Keymastera ani pracownika.",
@@ -136,7 +137,12 @@
     "virtualBadge": "ONLINE / WIRTUALNY",
     "onlineContactDivider": "Kontakt i linki online",
     "discordSettingsMovedDesc": "Wszystkie ustawienia bota, serwera i kanałów Discord są zarządzane centralnie w zakładce Integracja z Discordem.",
-    "openDiscordSettingsBtn": "Otwórz integrację z Discordem"
+    "openDiscordSettingsBtn": "Otwórz integrację z Discordem",
+    "onRequestSwitchLabel": "Godziny otwarcia po uzgodnieniu (Na zapytanie)",
+    "onRequestSwitchDesc": "Brak stałych godzin — stoły i wizyty są zgłaszane elastycznie i potwierdzane przez klucznika.",
+    "onRequestInfoBanner": "Tryb na zapytanie aktywny: gracze mogą zgłaszać dowolne terminy. Każda rezerwacja stołu i gra na miejscu wymaga potwierdzenia.",
+    "allowVirtualGamesLabel": "Zezwalaj na powiązywanie gier wirtualnych z tym sklepem/klubem",
+    "allowVirtualGamesDesc": "Gdy włączone, gry online utworzone na Twoim serwerze Discord są domyślnie przypisywane do tego klubu i wliczane do lig."
   },
   "employees": {
     "pageTitle": "PRACOWNICY I PLANER MIESIĘCZNY",

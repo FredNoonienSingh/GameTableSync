@@ -1,4 +1,7 @@
 from .enums import (
+    BugReportCategory,
+    BugReportSeverity,
+    BugReportSource,
     CampaignArchetype,
     CampaignStatus,
     ClubRole,
@@ -7,6 +10,7 @@ from .enums import (
     GameCategory,
     GameFormat,
     GameStatus,
+    LeagueStatus,
     MatchStatus,
     TournamentStatus,
 )
@@ -18,6 +22,7 @@ from .base import event_attendees
 from .event import Event
 from .announcement import Announcement
 from .blog_schedule import BlogPostSchedule
+from .bug_report import BugReport
 from .comment import MirroredComment, VALID_COMMENT_ENTITY_TYPES
 from .showcase import ShowcasePicture
 from .game import (
@@ -35,6 +40,12 @@ from .campaign import (
     CampaignSession,
     CampaignJournalEntry,
     CampaignArchetypeState,
+)
+from .league import (
+    League,
+    LeagueParticipant,
+    LeagueGame,
+    UserAchievement,
 )
 from .licence import (
     ClubLicense,

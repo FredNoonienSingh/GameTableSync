@@ -32,7 +32,8 @@
     "statusFree": "Free",
     "noteLabel": "Note (optional)",
     "notePlaceholder": "e.g. 2000 pts match",
-    "requestBtn": "Request Table Reservation"
+    "requestBtn": "Request Table Reservation",
+    "onRequestNotice": "On-Request Venue: Pick any preferred time slot — your reservation request will be confirmed by the club keymaster."
   },
   "hero": {
     "privateBadge": "PRIVATE",
@@ -60,7 +61,9 @@
   },
   "hours": {
     "sectionTitle": "OPENING HOURS",
-    "closed": "Closed"
+    "closed": "Closed",
+    "onRequestBadge": "On Request",
+    "onRequestDesc": "This club does not have fixed opening hours. Tables and sessions are arranged flexibly on request and confirmed by a keymaster."
   },
   "events": {
     "sectionTitle": "UPCOMING EVENTS ({count})",

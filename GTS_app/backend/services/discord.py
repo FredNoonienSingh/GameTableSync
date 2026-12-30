@@ -374,8 +374,8 @@ def build_game_embed(game):
     }
 
 
-def _resolve_club_channel(entity, key: str) -> tuple[str | None, str | None]:
-    club = getattr(entity, "club", None)
+def _resolve_club_channel(entity, key: str, override_club=None) -> tuple[str | None, str | None]:
+    club = override_club if override_club is not None else getattr(entity, "club", None)
     if not club or not getattr(club, "discord_guild_id", None):
         return None, None
     if not club_has_active_subscription(club):
@@ -393,11 +393,11 @@ def _game_participant_discord_ids(game) -> list[str]:
     return ids
 
 
-def create_game_webhook(game):
+def create_game_webhook(game, *, target_club=None):
     embed = build_game_embed(game)
-    guild_id, forum_id = _resolve_club_channel(game, "gamefinder_forum_id")
+    guild_id, forum_id = _resolve_club_channel(game, "gamefinder_forum_id", override_club=target_club)
     if not forum_id:
-        guild_id, forum_id = _resolve_club_channel(game, "gamefinder_channel_id")
+        guild_id, forum_id = _resolve_club_channel(game, "gamefinder_channel_id", override_club=target_club)
 
     if guild_id and forum_id and _bot_bridge_enabled():
         is_matched = game.status == "Matched"

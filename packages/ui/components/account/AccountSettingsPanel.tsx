@@ -43,6 +43,9 @@ export interface AccountSettingsUser {
   city_or_zip?: string | null;
   bio?: string | null;
   has_password?: boolean;
+  totp_enabled?: boolean;
+  totp_required?: boolean;
+  backup_codes_remaining?: number;
 }
 
 export interface AccountSettingsProfilePayload {
@@ -118,6 +121,7 @@ export interface AccountSettingsPanelProps {
   isUploadingAvatar?: boolean;
   isSavingPassword?: boolean;
   statusMessage?: { type: 'success' | 'error'; text: string } | null;
+  extraSecuritySlot?: React.ReactNode;
 }
 
 const inputClassNames = {
@@ -136,6 +140,7 @@ export function AccountSettingsPanel({
   isUploadingAvatar = false,
   isSavingPassword = false,
   statusMessage,
+  extraSecuritySlot,
 }: AccountSettingsPanelProps) {
   const [username, setUsername] = useState('');
   const [realName, setRealName] = useState('');
@@ -530,6 +535,8 @@ export function AccountSettingsPanel({
           </Group>
         </Stack>
       </Paper>
+
+      {extraSecuritySlot}
     </Stack>
   );
 }

@@ -23,6 +23,7 @@ import {
   Modal,
   Divider,
   Box,
+  Tooltip,
 } from '@mantine/core';
 import {
   IconPlus,
@@ -35,8 +36,10 @@ import {
   IconEye,
   IconGavel,
   IconScale,
+  IconQrcode,
 } from '@tabler/icons-react';
 import {
+  QRCodeModal,
   TournamentBracketGraphic,
   SwissTournamentGraphic,
   TournamentStandingsTable,
@@ -123,7 +126,9 @@ const TCG_SYSTEM_PRESETS = [
 export default function ClubTournamentsPage() {
   const locale = useLocale();
   const t = useTranslations('ClubManager');
+  const tQr = useTranslations('QRCode');
   const { selectedClubId, clubDetail, canManageTournaments } = useClubManagement();
+  const [qrTournament, setQrTournament] = useState<ClubTournamentDto | null>(null);
 
   const [tournaments, setTournaments] = useState<ClubTournamentDto[]>([]);
   const [activeCategoryTab, setActiveCategoryTab] = useState<'tabletop' | 'tcg'>('tabletop');
@@ -733,6 +738,16 @@ export default function ClubTournamentsPage() {
                   </Table.Td>
                   <Table.Td>
                     <Group gap="xs" wrap="nowrap">
+                      <Tooltip label={tQr('openTooltip')}>
+                        <ActionIcon
+                          variant="default"
+                          className="gts-icon-btn"
+                          aria-label={tQr('openTooltip')}
+                          onClick={() => setQrTournament(tourney)}
+                        >
+                          <IconQrcode size={16} />
+                        </ActionIcon>
+                      </Tooltip>
                       <Button
                         size="xs"
                         variant="default"
@@ -1038,6 +1053,32 @@ export default function ClubTournamentsPage() {
           </Stack>
         )}
       </Modal>
+
+      <QRCodeModal
+        opened={Boolean(qrTournament)}
+        onClose={() => setQrTournament(null)}
+        kind="tournament"
+        target={qrTournament?.id || null}
+        title={qrTournament?.name || ''}
+        subtitle={
+          qrTournament
+            ? `${qrTournament.system}${qrTournament.format_type ? ` · ${qrTournament.format_type}` : ''}`
+            : null
+        }
+        locale={locale}
+        labels={{
+          modalTitle: tQr('modalTitle'),
+          kindStore: tQr('kindStore'),
+          kindTournament: tQr('kindTournament'),
+          kindCampaign: tQr('kindCampaign'),
+          scanHint: tQr('scanHint'),
+          copyLinkBtn: tQr('copyLinkBtn'),
+          copiedLabel: tQr('copiedLabel'),
+          downloadPngBtn: tQr('downloadPngBtn'),
+          downloadSvgBtn: tQr('downloadSvgBtn'),
+          loadError: tQr('loadError'),
+        }}
+      />
     </Stack>
   );
 }

@@ -4,7 +4,7 @@ import uuid
 import secrets
 import stripe
 from datetime import date, datetime, time, timedelta
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, Response, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from extensions import db, limiter
@@ -27,8 +27,10 @@ from models import (
     TournamentParticipant,
     Campaign,
     Event,
+    League,
 )
 from models.club import ClubCategory, ReservationStatus, MembershipStatus
+from services.leagues import process_expired_leagues, serialize_league
 from models.licence import (
     ClubLicense,
     LicenseTier,
@@ -43,8 +45,10 @@ from storage import upload_stream_to_s3
 from .auth import ALLOWED_IMAGE_MIMES
 from services.discord import update_game_webhook
 from services.geocoding import geocode_address, geocode_query
+from services.totp import generate_qr_svg_bytes, generate_qr_svg_data_uri
 from .utils import (
     log,
+    get_frontend_url,
     is_club_owner,
     is_club_keymaster,
     can_manage_club_events,
@@ -116,6 +120,8 @@ def find_available_club_tables(
 
 def serialize_club(c: Club, include_internal: bool = False) -> dict:
     is_virtual = bool(getattr(c, "is_virtual", False))
+    on_request = bool(getattr(c, "opening_hours_on_request", False))
+    allow_virtual = bool(getattr(c, "allow_virtual_games", False))
     payload = {
         "id": c.id,
         "owner_id": c.owner_id,
@@ -125,6 +131,9 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
         "logo_url": c.logo_url or (c.theme_config or {}).get("logo_url"),
         "is_private": bool(c.is_private),
         "is_virtual": is_virtual,
+        "opening_hours_on_request": on_request,
+        "allow_virtual_games": allow_virtual,
+        "accepts_virtual_games": bool(is_virtual or allow_virtual),
         "tier": c.tier,
         "tier_limits": c.tier_limits,
         "address": None if is_virtual else {
@@ -150,7 +159,11 @@ def serialize_club(c: Club, include_internal: bool = False) -> dict:
         "longitude": None if is_virtual else c.longitude,
         "game_systems": list(c.game_systems or []),
         "categories": [cat for cat in (c.categories or []) if cat in VALID_CATEGORIES],
-        "opening_hours": None if is_virtual else c.opening_hours,
+        "opening_hours": (
+            c.opening_hours
+            if include_internal and not is_virtual
+            else (None if (is_virtual or on_request) else c.opening_hours)
+        ),
         "tables": [] if is_virtual else [
             {
                 "id": t.id,
@@ -1011,7 +1024,18 @@ def get_public_club_page(slug_or_id):
         ],
         "tournaments": [serialize_tournament(t) for t in club_tournaments],
         "campaigns": [serialize_campaign(c) for c in club_campaigns],
+        "leagues": _get_serialized_club_leagues(club.id, viewer_id),
     }), 200
+
+
+def _get_serialized_club_leagues(club_id: str, viewer_id: str | None) -> list[dict]:
+    process_expired_leagues()
+    rows = (
+        League.query.filter_by(club_id=club_id)
+        .order_by(League.status.asc(), League.starts_at.desc())
+        .all()
+    )
+    return [serialize_league(lg, viewer_user_id=viewer_id, include_standings=True) for lg in rows]
 
 
 @clubs_bp.route("/api/clubs/<string:club_id>/manage", methods=["GET"])
@@ -1176,6 +1200,12 @@ def update_club_settings(club_id):
             club.latitude = None
             club.longitude = None
             club.geocoded_at = None
+
+    if "opening_hours_on_request" in data:
+        club.opening_hours_on_request = bool(data["opening_hours_on_request"])
+
+    if "allow_virtual_games" in data:
+        club.allow_virtual_games = bool(data["allow_virtual_games"])
 
     if "game_systems" in data:
         club.game_systems = _clean_game_systems(data["game_systems"])
@@ -1734,6 +1764,13 @@ def manage_table_reservations(club_id):
     if end_time <= start_time:
         return jsonify({"msg": "Endzeit muss nach der Startzeit liegen."}), 400
 
+    if not table.is_open_during(start_time, end_time):
+        return jsonify({
+            "msg": (
+                "Dieser Tisch ist im gewählten Zeitraum gesperrt oder außerhalb der Öffnungszeiten."
+            )
+        }), 400
+
     auto_approve = is_club_keymaster(user_id, club_id)
     new_res = ClubTableReservation(
         club_id=club_id,
@@ -1748,10 +1785,16 @@ def manage_table_reservations(club_id):
     db.session.add(new_res)
     db.session.commit()
 
+    is_on_request = bool(getattr(club, "opening_hours_on_request", False))
     return jsonify({
-        "msg": "Tisch-Reservierung eingetragen!",
+        "msg": (
+            "Tisch-Anfrage eingetragen! Ein Schlüsselmeister bestätigt deinen Wunschtermin."
+            if (is_on_request and not auto_approve)
+            else "Tisch-Reservierung eingetragen!"
+        ),
         "id": new_res.id,
         "status": new_res.status,
+        "opening_hours_on_request": is_on_request,
     }), 201
 
 
@@ -2519,3 +2562,87 @@ def review_club_time_off_request(club_id, request_id):
     db.session.commit()
 
     return jsonify(_serialize_time_off(req)), 200
+
+
+# ==========================================
+# SHAREABLE QR CODES (STORE, TOURNAMENTS, CAMPAIGNS)
+# ==========================================
+
+@clubs_bp.route("/api/qr", methods=["GET"])
+@limiter.limit("60 per minute")
+def generate_entity_qr_code():
+    """
+    Generates a crisp vector SVG QR code strictly for verified GameTableSync entities:
+    - kind=store      -> /{locale}/s/{club.slug}
+    - kind=tournament -> /{locale}/tournaments/{tournament.id}
+    - kind=campaign   -> /{locale}/campaigns/{campaign.id}
+    """
+    kind = (request.args.get("kind") or "").strip().lower()
+    target = (request.args.get("target") or "").strip()
+    locale = (request.args.get("locale") or "de").strip().lower()
+    if locale not in ("de", "en", "fr", "pl"):
+        locale = "de"
+
+    if kind not in ("store", "tournament", "campaign") or not target:
+        return jsonify({"msg": "Ungültige QR-Code-Anfrage."}), 400
+
+    base_url = get_frontend_url() or request.host_url.rstrip("/")
+    title = ""
+    safe_slug = ""
+    path = ""
+
+    def _as_uuid_str(val: str) -> str | None:
+        try:
+            return str(uuid.UUID(val))
+        except (ValueError, TypeError):
+            return None
+
+    if kind == "store":
+        club = Club.query.filter_by(slug=target).first()
+        if not club:
+            target_uuid = _as_uuid_str(target)
+            club = db.session.get(Club, target_uuid) if target_uuid else None
+        if not club:
+            return jsonify({"msg": "Store oder Club nicht gefunden."}), 404
+        title = club.name
+        safe_slug = club.slug
+        path = f"/{locale}/s/{club.slug}"
+    elif kind == "tournament":
+        target_uuid = _as_uuid_str(target)
+        tourney = db.session.get(Tournament, target_uuid) if target_uuid else None
+        if not tourney:
+            return jsonify({"msg": "Turnier nicht gefunden."}), 404
+        title = tourney.name
+        safe_slug = slugify(tourney.name) or tourney.id[:8]
+        path = f"/{locale}/tournaments/{tourney.id}"
+    else:
+        target_uuid = _as_uuid_str(target)
+        campaign = db.session.get(Campaign, target_uuid) if target_uuid else None
+        if not campaign:
+            return jsonify({"msg": "Kampagne nicht gefunden."}), 404
+        title = campaign.name
+        safe_slug = slugify(campaign.name) or campaign.id[:8]
+        path = f"/{locale}/campaigns/{campaign.id}"
+
+    full_url = f"{base_url}{path}"
+    filename_base = f"gts-{kind}-{safe_slug}"
+
+    if (request.args.get("download") or "").strip().lower() == "svg":
+        svg_bytes = generate_qr_svg_bytes(full_url, box_size=10, border=3)
+        return Response(
+            svg_bytes,
+            mimetype="image/svg+xml",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename_base}.svg"',
+                "Cache-Control": "public, max-age=300",
+            },
+        )
+
+    svg_data_uri = generate_qr_svg_data_uri(full_url)
+    return jsonify({
+        "kind": kind,
+        "title": title,
+        "url": full_url,
+        "filename": filename_base,
+        "svg_data_uri": svg_data_uri,
+    }), 200

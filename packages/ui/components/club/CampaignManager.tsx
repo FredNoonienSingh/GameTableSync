@@ -28,6 +28,7 @@ import {
   IconCheck,
   IconCompass,
   IconPlus,
+  IconQrcode,
   IconTrash,
   IconUsers,
 } from '@tabler/icons-react';
@@ -95,6 +96,7 @@ export interface CampaignManagerLabels {
   sessionDateLabel: string;
   saveSessionCta: string;
   deleteTooltip: string;
+  qrTooltip?: string;
 }
 
 export interface CampaignManagerProps {
@@ -113,6 +115,7 @@ export interface CampaignManagerProps {
   onAdvanceChapter: (campaignId: string, nextChapter: number) => Promise<void> | void;
   onAddSession: (campaignId: string, payload: AddCampaignSessionPayload) => Promise<boolean> | boolean;
   onDelete: (campaignId: string) => Promise<void> | void;
+  onOpenQr?: (campaign: UICampaign) => void;
   labels: CampaignManagerLabels;
 }
 
@@ -129,6 +132,7 @@ export function CampaignManager({
   onAdvanceChapter,
   onAddSession,
   onDelete,
+  onOpenQr,
   labels,
 }: CampaignManagerProps) {
   const [name, setName] = useState('');
@@ -422,46 +426,63 @@ export function CampaignManager({
                           )}
                         </Stack>
 
-                        {canManage && (
+                        {(canManage || onOpenQr) && (
                           <Group gap="xs" align="center" wrap="wrap">
-                            <Select
-                              size="xs"
-                              value={c.status}
-                              data={statusOptions}
-                              onChange={(val) => val && onUpdateStatus(c.id, val)}
-                              className="gts-input"
-                            />
-                            <Button
-                              size="xs"
-                              variant="default"
-                              className="gts-btn-ghost"
-                              disabled={c.current_chapter >= total}
-                              onClick={() => onAdvanceChapter(c.id, c.current_chapter + 1)}
-                            >
-                              {labels.advanceChapterCta}
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="default"
-                              className="gts-btn-ghost"
-                              leftSection={<IconPlus size={14} />}
-                              onClick={() =>
-                                isComposingSession ? setSessionTargetId(null) : openSessionComposer(c)
-                              }
-                            >
-                              {labels.addSessionCta}
-                            </Button>
-                            <Tooltip label={labels.deleteTooltip}>
-                              <ActionIcon
-                                variant="default"
-                                size="md"
-                                className="gts-btn-danger"
-                                aria-label={labels.deleteTooltip}
-                                onClick={() => onDelete(c.id)}
-                              >
-                                <IconTrash size={15} />
-                              </ActionIcon>
-                            </Tooltip>
+                            {onOpenQr && (
+                              <Tooltip label={labels.qrTooltip || 'QR-Code'}>
+                                <ActionIcon
+                                  variant="default"
+                                  size="md"
+                                  className="gts-icon-btn"
+                                  aria-label={labels.qrTooltip || 'QR-Code'}
+                                  onClick={() => onOpenQr(c)}
+                                >
+                                  <IconQrcode size={15} />
+                                </ActionIcon>
+                              </Tooltip>
+                            )}
+                            {canManage && (
+                              <>
+                                <Select
+                                  size="xs"
+                                  value={c.status}
+                                  data={statusOptions}
+                                  onChange={(val) => val && onUpdateStatus(c.id, val)}
+                                  className="gts-input"
+                                />
+                                <Button
+                                  size="xs"
+                                  variant="default"
+                                  className="gts-btn-ghost"
+                                  disabled={c.current_chapter >= total}
+                                  onClick={() => onAdvanceChapter(c.id, c.current_chapter + 1)}
+                                >
+                                  {labels.advanceChapterCta}
+                                </Button>
+                                <Button
+                                  size="xs"
+                                  variant="default"
+                                  className="gts-btn-ghost"
+                                  leftSection={<IconPlus size={14} />}
+                                  onClick={() =>
+                                    isComposingSession ? setSessionTargetId(null) : openSessionComposer(c)
+                                  }
+                                >
+                                  {labels.addSessionCta}
+                                </Button>
+                                <Tooltip label={labels.deleteTooltip}>
+                                  <ActionIcon
+                                    variant="default"
+                                    size="md"
+                                    className="gts-btn-danger"
+                                    aria-label={labels.deleteTooltip}
+                                    onClick={() => onDelete(c.id)}
+                                  >
+                                    <IconTrash size={15} />
+                                  </ActionIcon>
+                                </Tooltip>
+                              </>
+                            )}
                           </Group>
                         )}
                       </Group>

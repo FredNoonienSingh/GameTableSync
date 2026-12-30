@@ -3,7 +3,7 @@ import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
 import '@gts/ui/styles.css';
 import { MantineProvider, mantineHtmlProps } from '@mantine/core';
-import { DemoWatermark, Footer, theme } from '@gts/ui';
+import { DemoWatermark, Footer, MobileZoomGuard, theme } from '@gts/ui';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -12,6 +12,7 @@ import { routing } from '../../i18n/routing';
 import { AuthProvider } from '../../context/AuthContext';
 import { OnboardingTourHost } from '../../components/OnboardingTourHost';
 import { getLegalPageUrl } from '../../lib/legalUrl';
+import { getPublicSiteOrigin } from '../../lib/ogHelpers';
 
 const orbitron = Orbitron({
   subsets: ['latin'],
@@ -20,9 +21,17 @@ const orbitron = Orbitron({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getPublicSiteOrigin()),
   title: 'GameTableSync | Command Hub',
-  description: 'Club & Tournament Management Engine',
+  description: 'Club, Store, Pickup Game, Tournament & Campaign Command Hub',
   applicationName: 'GameTableSync',
+  openGraph: {
+    siteName: 'GameTableSync',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+  },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
@@ -36,6 +45,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  minimumScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
   themeColor: '#070d1a',
 };
 
@@ -70,6 +85,7 @@ export default async function LocaleLayout({
           <MantineProvider theme={theme} defaultColorScheme="dark">
             <AuthProvider>
               <div className="gts-app-frame">
+                <MobileZoomGuard />
                 <DemoWatermark
                   badge={tApp('demoWatermark.badge')}
                   watermarkText={tApp('demoWatermark.watermarkText')}

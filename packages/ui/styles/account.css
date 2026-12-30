@@ -1228,3 +1228,41 @@
 
 
 
+
+/* ==========================================================================
+   TWO-FACTOR AUTHENTICATION (GOOGLE AUTHENTICATOR / TOTP)
+   ========================================================================== */
+.gts-qr-frame {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  border: 1px solid var(--gts-border-subtle);
+}
+
+.gts-qr-image {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+.gts-totp-secret-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.12em;
+  word-break: break-all;
+}
+
+.gts-backup-code-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background-color: var(--gts-bg-subcard);
+  border: 1px solid var(--gts-border-subtle);
+  color: var(--gts-text-heading);
+  font-weight: 700;
+  font-size: 0.85rem;
+}

@@ -127,10 +127,13 @@ export default function PickupGamesDocsPage() {
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
 
   useEffect(() => {
-    const inTwoHours = new Date(Date.now() + 2 * 60 * 60 * 1000);
-    setTables((prev) =>
-      prev.map((tb) => (tb.id === 'docs-t2' ? { ...tb, occupiedUntil: inTwoHours } : tb))
-    );
+    const timer = window.setTimeout(() => {
+      const inTwoHours = new Date(Date.now() + 2 * 60 * 60 * 1000);
+      setTables((prev) =>
+        prev.map((tb) => (tb.id === 'docs-t2' ? { ...tb, occupiedUntil: inTwoHours } : tb))
+      );
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const sampleGames: UIGame[] = useMemo(() => {

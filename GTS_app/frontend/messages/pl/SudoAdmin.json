@@ -98,7 +98,10 @@
     "createModalTitle": "Utwórz nowego użytkownika / admina",
     "discordOptional": "Nick Discord (opcjonalnie)",
     "grantSalesmanLabel": "Nadaj uprawnienia Salesman (Statystyki i Licencje)",
-    "grantAdminLabel": "Nadaj uprawnienia AppAdmin (Sudo)"
+    "grantAdminLabel": "Nadaj uprawnienia AppAdmin (Sudo)",
+    "mfaOnBadge": "2FA Aktywne",
+    "mfaOffBadge": "Brak 2FA",
+    "reset2faTooltip": "Zresetuj 2FA (awaryjne odzyskiwanie)"
   },
   "nav": {
     "title": "SUDO ADMIN",
@@ -248,5 +251,10 @@
     "announcedNotice": "Ogłoszenie wysłane do Feedu i na wszystkie serwery Discord.",
     "cadenceAppliedNotice": "Auto-harmonogram zastosowany.",
     "processedNotice": "Sprawdzono należne ogłoszenia blogowe."
+  },
+  "reset2faModal": {
+    "title": "RESET 2FA",
+    "body": "Czy na pewno zresetować Google Authenticator 2FA dla „{name}” ({email})? Użytkownik będzie musiał skonfigurować 2FA ponownie.",
+    "confirm": "Zresetuj 2FA"
   }
 }

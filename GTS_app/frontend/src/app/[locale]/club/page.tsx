@@ -44,14 +44,21 @@ import {
   IconExternalLink,
   IconUpload,
   IconDeviceDesktop,
+  IconQrcode,
 } from '@tabler/icons-react';
-import { TacticalTableGrid, type TacticalTableProps } from '@gts/ui';
+import {
+  BugReportSource,
+  QRCodeModal,
+  TacticalTableGrid,
+  type TacticalTableProps,
+} from '@gts/ui';
 import {
   useClubManagement,
   getClubAuthHeaders,
   type ClubTableDto,
 } from '../../../context/ClubManagementContext';
 import { ClubOfferingFields } from '../../../components/club/ClubOfferingFields';
+import { BugReportSection } from '../../../components/BugReportSection';
 import type { GameCategory } from '../../../lib/gameCategory';
 
 
@@ -109,6 +116,8 @@ const DEFAULT_OPENING_HOURS: Record<
 export default function ClubOverviewPage() {
   const locale = useLocale();
   const tMgr = useTranslations('ClubManager');
+  const tQr = useTranslations('QRCode');
+  const [qrOpen, setQrOpen] = useState(false);
   const {
     clubDetail,
     selectedClubId,
@@ -140,6 +149,8 @@ export default function ClubOverviewPage() {
   const [editSystems, setEditSystems] = useState<string[]>([]);
   const [editIsPrivate, setEditIsPrivate] = useState(false);
   const [editIsVirtual, setEditIsVirtual] = useState(false);
+  const [editOnRequest, setEditOnRequest] = useState(false);
+  const [editAllowVirtualGames, setEditAllowVirtualGames] = useState(false);
   const [editStreet, setEditStreet] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editZip, setEditZip] = useState('');
@@ -188,6 +199,8 @@ export default function ClubOverviewPage() {
       setEditSystems(clubDetail.game_systems || []);
       setEditIsPrivate(Boolean(clubDetail.is_private));
       setEditIsVirtual(Boolean(clubDetail.is_virtual));
+      setEditOnRequest(Boolean(clubDetail.opening_hours_on_request));
+      setEditAllowVirtualGames(Boolean(clubDetail.allow_virtual_games));
       setEditStreet(clubDetail.address?.street || '');
       setEditCity(clubDetail.address?.city || '');
       setEditZip(clubDetail.address?.postal_code || '');
@@ -320,6 +333,8 @@ export default function ClubOverviewPage() {
           game_systems: editSystems,
           is_private: editIsPrivate,
           is_virtual: editIsVirtual,
+          opening_hours_on_request: editIsVirtual ? false : editOnRequest,
+          allow_virtual_games: editIsVirtual ? true : editAllowVirtualGames,
           address_street: editIsVirtual ? null : editStreet.trim(),
           address_city: editIsVirtual ? null : editCity.trim(),
           address_postal_code: editIsVirtual ? null : editZip.trim(),
@@ -700,6 +715,15 @@ export default function ClubOverviewPage() {
               {tMgr('overview.setupPreviewBtn')}
             </Button>
             <Button
+              size="xs"
+              variant="default"
+              className="gts-btn-ghost"
+              leftSection={<IconQrcode size={14} />}
+              onClick={() => setQrOpen(true)}
+            >
+              {tQr('storeBtn')}
+            </Button>
+            <Button
               component={Link}
               href={`/${locale}/s/${clubDetail.slug}`}
               size="xs"
@@ -903,7 +927,7 @@ export default function ClubOverviewPage() {
                       <div
                         key={cell.dateStr}
                         className="gts-calendar-cell"
-                        data-closed={!dayHourCfg.is_open}
+                        data-closed={!editOnRequest && !dayHourCfg.is_open}
                         data-selected={isSelected}
                         data-today={cell.dateStr === todayStr}
                         data-has-blocker={dayBlockers.length > 0}
@@ -913,9 +937,11 @@ export default function ClubOverviewPage() {
                         <div className="gts-calendar-cell-head">
                           <span className="gts-calendar-daynum">{cell.dayNum}</span>
                           <span className="gts-calendar-hours">
-                            {dayHourCfg.is_open
-                              ? `${dayHourCfg.open}–${dayHourCfg.close}`
-                              : tMgr('common.closedShort')}
+                            {editOnRequest
+                              ? tMgr('common.onRequestShort')
+                              : dayHourCfg.is_open
+                                ? `${dayHourCfg.open}–${dayHourCfg.close}`
+                                : tMgr('common.closedShort')}
                           </span>
                         </div>
 
@@ -1331,14 +1357,15 @@ export default function ClubOverviewPage() {
            ========================================================= */}
         {isOwner && (
           <Tabs.Panel value="settings">
-            <Paper
-              component="form"
-              onSubmit={handleSaveClubSettings}
-              p="lg"
-              radius="md"
-              withBorder
-              className="gts-panel-card gts-form"
-            >
+            <Stack gap="lg">
+              <Paper
+                component="form"
+                onSubmit={handleSaveClubSettings}
+                p="lg"
+                radius="md"
+                withBorder
+                className="gts-panel-card gts-form"
+              >
               <Stack gap="md">
                 {/* Privacy & Virtual Club Toggles + Public Subdomain / URL */}
                 <Group justify="space-between" align="center" wrap="wrap">
@@ -1355,6 +1382,15 @@ export default function ClubOverviewPage() {
                       checked={editIsVirtual}
                       onChange={(e) => setEditIsVirtual(e.currentTarget.checked)}
                     />
+                    {!editIsVirtual && (
+                      <Switch
+                        size="sm"
+                        label={tMgr('overview.allowVirtualGamesLabel')}
+                        description={tMgr('overview.allowVirtualGamesDesc')}
+                        checked={editAllowVirtualGames}
+                        onChange={(e) => setEditAllowVirtualGames(e.currentTarget.checked)}
+                      />
+                    )}
                   </Group>
                   <Badge
                     variant="outline"
@@ -1453,6 +1489,19 @@ export default function ClubOverviewPage() {
                       labelPosition="left"
                     />
 
+                    <Switch
+                      size="sm"
+                      label={tMgr('overview.onRequestSwitchLabel')}
+                      description={tMgr('overview.onRequestSwitchDesc')}
+                      checked={editOnRequest}
+                      onChange={(e) => setEditOnRequest(e.currentTarget.checked)}
+                    />
+
+                    {editOnRequest ? (
+                      <Alert className="gts-alert" data-tone="info">
+                        {tMgr('overview.onRequestInfoBanner')}
+                      </Alert>
+                    ) : (
                     <Stack gap="xs">
                       {(['0', '1', '2', '3', '4', '5', '6'] as const).map((dayKey) => {
                         const cfg = openingHours[dayKey] || {
@@ -1513,6 +1562,7 @@ export default function ClubOverviewPage() {
                         );
                       })}
                     </Stack>
+                    )}
                   </>
                 )}
 
@@ -1612,9 +1662,38 @@ export default function ClubOverviewPage() {
                 </Group>
               </Stack>
             </Paper>
-          </Tabs.Panel>
+
+            <BugReportSection
+              source={BugReportSource.STORE_SETTINGS}
+              clubId={clubDetail.id}
+              clubName={clubDetail.name}
+            />
+          </Stack>
+        </Tabs.Panel>
         )}
       </Tabs>
+
+      <QRCodeModal
+        opened={qrOpen}
+        onClose={() => setQrOpen(false)}
+        kind="store"
+        target={clubDetail.slug}
+        title={clubDetail.name}
+        subtitle={clubDetail.address?.city || null}
+        locale={locale}
+        labels={{
+          modalTitle: tQr('modalTitle'),
+          kindStore: tQr('kindStore'),
+          kindTournament: tQr('kindTournament'),
+          kindCampaign: tQr('kindCampaign'),
+          scanHint: tQr('scanHint'),
+          copyLinkBtn: tQr('copyLinkBtn'),
+          copiedLabel: tQr('copiedLabel'),
+          downloadPngBtn: tQr('downloadPngBtn'),
+          downloadSvgBtn: tQr('downloadSvgBtn'),
+          loadError: tQr('loadError'),
+        }}
+      />
     </Stack>
   );
 }

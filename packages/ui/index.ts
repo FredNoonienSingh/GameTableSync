@@ -1,4 +1,5 @@
 // packages/ui/index.ts
+/// <reference path="./image-assets.d.ts" />
 import './styles.css';
 
 // ==========================================
@@ -45,8 +46,12 @@ export {
   MatchStatus,
   CampaignStatus,
   CampaignArchetype,
+  LeagueStatus,
   ClubRole,
   CommentSource,
+  BugReportCategory,
+  BugReportSeverity,
+  BugReportSource,
 } from './components/types';
 export type { Badge, Player } from './components/player/interfaces';
 export type { Tournament, Trophy, Round, Team, MatchingAlgo } from './components/tournament/interfaces';
@@ -187,6 +192,28 @@ export {
   type LoginModalLabels,
   type AuthModalMode,
 } from './components/shared/LoginModal';
+export {
+  TwoFactorSetupCard,
+  type TwoFactorSetupCardProps,
+  type TwoFactorSetupCardLabels,
+  type TwoFactorSetupPayload,
+} from './components/auth/TwoFactorSetupCard';
+export {
+  QRCodeModal,
+  type QRCodeModalProps,
+  type QRCodeModalLabels,
+  type QRCodeEntityKind,
+} from './components/shared/QRCodeModal';
+export { ShareButton, type ShareButtonProps } from './components/shared/ShareButton';
+export { MobileZoomGuard } from './components/shared/MobileZoomGuard';
+export {
+  BugReportCard,
+  type BugReportCardProps,
+  type BugReportCardLabels,
+  type BugReportItem,
+  type SubmitBugReportPayload,
+  type SubmitBugReportResult,
+} from './components/shared/BugReportCard';
 export { CookieBanner } from './components/shared/CookieBanner';
 export {
   MirroredCommentsPanel,
@@ -217,6 +244,8 @@ export {
 } from './components/account/overview/AccountOverviewView';
 export * from './components/club/ClubShell';
 export * from './components/club/CampaignManager';
+export * from './components/club/LeagueManager';
+export * from './components/leagues/LeagueStandingsCard';
 export * from './components/club/ShiftPlannerControls';
 export * from './components/admin/AdminStatsView';
 export * from './components/admin/AdminTrialLicenseManager';
