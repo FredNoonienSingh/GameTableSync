@@ -324,7 +324,7 @@ def test_table_statuses_for_on_request_and_closed_venues_and_game_request(flask_
             owner_id=owner.id,
             tier=LicenseTier.STRONGHOLD.value,
             status=LicenseStatus.ACTIVE.value,
-            is_unlimited=True,
+            valid_until=None,
         )
         db.session.add(lic)
         db.session.flush()
