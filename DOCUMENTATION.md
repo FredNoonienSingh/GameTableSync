@@ -229,7 +229,7 @@ docker compose exec app-backend python -c "from app import reset_user_2fa; reset
   3. **GitHub REST Sync ([github_issues.py](file:///Users/Frederic/GameTableSync/GTS_app/backend/services/github_issues.py))**: Calls `POST https://api.github.com/repos/{owner}/{repo}/issues` with a formatted Markdown diagnostics table and auto-labels (`bug`, `user-report` / `store-owner-report`, `severity:*`, `area:*`; automatically retries without labels on HTTP 422). Personal email addresses are **never** sent to GitHub.
   4. **Demo Isolation**: `demo-backend` sets `IS_DEMO_INSTANCE=true` and `GITHUB_BUG_REPORT_TOKEN=""` in [docker-compose.yaml](file:///Users/Frederic/GameTableSync/docker-compose.yaml) so demo traffic never creates real GitHub issues (`github_sync_status = "demo_skipped"`).
 - **Enabling Live GitHub Issue Creation on the Server**:
-  1. Open GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+  1. Open your **GitHub Account Settings** (click your profile avatar in the top-right corner → **Settings** — *not* Repository Settings) → scroll to the bottom of the left sidebar → **Developer settings → Personal access tokens → Fine-grained tokens → Generate new token** (or go directly to `https://github.com/settings/personal-access-tokens/new`).
   2. Set **Repository access** to **Only select repositories** → `FredNoonienSingh/GameTableSync`.
   3. Under **Repository permissions**, set **Issues** to **Read and write** (leave every other permission at *No access*).
   4. Add the token to your server `.env` (never commit `.env` to Git):
