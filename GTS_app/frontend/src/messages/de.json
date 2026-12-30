@@ -549,7 +549,11 @@
     "locationActive": "Standort aktiv",
     "locationDenied": "Standort blockiert",
     "viewList": "Liste",
-    "viewCards": "Karten"
+    "viewCards": "Karten",
+    "filtersBtn": "Filter",
+    "drawerTitle": "FILTER & OPTIONEN",
+    "applyBtn": "Ergebnisse anzeigen",
+    "clearAllShort": "Zurücksetzen"
   },
   "Tournament": {
     "statusRegistration": "ANMELDUNG LÄUFT",
