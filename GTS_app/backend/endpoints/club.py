@@ -1085,7 +1085,7 @@ def get_public_club_page(slug_or_id):
             "is_virtual": bool(g.is_virtual),
             "description": g.description,
             "creator_name": creators_by_id.get(g.created_by_id, "Spieler"),
-            "players_count": len(g.participations) if g.participations is not None else 1,
+            "players_count": g.participations.count() if g.participations is not None else 1,
             "max_players": 4 if g.format_type == "2v2" else 2,
         }
         for g in upcoming_club_games
