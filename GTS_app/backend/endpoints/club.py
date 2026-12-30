@@ -2628,7 +2628,7 @@ def generate_entity_qr_code():
     filename_base = f"gts-{kind}-{safe_slug}"
 
     if (request.args.get("download") or "").strip().lower() == "svg":
-        svg_bytes = generate_qr_svg_bytes(full_url, box_size=10, border=3)
+        svg_bytes = generate_qr_svg_bytes(full_url, box_size=10, border=3, embed_logo=True)
         return Response(
             svg_bytes,
             mimetype="image/svg+xml",
@@ -2638,7 +2638,7 @@ def generate_entity_qr_code():
             },
         )
 
-    svg_data_uri = generate_qr_svg_data_uri(full_url)
+    svg_data_uri = generate_qr_svg_data_uri(full_url, embed_logo=True)
     return jsonify({
         "kind": kind,
         "title": title,

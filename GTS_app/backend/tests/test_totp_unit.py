@@ -81,8 +81,18 @@ def test_qr_svg_generation():
     assert isinstance(svg_bytes, bytes)
     assert b"<svg" in svg_bytes
     assert b"</svg>" in svg_bytes
+    assert b"gts-qr-logo" not in svg_bytes
 
-    data_uri = generate_qr_svg_data_uri("https://app.gametablesync.com/de/s/test-club")
+    branded_svg = generate_qr_svg_bytes(
+        "https://app.gametablesync.com/de/s/test-club", embed_logo=True
+    )
+    assert b'id="gts-qr-logo"' in branded_svg
+    assert b"#1d5fdf" in branded_svg
+
+    data_uri = generate_qr_svg_data_uri(
+        "https://app.gametablesync.com/de/s/test-club", embed_logo=True
+    )
     assert data_uri.startswith("data:image/svg+xml;base64,")
     decoded = base64.b64decode(data_uri.split(",", 1)[1])
     assert b"<svg" in decoded
+    assert b'id="gts-qr-logo"' in decoded
