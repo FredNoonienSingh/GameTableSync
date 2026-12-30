@@ -57,9 +57,10 @@ jobs:
           S3_SECRET_KEY: ci_s3_secret
           DISCORD_BOT_SERVICE_TOKEN: ci_bot_token
         run: |
-          touch .env GTS_app/.env GTS_discord/.env GTS_landingpage/.env.production
+          touch .env .env.local GTS_app/.env GTS_app/.env.local GTS_discord/.env GTS_landingpage/.env.production GTS_landingpage/.env.local
           docker compose -f docker-compose.yaml config --quiet
           docker compose -f compose.dev.yaml config --quiet
+          rm -f .env .env.local GTS_app/.env GTS_app/.env.local GTS_discord/.env GTS_landingpage/.env.production GTS_landingpage/.env.local
 
   frontend-checks:
     name: Frontend Lint, Typecheck & Build
