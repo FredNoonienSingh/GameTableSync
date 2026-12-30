@@ -61,7 +61,9 @@ export function BugReportSection({
     }
     const created = data.report as BugReportItem | undefined;
     if (created) {
-      setRecentReports((prev) => [created, ...prev.filter((r) => r.id !== created.id)].slice(0, 10));
+      setRecentReports((prev) =>
+        [created, ...prev.filter((r) => r.id !== created.id)].slice(0, 10)
+      );
     } else {
       await loadReports();
     }
@@ -83,24 +85,34 @@ export function BugReportSection({
           source === BugReportSource.STORE_SETTINGS
             ? t('descriptionStore')
             : t('descriptionUser'),
+        typeBugTab: t('typeBugTab'),
+        typeFeatureTab: t('typeFeatureTab'),
+        typeBugBadge: t('typeBugBadge'),
+        typeFeatureBadge: t('typeFeatureBadge'),
         titleLabel: t('titleLabel'),
         titlePlaceholder: t('titlePlaceholder'),
+        featureTitleLabel: t('featureTitleLabel'),
+        featureTitlePlaceholder: t('featureTitlePlaceholder'),
         categoryLabel: t('categoryLabel'),
         severityLabel: t('severityLabel'),
         descriptionLabel: t('descriptionLabel'),
         descriptionPlaceholder: t('descriptionPlaceholder'),
+        featureDescriptionLabel: t('featureDescriptionLabel'),
+        featureDescriptionPlaceholder: t('featureDescriptionPlaceholder'),
         stepsLabel: t('stepsLabel'),
         stepsPlaceholder: t('stepsPlaceholder'),
+        featureBenefitLabel: t('featureBenefitLabel'),
+        featureBenefitPlaceholder: t('featureBenefitPlaceholder'),
         diagnosticsHint: t('diagnosticsHint'),
-        submitBtn: t('submitBtn'),
-        successGithubCreated: String(t.raw('successGithubCreated')),
+        submitBugBtn: t('submitBugBtn'),
+        submitFeatureBtn: t('submitFeatureBtn'),
+        successTicketCreated: String(t.raw('successTicketCreated')),
         successSavedOnly: t('successSavedOnly'),
         errorFallback: t('errorFallback'),
         validationShortTitle: t('validationShortTitle'),
         validationShortDesc: t('validationShortDesc'),
         recentReportsTitle: t('recentReportsTitle'),
-        viewOnGithubLabel: t('viewOnGithubLabel'),
-        savedLocallyBadge: t('savedLocallyBadge'),
+        submittedBadge: t('submittedBadge'),
         categories: {
           [BugReportCategory.UI]: t('categories.ui'),
           [BugReportCategory.BOOKING]: t('categories.booking'),

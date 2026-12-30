@@ -67,6 +67,11 @@
       "label": "5. Wargaming & RPG Studios",
       "badge": "SCHRITT 5 • STUDIOS",
       "description": "NewRecruit-JSON Armeelisten-Viewer, Necromunda Gang Studio, Wargaming-Kampagnenkräfte und 6-System-RPG-Charakterbögen mit Live-Würfel-Tray."
+    },
+    "leaguesAndSharing": {
+      "label": "Ligen, QR-Codes, Sharing & 2FA",
+      "badge": "NEU",
+      "description": "Saison-Ligen, auf Anfrage & virtuelle Clubs, QR-Codes mit Logo, Mobile-Sharing, 2FA und In-App-Feedback."
     }
   },
   "hub": {
@@ -560,6 +565,33 @@
         "b2": "Integrierter System-Würfeltisch (d20, d100-Proben, 3W20-DSA-Talente, Shadowrun-W6-Pools, Cyberpunk-RED-d10-Explosionswürfe)",
         "b3": "Import bestehender Charakterbögen aus JSON oder PDF",
         "b4": "Direkte Verknüpfung deines Charakters mit laufenden RPG-Kampagnen und Session-Chroniken"
+      },
+      "leagues": {
+        "badge": "ORGANIZED PLAY",
+        "title": "Club- & Store-Saisonligen",
+        "description": "Dreimonatige Saison-Ligen fassen gewertete Pickup-Games automatisch zusammen — fair gewichtet nach Spielanzahl und mit ELO-Wertung.",
+        "b1": "Aktivitätsgewichteter Liga-Score (verhindert 1-0-Camping an der Spitze)",
+        "b2": "Automatische Verknüpfung von Club-Spielen & optional virtuellen Matches",
+        "b3": "Vollständige ELO-Auswirkung je Spielsystem bei gemeldeten Ergebnissen",
+        "b4": "Automatisches Champion-Achievement für den Saisonsieger nach Ablauf"
+      },
+      "sharingQr": {
+        "badge": "GROWTH & MOBILE",
+        "title": "QR-Codes, Sharing & Mobile-UX",
+        "description": "Teile Stores, Turniere, Kampagnen und Pickup-Games in Sekunden — digital per Share-Sheet oder gedruckt am Tresen.",
+        "b1": "Gebrandete QR-Codes mit GTS-Logo als druckfertiges PNG (1024px) & Vektor-SVG",
+        "b2": "Nativer OS-Teilen-Dialog auf iOS/Android inkl. reichhaltiger Vorschaukarten",
+        "b3": "Online-Shop-Filterleiste auf Mobilgeräten (Bottom-Sheet-Drawer + aktive Chips)",
+        "b4": "Mobile Zoom-Sperre für native Bedienung ohne versehentliches Heranzoomen"
+      },
+      "securityFeedback": {
+        "badge": "SECURITY & FEEDBACK",
+        "title": "2FA, Club-Modi & In-App-Feedback",
+        "description": "Geschützte Admin- und Store-Accounts, flexible Vereinszeiten und direkter Draht zum Entwicklerteam.",
+        "b1": "Google Authenticator (TOTP) 2FA inkl. 8 Einmal-Backup-Codes in den Einstellungen",
+        "b2": "Öffnungszeiten „Auf Anfrage“ sowie reine Online-/Virtuelle Clubs",
+        "b3": "Bug-Reports & Feature-Wünsche direkt in Benutzer- und Store-Einstellungen",
+        "b4": "Öffentliche Storefronts, Turniere, Kampagnen & geteilte Matches ohne Login-Hürde"
       }
     }
   },
@@ -940,5 +972,126 @@
     },
     "calloutTitle": "Direkt einsatzbereit in Pickup Games, Turnieren & Kampagnen",
     "calloutBody": "Jede gespeicherte Wargaming-Liste, Necromunda-Gang, Crusade-Streitmacht und jeder RPG-Charakterbogen steht dir automatisch bei der Spiel-, Turnier- und Kampagnen-Anmeldung zur Auswahl — ohne doppeltes Hochladen."
+  },
+  "leaguesAndSharing": {
+    "badge": "PLATTFORM-UPDATES & POWER-FEATURES",
+    "title": "Ligen, QR-Codes, Sharing, 2FA & Feedback",
+    "subtitle": "Alle neuen Werkzeuge für aktive Communities, professionelle Storefronts, mobile Bedienung und Account-Sicherheit auf einen Blick — inklusive interaktiver Live-Komponenten.",
+    "secLeaguesEyebrow": "1 · SAISON-LIGEN & VIRTUAL GAMES",
+    "secLeaguesTitle": "Club- & Store-Ligen mit aktivitätsgewichteter Wertung",
+    "secLeaguesBody": "Erstelle im Club-Portal unter „Ligen“ mehrwöchige oder 3-monatige Saison-Ligen. Jedes gemeldete Pickup-Game fließt automatisch in die ELO-Wertung und die Liga-Tabelle ein. Dank Spielanzahl-Gewichtung reicht ein einzelner Sieg nicht, um Platz 1 zu blockieren. Am Saisonende erhält der Sieger automatisch ein dauerhaftes Champion-Achievement im Profil.",
+    "leagueDemoBadge": "LIVE-KOMPONENTE · LEAGUESTANDINGSCARD",
+    "leagueDemoTitle": "Frühjahrs-Liga Warhammer 40k (Interaktive Vorschau)",
+    "leagueDemoDesc": "Teste den Beitritt direkt in der echten Liga-Komponente — inkl. Saison-Fortschritt, ELO-Spalte, Bilanz und Gewichtungshinweis.",
+    "leagueSampleDesc": "Alle 2000-Punkte-Partien im Store sowie autorisierte Discord-Spiele zählen für die Saisonwertung.",
+    "secQrShareEyebrow": "2 · QR-CODES, SHARING & VORSCHAUKARTEN",
+    "secQrShareTitle": "Gebrandete QR-Codes & natives Mobile-Sharing",
+    "secQrShareBody": "Store-Inhaber können direkt im Club-Portal QR-Codes mit eingebettetem GameTableSync-Logo (Fehlerkorrektur-Stufe H) für ihren Store, jedes Turnier und jede Kampagne als druckfertiges PNG (1024px mit Beschriftung) oder verlustfreies Vektor-SVG herunterladen. Zusätzlich bietet jede Store-, Turnier-, Kampagnen- und Pickup-Game-Ansicht einen Teilen-Button, der auf Smartphones das native Teilen-Menü öffnet und in WhatsApp, Discord oder iMessage eine maßgeschneiderte 1200×630-Vorschaukarte anzeigt.",
+    "shareDemoBadge": "LIVE-KOMPONENTE · SHAREBUTTON & QR-WORKFLOW",
+    "shareDemoTitle": "Natives Teilen direkt ausprobieren",
+    "shareDemoDesc": "Auf Mobilgeräten öffnet der Button das native Share-Sheet; auf Desktop-Browsern wird der Link automatisch in die Zwischenablage kopiert.",
+    "shareBtnLabel": "Teilen",
+    "shareCopiedLabel": "Link kopiert",
+    "shareSampleStore": "Store teilen",
+    "shareSampleTourney": "Turnier teilen",
+    "shareSampleCampaign": "Kampagne teilen",
+    "shareSampleGame": "Pickup-Game teilen",
+    "qrPrintTip": "Alle Store-, Turnier- und Kampagnen-QR-Codes tragen das zentrierte GTS-Logo auf weißem Quiet-Zone-Badge und scannen dank ERROR_CORRECT_H selbst auf gebogenen Thekenaufstellern oder Flyern sofort.",
+    "secStepsEyebrow": "3 · FLEXIBLE CLUBS, MOBILE-UX & 2FA",
+    "secStepsTitle": "Einrichtung in 4 kurzen Schritten",
+    "steps": {
+      "s1Title": "Öffnungszeiten „Auf Anfrage“ & Virtuelle Clubs",
+      "s1Body": "Vereine ohne feste Ladenzeiten aktivieren unter Club-Portal → Einstellungen einfach „Öffnungszeiten auf Anfrage“. Tischbuchungen bleiben frei terminierbar und die Storefront zeigt klar „Auf Anfrage“. Reine Online-Communities nutzen den Schalter „Virtueller Club“; physische Stores können zusätzlich festlegen, ob virtuelle Spiele (z. B. über Discord) dem Store zugeordnet werden dürfen.",
+      "s1Tip": "Sind virtuelle Spiele für den Store deaktiviert, ordnet GTS solche Partien automatisch allen laufenden Ligen zu, in denen alle teilnehmenden Spieler eingeschrieben sind.",
+      "s2Title": "Mobile Filter-Schublade & Zoom-Sperre",
+      "s2Body": "Auf Smartphones (< 768px) verschwinden lange Filterleisten in einer kompakten Online-Shop-Leiste ([Filter] + [Sortieren] + [Ansicht]). Ein Tipp öffnet alle Filter in einem Bottom-Sheet-Drawer; aktive Filter erscheinen als löschbare Chips. Gleichzeitig verhindert die automatische Mobile-Zoom-Sperre versehentliches Heranzoomen bei Eingabefeldern oder schnellem Tippen auf Lebenszähler.",
+      "s3Title": "Google Authenticator (2FA) aktivieren",
+      "s3Body": "Unter Account → Einstellungen können Spieler und Store-Inhaber jederzeit Zwei-Faktor-Authentifizierung per Google Authenticator (oder jeder anderen TOTP-App) aktivieren. Beim Aktivieren werden 8 einmalige Backup-Codes erstellt, die sicher verwahrt werden sollten. Für SudoAdmin- und Sales-Accounts ist 2FA verpflichtend.",
+      "s3Tip": "Ist ein Store-Inhaber ausgesperrt, kann der SudoAdmin 2FA jederzeit unter /sudo-admin/users zurücksetzen.",
+      "s4Title": "Fehler melden & Feature-Wünsche direkt aus der App",
+      "s4Body": "In den Account-Einstellungen (Spieler) sowie in den Store-Einstellungen (Store-Inhaber) steht ein integriertes Feedback-Formular bereit. Wähle einfach zwischen „Fehler melden“ und „Feature wünschen“ — technische Kontextdaten wie Seite, Bildschirmgröße und Club-Name werden automatisch mitgesendet."
+    },
+    "secFeedbackEyebrow": "4 · IN-APP FEEDBACK-FORMULAR",
+    "secFeedbackTitle": "Bug-Reports & Feature-Wünsche in Aktion",
+    "secFeedbackDesc": "Probiere den Modus-Umschalter zwischen Fehler melden und Feature wünschen direkt in der echten Komponente aus (Sandbox-Modus — es werden keine echten Tickets angelegt).",
+    "feedbackDemoBadge": "LIVE-KOMPONENTE · BUGREPORTCARD",
+    "calloutTitle": "Gäste-Zugriff auf geteilte Links",
+    "calloutBody": "Öffentliche Store-Seiten, Turnier-Details, Kampagnen-Seiten und geteilte Pickup-Games sind auch ohne Login direkt einsehbar. Erst beim Klicken auf „Beitreten“ oder „Anmelden“ öffnet sich der Login-Dialog — ideal für QR-Codes im Laden und WhatsApp-/Discord-Einladungen.",
+    "demoWidgets": {
+      "league": {
+        "statusActive": "Aktiv",
+        "statusUpcoming": "Geplant",
+        "statusCompleted": "Abgeschlossen",
+        "allSystemsLabel": "Alle Systeme",
+        "daysLeftLabel": "Noch {days} Tage",
+        "seasonEndedLabel": "Saison beendet",
+        "playersUnit": "Spieler",
+        "gamesUnit": "Spiele",
+        "winnerBannerPrefix": "Saison-Champion",
+        "scoringHint": "Aktivitätsgewichteter Score (Referenz: {minGames} Spiele) · ELO-gewertet",
+        "joinBtn": "Liga beitreten",
+        "leaveBtn": "Verlassen",
+        "loginToJoinBtn": "Anmelden",
+        "emptyStandings": "Noch keine Spiele.",
+        "colRank": "Rang",
+        "colPlayer": "Spieler",
+        "colGames": "Spiele",
+        "colRecord": "S / U / N",
+        "colWinRate": "Siegquote",
+        "colScore": "Liga-Score",
+        "colElo": "ELO"
+      },
+      "feedback": {
+        "badge": "FEEDBACK & SUPPORT",
+        "title": "FEHLER MELDEN & FEATURE-WÜNSCHE",
+        "description": "Direkt aus deinen Account- oder Store-Einstellungen an das GameTableSync-Team.",
+        "typeBugTab": "Fehler melden",
+        "typeFeatureTab": "Feature wünschen",
+        "typeBugBadge": "Bug",
+        "typeFeatureBadge": "Feature",
+        "titleLabel": "Kurztitel",
+        "titlePlaceholder": "z. B. Tischbuchung speichert keine Sonderzeiten",
+        "featureTitleLabel": "Titel der Idee",
+        "featureTitlePlaceholder": "z. B. CSV-Export für Saison-Ligen",
+        "categoryLabel": "Bereich",
+        "severityLabel": "Schweregrad",
+        "descriptionLabel": "Was ist passiert?",
+        "descriptionPlaceholder": "Beschreibe das Problem möglichst konkret...",
+        "featureDescriptionLabel": "Wie soll das Feature funktionieren?",
+        "featureDescriptionPlaceholder": "Beschreibe deine Idee möglichst konkret...",
+        "stepsLabel": "Schritte zum Reproduzieren (optional)",
+        "stepsPlaceholder": "1. Öffne ...\n2. Klicke auf ...",
+        "featureBenefitLabel": "Anwendungsfall & Nutzen (optional)",
+        "featureBenefitPlaceholder": "Warum wäre diese Funktion hilfreich?",
+        "diagnosticsHint": "Seite, Bildschirmgröße, Sprache und Plattform werden automatisch angehängt.",
+        "submitBugBtn": "Bug-Report absenden",
+        "submitFeatureBtn": "Feature-Wunsch absenden",
+        "successTicketCreated": "Demo erfolgreich! Meldung als Referenz #{number} gespeichert.",
+        "successSavedOnly": "Demo erfolgreich! Meldung gespeichert.",
+        "errorFallback": "Fehler beim Senden.",
+        "validationShortTitle": "Bitte mindestens 5 Zeichen als Titel eingeben.",
+        "validationShortDesc": "Bitte mindestens 10 Zeichen Beschreibung eingeben.",
+        "recentReportsTitle": "DEINE LETZTEN MELDUNGEN",
+        "submittedBadge": "Übermittelt",
+        "categories": {
+          "ui": "UI / Layout",
+          "booking": "Tischbuchung & Pickup-Games",
+          "tournaments": "Turniere",
+          "campaigns": "Kampagnen",
+          "leagues": "Ligen & ELO",
+          "discord": "Discord-Bot",
+          "mobile": "Mobile Ansicht",
+          "account": "Account & 2FA",
+          "store": "Store-Verwaltung",
+          "other": "Sonstiges"
+        },
+        "severities": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch",
+          "critical": "Kritisch"
+        }
+      }
+    }
   }
 }

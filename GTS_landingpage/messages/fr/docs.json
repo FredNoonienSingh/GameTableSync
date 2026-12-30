@@ -67,6 +67,11 @@
       "label": "5. Studios Wargaming & JDR",
       "badge": "ÉTAPE 5 • STUDIOS",
       "description": "Lecteur de listes NewRecruit JSON, Necromunda Gang Studio, Forces de campagne Wargaming et fiches JDR 6 systèmes avec lanceur de dés en direct."
+    },
+    "leaguesAndSharing": {
+      "label": "Ligues, Codes QR, Partage & 2FA",
+      "badge": "NOUVEAU",
+      "description": "Ligues saisonnières, clubs virtuels / sur demande, codes QR brandés, partage natif, 2FA et feedback intégré."
     }
   },
   "hub": {
@@ -560,6 +565,33 @@
         "b2": "Lanceur de dés adapté à chaque système (d20, d100, 3d20 DSA, pools de d6 Shadowrun, d10 explosifs Cyberpunk RED)",
         "b3": "Import de fiches existantes en JSON ou PDF",
         "b4": "Liaison directe de votre personnage aux campagnes JDR et journaux de session"
+      },
+      "leagues": {
+        "badge": "JEU ORGANISÉ",
+        "title": "Ligues saisonnières de club & boutique",
+        "description": "Des saisons de 3 mois regroupent automatiquement les parties libres classées avec score pondéré et impact ELO.",
+        "b1": "Score pondéré par l'activité pour récompenser la régularité et le taux de victoire",
+        "b2": "Liaison automatique des parties du club et des matchs virtuels autorisés",
+        "b3": "Impact ELO complet par système de jeu à chaque résultat validé",
+        "b4": "Succès Champion décerné automatiquement au vainqueur en fin de saison"
+      },
+      "sharingQr": {
+        "badge": "PARTAGE & MOBILE",
+        "title": "Codes QR, Partage & UX Mobile",
+        "description": "Partagez boutiques, tournois, campagnes et parties en un instant — sur mobile ou imprimés au comptoir.",
+        "b1": "Codes QR avec logo GTS intégré en PNG haute résolution (1024px) & SVG vectoriel",
+        "b2": "Menu de partage natif iOS/Android avec cartes d'aperçu dynamiques 1200×630",
+        "b3": "Tiroir de filtres mobile façon boutique en ligne avec puces actives supprimables",
+        "b4": "Verrouillage du zoom mobile pour une navigation tactile fluide sans zoom accidentel"
+      },
+      "securityFeedback": {
+        "badge": "SÉCURITÉ & FEEDBACK",
+        "title": "2FA, Clubs flexibles & Feedback",
+        "description": "Comptes sécurisés, horaires flexibles pour associations et canal direct vers l'équipe produit.",
+        "b1": "Double authentification Google Authenticator (TOTP) + 8 codes de secours uniques",
+        "b2": "Mode d'ouverture « Sur demande » et clubs 100 % en ligne / virtuels",
+        "b3": "Signalement de bugs et propositions de fonctionnalités dans les paramètres",
+        "b4": "Boutiques publiques et liens partagés consultables sans connexion préalable"
       }
     }
   },
@@ -940,5 +972,126 @@
     },
     "calloutTitle": "Prêt pour les parties libres, tournois et campagnes",
     "calloutBody": "Chaque liste Wargaming, gang Necromunda, force Crusade et fiche JDR enregistrée est disponible en un clic lors de vos inscriptions aux matchs, tournois et campagnes."
+  },
+  "leaguesAndSharing": {
+    "badge": "NOUVEAUTÉS & OUTILS AVANCÉS",
+    "title": "Ligues, Codes QR, Partage, 2FA & Feedback",
+    "subtitle": "Tous les nouveaux outils pour communautés actives, boutiques performantes, confort mobile et sécurité des comptes — avec composants interactifs en direct.",
+    "secLeaguesEyebrow": "1 · LIGUES SAISONNIÈRES & MATCHS VIRTUELS",
+    "secLeaguesTitle": "Ligues de club & boutique avec score pondéré",
+    "secLeaguesBody": "Créez des ligues de 3 mois dans Portail Club → Ligues. Chaque partie libre validée met à jour l'ELO et le classement de saison. La pondération par nombre de parties empêche un joueur 1-0 de bloquer la première place. En fin de saison, le vainqueur reçoit automatiquement un succès Champion permanent.",
+    "leagueDemoBadge": "COMPOSANT LIVE · LEAGUESTANDINGSCARD",
+    "leagueDemoTitle": "Ligue de Printemps Warhammer 40k (Aperçu interactif)",
+    "leagueDemoDesc": "Testez l'inscription directement dans le vrai composant de ligue — progression de saison, colonne ELO, bilan V/N/D et formule pondérée.",
+    "leagueSampleDesc": "Toutes les parties 2000 pts en boutique et les matchs Discord autorisés comptent pour le classement saisonnier.",
+    "secQrShareEyebrow": "2 · CODES QR, PARTAGE & APERÇUS SOCIAUX",
+    "secQrShareTitle": "Codes QR avec logo & partage natif sur mobile",
+    "secQrShareBody": "Les gérants peuvent générer des codes QR incluant l'emblème GameTableSync (correction d'erreur niveau H) pour leur boutique, chaque tournoi et chaque campagne — en PNG prêt à imprimer (1024px) ou SVG vectoriel. Chaque page propose également un bouton Partager ouvrant la feuille de partage native sur smartphone avec une carte d'aperçu 1200×630 dans WhatsApp, Discord ou iMessage.",
+    "shareDemoBadge": "COMPOSANT LIVE · SHAREBUTTON & CODES QR",
+    "shareDemoTitle": "Tester le partage natif en direct",
+    "shareDemoDesc": "Sur mobile, ce bouton ouvre le menu de partage du système ; sur ordinateur, le lien est copié automatiquement.",
+    "shareBtnLabel": "Partager",
+    "shareCopiedLabel": "Lien copié",
+    "shareSampleStore": "Partager la boutique",
+    "shareSampleTourney": "Partager le tournoi",
+    "shareSampleCampaign": "Partager la campagne",
+    "shareSampleGame": "Partager la partie",
+    "qrPrintTip": "Chaque code QR utilise ERROR_CORRECT_H (30 % de récupération) autour du logo GTS sur fond blanc pour un scan instantané sur présentoirs et affiches.",
+    "secStepsEyebrow": "3 · CLUBS FLEXIBLES, UX MOBILE & 2FA",
+    "secStepsTitle": "Configuration & nouveautés en 4 étapes",
+    "steps": {
+      "s1Title": "Horaires « Sur demande » & Clubs virtuels",
+      "s1Body": "Les clubs sans horaires fixes activent simplement « Sur demande » dans Portail Club → Paramètres. Les communautés 100 % en ligne disposent du mode « Club virtuel », tandis que les boutiques physiques peuvent choisir d'associer ou non les parties virtuelles (ex. créées sur Discord).",
+      "s1Tip": "Si l'association virtuelle est désactivée, GTS lie quand même les parties à toutes les ligues en cours dont tous les joueurs sont membres.",
+      "s2Title": "Tiroir de filtres mobile & verrouillage du zoom",
+      "s2Body": "Sur téléphone (< 768px), les filtres se replient dans une barre compacte ([Filtres] + [Trier] + [Vue]) ouvrant un tiroir en bas d'écran façon e-commerce, avec puces actives supprimables. Le verrouillage du zoom mobile évite tout zoom involontaire sur les champs ou compteurs.",
+      "s3Title": "Activer Google Authenticator (2FA)",
+      "s3Body": "Dans Compte → Paramètres, joueurs et gérants peuvent activer la 2FA TOTP avec 8 codes de secours à usage unique. La 2FA est obligatoire pour les comptes SudoAdmin et Sales.",
+      "s3Tip": "En cas de perte d'appareil, un SudoAdmin peut réinitialiser la 2FA d'un gérant dans /sudo-admin/users.",
+      "s4Title": "Signaler un bug ou proposer une fonctionnalité",
+      "s4Body": "Les paramètres utilisateur et boutique intègrent un formulaire dédié permettant de basculer entre « Signaler un bug » et « Proposer une idée » avec contexte technique joint automatiquement."
+    },
+    "secFeedbackEyebrow": "4 · FORMULAIRE DE FEEDBACK INTÉGRÉ",
+    "secFeedbackTitle": "Bugs & propositions de fonctionnalités en action",
+    "secFeedbackDesc": "Testez le sélecteur Bug / Idée dans le vrai composant ci-dessous (mode bac à sable — aucun ticket réel n'est envoyé).",
+    "feedbackDemoBadge": "COMPOSANT LIVE · BUGREPORTCARD",
+    "calloutTitle": "Accès invité fluide sur les liens partagés",
+    "calloutBody": "Les boutiques publiques, tournois, campagnes et parties partagées sont visibles sans compte. La connexion n'est demandée qu'au moment de rejoindre — idéal pour les codes QR en boutique.",
+    "demoWidgets": {
+      "league": {
+        "statusActive": "Active",
+        "statusUpcoming": "À venir",
+        "statusCompleted": "Terminée",
+        "allSystemsLabel": "Tous les systèmes",
+        "daysLeftLabel": "Encore {days} jours",
+        "seasonEndedLabel": "Saison terminée",
+        "playersUnit": "Joueurs",
+        "gamesUnit": "Parties",
+        "winnerBannerPrefix": "Champion de saison",
+        "scoringHint": "Score pondéré par l'activité (référence : {minGames} parties) · Classé ELO",
+        "joinBtn": "Rejoindre la ligue",
+        "leaveBtn": "Quitter",
+        "loginToJoinBtn": "Connexion",
+        "emptyStandings": "Aucune partie.",
+        "colRank": "Rang",
+        "colPlayer": "Joueur",
+        "colGames": "Parties",
+        "colRecord": "V / N / D",
+        "colWinRate": "Victoires",
+        "colScore": "Score",
+        "colElo": "ELO"
+      },
+      "feedback": {
+        "badge": "FEEDBACK & SUPPORT",
+        "title": "SIGNALER UN BUG & PROPOSER UNE IDÉE",
+        "description": "Envoyez votre retour directement à l'équipe depuis vos paramètres.",
+        "typeBugTab": "Signaler un bug",
+        "typeFeatureTab": "Proposer une idée",
+        "typeBugBadge": "Bug",
+        "typeFeatureBadge": "Idée",
+        "titleLabel": "Titre court",
+        "titlePlaceholder": "ex. Réservation de table sur mobile",
+        "featureTitleLabel": "Titre de l'idée",
+        "featureTitlePlaceholder": "ex. Export CSV des ligues saisonnières",
+        "categoryLabel": "Catégorie",
+        "severityLabel": "Gravité",
+        "descriptionLabel": "Que s'est-il passé ?",
+        "descriptionPlaceholder": "Décrivez le problème précisément...",
+        "featureDescriptionLabel": "Comment devrait fonctionner cette idée ?",
+        "featureDescriptionPlaceholder": "Décrivez votre idée clairement...",
+        "stepsLabel": "Étapes pour reproduire (optionnel)",
+        "stepsPlaceholder": "1. Ouvrir ...\n2. Cliquer ...",
+        "featureBenefitLabel": "Cas d'usage & bénéfice (optionnel)",
+        "featureBenefitPlaceholder": "En quoi cela aiderait-il votre club ?",
+        "diagnosticsHint": "Page, taille d'écran, langue et plateforme sont jointes automatiquement.",
+        "submitBugBtn": "Envoyer le signalement",
+        "submitFeatureBtn": "Envoyer la proposition",
+        "successTicketCreated": "Démo réussie ! Enregistré sous la référence #{number}.",
+        "successSavedOnly": "Démo réussie !",
+        "errorFallback": "Erreur d'envoi.",
+        "validationShortTitle": "Saisissez au moins 5 caractères pour le titre.",
+        "validationShortDesc": "Saisissez au moins 10 caractères pour la description.",
+        "recentReportsTitle": "VOS ENVOIS RÉCENTS",
+        "submittedBadge": "Transmis",
+        "categories": {
+          "ui": "Interface / Mise en page",
+          "booking": "Tables & parties",
+          "tournaments": "Tournois",
+          "campaigns": "Campagnes",
+          "leagues": "Ligues & ELO",
+          "discord": "Bot Discord",
+          "mobile": "Vue mobile",
+          "account": "Compte & 2FA",
+          "store": "Gestion boutique",
+          "other": "Autre"
+        },
+        "severities": {
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé",
+          "critical": "Critique"
+        }
+      }
+    }
   }
 }

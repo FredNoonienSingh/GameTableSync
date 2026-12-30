@@ -156,9 +156,9 @@ export default function DiscordBotDocsPage() {
           label: t('nav.clubOperations.label'),
         }}
         next={{
-          href: `${base}/features`,
+          href: `${base}/leagues-and-sharing`,
           eyebrow: t('shell.nextLabel'),
-          label: t('nav.features.label'),
+          label: t('nav.leaguesAndSharing.label'),
         }}
       />
     </DocsShell>

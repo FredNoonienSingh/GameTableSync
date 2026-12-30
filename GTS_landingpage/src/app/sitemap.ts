@@ -28,6 +28,7 @@ const ROUTES: RouteDef[] = [
   { path: '/documentation/club-storefront', changeFrequency: 'weekly', priority: 0.65 },
   { path: '/documentation/club-operations', changeFrequency: 'weekly', priority: 0.65 },
   { path: '/documentation/discord-bot', changeFrequency: 'weekly', priority: 0.65 },
+  { path: '/documentation/leagues-and-sharing', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/documentation/features', changeFrequency: 'weekly', priority: 0.65 },
   { path: '/imprint', changeFrequency: 'yearly', priority: 0.3 },
   { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },

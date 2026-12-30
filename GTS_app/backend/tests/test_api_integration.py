@@ -269,11 +269,37 @@ def test_bug_report_endpoint_validation_persistence_and_github_sync(client):
 
     assert ok.status_code == 201
     report = ok.get_json()["report"]
-    assert report["github_issue_number"] == 77
-    assert report["github_sync_status"] == "created"
+    assert report["ticket_number"] == 77
+    assert report["report_type"] == "bug"
+    # Never expose internal GitHub repository URLs to end users
+    assert "github_issue_url" not in report
 
-    # Report appears in user's history
+    # Feature request submission works cleanly via the same endpoint
+    with patch(
+        "endpoints.bug_reports.create_github_issue",
+        return_value=(78, "https://github.com/FredNoonienSingh/GameTableSync/issues/78", "created"),
+    ):
+        feat = client.post(
+            "/api/bug-reports",
+            headers=_auth(token),
+            json={
+                "report_type": "feature",
+                "title": "Export league standings as CSV",
+                "description": "Allow store owners to export seasonal league standings for printing.",
+                "category": "leagues",
+                "source": "user_settings",
+            },
+        )
+    assert feat.status_code == 201
+    feat_report = feat.get_json()["report"]
+    assert feat_report["report_type"] == "feature"
+    assert feat_report["ticket_number"] == 78
+    assert "github_issue_url" not in feat_report
+
+    # Reports appear in user's history without GitHub URLs
     mine = client.get("/api/bug-reports/mine", headers=_auth(token))
     assert mine.status_code == 200
     reports = mine.get_json()["reports"]
-    assert any(r["id"] == report["id"] and r["github_issue_number"] == 77 for r in reports)
+    assert any(r["id"] == report["id"] and r["ticket_number"] == 77 for r in reports)
+    assert any(r["id"] == feat_report["id"] and r["report_type"] == "feature" for r in reports)
+    assert all("github_issue_url" not in r for r in reports)

@@ -88,6 +88,42 @@ export default function FeaturesDocsPage() {
         t('features.cards.rpgCompanions.b4'),
       ],
     },
+    {
+      badge: t('features.cards.leagues.badge'),
+      title: t('features.cards.leagues.title'),
+      description: t('features.cards.leagues.description'),
+      accent: 'gold',
+      bullets: [
+        t('features.cards.leagues.b1'),
+        t('features.cards.leagues.b2'),
+        t('features.cards.leagues.b3'),
+        t('features.cards.leagues.b4'),
+      ],
+    },
+    {
+      badge: t('features.cards.sharingQr.badge'),
+      title: t('features.cards.sharingQr.title'),
+      description: t('features.cards.sharingQr.description'),
+      accent: 'primary',
+      bullets: [
+        t('features.cards.sharingQr.b1'),
+        t('features.cards.sharingQr.b2'),
+        t('features.cards.sharingQr.b3'),
+        t('features.cards.sharingQr.b4'),
+      ],
+    },
+    {
+      badge: t('features.cards.securityFeedback.badge'),
+      title: t('features.cards.securityFeedback.title'),
+      description: t('features.cards.securityFeedback.description'),
+      accent: 'accent',
+      bullets: [
+        t('features.cards.securityFeedback.b1'),
+        t('features.cards.securityFeedback.b2'),
+        t('features.cards.securityFeedback.b3'),
+        t('features.cards.securityFeedback.b4'),
+      ],
+    },
   ];
 
   return (
@@ -102,9 +138,9 @@ export default function FeaturesDocsPage() {
 
       <DocsPrevNextNav
         prev={{
-          href: `${base}/discord-bot`,
+          href: `${base}/leagues-and-sharing`,
           eyebrow: t('shell.prevLabel'),
-          label: t('nav.discordBot.label'),
+          label: t('nav.leaguesAndSharing.label'),
         }}
         next={{
           href: base,

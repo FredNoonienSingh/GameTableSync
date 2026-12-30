@@ -67,6 +67,11 @@
       "label": "5. Studia Wargaming i RPG",
       "badge": "KROK 5 • STUDIA",
       "description": "Przeglądarka rozpisek NewRecruit JSON, Necromunda Gang Studio, siły kampanijne oraz karty postaci dla 6 systemów RPG z turlaczem kości."
+    },
+    "leaguesAndSharing": {
+      "label": "Ligi, Kody QR, Udostępnianie i 2FA",
+      "badge": "NOWOŚĆ",
+      "description": "Ligi sezonowe, kluby wirtualne i na zapytanie, kody QR z logo, natywne udostępnianie, 2FA i feedback w aplikacji."
     }
   },
   "hub": {
@@ -560,6 +565,33 @@
         "b2": "Wbudowana tacka na kości dla każdego systemu (k20, k100, testy 3k20 DSA, pule k6 Shadowrun, eksplodujące k10 Cyberpunk RED)",
         "b3": "Import istniejących kart postaci z plików JSON lub PDF",
         "b4": "Bezpośrednie powiązanie postaci z trwającymi kampaniami RPG i dziennikami sesji"
+      },
+      "leagues": {
+        "badge": "GRA ZORGANIZOWANA",
+        "title": "Ligi sezonowe klubów i sklepów",
+        "description": "Trzymiesięczne sezony automatycznie zliczają oceniane gry otwarte z ważoną punktacją i wpływem na ELO.",
+        "b1": "Ważony aktywnością wynik ligowy zapobiega blokowaniu 1. miejsca po jednej grze",
+        "b2": "Automatyczne przypisywanie gier klubowych oraz opcjonalnych gier wirtualnych",
+        "b3": "Pełny wpływ wyników na ranking ELO w danym systemie gry",
+        "b4": "Automatyczne osiągnięcie Mistrza Sezonu przyznawane zwycięzcy"
+      },
+      "sharingQr": {
+        "badge": "UDOSTĘPNIANIE I MOBILE",
+        "title": "Kody QR, Udostępnianie i UX Mobilny",
+        "description": "Udostępniaj sklepy, turnieje, kampanie i gry w sekundę — cyfrowo przez telefon lub na wydrukowanym stojaku.",
+        "b1": "Kody QR z logo GTS do pobrania jako PNG do druku (1024px) i wektorowy SVG",
+        "b2": "Natywne menu udostępniania iOS/Android z dynamicznymi kartami podglądu 1200×630",
+        "b3": "Mobilna szuflada filtrów jak w sklepach online z aktywnymi tagami do usunięcia",
+        "b4": "Blokada przypadkowego przybliżania w trybie mobilnym"
+      },
+      "securityFeedback": {
+        "badge": "BEZPIECZEŃSTWO I FEEDBACK",
+        "title": "2FA, Elastyczne kluby i Feedback",
+        "description": "Ochrona kont, elastyczne godziny działania klubów i bezpośredni kontakt z zespołem.",
+        "b1": "Weryfikacja dwuetapowa Google Authenticator (TOTP) i 8 jednorazowych kodów zapasowych",
+        "b2": "Godziny otwarcia „Na zapytanie” oraz tryb klubów wyłącznie wirtualnych",
+        "b3": "Zgłaszanie błędów i propozycji funkcji prosto z ustawień użytkownika i sklepu",
+        "b4": "Publiczny dostęp do sklepów oraz udostępnionych turniejów, kampanii i gier"
       }
     }
   },
@@ -940,5 +972,126 @@
     },
     "calloutTitle": "Gotowe do Gier otwartych, Turniejów i Kampanii",
     "calloutBody": "Każda zapisana rozpiska Wargaming, gang Necromundy, siła Crusade oraz karta postaci RPG jest automatycznie dostępna przy zapisach na mecze, turnieje i kampanie — bez ponownego wgrywania."
+  },
+  "leaguesAndSharing": {
+    "badge": "NOWOŚCI I FUNKCJE PRO",
+    "title": "Ligi, Kody QR, Udostępnianie, 2FA i Feedback",
+    "subtitle": "Wszystkie nowe narzędzia dla aktywnych społeczności, sklepów, wygodnej obsługi mobilnej i bezpieczeństwa kont — wraz z działającymi komponentami na żywo.",
+    "secLeaguesEyebrow": "1 · LIGI SEZONOWE I GRY WIRTUALNE",
+    "secLeaguesTitle": "Ligi klubowe i sklepowe z ważoną punktacją",
+    "secLeaguesBody": "Uruchamiaj 3-miesięczne ligi sezonowe w Panelu Klubu → Ligi. Każda zapisana gra otwarta automatycznie aktualizuje ELO i tabelę sezonu. Punktacja ważona aktywnością nagradza zarówno skuteczność, jak i liczbę rozegranych partii, a zwycięzca otrzymuje trwałe osiągnięcie Mistrza Sezonu.",
+    "leagueDemoBadge": "KOMPONENT NA ŻYWO · LEAGUESTANDINGSCARD",
+    "leagueDemoTitle": "Wiosenna Liga Warhammer 40k (Interaktywny podgląd)",
+    "leagueDemoDesc": "Przetestuj dołączanie bezpośrednio w prawdziwej karcie ligi — z paskiem postępu sezonu, kolumną ELO i bilansem W/R/P.",
+    "leagueSampleDesc": "Wszystkie mecze 2000 pkt w sklepie oraz autoryzowane gry z Discorda liczą się do tabeli sezonu.",
+    "secQrShareEyebrow": "2 · KODY QR, UDOSTĘPNIANIE I PODGLĄD LINKÓW",
+    "secQrShareTitle": "Kody QR z logo i natywne udostępnianie mobilne",
+    "secQrShareBody": "Właściciele sklepów mogą generować kody QR z centralnym logo GameTableSync (poziom korekcji błędów H) dla sklepu, każdego turnieju i każdej kampanii — do pobrania jako gotowe do druku PNG (1024px) lub wektorowy SVG. Każda strona ma też przycisk Udostępnij uruchamiający natywne menu telefonu z kartą podglądu 1200×630 w WhatsApp, Discordzie i iMessage.",
+    "shareDemoBadge": "KOMPONENT NA ŻYWO · SHAREBUTTON I KODY QR",
+    "shareDemoTitle": "Przetestuj natywne udostępnianie",
+    "shareDemoDesc": "Na telefonach przycisk otwiera natywne menu udostępniania; na komputerach automatycznie kopiuje link do schowka.",
+    "shareBtnLabel": "Udostępnij",
+    "shareCopiedLabel": "Skopiowano link",
+    "shareSampleStore": "Udostępnij sklep",
+    "shareSampleTourney": "Udostępnij turniej",
+    "shareSampleCampaign": "Udostępnij kampanię",
+    "shareSampleGame": "Udostępnij grę",
+    "qrPrintTip": "Każdy kod QR korzysta z ERROR_CORRECT_H (30% zapasu korekcji) wokół białego znaku z logo GTS, dzięki czemu telefony skanują go błyskawicznie nawet z plakatów i stojaków.",
+    "secStepsEyebrow": "3 · ELASTYCZNE KLUBY, MOBILE UX I 2FA",
+    "secStepsTitle": "Konfiguracja i nowości w 4 krokach",
+    "steps": {
+      "s1Title": "Godziny „Na zapytanie” i Kluby Wirtualne",
+      "s1Body": "Kluby bez stałych godzin otwarcia włączają opcję „Godziny na zapytanie” w Panelu Klubu → Ustawienia. Społeczności online mogą włączyć tryb „Klub wirtualny”, a sklepy stacjonarne decydują, czy przypisywać do siebie gry wirtualne (np. z Discorda).",
+      "s1Tip": "Gdy przypisywanie gier wirtualnych do sklepu jest wyłączone, GTS nadal przypisuje mecze do aktywnych lig, do których zapisani są wszyscy gracze.",
+      "s2Title": "Mobilna szuflada filtrów i blokada zoomu",
+      "s2Body": "Na telefonach (< 768px) rozbudowane filtry zwijają się do kompaktowego paska ([Filtry] + [Sortuj] + [Widok]) otwierającego dolną szufladę jak w sklepach online, wraz z aktywnymi tagami do szybkiego czyszczenia. Blokada zoomu zapobiega przypadkowemu przybliżaniu ekranu.",
+      "s3Title": "Włącz Google Authenticator (2FA)",
+      "s3Body": "W Ustawieniach konta gracze i właściciele sklepów mogą włączyć 2FA (TOTP) z 8 jednorazowymi kodami zapasowymi. Dla kont SudoAdmin i Sales 2FA jest obowiązkowe.",
+      "s3Tip": "W razie utraty telefonu SudoAdmin może zresetować 2FA właściciela sklepu w /sudo-admin/users.",
+      "s4Title": "Zgłaszanie błędów i pomysłów na funkcje",
+      "s4Body": "Zarówno w ustawieniach użytkownika, jak i w ustawieniach sklepu znajduje się formularz pozwalający przełączać się między „Zgłoś błąd” i „Zaproponuj funkcję” z automatycznym kontekstem technicznym."
+    },
+    "secFeedbackEyebrow": "4 · FORMULARZ FEEDBACKU W APLIKACJI",
+    "secFeedbackTitle": "Zgłoszenia błędów i propozycje funkcji w akcji",
+    "secFeedbackDesc": "Przetestuj przełącznik między zgłaszaniem błędu a propozycją funkcji w prawdziwym komponencie poniżej (tryb demonstracyjny — bez wysyłania zgłoszeń).",
+    "feedbackDemoBadge": "KOMPONENT NA ŻYWO · BUGREPORTCARD",
+    "calloutTitle": "Dostęp dla gości bez logowania",
+    "calloutBody": "Publiczne strony sklepów, turniejów, kampanii i udostępnionych gier otwierają się bezpośrednio bez konta — logowanie pojawia się dopiero przy próbie dołączenia.",
+    "demoWidgets": {
+      "league": {
+        "statusActive": "Aktywna",
+        "statusUpcoming": "Planowana",
+        "statusCompleted": "Zakończona",
+        "allSystemsLabel": "Wszystkie systemy",
+        "daysLeftLabel": "Zostało {days} dni",
+        "seasonEndedLabel": "Sezon zakończony",
+        "playersUnit": "Graczy",
+        "gamesUnit": "Gier",
+        "winnerBannerPrefix": "Mistrz Sezonu",
+        "scoringHint": "Wynik ważony aktywnością (baza: {minGames} gier) · Ranking ELO",
+        "joinBtn": "Dołącz do ligi",
+        "leaveBtn": "Opuść",
+        "loginToJoinBtn": "Zaloguj się",
+        "emptyStandings": "Brak gier.",
+        "colRank": "Poz.",
+        "colPlayer": "Gracz",
+        "colGames": "Gry",
+        "colRecord": "W / R / P",
+        "colWinRate": "Skuteczność",
+        "colScore": "Wynik",
+        "colElo": "ELO"
+      },
+      "feedback": {
+        "badge": "FEEDBACK I WSPARCIE",
+        "title": "ZGŁOŚ BŁĄD LUB ZAPROPONUJ FUNKCJĘ",
+        "description": "Wysyłaj zgłoszenia prosto do zespołu z ustawień konta lub sklepu.",
+        "typeBugTab": "Zgłoś błąd",
+        "typeFeatureTab": "Zaproponuj funkcję",
+        "typeBugBadge": "Błąd",
+        "typeFeatureBadge": "Pomysł",
+        "titleLabel": "Krótki tytuł",
+        "titlePlaceholder": "np. Rezerwacja stołu na telefonie",
+        "featureTitleLabel": "Tytuł propozycji",
+        "featureTitlePlaceholder": "np. Eksport CSV tabeli ligi",
+        "categoryLabel": "Obszar",
+        "severityLabel": "Priorytet",
+        "descriptionLabel": "Co się stało?",
+        "descriptionPlaceholder": "Opisz problem jak najdokładniej...",
+        "featureDescriptionLabel": "Jak powinna działać ta funkcja?",
+        "featureDescriptionPlaceholder": "Opisz swój pomysł dokładnie...",
+        "stepsLabel": "Kroki do odtworzenia (opcjonalnie)",
+        "stepsPlaceholder": "1. Otwórz ...\n2. Kliknij ...",
+        "featureBenefitLabel": "Zastosowanie i korzyść (opcjonalnie)",
+        "featureBenefitPlaceholder": "W czym to pomoże Twojemu klubowi?",
+        "diagnosticsHint": "Strona, ekran, język i platforma są dołączane automatycznie.",
+        "submitBugBtn": "Wyślij zgłoszenie błędu",
+        "submitFeatureBtn": "Wyślij propozycję funkcji",
+        "successTicketCreated": "Demo wysłane! Zapisano pod referencją #{number}.",
+        "successSavedOnly": "Demo wysłane!",
+        "errorFallback": "Błąd wysyłania.",
+        "validationShortTitle": "Wpisz co najmniej 5 znaków w tytule.",
+        "validationShortDesc": "Wpisz co najmniej 10 znaków w opisie.",
+        "recentReportsTitle": "TWOJE OSTATNIE ZGŁOSZENIA",
+        "submittedBadge": "Przesłano",
+        "categories": {
+          "ui": "UI / Układ",
+          "booking": "Stoły i gry",
+          "tournaments": "Turnieje",
+          "campaigns": "Kampanie",
+          "leagues": "Ligi i ELO",
+          "discord": "Bot Discord",
+          "mobile": "Widok mobilny",
+          "account": "Konto i 2FA",
+          "store": "Zarządzanie sklepem",
+          "other": "Inne"
+        },
+        "severities": {
+          "low": "Niski",
+          "medium": "Średni",
+          "high": "Wysoki",
+          "critical": "Krytyczny"
+        }
+      }
+    }
   }
 }

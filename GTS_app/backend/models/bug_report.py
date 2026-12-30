@@ -1,4 +1,4 @@
-"""Persistent user & store-owner bug reports with optional GitHub Issue sync."""
+"""Persistent user & store-owner bug reports and feature requests with internal GitHub Issue sync."""
 
 from datetime import datetime, timezone
 import uuid
@@ -6,7 +6,7 @@ import uuid
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from extensions import db
-from .enums import BugReportCategory, BugReportSeverity, BugReportSource
+from .enums import BugReportCategory, BugReportSeverity, BugReportSource, BugReportType
 
 
 class BugReport(db.Model):
@@ -26,6 +26,11 @@ class BugReport(db.Model):
         index=True,
     )
 
+    report_type = db.Column(
+        db.String(16),
+        nullable=False,
+        default=BugReportType.BUG.value,
+    )
     source = db.Column(
         db.String(32),
         nullable=False,
@@ -60,10 +65,12 @@ class BugReport(db.Model):
     )
 
     def to_dict(self):
+        """User-safe serialization (never exposes internal GitHub repository URLs)."""
         return {
             "id": str(self.id),
             "user_id": str(self.user_id) if self.user_id else None,
             "club_id": str(self.club_id) if self.club_id else None,
+            "report_type": self.report_type or BugReportType.BUG.value,
             "source": self.source,
             "category": self.category,
             "severity": self.severity,
@@ -71,8 +78,7 @@ class BugReport(db.Model):
             "description": self.description,
             "steps_to_reproduce": self.steps_to_reproduce,
             "page_url": self.page_url,
-            "github_issue_number": self.github_issue_number,
-            "github_issue_url": self.github_issue_url,
-            "github_sync_status": self.github_sync_status,
+            "ticket_number": self.github_issue_number,
+            "status": "submitted",
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }

@@ -1,4 +1,4 @@
-"""In-app Bug Report endpoints for Users and Store Owners (with GitHub Issues sync)."""
+"""In-app Bug Report & Feature Request endpoints for Users and Store Owners."""
 
 import uuid
 
@@ -11,6 +11,7 @@ from models import (
     BugReportCategory,
     BugReportSeverity,
     BugReportSource,
+    BugReportType,
     Club,
     ClubEmployee,
     User,
@@ -22,6 +23,7 @@ bug_reports_bp = Blueprint("bug_reports", __name__)
 VALID_CATEGORIES = {c.value for c in BugReportCategory}
 VALID_SEVERITIES = {s.value for s in BugReportSeverity}
 VALID_SOURCES = {src.value for src in BugReportSource}
+VALID_TYPES = {rt.value for rt in BugReportType}
 
 
 def _parse_uuid(raw):
@@ -52,7 +54,7 @@ def _resolve_reporter_role(user: User, club: Club | None) -> str:
 @limiter.limit("5 per hour;20 per day")
 def submit_bug_report():
     user_id = _parse_uuid(get_jwt_identity())
-    user = User.query.get(user_id) if user_id else None
+    user = db.session.get(User, user_id) if user_id else None
     if not user:
         return jsonify({"msg": "Benutzer nicht gefunden."}), 404
 
@@ -69,6 +71,10 @@ def submit_bug_report():
     if steps and len(steps) > 3000:
         steps = steps[:3000]
 
+    report_type = str(data.get("report_type") or BugReportType.BUG.value).strip().lower()
+    if report_type not in VALID_TYPES:
+        report_type = BugReportType.BUG.value
+
     category = str(data.get("category") or BugReportCategory.OTHER.value).strip().lower()
     if category not in VALID_CATEGORIES:
         category = BugReportCategory.OTHER.value
@@ -84,7 +90,7 @@ def submit_bug_report():
     club = None
     club_uuid = _parse_uuid(data.get("club_id"))
     if club_uuid:
-        candidate = Club.query.get(club_uuid)
+        candidate = db.session.get(Club, club_uuid)
         if candidate:
             is_staff = (
                 user.is_app_admin
@@ -106,6 +112,7 @@ def submit_bug_report():
     report = BugReport(
         user_id=user.id,
         club_id=club.id if club else None,
+        report_type=report_type,
         source=source,
         category=category,
         severity=severity,
@@ -121,6 +128,7 @@ def submit_bug_report():
 
     issue_number, issue_url, sync_status = create_github_issue(
         report_id=str(report.id),
+        report_type=report.report_type,
         title=report.title,
         description=report.description,
         steps_to_reproduce=report.steps_to_reproduce,

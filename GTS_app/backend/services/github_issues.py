@@ -1,4 +1,4 @@
-"""GitHub Issues integration for in-app bug reports.
+"""GitHub Issues integration for in-app bug reports and feature requests.
 
 Reads credentials strictly from environment variables (.env):
 - GITHUB_BUG_REPORT_TOKEN: Fine-grained PAT with `Issues: Read and write` on target repo
@@ -12,7 +12,7 @@ from typing import Optional, Tuple
 
 import requests
 
-from models.enums import BugReportSource
+from models.enums import BugReportSource, BugReportType
 
 logger = logging.getLogger("gts.github_issues")
 
@@ -29,6 +29,7 @@ def _escape_table_cell(value: Optional[str]) -> str:
 def _build_issue_body(
     *,
     report_id: str,
+    report_type: str,
     description: str,
     steps_to_reproduce: Optional[str],
     source: str,
@@ -42,6 +43,7 @@ def _build_issue_body(
     page_url: Optional[str],
     client_meta: dict,
 ) -> str:
+    is_feature = report_type == BugReportType.FEATURE.value
     source_label = (
         "Store Owner Settings"
         if source == BugReportSource.STORE_SETTINGS.value
@@ -51,7 +53,7 @@ def _build_issue_body(
     git_hash = os.getenv("GIT_COMMIT_HASH", "unknown")
 
     lines = [
-        "## Bug Description",
+        "## Feature Request" if is_feature else "## Bug Description",
         "",
         description.strip(),
         "",
@@ -60,7 +62,7 @@ def _build_issue_body(
     if steps_to_reproduce and steps_to_reproduce.strip():
         lines.extend(
             [
-                "## Steps to Reproduce",
+                "## Use Case & Expected Benefit" if is_feature else "## Steps to Reproduce",
                 "",
                 steps_to_reproduce.strip(),
                 "",
@@ -74,9 +76,17 @@ def _build_issue_body(
             "| Field | Value |",
             "| --- | --- |",
             f"| Report ID | `{_escape_table_cell(report_id)}` |",
+            f"| Type | `{'feature' if is_feature else 'bug'}` |",
             f"| Source | {_escape_table_cell(source_label)} |",
             f"| Category | `{_escape_table_cell(category)}` |",
-            f"| Severity | `{_escape_table_cell(severity)}` |",
+        ]
+    )
+
+    if not is_feature:
+        lines.append(f"| Severity | `{_escape_table_cell(severity)}` |")
+
+    lines.extend(
+        [
             f"| Reporter | {_escape_table_cell(reporter_username)} (`{_escape_table_cell(reporter_id)}`) |",
             f"| Reporter Role | {_escape_table_cell(reporter_role)} |",
         ]
@@ -100,7 +110,7 @@ def _build_issue_body(
 
     lines.append(f"| Backend Build | `{_escape_table_cell(git_hash)}` |")
     lines.append("")
-    lines.append("_Submitted automatically via GameTableSync in-app bug reporter._")
+    lines.append("_Submitted automatically via GameTableSync in-app feedback form._")
 
     return "\n".join(lines)
 
@@ -117,12 +127,13 @@ def create_github_issue(
     reporter_username: str,
     reporter_id: str,
     reporter_role: str,
+    report_type: str = BugReportType.BUG.value,
     club_name: Optional[str] = None,
     club_slug: Optional[str] = None,
     page_url: Optional[str] = None,
     client_meta: Optional[dict] = None,
 ) -> Tuple[Optional[int], Optional[str], str]:
-    """Create a GitHub issue for a saved BugReport.
+    """Create a GitHub issue for a saved BugReport or Feature Request.
 
     Returns:
         (issue_number, issue_url, sync_status)
@@ -140,10 +151,13 @@ def create_github_issue(
         logger.error("Invalid GITHUB_BUG_REPORT_REPO format (expected owner/repo).")
         return None, None, "failed"
 
-    prefix = "Store" if source == BugReportSource.STORE_SETTINGS.value else "User"
-    issue_title = f"[Bug][{prefix}] {title.strip()}"[:220]
+    is_feature = report_type == BugReportType.FEATURE.value
+    type_tag = "Feature" if is_feature else "Bug"
+    source_tag = "Store" if source == BugReportSource.STORE_SETTINGS.value else "User"
+    issue_title = f"[{type_tag}][{source_tag}] {title.strip()}"[:220]
     issue_body = _build_issue_body(
         report_id=report_id,
+        report_type=report_type,
         description=description,
         steps_to_reproduce=steps_to_reproduce,
         source=source,
@@ -158,19 +172,22 @@ def create_github_issue(
         client_meta=client_meta or {},
     )
 
-    labels = [
-        "bug",
-        "store-owner-report" if source == BugReportSource.STORE_SETTINGS.value else "user-report",
-        f"severity:{severity}",
-        f"area:{category}",
-    ]
+    source_label = (
+        "store-owner-report"
+        if source == BugReportSource.STORE_SETTINGS.value
+        else "user-report"
+    )
+    if is_feature:
+        labels = ["enhancement", "feature-request", source_label, f"area:{category}"]
+    else:
+        labels = ["bug", source_label, f"severity:{severity}", f"area:{category}"]
 
     api_url = f"https://api.github.com/repos/{repo}/issues"
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": GITHUB_API_VERSION,
-        "User-Agent": "GameTableSync-BugReporter",
+        "User-Agent": "GameTableSync-Feedback",
     }
 
     try:

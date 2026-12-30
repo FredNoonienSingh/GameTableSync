@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock, patch
 import requests
 
-from models.enums import BugReportCategory, BugReportSeverity, BugReportSource
+from models.enums import BugReportCategory, BugReportSeverity, BugReportSource, BugReportType
 from services.github_issues import create_github_issue
 
 
@@ -116,3 +116,31 @@ def test_network_error_returns_failed_gracefully(monkeypatch):
         num, url, status = create_github_issue(**_sample_kwargs())
 
     assert (num, url, status) == (None, None, "failed")
+
+
+def test_feature_request_uses_feature_prefix_and_enhancement_labels(monkeypatch):
+    monkeypatch.setenv("IS_DEMO_INSTANCE", "false")
+    monkeypatch.setenv("GITHUB_BUG_REPORT_TOKEN", "fake-ci-token")
+
+    mock_resp = MagicMock(status_code=201)
+    mock_resp.json.return_value = {
+        "number": 108,
+        "html_url": "https://github.com/FredNoonienSingh/GameTableSync/issues/108",
+    }
+
+    with patch("services.github_issues.requests.post", return_value=mock_resp) as mock_post:
+        num, url, status = create_github_issue(
+            **_sample_kwargs(
+                report_type=BugReportType.FEATURE.value,
+                title="Add dark OLED contrast preset",
+                description="Store tablets in dim rooms would benefit from a pure black OLED mode.",
+            )
+        )
+
+    assert (num, status) == (108, "created")
+    sent_json = mock_post.call_args.kwargs["json"]
+    assert sent_json["title"].startswith("[Feature][Store]")
+    assert "## Feature Request" in sent_json["body"]
+    assert "enhancement" in sent_json["labels"]
+    assert "feature-request" in sent_json["labels"]
+    assert "bug" not in sent_json["labels"]

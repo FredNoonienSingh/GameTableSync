@@ -108,3 +108,8 @@ export enum BugReportSource {
     USER_SETTINGS = 'user_settings',
     STORE_SETTINGS = 'store_settings',
 }
+
+export enum BugReportType {
+    BUG = 'bug',
+    FEATURE = 'feature',
+}

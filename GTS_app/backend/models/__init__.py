@@ -2,6 +2,7 @@ from .enums import (
     BugReportCategory,
     BugReportSeverity,
     BugReportSource,
+    BugReportType,
     CampaignArchetype,
     CampaignStatus,
     ClubRole,
