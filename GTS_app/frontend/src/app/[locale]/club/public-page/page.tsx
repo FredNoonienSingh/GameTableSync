@@ -63,6 +63,8 @@ import {
   TournamentCard,
   TournamentBracketGraphic,
   SwissTournamentGraphic,
+  resolveClubTableStatus,
+  type TacticalTableLabels,
   type TacticalTableProps,
   type BracketRound,
   type SwissRound,
@@ -425,6 +427,21 @@ export default function ClubPublicPageSetup() {
     (t: any) => (t.category || 'tabletop').toLowerCase() === previewTourneyTab
   );
 
+  const previewTableLabels: TacticalTableLabels = {
+    badgeOpen: tSf('tableHud.badgeOpen'),
+    badgeEngaged: tSf('tableHud.badgeEngaged'),
+    badgeOnRequest: tSf('tableHud.badgeOnRequest'),
+    badgeOffline: tSf('tableHud.badgeOffline'),
+    footerReady: tSf('tableHud.footerReady'),
+    footerAvailableNow: tSf('tableHud.footerAvailableNow'),
+    footerOnRequest: tSf('tableHud.footerOnRequest'),
+    footerRequestSlot: tSf('tableHud.footerRequestSlot'),
+    footerOffline: tSf('tableHud.footerOffline'),
+    footerUnavailable: tSf('tableHud.footerUnavailable'),
+    footerInSession: tSf('tableHud.footerInSession'),
+    footerUntil: String(tSf.raw('tableHud.footerUntil')),
+  };
+
   const previewTacticalTables: TacticalTableProps[] = (
     publicPayload?.tables ||
     clubDetail?.tables ||
@@ -432,14 +449,28 @@ export default function ClubPublicPageSetup() {
   )
     .filter((t: any) => t.is_active !== false)
     .map((t: any) => {
+      const now = new Date();
+      const resolved = resolveClubTableStatus({
+        tableId: t.id,
+        isActive: t.is_active !== false,
+        serverLiveStatus: t.status === 'occupied' ? 'occupied' : null,
+        serverOccupiedUntil: t.occupied_until || null,
+        mode: 'live',
+        checkStart: now,
+        checkEnd: now,
+        openingHours: editOnRequest ? null : openingHours,
+        openingHoursOnRequest: Boolean(editOnRequest),
+        bookings: Array.isArray(publicPayload?.table_bookings) ? publicPayload.table_bookings : [],
+        blockers: Array.isArray(t.blockers) ? t.blockers : [],
+      });
       const supportsWargaming = Boolean(t.supports_wargaming ?? t.supports_tabletop);
       const category = supportsWargaming ? 'wargaming' : 'card_board';
       return {
         id: t.id,
         name: t.name,
         category,
-        status: t.status === 'occupied' ? 'occupied' : 'free',
-        occupiedUntil: t.occupied_until || null,
+        status: resolved.status,
+        occupiedUntil: resolved.occupiedUntil,
         dimensionsLabel:
           t.dimensions ||
           (category === 'wargaming'
@@ -794,7 +825,7 @@ export default function ClubPublicPageSetup() {
                       {tMgr('publicPage.liveBookingBadge')}
                     </Badge>
                   </Group>
-                  <TacticalTableGrid tables={previewTacticalTables} />
+                  <TacticalTableGrid tables={previewTacticalTables} labels={previewTableLabels} />
                 </Paper>
               )}
 

@@ -50,7 +50,8 @@
   "badges": {
     "publicStore": "Public • Boutique",
     "membersOnlyClub": "Membres uniquement • Club",
-    "publicVirtual": "Public • Virtuel"
+    "publicVirtual": "Public • Virtuel",
+    "onRequestClub": "Sur demande"
   },
   "card": {
     "statusPending": "EN ATTENTE",
@@ -96,7 +97,12 @@
     "descriptionLabel": "Description courte / Note (Optionnel)",
     "submit": "Lancer le défi",
     "virtualClubLabel": "Club virtuel (optionnel)",
-    "virtualClubPlaceholder": "Ouvert à tous ou choisir un club virtuel..."
+    "virtualClubPlaceholder": "Ouvert à tous ou choisir un club virtuel...",
+    "requestAtVenueTitle": "DEMANDER UNE PARTIE CHEZ {venue}",
+    "onRequestApprovalNotice": "Ce club ouvre sur rendez-vous : votre demande de partie sera transmise aux porte-clés pour confirmation du créneau.",
+    "tablesOnRequest": "{count} table(s) disponible(s) sur demande",
+    "venueClosedSlot": "La boutique / le club est fermé à cet horaire",
+    "requestSubmit": "Demander la partie"
   },
   "docsGuide": "Guide : Parties Libres"
 }

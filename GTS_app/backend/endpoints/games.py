@@ -1269,7 +1269,16 @@ def create_game():
         create_game_webhook(new_game)
         db.session.commit()
 
-        return jsonify({"msg": "Herausforderung erstellt!", "id": new_game.id}), 201
+        return jsonify({
+            "msg": (
+                "Spiel-Anfrage gesendet! Ein Schlüsselmeister bestätigt deinen Termin."
+                if not new_game.is_approved
+                else "Herausforderung erstellt!"
+            ),
+            "id": new_game.id,
+            "is_approved": bool(new_game.is_approved),
+            "opening_hours_on_request": bool(club and getattr(club, "opening_hours_on_request", False)),
+        }), 201
 
     except Exception as e:
         log(f"DEBUG [Games]: CRITICAL ERROR in create_game: {e}")

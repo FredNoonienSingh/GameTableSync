@@ -6,7 +6,13 @@ import {
   Alert, Badge, Button, Divider, Group, Modal, NumberInput, SegmentedControl,
   Select, SimpleGrid, Stack, Switch, Text, Textarea, TextInput,
 } from '@mantine/core';
-import { IconAlertTriangle, IconBuilding, IconDeviceDesktop, IconLock } from '@tabler/icons-react';
+import {
+  IconAlertTriangle,
+  IconBuilding,
+  IconClock,
+  IconDeviceDesktop,
+  IconLock,
+} from '@tabler/icons-react';
 import { type GameCategory } from '../../../lib/gameCategory';
 import { type ArmyListOption, type ClubDirectoryItem, type GameSystemConfigDto } from './types';
 
@@ -37,6 +43,12 @@ interface CreateChallengeModalProps {
   armyLists: ArmyListOption[];
   errorMsg?: string | null;
   onClearError?: () => void;
+  /** Optional locked store/club when requesting a game directly from a storefront */
+  lockedClub?: ClubDirectoryItem | null;
+  /** Optional initial date (YYYY-MM-DD), time (HH:MM), and duration (minutes) */
+  initialDate?: string;
+  initialTime?: string;
+  initialDurationMin?: number;
   onCreateChallenge: (payload: CreateChallengePayload) => Promise<boolean>;
 }
 
@@ -49,6 +61,10 @@ export function CreateChallengeModal({
   armyLists,
   errorMsg,
   onClearError,
+  lockedClub = null,
+  initialDate,
+  initialTime,
+  initialDurationMin,
   onCreateChallenge,
 }: CreateChallengeModalProps) {
   const t = useTranslations('Games');
@@ -71,28 +87,77 @@ export function CreateChallengeModal({
   const [createDescription, setCreateDescription] = useState<string>('');
   const [createRestrictions, setCreateRestrictions] = useState<Record<string, string>>({});
   const [availableTablesCount, setAvailableTablesCount] = useState<number | null>(null);
+  const [availabilityOnRequest, setAvailabilityOnRequest] = useState<boolean>(false);
+  const [availabilityIsOpenSlot, setAvailabilityIsOpenSlot] = useState<boolean>(true);
   const [checkingTables, setCheckingTables] = useState(false);
   const [creatingGame, setCreatingGame] = useState(false);
   const [createVirtualClubId, setCreateVirtualClubId] = useState<string | null>(null);
 
-  const physicalClubs = useMemo(() => clubs.filter((c) => !c.is_virtual), [clubs]);
+  const effectiveClubs = useMemo(() => {
+    if (!lockedClub) return clubs;
+    const exists = clubs.some((c) => c.id === lockedClub.id);
+    return exists ? clubs : [lockedClub, ...clubs];
+  }, [clubs, lockedClub]);
+
+  const physicalClubs = useMemo(
+    () => effectiveClubs.filter((c) => !c.is_virtual),
+    [effectiveClubs]
+  );
   const virtualClubs = useMemo(
     () =>
-      clubs.filter((c) =>
+      effectiveClubs.filter((c) =>
         Boolean(c.is_virtual || c.allow_virtual_games || c.accepts_virtual_games)
       ),
-    [clubs]
+    [effectiveClubs]
   );
 
   useEffect(() => {
     if (!opened) return;
+    if (initialDate) setCreateDate(initialDate);
+    if (initialTime) setCreateTime(initialTime);
+    if (initialDurationMin) setCreateDurationMin(initialDurationMin);
+
+    if (lockedClub) {
+      if (lockedClub.is_virtual) {
+        setCreateVenueMode('virtual');
+        setCreateVirtualClubId(lockedClub.id);
+        setCreateClubId(null);
+      } else {
+        setCreateVenueMode('venue');
+        setCreateClubId(lockedClub.id);
+        setCreateVirtualClubId(
+          lockedClub.allow_virtual_games || lockedClub.accepts_virtual_games
+            ? lockedClub.id
+            : null
+        );
+      }
+      const cats = (lockedClub.categories || []).map((c) =>
+        c.toLowerCase() === 'tabletop' ? 'wargaming' : c.toLowerCase()
+      );
+      if (category) {
+        setCreateCategory(category);
+      } else if (cats.length > 0 && (cats[0] === 'wargaming' || cats[0] === 'tcg' || cats[0] === 'rpg')) {
+        setCreateCategory(cats[0] as GameCategory);
+      }
+      return;
+    }
+
     if (category) {
       setCreateCategory(category);
     }
     if (!createClubId && physicalClubs.length > 0) {
       setCreateClubId(physicalClubs[0].id);
     }
-  }, [opened, category, physicalClubs, createClubId]);
+  }, [
+    opened,
+    category,
+    physicalClubs,
+    createClubId,
+    lockedClub,
+    initialDate,
+    initialTime,
+    initialDurationMin,
+  ]);
 
   const activeSystemConfig = useMemo(
     () => systemConfigs.find((s) => s.name === createSystem) || null,
@@ -121,8 +186,33 @@ export function CreateChallengeModal({
 
   const createSystemOptions = useMemo(() => {
     const matching = systemConfigs.filter((s) => s.category === createCategory);
+    if (lockedClub && Array.isArray(lockedClub.game_systems) && lockedClub.game_systems.length > 0) {
+      const clubSysSet = new Set(lockedClub.game_systems.map((n) => n.trim().toLowerCase()));
+      const clubMatching = matching.filter((s) => clubSysSet.has(s.name.trim().toLowerCase()));
+      if (clubMatching.length > 0) {
+        return clubMatching.map((s) => ({ value: s.name, label: s.name }));
+      }
+    }
     return matching.map((s) => ({ value: s.name, label: s.name }));
-  }, [systemConfigs, createCategory]);
+  }, [systemConfigs, createCategory, lockedClub]);
+
+  const categoryOptions = useMemo(() => {
+    const base: Array<{ value: GameCategory; label: string }> = [
+      { value: 'wargaming', label: t('categories.wargaming') },
+      { value: 'tcg', label: t('categories.tcg') },
+    ];
+    if (systemConfigs.some((s) => s.category === 'rpg')) {
+      base.push({ value: 'rpg', label: t('categories.rpg') });
+    }
+    if (lockedClub && Array.isArray(lockedClub.categories) && lockedClub.categories.length > 0) {
+      const allowed = new Set(
+        lockedClub.categories.map((c) => (c.toLowerCase() === 'tabletop' ? 'wargaming' : c.toLowerCase()))
+      );
+      const filtered = base.filter((o) => allowed.has(o.value));
+      if (filtered.length > 0) return filtered;
+    }
+    return base;
+  }, [t, systemConfigs, lockedClub]);
 
   useEffect(() => {
     if (
@@ -136,6 +226,8 @@ export function CreateChallengeModal({
   useEffect(() => {
     if (!opened || createVenueMode === 'virtual' || !createClubId || !createDate || !createTime) {
       setAvailableTablesCount(null);
+      setAvailabilityOnRequest(false);
+      setAvailabilityIsOpenSlot(true);
       return;
     }
     let cancelled = false;
@@ -152,10 +244,16 @@ export function CreateChallengeModal({
         if (!cancelled) {
           const list = Array.isArray(data) ? data : data?.available_tables || data?.tables || [];
           setAvailableTablesCount(Array.isArray(list) ? list.length : null);
+          setAvailabilityOnRequest(Boolean(data?.opening_hours_on_request));
+          setAvailabilityIsOpenSlot(data?.is_open_during_slot !== false);
         }
       })
       .catch(() => {
-        if (!cancelled) setAvailableTablesCount(null);
+        if (!cancelled) {
+          setAvailableTablesCount(null);
+          setAvailabilityOnRequest(false);
+          setAvailabilityIsOpenSlot(true);
+        }
       })
       .finally(() => {
         if (!cancelled) setCheckingTables(false);
@@ -176,14 +274,24 @@ export function CreateChallengeModal({
   ]);
 
   const selectedCreateClub = useMemo(
-    () => clubs.find((c) => c.id === createClubId) || null,
-    [clubs, createClubId]
+    () =>
+      lockedClub ??
+      effectiveClubs.find((c) => c.id === createClubId) ??
+      null,
+    [lockedClub, effectiveClubs, createClubId]
   );
   const selectedCreateClubIsMembersOnly = Boolean(
     selectedCreateClub &&
       (selectedCreateClub.is_private ||
         selectedCreateClub.is_outpost ||
         selectedCreateClub.tier === 'tier_1')
+  );
+  const isSelectedClubOnRequest = Boolean(
+    createVenueMode === 'venue' &&
+      (selectedCreateClub?.opening_hours_on_request || availabilityOnRequest)
+  );
+  const lockedCanToggleVirtual = Boolean(
+    lockedClub && !lockedClub.is_virtual && (lockedClub.allow_virtual_games || lockedClub.accepts_virtual_games)
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -224,7 +332,11 @@ export function CreateChallengeModal({
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t('createModal.title')}
+      title={
+        lockedClub
+          ? t('createModal.requestAtVenueTitle', { venue: lockedClub.name })
+          : t('createModal.title')
+      }
       size="lg"
       centered
       classNames={{
@@ -249,16 +361,31 @@ export function CreateChallengeModal({
             </Alert>
           )}
           <Group justify="space-between" align="center" wrap="wrap">
-            <SegmentedControl
-              size="xs"
-              className="gts-segmented"
-              value={createVenueMode}
-              onChange={(v) => setCreateVenueMode(v as 'venue' | 'virtual')}
-              data={[
-                { label: t('createModal.venueModeInPerson'), value: 'venue' },
-                { label: t('createModal.venueModeVirtual'), value: 'virtual' },
-              ]}
-            />
+            {(!lockedClub || lockedCanToggleVirtual) && (
+              <SegmentedControl
+                size="xs"
+                className="gts-segmented"
+                value={createVenueMode}
+                onChange={(v) => setCreateVenueMode(v as 'venue' | 'virtual')}
+                data={[
+                  { label: t('createModal.venueModeInPerson'), value: 'venue' },
+                  { label: t('createModal.venueModeVirtual'), value: 'virtual' },
+                ]}
+              />
+            )}
+
+            {lockedClub && !lockedCanToggleVirtual && (
+              <Group gap="xs">
+                {lockedClub.is_virtual ? (
+                  <IconDeviceDesktop size={16} className="gts-section-icon" />
+                ) : (
+                  <IconBuilding size={16} className="gts-section-icon" />
+                )}
+                <Text size="sm" fw={700} className="gts-text-heading">
+                  {lockedClub.name}
+                </Text>
+              </Group>
+            )}
 
             {createVenueMode === 'virtual' ? (
               <Badge
@@ -270,27 +397,50 @@ export function CreateChallengeModal({
                 {t('badges.publicVirtual')}
               </Badge>
             ) : selectedCreateClub ? (
-              <Badge
-                size="sm"
-                variant="outline"
-                className="gts-status-badge"
-                data-tone={selectedCreateClubIsMembersOnly ? 'warning' : 'success'}
-                leftSection={
-                  selectedCreateClubIsMembersOnly ? (
-                    <IconLock size={12} />
-                  ) : (
-                    <IconBuilding size={12} />
-                  )
-                }
-              >
-                {selectedCreateClubIsMembersOnly
-                  ? t('badges.membersOnlyClub')
-                  : t('badges.publicStore')}
-              </Badge>
+              <Group gap="xs">
+                {isSelectedClubOnRequest && (
+                  <Badge
+                    size="sm"
+                    variant="outline"
+                    className="gts-status-badge"
+                    data-tone="warning"
+                    leftSection={<IconClock size={12} />}
+                  >
+                    {t('badges.onRequestClub')}
+                  </Badge>
+                )}
+                <Badge
+                  size="sm"
+                  variant="outline"
+                  className="gts-status-badge"
+                  data-tone={selectedCreateClubIsMembersOnly ? 'warning' : 'success'}
+                  leftSection={
+                    selectedCreateClubIsMembersOnly ? (
+                      <IconLock size={12} />
+                    ) : (
+                      <IconBuilding size={12} />
+                    )
+                  }
+                >
+                  {selectedCreateClubIsMembersOnly
+                    ? t('badges.membersOnlyClub')
+                    : t('badges.publicStore')}
+                </Badge>
+              </Group>
             ) : null}
           </Group>
 
-          {createVenueMode === 'venue' && (
+          {isSelectedClubOnRequest && (
+            <Alert
+              className="gts-alert"
+              data-tone="info"
+              icon={<IconClock size={16} />}
+            >
+              {t('createModal.onRequestApprovalNotice')}
+            </Alert>
+          )}
+
+          {!lockedClub && createVenueMode === 'venue' && (
             <Select
               label={t('createModal.locationLabel')}
               placeholder={t('createModal.locationPlaceholder')}
@@ -309,7 +459,7 @@ export function CreateChallengeModal({
             />
           )}
 
-          {createVenueMode === 'virtual' && virtualClubs.length > 0 && (
+          {!lockedClub && createVenueMode === 'virtual' && virtualClubs.length > 0 && (
             <Select
               label={t('createModal.virtualClubLabel')}
               placeholder={t('createModal.virtualClubPlaceholder')}
@@ -329,10 +479,7 @@ export function CreateChallengeModal({
               label={t('createModal.categoryLabel')}
               value={createCategory}
               onChange={(v) => setCreateCategory((v as GameCategory) || 'wargaming')}
-              data={[
-                { value: 'wargaming', label: t('categories.wargaming') },
-                { value: 'tcg', label: t('categories.tcg') },
-              ]}
+              data={categoryOptions}
             />
             <Select
               label={t('createModal.systemLabel')}
@@ -532,11 +679,21 @@ export function CreateChallengeModal({
                   size="xs"
                   variant="outline"
                   className="gts-status-badge"
-                  data-tone={availableTablesCount > 0 ? 'success' : 'danger'}
+                  data-tone={
+                    availableTablesCount === 0
+                      ? 'danger'
+                      : isSelectedClubOnRequest
+                        ? 'warning'
+                        : 'success'
+                  }
                 >
                   {availableTablesCount > 0
-                    ? t('createModal.tablesAvailable', { count: availableTablesCount })
-                    : t('createModal.noTablesAvailable')}
+                    ? isSelectedClubOnRequest
+                      ? t('createModal.tablesOnRequest', { count: availableTablesCount })
+                      : t('createModal.tablesAvailable', { count: availableTablesCount })
+                    : !availabilityIsOpenSlot
+                      ? t('createModal.venueClosedSlot')
+                      : t('createModal.noTablesAvailable')}
                 </Badge>
               ) : null}
             </Group>
@@ -617,7 +774,9 @@ export function CreateChallengeModal({
                   !createListId)
               }
             >
-              {t('createModal.submit')}
+              {lockedClub || isSelectedClubOnRequest
+                ? t('createModal.requestSubmit')
+                : t('createModal.submit')}
             </Button>
           </Group>
         </Stack>

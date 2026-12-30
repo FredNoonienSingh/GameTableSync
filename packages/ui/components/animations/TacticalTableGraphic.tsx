@@ -9,10 +9,28 @@ import {
   IconClock,
   IconCircleCheck,
   IconRadar2,
+  IconPower,
+  IconCalendarQuestion,
 } from '@tabler/icons-react';
 
 export type TableCategory = 'wargaming' | 'card_board';
-export type TableStatus = 'free' | 'occupied';
+export type TableStatus = 'free' | 'occupied' | 'on_request' | 'offline';
+
+export interface TacticalTableLabels {
+  badgeOpen?: string;
+  badgeEngaged?: string;
+  badgeOnRequest?: string;
+  badgeOffline?: string;
+  footerReady?: string;
+  footerAvailableNow?: string;
+  footerOnRequest?: string;
+  footerRequestSlot?: string;
+  footerOffline?: string;
+  footerUnavailable?: string;
+  footerInSession?: string;
+  /** Template containing `{time}`, e.g. "BIS {time}" or "UNTIL {time}" */
+  footerUntil?: string;
+}
 
 export interface TacticalTableProps {
   id: string;
@@ -25,6 +43,8 @@ export interface TacticalTableProps {
   dimensionsLabel?: string;
   /** Highlights the table (accent border + glow), e.g. for the currently selected booking target */
   isSelected?: boolean;
+  /** Optional localized HUD labels */
+  labels?: TacticalTableLabels;
   onSelect?: (id: string) => void;
 }
 
@@ -80,12 +100,35 @@ export function TacticalTableGraphic({
   occupiedUntil,
   dimensionsLabel,
   isSelected = false,
+  labels,
   onSelect,
 }: TacticalTableProps) {
   const isOccupied = status === 'occupied';
+  const isOnRequest = status === 'on_request';
+  const isOffline = status === 'offline';
   const { formattedUntil, remainingText, isOvertime } = useTableCountdown(occupiedUntil, status);
 
   const defaultDims = category === 'wargaming' ? '60" × 44" SECTOR' : 'TCG / BOARD POD';
+
+  const badgeIcon = isOccupied ? (
+    <IconRadar2 size={12} className="gts-spin-slow" />
+  ) : isOnRequest ? (
+    <IconCalendarQuestion size={12} />
+  ) : isOffline ? (
+    <IconPower size={12} />
+  ) : (
+    <IconCircleCheck size={12} />
+  );
+
+  const badgeText = isOccupied
+    ? (labels?.badgeEngaged ?? 'ENGAGED')
+    : isOnRequest
+      ? (labels?.badgeOnRequest ?? 'ON REQUEST')
+      : isOffline
+        ? (labels?.badgeOffline ?? 'OFFLINE')
+        : (labels?.badgeOpen ?? 'OPEN');
+
+  const untilTemplate = labels?.footerUntil ?? 'UNTIL {time}';
 
   return (
     <motion.div
@@ -93,7 +136,7 @@ export function TacticalTableGraphic({
       data-status={status}
       data-category={category}
       data-selected={isSelected ? 'true' : undefined}
-      whileHover={{ y: -4, scale: 1.01 }}
+      whileHover={isOffline ? undefined : { y: -4, scale: 1.01 }}
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
       onClick={() => onSelect?.(id)}
     >
@@ -127,15 +170,9 @@ export function TacticalTableGraphic({
         <Badge
           variant="light"
           className="gts-table-badge"
-          leftSection={
-            isOccupied ? (
-              <IconRadar2 size={12} className="gts-spin-slow" />
-            ) : (
-              <IconCircleCheck size={12} />
-            )
-          }
+          leftSection={badgeIcon}
         >
-          {isOccupied ? 'ENGAGED' : 'OPEN'}
+          {badgeText}
         </Badge>
       </Group>
 
@@ -158,7 +195,7 @@ export function TacticalTableGraphic({
         </div>
       </div>
 
-      {/* Bottom Telemetry Bar: Free status or Occupied Datetime Countdown */}
+      {/* Bottom Telemetry Bar: Free, Occupied Countdown, On Request, or Offline */}
       <div className="gts-table-footer">
         <AnimatePresence mode="wait">
           {isOccupied ? (
@@ -172,7 +209,9 @@ export function TacticalTableGraphic({
               <Group gap={6} align="center">
                 <IconClock size={14} className="gts-table-active-icon" />
                 <Text size="xs" className="gts-telemetry-label">
-                  {formattedUntil ? `UNTIL ${formattedUntil}` : 'IN SESSION'}
+                  {formattedUntil
+                    ? untilTemplate.replace('{time}', formattedUntil)
+                    : (labels?.footerInSession ?? 'IN SESSION')}
                 </Text>
               </Group>
 
@@ -181,6 +220,42 @@ export function TacticalTableGraphic({
                   <span>{remainingText}</span>
                 </div>
               )}
+            </motion.div>
+          ) : isOnRequest ? (
+            <motion.div
+              key="on-request-hud"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="gts-table-telemetry-row"
+            >
+              <Group gap={6} align="center">
+                <span className="gts-status-dot-on-request" />
+                <Text size="xs" className="gts-telemetry-label">
+                  {labels?.footerOnRequest ?? 'BY APPOINTMENT'}
+                </Text>
+              </Group>
+              <Text size="xs" className="gts-telemetry-meta">
+                {labels?.footerRequestSlot ?? 'REQUEST SLOT'}
+              </Text>
+            </motion.div>
+          ) : isOffline ? (
+            <motion.div
+              key="offline-hud"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="gts-table-telemetry-row"
+            >
+              <Group gap={6} align="center">
+                <span className="gts-status-dot-offline" />
+                <Text size="xs" className="gts-telemetry-label">
+                  {labels?.footerOffline ?? 'VENUE CLOSED'}
+                </Text>
+              </Group>
+              <Text size="xs" className="gts-telemetry-meta">
+                {labels?.footerUnavailable ?? 'OFFLINE'}
+              </Text>
             </motion.div>
           ) : (
             <motion.div
@@ -193,11 +268,11 @@ export function TacticalTableGraphic({
               <Group gap={6} align="center">
                 <span className="gts-status-dot-free" />
                 <Text size="xs" className="gts-telemetry-label">
-                  READY FOR DEPLOYMENT
+                  {labels?.footerReady ?? 'READY FOR DEPLOYMENT'}
                 </Text>
               </Group>
               <Text size="xs" className="gts-telemetry-meta">
-                AVAILABLE NOW
+                {labels?.footerAvailableNow ?? 'AVAILABLE NOW'}
               </Text>
             </motion.div>
           )}
@@ -444,10 +519,11 @@ function CardBoardSurface({ isOccupied }: { isOccupied: boolean }) {
  * ========================================================================== */
 export interface TacticalTableGridProps {
   tables: TacticalTableProps[];
+  labels?: TacticalTableLabels;
   onSelectTable?: (id: string) => void;
 }
 
-export function TacticalTableGrid({ tables, onSelectTable }: TacticalTableGridProps) {
+export function TacticalTableGrid({ tables, labels, onSelectTable }: TacticalTableGridProps) {
   return (
     <SimpleGrid
       cols={{ base: 1, sm: 2, md: 3, lg: 4 }}
@@ -458,6 +534,7 @@ export function TacticalTableGrid({ tables, onSelectTable }: TacticalTableGridPr
         <TacticalTableGraphic
           key={table.id}
           {...table}
+          labels={table.labels ?? labels}
           isSelected={table.isSelected}
           onSelect={onSelectTable ?? table.onSelect}
         />

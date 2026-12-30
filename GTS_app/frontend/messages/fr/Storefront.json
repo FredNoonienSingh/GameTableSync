@@ -33,7 +33,9 @@
     "noteLabel": "Note (optionnel)",
     "notePlaceholder": "ex. Partie à 2000 pts",
     "requestBtn": "Demander une réservation",
-    "onRequestNotice": "Lieu sur demande : choisissez le créneau souhaité — votre demande de réservation sera confirmée par le club."
+    "onRequestNotice": "Lieu sur demande : choisissez le créneau souhaité — votre demande de réservation sera confirmée par le club.",
+    "statusOnRequest": "Sur demande",
+    "statusOffline": "Hors ligne / Fermé"
   },
   "hero": {
     "privateBadge": "PRIVÉ",
@@ -80,5 +82,30 @@
     "swissNotStarted": "La ronde 1 n'a pas encore commencé.",
     "standingsLabel": "Classement"
   },
-  "defaultGalleryName": "IMPRESSIONS // GALERIE"
+  "defaultGalleryName": "IMPRESSIONS // GALERIE",
+  "tableHud": {
+    "badgeOpen": "LIBRE",
+    "badgeEngaged": "OCCUPÉE",
+    "badgeOnRequest": "SUR DEMANDE",
+    "badgeOffline": "HORS LIGNE",
+    "footerReady": "PRÊTE AU DÉPLOIEMENT",
+    "footerAvailableNow": "DISPONIBLE",
+    "footerOnRequest": "SUR RENDEZ-VOUS",
+    "footerRequestSlot": "DEMANDER UN CRÉNEAU",
+    "footerOffline": "FERMÉ ACTUELLEMENT",
+    "footerUnavailable": "HORS LIGNE",
+    "footerInSession": "PARTIE EN COURS",
+    "footerUntil": "JUSQU'À {time}"
+  },
+  "games": {
+    "sectionTitle": "PARTIES LIBRES & DEMANDES DE PARTIE ({count})",
+    "requestGameBtn": "Demander une partie",
+    "empty": "Aucune partie libre prévue dans ce lieu pour le moment. Proposez la première partie !",
+    "statusOpen": "Ouverte",
+    "statusMatched": "Confirmée",
+    "statusPendingApproval": "En attente de validation",
+    "viewGameBtn": "Voir la partie",
+    "requestConfirmed": "Demande de partie publiée ! D'autres joueurs peuvent maintenant vous rejoindre.",
+    "requestPendingApproval": "Demande de partie envoyée ! Un responsable ou porte-clés confirmera votre créneau."
+  }
 }

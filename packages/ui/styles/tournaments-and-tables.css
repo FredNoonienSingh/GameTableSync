@@ -302,6 +302,24 @@
   box-shadow: 0 0 8px var(--table-active-color);
 }
 
+.gts-status-dot-on-request {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--table-active-color);
+  background: color-mix(in srgb, var(--table-active-color) 28%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--table-active-color) 55%, transparent);
+}
+
+.gts-status-dot-offline {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1.5px solid var(--gts-text-muted);
+  opacity: 0.75;
+}
+
 .gts-countdown-pill {
   font-family: var(--mantine-font-family-monospace, monospace);
   font-size: 0.75rem;

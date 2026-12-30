@@ -53,6 +53,7 @@ export interface ClubDirectoryItem {
   accepts_virtual_games?: boolean;
   is_outpost?: boolean;
   categories?: string[];
+  game_systems?: string[];
   membership_status?: 'Pending' | 'Approved' | null;
   is_owner_or_staff?: boolean;
 }

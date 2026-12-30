@@ -33,7 +33,9 @@
     "noteLabel": "Notiz (optional)",
     "notePlaceholder": "z.B. 2000 Pkt. Match",
     "requestBtn": "Tisch-Reservierung anfragen",
-    "onRequestNotice": "Auf-Anfrage-Modus: Wähle einfach deinen Wunschtermin — deine Reservierung wird vom Club-Team bzw. Schlüsselmeister bestätigt."
+    "onRequestNotice": "Auf-Anfrage-Modus: Wähle einfach deinen Wunschtermin — deine Reservierung wird vom Club-Team bzw. Schlüsselmeister bestätigt.",
+    "statusOnRequest": "Auf Anfrage",
+    "statusOffline": "Offline / Geschlossen"
   },
   "hero": {
     "privateBadge": "PRIVAT",
@@ -80,5 +82,30 @@
     "swissNotStarted": "Runde 1 wurde noch nicht gestartet.",
     "standingsLabel": "Tabelle"
   },
-  "defaultGalleryName": "IMPRESSIONEN // GALERIE"
+  "defaultGalleryName": "IMPRESSIONEN // GALERIE",
+  "tableHud": {
+    "badgeOpen": "FREI",
+    "badgeEngaged": "BELEGT",
+    "badgeOnRequest": "AUF ANFRAGE",
+    "badgeOffline": "OFFLINE",
+    "footerReady": "EINSATZBEREIT",
+    "footerAvailableNow": "JETZT VERFÜGBAR",
+    "footerOnRequest": "NACH VEREINBARUNG",
+    "footerRequestSlot": "TERMIN ANFRAGEN",
+    "footerOffline": "AKTUELL GESCHLOSSEN",
+    "footerUnavailable": "OFFLINE",
+    "footerInSession": "SPIEL LÄUFT",
+    "footerUntil": "BIS {time}"
+  },
+  "games": {
+    "sectionTitle": "PICKUP GAMES & SPIEL ANFRAGEN ({count})",
+    "requestGameBtn": "Spiel anfragen",
+    "empty": "Aktuell keine offenen Pickup Games an diesem Standort. Frag einfach dein erstes Match an!",
+    "statusOpen": "Offen",
+    "statusMatched": "Bestätigt",
+    "statusPendingApproval": "Wartet auf Freigabe",
+    "viewGameBtn": "Match ansehen",
+    "requestConfirmed": "Spiel-Anfrage veröffentlicht! Andere Spieler können deinem Match jetzt beitreten.",
+    "requestPendingApproval": "Spiel-Anfrage gesendet! Ein Schlüsselmeister oder Store-Admin bestätigt deinen Wunschtermin."
+  }
 }

@@ -50,6 +50,8 @@ import {
   BugReportSource,
   QRCodeModal,
   TacticalTableGrid,
+  resolveClubTableStatus,
+  type TacticalTableLabels,
   type TacticalTableProps,
 } from '@gts/ui';
 import {
@@ -116,6 +118,7 @@ const DEFAULT_OPENING_HOURS: Record<
 export default function ClubOverviewPage() {
   const locale = useLocale();
   const tMgr = useTranslations('ClubManager');
+  const tSf = useTranslations('Storefront');
   const tQr = useTranslations('QRCode');
   const [qrOpen, setQrOpen] = useState(false);
   const {
@@ -627,22 +630,42 @@ export default function ClubOverviewPage() {
     clubDetail.tier === 'tier_4' ||
     Boolean((tierLimits as any)?.can_edit_logo_and_description);
 
+  const tableStatusLabels: TacticalTableLabels = {
+    badgeOpen: tSf('tableHud.badgeOpen'),
+    badgeEngaged: tSf('tableHud.badgeEngaged'),
+    badgeOnRequest: tSf('tableHud.badgeOnRequest'),
+    badgeOffline: tSf('tableHud.badgeOffline'),
+    footerReady: tSf('tableHud.footerReady'),
+    footerAvailableNow: tSf('tableHud.footerAvailableNow'),
+    footerOnRequest: tSf('tableHud.footerOnRequest'),
+    footerRequestSlot: tSf('tableHud.footerRequestSlot'),
+    footerOffline: tSf('tableHud.footerOffline'),
+    footerUnavailable: tSf('tableHud.footerUnavailable'),
+    footerInSession: tSf('tableHud.footerInSession'),
+    footerUntil: String(tSf.raw('tableHud.footerUntil')),
+  };
+
   const tacticalTableItems: TacticalTableProps[] = (clubDetail.tables || []).map((t) => {
     const now = new Date();
-    const activeRes = reservations.find(
-      (r) =>
-        r.table_id === t.id &&
-        r.is_approved &&
-        new Date(r.start_time) <= now &&
-        new Date(r.end_time) >= now
-    );
+    const resolved = resolveClubTableStatus({
+      tableId: t.id,
+      isActive: t.is_active !== false,
+      mode: 'live',
+      checkStart: now,
+      checkEnd: now,
+      openingHours: editOnRequest ? null : openingHours,
+      openingHoursOnRequest: Boolean(editOnRequest),
+      bookings: reservations,
+      blockers: (t.schedules || []).filter((s) => s.is_blocked),
+      approvedOnly: true,
+    });
     const supportsWargaming = Boolean(t.supports_wargaming ?? t.supports_tabletop);
     return {
       id: t.id,
       name: t.name,
       category: supportsWargaming ? 'wargaming' : 'card_board',
-      status: activeRes ? 'occupied' : 'free',
-      occupiedUntil: activeRes?.end_time || null,
+      status: resolved.status,
+      occupiedUntil: resolved.occupiedUntil,
       dimensionsLabel: t.dimensions || (supportsWargaming ? '60" × 44"' : 'TCG / RPG Pod'),
     };
   });
@@ -1190,7 +1213,7 @@ export default function ClubOverviewPage() {
 
               {tacticalTableItems.length > 0 && (
                 <Box my="md" data-gts-theme={clubDetail.theme_config?.preset || 'gts'}>
-                  <TacticalTableGrid tables={tacticalTableItems} />
+                  <TacticalTableGrid tables={tacticalTableItems} labels={tableStatusLabels} />
                 </Box>
               )}
 

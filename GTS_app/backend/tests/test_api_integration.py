@@ -303,3 +303,124 @@ def test_bug_report_endpoint_validation_persistence_and_github_sync(client):
     assert any(r["id"] == report["id"] and r["ticket_number"] == 77 for r in reports)
     assert any(r["id"] == feat_report["id"] and r["report_type"] == "feature" for r in reports)
     assert all("github_issue_url" not in r for r in reports)
+
+
+def test_table_statuses_for_on_request_and_closed_venues_and_game_request(flask_app, client):
+    from datetime import datetime, timedelta
+    from extensions import db
+    from models import Club, ClubTable, User
+    from models.licence import ClubLicense, LicenseStatus, LicenseTier
+
+    with flask_app.app_context():
+        owner = User(
+            display_name="VenueStatusOwner",
+            email="venue-status@example.test",
+            password_hash=generate_password_hash("VenuePass123!"),
+        )
+        db.session.add(owner)
+        db.session.flush()
+
+        lic = ClubLicense(
+            owner_id=owner.id,
+            tier=LicenseTier.STRONGHOLD.value,
+            status=LicenseStatus.ACTIVE.value,
+            valid_until=None,
+        )
+        db.session.add(lic)
+        db.session.flush()
+
+        # 1) On-request store/club: active table must report 'on_request', NEVER 'free'
+        on_req_club = Club(
+            owner_id=owner.id,
+            license_id=lic.id,
+            name="On Request Tabletop Club",
+            slug="on-request-club-ci",
+            address_city="Munich",
+            opening_hours_on_request=True,
+            categories=["wargaming"],
+        )
+        db.session.add(on_req_club)
+        db.session.flush()
+        db.session.add(
+            ClubTable(
+                club_id=on_req_club.id,
+                name="Table Req 1",
+                supports_wargaming=True,
+                is_active=True,
+            )
+        )
+
+        # 2) Closed store (all weekdays closed): active table must report 'offline', NEVER 'free'
+        closed_hours = {str(d): {"is_open": False, "open": "10:00", "close": "18:00"} for d in range(7)}
+        closed_store = Club(
+            owner_id=owner.id,
+            license_id=lic.id,
+            name="Closed Tabletop Store",
+            slug="closed-store-ci",
+            address_city="Hamburg",
+            opening_hours_on_request=False,
+            opening_hours=closed_hours,
+            categories=["wargaming"],
+        )
+        db.session.add(closed_store)
+        db.session.flush()
+        db.session.add(
+            ClubTable(
+                club_id=closed_store.id,
+                name="Table Closed 1",
+                supports_wargaming=True,
+                is_active=True,
+            )
+        )
+        db.session.commit()
+        on_req_club_id = on_req_club.id
+
+    # Verify on-request public storefront reports 'on_request' (not 'free')
+    res_req = client.get("/api/clubs/on-request-club-ci/public")
+    assert res_req.status_code == 200
+    data_req = res_req.get_json()
+    assert data_req["is_open_now"] is False
+    assert len(data_req["tables"]) == 1
+    assert data_req["tables"][0]["status"] == "on_request"
+
+    # Verify closed store public storefront reports 'offline' (not 'free')
+    res_closed = client.get("/api/clubs/closed-store-ci/public")
+    assert res_closed.status_code == 200
+    data_closed = res_closed.get_json()
+    assert data_closed["is_open_now"] is False
+    assert len(data_closed["tables"]) == 1
+    assert data_closed["tables"][0]["status"] == "offline"
+
+    # Verify a player can request a pickup game directly at the on-request venue (pending approval)
+    login = client.post(
+        "/api/login",
+        json={"email": "commander@example.test", "password": "StrongPassword123!"},
+    )
+    token = login.get_json()["access_token"]
+    start_dt = (datetime.utcnow() + timedelta(days=2)).replace(hour=18, minute=0, second=0, microsecond=0)
+    create_res = client.post(
+        "/api/games",
+        headers=_auth(token),
+        json={
+            "club_id": on_req_club_id,
+            "is_virtual": False,
+            "system": "Warhammer 40k",
+            "required_table_type": "wargaming",
+            "format_type": "1v1",
+            "points": 2000,
+            "army": "Necrons",
+            "start_time": start_dt.isoformat(),
+            "duration_minutes": 180,
+            "description": "Casual 2k match request",
+        },
+    )
+    assert create_res.status_code == 201
+    created_body = create_res.get_json()
+    assert created_body["is_approved"] is False
+    assert created_body["opening_hours_on_request"] is True
+
+    # Newly requested game shows up in the storefront pickup_games list
+    refreshed = client.get("/api/clubs/on-request-club-ci/public")
+    assert refreshed.status_code == 200
+    pickup_games = refreshed.get_json()["pickup_games"]
+    assert any(g["id"] == created_body["id"] and g["is_approved"] is False for g in pickup_games)
