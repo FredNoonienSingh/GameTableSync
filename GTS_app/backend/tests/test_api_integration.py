@@ -181,6 +181,7 @@ def test_public_storefront_on_request_virtual_games_and_qr(flask_app, client):
     assert qr_svg.status_code == 200
     assert qr_svg.mimetype == "image/svg+xml"
     assert b"<svg" in qr_svg.data
+    assert b'id="gts-qr-logo"' in qr_svg.data
 
     # Strict allowlist blocks arbitrary kinds & unknown slugs
     assert client.get("/api/qr?kind=external&target=https://evil.test").status_code == 400
