@@ -2591,22 +2591,33 @@ def generate_entity_qr_code():
     safe_slug = ""
     path = ""
 
+    def _as_uuid_str(val: str) -> str | None:
+        try:
+            return str(uuid.UUID(val))
+        except (ValueError, TypeError):
+            return None
+
     if kind == "store":
-        club = Club.query.filter_by(slug=target).first() or db.session.get(Club, target)
+        club = Club.query.filter_by(slug=target).first()
+        if not club:
+            target_uuid = _as_uuid_str(target)
+            club = db.session.get(Club, target_uuid) if target_uuid else None
         if not club:
             return jsonify({"msg": "Store oder Club nicht gefunden."}), 404
         title = club.name
         safe_slug = club.slug
         path = f"/{locale}/s/{club.slug}"
     elif kind == "tournament":
-        tourney = db.session.get(Tournament, target)
+        target_uuid = _as_uuid_str(target)
+        tourney = db.session.get(Tournament, target_uuid) if target_uuid else None
         if not tourney:
             return jsonify({"msg": "Turnier nicht gefunden."}), 404
         title = tourney.name
         safe_slug = slugify(tourney.name) or tourney.id[:8]
         path = f"/{locale}/tournaments/{tourney.id}"
     else:
-        campaign = db.session.get(Campaign, target)
+        target_uuid = _as_uuid_str(target)
+        campaign = db.session.get(Campaign, target_uuid) if target_uuid else None
         if not campaign:
             return jsonify({"msg": "Kampagne nicht gefunden."}), 404
         title = campaign.name
