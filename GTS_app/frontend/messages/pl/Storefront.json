@@ -33,7 +33,9 @@
     "noteLabel": "Notatka (opcjonalnie)",
     "notePlaceholder": "np. gra na 2000 pkt",
     "requestBtn": "Wyślij prośbę o rezerwację",
-    "onRequestNotice": "Tryb na zapytanie: wybierz preferowany termin — Twoja prośba o rezerwację zostanie potwierdzona przez obsługę klubu."
+    "onRequestNotice": "Tryb na zapytanie: wybierz preferowany termin — Twoja prośba o rezerwację zostanie potwierdzona przez obsługę klubu.",
+    "statusOnRequest": "Na zapytanie",
+    "statusOffline": "Offline / Zamknięte"
   },
   "hero": {
     "privateBadge": "PRYWATNE",
@@ -80,5 +82,30 @@
     "swissNotStarted": "Runda 1 jeszcze się nie rozpoczęła.",
     "standingsLabel": "Tabela"
   },
-  "defaultGalleryName": "GALERIA // ZDJĘCIA"
+  "defaultGalleryName": "GALERIA // ZDJĘCIA",
+  "tableHud": {
+    "badgeOpen": "WOLNY",
+    "badgeEngaged": "ZAJĘTY",
+    "badgeOnRequest": "NA ZAPYTANIE",
+    "badgeOffline": "OFFLINE",
+    "footerReady": "GOTOWY DO GRY",
+    "footerAvailableNow": "DOSTĘPNY TERAZ",
+    "footerOnRequest": "PO UZGODNIENIU",
+    "footerRequestSlot": "ZAPROPONUJ TERMIN",
+    "footerOffline": "LOKAL ZAMKNIĘTY",
+    "footerUnavailable": "OFFLINE",
+    "footerInSession": "ROZGRYWKA TRWA",
+    "footerUntil": "DO {time}"
+  },
+  "games": {
+    "sectionTitle": "GRY TOWARZYSKIE I ZAPYTANIA O GRĘ ({count})",
+    "requestGameBtn": "Poproś o grę",
+    "empty": "Brak otwartych gier w tej lokalizacji. Zaproponuj pierwszy mecz!",
+    "statusOpen": "Otwarta",
+    "statusMatched": "Potwierdzona",
+    "statusPendingApproval": "Oczekuje na akceptację",
+    "viewGameBtn": "Zobacz mecz",
+    "requestConfirmed": "Prośba o grę opublikowana! Inni gracze mogą już dołączyć do meczu.",
+    "requestPendingApproval": "Prośba o grę wysłana! Klucznik lub administrator lokalu potwierdzi wybrany termin."
+  }
 }

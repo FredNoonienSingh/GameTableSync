@@ -688,9 +688,20 @@ export {
   TacticalTableGraphic, 
   TacticalTableGrid, 
   type TacticalTableProps,
+  type TacticalTableLabels,
   type TableCategory,
   type TableStatus
 } from './components/animations/TacticalTableGraphic';
+export {
+  isVenueOpenAt,
+  resolveClubTableStatus,
+  type OpeningHoursDayConfig,
+  type OpeningHoursMap,
+  type TableBlockerEntry,
+  type TableBookingEntry,
+  type ResolveClubTableStatusInput,
+  type ResolvedTableStatus,
+} from './utils/tableStatus';
 
 export {
   TournamentBracketGraphic,

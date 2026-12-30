@@ -50,7 +50,8 @@
   "badges": {
     "publicStore": "Publiczne • Sklep",
     "membersOnlyClub": "Tylko członkowie • Klub",
-    "publicVirtual": "Publiczne • Wirtualne"
+    "publicVirtual": "Publiczne • Wirtualne",
+    "onRequestClub": "Na zapytanie"
   },
   "card": {
     "statusPending": "OCZEKUJĄCE",
@@ -96,7 +97,12 @@
     "descriptionLabel": "Krótki opis / Notatka (Opcjonalnie)",
     "submit": "Rozpocznij wyzwanie",
     "virtualClubLabel": "Wirtualny klub (opcjonalnie)",
-    "virtualClubPlaceholder": "Otwarte dla wszystkich lub wybierz wirtualny klub..."
+    "virtualClubPlaceholder": "Otwarte dla wszystkich lub wybierz wirtualny klub...",
+    "requestAtVenueTitle": "POPROŚ O GRĘ W {venue}",
+    "onRequestApprovalNotice": "Ten klub działa po wcześniejszym uzgodnieniu: Twoje zapytanie o grę trafi do kluczników do potwierdzenia terminu.",
+    "tablesOnRequest": "{count} stół/stoły dostępne na zapytanie",
+    "venueClosedSlot": "Sklep / klub jest zamknięty w tych godzinach",
+    "requestSubmit": "Wyślij prośbę o grę"
   },
   "docsGuide": "Poradnik: Gry Otwarte"
 }

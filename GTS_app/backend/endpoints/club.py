@@ -88,6 +88,65 @@ def slugify(value: str) -> str:
     return re.sub(r"[\s-]+", "-", value).strip("-")
 
 
+def _is_club_open_at(club: Club, check_start: datetime, check_end: datetime | None = None) -> bool:
+    """Return True if a physical club with fixed hours is open across [check_start, check_end].
+
+    Clubs with `opening_hours_on_request=True` or `is_virtual=True` are NOT open on fixed hours,
+    so this returns False for live-open status checks (callers check `opening_hours_on_request`
+    separately when deciding whether requests are allowed).
+    """
+    if getattr(club, "is_virtual", False) or getattr(club, "opening_hours_on_request", False):
+        return False
+
+    st = check_start.replace(tzinfo=None) if check_start.tzinfo is not None else check_start
+    et = (
+        (check_end.replace(tzinfo=None) if check_end.tzinfo is not None else check_end)
+        if check_end is not None
+        else st + timedelta(minutes=1)
+    )
+    store_hours = club.opening_hours
+    if not isinstance(store_hours, dict) or not store_hours:
+        return True
+
+    weekday_str = str(st.weekday())
+    day_cfg = store_hours.get(weekday_str)
+    if not isinstance(day_cfg, dict) or not day_cfg.get("is_open", True):
+        return False
+
+    open_str = day_cfg.get("open")
+    close_str = day_cfg.get("close")
+    if open_str and close_str:
+        try:
+            target_date = st.date()
+            s_open = datetime.combine(target_date, time.fromisoformat(open_str))
+            s_close = datetime.combine(target_date, time.fromisoformat(close_str))
+        except ValueError:
+            return False
+        if s_close <= s_open:
+            s_close = s_close + timedelta(days=1)
+        if st < s_open or et > s_close:
+            return False
+    return True
+
+
+def _compute_club_table_live_status(
+    club: Club, table: ClubTable, now: datetime, is_occupied: bool
+) -> str:
+    """Compute canonical live table status: 'occupied' | 'offline' | 'on_request' | 'free'.
+
+    Tables at closed stores or explicitly blocked tables NEVER report 'free' (they report
+    'offline'). Tables at on-request clubs NEVER report 'free' (they report 'on_request'
+    unless occupied or explicitly blocked/inactive).
+    """
+    if is_occupied:
+        return "occupied"
+    if not table.is_open_during(now, now + timedelta(minutes=1)):
+        return "offline"
+    if bool(getattr(club, "opening_hours_on_request", False)):
+        return "on_request"
+    return "free"
+
+
 def find_available_club_tables(
     club_id: str,
     category: str | None,
@@ -115,6 +174,15 @@ def find_available_club_tables(
         overlap_query = overlap_query.filter(Game.id != exclude_game_id)
 
     busy_table_ids = {g.table_id for g in overlap_query.all()}
+
+    res_overlap_query = ClubTableReservation.query.filter(
+        ClubTableReservation.club_id == club_id,
+        ClubTableReservation.status == ReservationStatus.APPROVED.value,
+        ClubTableReservation.start_time < end_time,
+        ClubTableReservation.end_time > start_time,
+    )
+    busy_table_ids.update(r.table_id for r in res_overlap_query.all())
+
     return [t for t in capable_tables if t.id not in busy_table_ids]
 
 
@@ -970,6 +1038,9 @@ def get_public_club_page(slug_or_id):
                 }
                 for s in t.schedules.filter_by(is_blocked=True).all()
             ]
+            live_status = _compute_club_table_live_status(
+                club, t, now, bool(occupied_until)
+            )
             enriched_tables.append({
                 "id": t.id,
                 "name": t.name,
@@ -979,15 +1050,53 @@ def get_public_club_page(slug_or_id):
                 "dimensions": t.dimensions,
                 "max_players": t.max_players,
                 "is_active": t.is_active,
-                "status": "occupied" if occupied_until else "free",
+                "status": live_status,
                 "occupied_until": occupied_until,
                 "blockers": blockers,
             })
 
+    upcoming_club_games = (
+        Game.query.filter(
+            Game.club_id == club.id,
+            Game.status.in_([GameStatus.OPEN.value, GameStatus.MATCHED.value]),
+            Game.start_time >= now - timedelta(hours=2),
+        )
+        .order_by(Game.start_time.asc())
+        .limit(20)
+        .all()
+    )
+    creator_ids = {g.created_by_id for g in upcoming_club_games if g.created_by_id}
+    creators_by_id = (
+        {u.id: u.display_name for u in User.query.filter(User.id.in_(creator_ids)).all()}
+        if creator_ids
+        else {}
+    )
+    serialized_pickup_games = [
+        {
+            "id": g.id,
+            "system": g.system,
+            "category": g.required_table_type or "wargaming",
+            "format_type": g.format_type,
+            "points": g.points,
+            "start_time": g.start_time.isoformat() if g.start_time else None,
+            "end_time": g.end_time.isoformat() if g.end_time else None,
+            "status": g.status,
+            "is_approved": bool(g.is_approved),
+            "is_virtual": bool(g.is_virtual),
+            "description": g.description,
+            "creator_name": creators_by_id.get(g.created_by_id, "Spieler"),
+            "players_count": len(g.participations) if g.participations is not None else 1,
+            "max_players": 4 if g.format_type == "2v2" else 2,
+        }
+        for g in upcoming_club_games
+    ]
+
     return jsonify({
         **base_data,
+        "is_open_now": _is_club_open_at(club, now),
         "tables": enriched_tables,
         "table_bookings": table_bookings,
+        "pickup_games": serialized_pickup_games,
         "is_outpost": is_outpost,
         "is_private": is_private_page,
         "is_virtual": is_virtual_club,
@@ -1644,13 +1753,18 @@ def check_club_table_availability(club_id):
     except ValueError:
         return jsonify({"msg": "Ungültiges Datumsformat."}), 400
 
+    club = db.session.get(Club, club_id)
     free_tables = find_available_club_tables(club_id, category, start_time, end_time)
+    is_on_request = bool(club and getattr(club, "opening_hours_on_request", False))
+    is_open_slot = bool(club and (_is_club_open_at(club, start_time, end_time) or is_on_request))
 
     return jsonify({
         "club_id": club_id,
         "category": category,
         "start_time": start_time.isoformat(),
         "end_time": end_time.isoformat(),
+        "opening_hours_on_request": is_on_request,
+        "is_open_during_slot": is_open_slot,
         "available_count": len(free_tables),
         "available_tables": [
             {
@@ -1732,7 +1846,7 @@ def manage_table_reservations(club_id):
                 "table_name": tbl.name if tbl else "Auto",
                 "user_id": g.created_by_id,
                 "user_name": creator.display_name if creator else "LFG Match",
-                "system": f"{g.system} ({g.points} Pkt.)",
+                "system": f"{g.system} ({g.points} Pkt.)" if g.points else g.system,
                 "start_time": g.start_time.isoformat(),
                 "end_time": g.end_time.isoformat() if g.end_time else g.start_time.isoformat(),
                 "status": ReservationStatus.APPROVED.value if g.is_approved else ReservationStatus.PENDING.value,

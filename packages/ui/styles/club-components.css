@@ -162,6 +162,24 @@
   --table-active-color: var(--gfx-accent);
 }
 
+.gts-table-card[data-status="on_request"] {
+  --table-active-color: var(--gts-warning, #f59f00);
+  border-style: dashed;
+}
+
+.gts-table-card[data-status="offline"] {
+  --table-active-color: var(--gts-text-muted, #909296);
+  opacity: 0.72;
+  cursor: default;
+  filter: saturate(0.35);
+}
+
+.gts-table-card[data-status="offline"]:hover {
+  border-color: color-mix(in srgb, var(--table-active-color) 38%, transparent);
+  box-shadow: var(--gts-shadow-card),
+              inset 0 0 24px color-mix(in srgb, var(--table-active-color) 6%, transparent);
+}
+
 .gts-table-active-icon {
   color: var(--table-active-color);
 }

@@ -33,7 +33,9 @@
     "noteLabel": "Note (optional)",
     "notePlaceholder": "e.g. 2000 pts match",
     "requestBtn": "Request Table Reservation",
-    "onRequestNotice": "On-Request Venue: Pick any preferred time slot — your reservation request will be confirmed by the club keymaster."
+    "onRequestNotice": "On-Request Venue: Pick any preferred time slot — your reservation request will be confirmed by the club keymaster.",
+    "statusOnRequest": "On Request",
+    "statusOffline": "Offline / Closed"
   },
   "hero": {
     "privateBadge": "PRIVATE",
@@ -80,5 +82,30 @@
     "swissNotStarted": "Round 1 has not started yet.",
     "standingsLabel": "Standings"
   },
-  "defaultGalleryName": "IMPRESSIONS // GALLERY"
+  "defaultGalleryName": "IMPRESSIONS // GALLERY",
+  "tableHud": {
+    "badgeOpen": "OPEN",
+    "badgeEngaged": "ENGAGED",
+    "badgeOnRequest": "ON REQUEST",
+    "badgeOffline": "OFFLINE",
+    "footerReady": "READY FOR DEPLOYMENT",
+    "footerAvailableNow": "AVAILABLE NOW",
+    "footerOnRequest": "BY APPOINTMENT",
+    "footerRequestSlot": "REQUEST SLOT",
+    "footerOffline": "VENUE CLOSED",
+    "footerUnavailable": "OFFLINE",
+    "footerInSession": "IN SESSION",
+    "footerUntil": "UNTIL {time}"
+  },
+  "games": {
+    "sectionTitle": "PICKUP GAMES & GAME REQUESTS ({count})",
+    "requestGameBtn": "Request a Game",
+    "empty": "No open pickup games at this location yet. Be the first to request a match!",
+    "statusOpen": "Open",
+    "statusMatched": "Matched",
+    "statusPendingApproval": "Pending Approval",
+    "viewGameBtn": "View Match",
+    "requestConfirmed": "Game request published! Other players can now join your match.",
+    "requestPendingApproval": "Game request sent! A keymaster or store admin will confirm your requested time."
+  }
 }

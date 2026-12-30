@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, time as dt_time
+from datetime import datetime, time as dt_time, timedelta
 from enum import Enum
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from extensions import db
@@ -267,21 +267,29 @@ class ClubTable(db.Model):
         if not self.is_active:
             return False
 
-        target_date = start_time.date()
-        weekday_str = str(start_time.weekday())
+        st = start_time.replace(tzinfo=None) if start_time.tzinfo is not None else start_time
+        et = end_time.replace(tzinfo=None) if end_time.tzinfo is not None else end_time
+
+        target_date = st.date()
+        weekday_str = str(st.weekday())
 
         on_request = bool(self.club and getattr(self.club, "opening_hours_on_request", False))
         store_hours = None if on_request else (self.club.opening_hours if self.club else None)
-        if isinstance(store_hours, dict) and weekday_str in store_hours:
-            day_cfg = store_hours[weekday_str] or {}
-            if not day_cfg.get("is_open", True):
+        if isinstance(store_hours, dict) and store_hours:
+            day_cfg = store_hours.get(weekday_str)
+            if not isinstance(day_cfg, dict) or not day_cfg.get("is_open", True):
                 return False
             open_str = day_cfg.get("open")
             close_str = day_cfg.get("close")
             if open_str and close_str:
-                s_open = datetime.combine(target_date, dt_time.fromisoformat(open_str))
-                s_close = datetime.combine(target_date, dt_time.fromisoformat(close_str))
-                if start_time < s_open or end_time > s_close:
+                try:
+                    s_open = datetime.combine(target_date, dt_time.fromisoformat(open_str))
+                    s_close = datetime.combine(target_date, dt_time.fromisoformat(close_str))
+                except ValueError:
+                    return False
+                if s_close <= s_open:
+                    s_close = s_close + timedelta(days=1)
+                if st < s_open or et > s_close:
                     return False
 
         date_overrides = self.schedules.filter_by(specific_date=target_date, is_blocked=True).all()
@@ -290,7 +298,7 @@ class ClubTable(db.Model):
                 return False
             block_start = datetime.combine(target_date, s.open_time)
             block_end = datetime.combine(target_date, s.close_time)
-            if start_time < block_end and end_time > block_start:
+            if st < block_end and et > block_start:
                 return False
 
         return True

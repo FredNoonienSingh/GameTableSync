@@ -50,7 +50,8 @@
   "badges": {
     "publicStore": "Public • Store",
     "membersOnlyClub": "Members Only • Club",
-    "publicVirtual": "Public • Virtual"
+    "publicVirtual": "Public • Virtual",
+    "onRequestClub": "On Request"
   },
   "card": {
     "statusPending": "PENDING",
@@ -96,7 +97,12 @@
     "descriptionLabel": "Short Description / Note (Optional)",
     "submit": "Launch Challenge",
     "virtualClubLabel": "Virtual Club (optional)",
-    "virtualClubPlaceholder": "Open to everyone or pick a Virtual Club..."
+    "virtualClubPlaceholder": "Open to everyone or pick a Virtual Club...",
+    "requestAtVenueTitle": "REQUEST A GAME AT {venue}",
+    "onRequestApprovalNotice": "This club opens by appointment: your game request will be sent to the keymasters and awaits time confirmation.",
+    "tablesOnRequest": "{count} table(s) available on request",
+    "venueClosedSlot": "Store / club is closed at this time",
+    "requestSubmit": "Request Game"
   },
   "docsGuide": "Guide: Pickup Games"
 }
