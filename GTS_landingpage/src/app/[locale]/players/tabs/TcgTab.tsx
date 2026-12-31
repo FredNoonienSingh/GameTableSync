@@ -14,7 +14,6 @@ import {
   SubSection,
   FanningCardsGraphic,
   CardCycloneGraphic,
-  AnimatedContainerBackground
 } from '@gts/ui';
 
 export function TcgTab() {
@@ -22,7 +21,6 @@ export function TcgTab() {
 
   return (
     <>
-    <AnimatedContainerBackground/>
       <Section
         badge={t('companion.badge')}
         title={t('companion.title')}

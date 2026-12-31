@@ -277,12 +277,15 @@ export function TournamentMatchupGraphic({
               <Group gap={4}>
                 <IconClock size={12} className="gts-text-accent" />
                 <Text size="10px" fw={700} className="gts-text-accent">
-                  {new Date(pair.handInBy).toLocaleString(locale === 'de' ? 'de-DE' : 'en-GB', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {new Date(pair.handInBy).toLocaleString(
+                    locale === 'de' ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'pl' ? 'pl-PL' : 'en-GB',
+                    {
+                      day: '2-digit',
+                      month: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    }
+                  )}
                 </Text>
               </Group>
             )}

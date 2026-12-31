@@ -36,7 +36,7 @@ export function AccountSectionOutline({
         className="gts-panel-header"
       >
         <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
-          <Stack gap="xs" className="gts-flex-1" style={{ minWidth: 260 }}>
+          <Stack gap="xs" className="gts-grow-260">
             <Group gap="xs">
               <Badge variant="outline" size="sm" className="brand-logo gts-game-meta-tag">
                 {badge}

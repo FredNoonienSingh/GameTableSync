@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Paper,
   Title,
@@ -57,6 +57,7 @@ function getLicenseSlotStats(lic: ClubLicenseDto) {
 
 export default function ClubLicensesPage() {
   const t = useTranslations('Billing');
+  const locale = useLocale();
   const {
     licenses,
     tiersMap,
@@ -68,6 +69,23 @@ export default function ClubLicensesPage() {
     type: 'success' | 'error';
     msg: string;
   } | null>(null);
+  const [togglingRenewId, setTogglingRenewId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === 'success') {
+      setStatusBanner({
+        type: 'success',
+        msg: t('licenses.checkoutSuccessNotice'),
+      });
+      void refreshSession();
+      const retryTimer = window.setTimeout(() => {
+        void refreshSession();
+      }, 2500);
+      return () => window.clearTimeout(retryTimer);
+    }
+  }, [refreshSession, t]);
 
   // Fortress of Terra (tier_4) extra store slot state
   const [slotLicenseId, setSlotLicenseId] = useState<string | null>(null);
@@ -195,11 +213,35 @@ export default function ClubLicensesPage() {
     }
   };
 
+  const handleToggleAutoRenew = async (lic: ClubLicenseDto, enableAutoRenew: boolean) => {
+    setTogglingRenewId(lic.id);
+    setStatusBanner(null);
+    try {
+      const res = await fetch(`/api/billing/licenses/${lic.id}/auto-renew`, {
+        method: 'PUT',
+        headers: getClubAuthHeaders(),
+        body: JSON.stringify({ auto_renew: enableAutoRenew }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setStatusBanner({ type: 'success', msg: data.msg });
+        await refreshSession();
+      } else {
+        setStatusBanner({
+          type: 'error',
+          msg: data.msg || t('licenses.errorAutoRenew'),
+        });
+      }
+    } finally {
+      setTogglingRenewId(null);
+    }
+  };
+
   const handleOpenStripePortal = async () => {
     const res = await fetch('/api/billing/portal', {
       method: 'POST',
       headers: getClubAuthHeaders(),
-      body: JSON.stringify({ return_url: window.location.href }),
+      body: JSON.stringify({ return_url: window.location.href, locale }),
     });
     const data = await res.json();
     if (res.ok) {
@@ -269,6 +311,7 @@ export default function ClubLicensesPage() {
               <Table.Th>{t('licenses.colTier')}</Table.Th>
               <Table.Th>{t('licenses.colStores')}</Table.Th>
               <Table.Th>{t('licenses.colPrice')}</Table.Th>
+              <Table.Th>{t('licenses.colRenewal')}</Table.Th>
               <Table.Th>{t('licenses.colUpgrade')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
@@ -383,6 +426,98 @@ export default function ClubLicensesPage() {
                         price: (lic.price_eur ?? 0).toFixed(2),
                       })}
                     </Text>
+                  </Table.Td>
+                  <Table.Td>
+                    {(() => {
+                      const dateLocale =
+                        locale === 'de'
+                          ? 'de-DE'
+                          : locale === 'fr'
+                            ? 'fr-FR'
+                            : locale === 'pl'
+                              ? 'pl-PL'
+                              : 'en-GB';
+                      const formattedDate = lic.valid_until
+                        ? new Date(lic.valid_until).toLocaleDateString(dateLocale)
+                        : null;
+                      const canToggleRenew = Boolean(
+                        lic.status === 'active' &&
+                          !lic.is_trial &&
+                          lic.stripe_subscription_id
+                      );
+
+                      if (lic.status === 'past_due') {
+                        return (
+                          <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="danger">
+                            {t('licenses.statusPastDue')}
+                          </Badge>
+                        );
+                      }
+                      if (lic.status === 'canceled') {
+                        return (
+                          <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="muted">
+                            {t('licenses.statusCanceled')}
+                          </Badge>
+                        );
+                      }
+                      if (lic.is_trial) {
+                        return (
+                          <Stack gap={4}>
+                            <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="accent">
+                              {t('licenses.statusTrial')}
+                            </Badge>
+                            {formattedDate && (
+                              <Text size="xs" className="gts-text-muted">
+                                {t('licenses.endsOn', { date: formattedDate })}
+                              </Text>
+                            )}
+                          </Stack>
+                        );
+                      }
+                      if (!lic.valid_until && !lic.stripe_subscription_id) {
+                        return (
+                          <Badge size="xs" variant="outline" className="gts-status-badge" data-tone="success">
+                            {t('licenses.statusUnlimited')}
+                          </Badge>
+                        );
+                      }
+
+                      const isCanceling = Boolean(lic.cancel_at_period_end);
+                      return (
+                        <Stack gap={4}>
+                          <Badge
+                            size="xs"
+                            variant="outline"
+                            className="gts-status-badge"
+                            data-tone={isCanceling ? 'warning' : 'success'}
+                          >
+                            {isCanceling
+                              ? t('licenses.autoRenewOff')
+                              : t('licenses.autoRenewOn')}
+                          </Badge>
+                          {formattedDate && (
+                            <Text size="xs" className="gts-text-muted">
+                              {isCanceling
+                                ? t('licenses.endsOn', { date: formattedDate })
+                                : t('licenses.renewsOn', { date: formattedDate })}
+                            </Text>
+                          )}
+                          {canToggleRenew && (
+                            <Button
+                              size="compact-xs"
+                              variant="default"
+                              className={isCanceling ? 'gts-btn-primary' : 'gts-btn-ghost'}
+                              loading={togglingRenewId === lic.id}
+                              onClick={() => handleToggleAutoRenew(lic, isCanceling)}
+                            >
+                              {isCanceling
+                                ? t('licenses.resumeAutoRenew')
+                                : t('licenses.pauseAutoRenew')}
+                            </Button>
+                          )}
+                        </Stack>
+                      );
+                    })()}
                   </Table.Td>
                   <Table.Td>
                     {availableUpgrades.length === 0 ? (

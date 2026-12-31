@@ -14,6 +14,7 @@ from models import (
     ArmyList,
     Faction,
 )
+from models.club import MembershipStatus
 
 
 def log(msg):
@@ -152,7 +153,7 @@ def is_approved_club_member_or_staff(user_id: str | None, club_id: str | None) -
     if not member:
         return False
     status_val = getattr(member.status, "value", member.status)
-    return str(status_val) == "Approved"
+    return str(status_val) == MembershipStatus.APPROVED.value
 
 
 def get_accessible_private_club_ids(user_id: str | None) -> set[str]:
@@ -176,7 +177,7 @@ def get_accessible_private_club_ids(user_id: str | None) -> set[str]:
     approved_member_ids = {
         m.club_id
         for m in member_rows
-        if str(getattr(m.status, "value", m.status)) == "Approved"
+        if str(getattr(m.status, "value", m.status)) == MembershipStatus.APPROVED.value
     }
     return owned_ids | emp_ids | approved_member_ids
 

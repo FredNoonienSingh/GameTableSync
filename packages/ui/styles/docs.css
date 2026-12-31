@@ -13,11 +13,20 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  padding-top: var(--gts-navbar-height, 70px);
+  padding-top: calc(var(--gts-navbar-height, 70px) + var(--gts-safe-top, 0px));
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
+}
+
+@media (max-width: 62em) {
+  .gts-docs-page-root,
+  .gts-docs-shell-wrap {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 .gts-docs-article {

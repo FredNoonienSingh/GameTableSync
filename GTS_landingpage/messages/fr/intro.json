@@ -12,7 +12,9 @@
       "days": "JOURS",
       "hours": "HRS",
       "minutes": "MIN",
-      "seconds": "SEC"
+      "seconds": "SEC",
+      "launchedBadge": "SYSTÈME EN LIGNE",
+      "launchedTitle": "GAMETABLESYNC EST EN LIGNE !"
     }
   },
   "split": {
@@ -20,7 +22,7 @@
     "title": "COMMENT LES DEUX CÔTÉS Y GAGNENT",
     "subtitle": "GameTableSync connecte directement les boutiques, clubs et organisateurs de tournois avec leurs joueurs — en 4 langues.",
     "b2b": {
-      "badge": "B2B • BOUTIQUES, CLUBS & TOS",
+      "badge": "BOUTIQUES, CLUBS & TOS",
       "title": "POUR BOUTIQUES & ASSOCIATIONS",
       "subtitle": "Tous les outils pour gérer votre salle, vos tables, votre serveur Discord et votre équipe au même endroit.",
       "bullet1": "Vitrine dédiée (votreboutique.gametablesync.com) avec aperçu visiteur/membre et mode privé pour clubs",
@@ -32,7 +34,7 @@
       "cta": "Découvrir l'offre Boutiques & Clubs"
     },
     "b2c": {
-      "badge": "B2C • HUB JOUEURS",
+      "badge": "HUB JOUEUR",
       "freeTag": "0,00 € À VIE",
       "title": "POUR JOUEURS & GROUPES",
       "subtitle": "De la création de liste à la réservation de table jusqu'à la partie en direct — tout dans une seule app.",

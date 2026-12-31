@@ -15,10 +15,10 @@
       "cta": "Try 40K Battle Companion Demo"
     },
     "companionTcg": {
-      "badge": "LIVE GAME COMPANION • TCG",
-      "title": "TCG MATCH COMPANION",
-      "description": "4-player Life Counter, Commander Damage matrix, round timer, and tournament clock for Commander pods, weeklies, and Store Championships.",
-      "cta": "Try TCG Match Companion Demo"
+      "badge": "LIVE GAME COMPANION • MAGIC: THE GATHERING",
+      "title": "MAGIC: THE GATHERING COMPANION",
+      "description": "4-player Commander & 1v1 life counter, commander damage matrix, poison counters, and round timer for weekly pods and store championships.",
+      "cta": "Try Magic: The Gathering Companion"
     },
     "deckbuilderAndRoster": {
       "badge": "DECKBUILDER & NEWRECRUIT JSON",
@@ -46,7 +46,7 @@
     "freeForeverTag": "FOREVER €0.00",
     "title": "FREE FOR PLAYERS FOREVER – ACROSS THE ENTIRE UNIVERSE",
     "description": "GameTableSync costs individual players nothing—not today, not tomorrow, and not even in the 41st Millennium. Table booking, Pickup Games, tournaments, Deckbuilder, NewRecruit JSON viewer, Live Companions, and your global ELO profile remain free forever.",
-    "cta": "LAUNCH LIVE DEMO"
+    "cta": "GET STARTED FREE"
   },
   "switcher": {
     "badge": "SYSTEM SELECTION",
@@ -117,8 +117,8 @@
         "description": "Build and manage your decks, check format legality, and attach verified decklists directly to tournaments and challenges."
       },
       "subIngame": {
-        "title": "LIVE TCG MATCH COMPANION",
-        "description": "4-player Commander life counter with Commander damage matrix, round timer, and tournament clock, plus companions for Yu-Gi-Oh!, Pokémon, and Leader TCGs."
+        "title": "MAGIC: THE GATHERING LIVE COMPANION",
+        "description": "4-player Commander & 1v1 life counter for Magic: The Gathering with commander damage matrix, round timer, plus companions for other TCGs."
       },
       "subDraft": {
         "title": "POD TABLE RESERVATIONS & PICKUP MATCHES",

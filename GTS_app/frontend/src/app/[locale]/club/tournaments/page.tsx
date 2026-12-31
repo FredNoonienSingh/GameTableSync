@@ -251,7 +251,7 @@ export default function ClubTournamentsPage() {
       setStatusBanner({ type: 'success', msg: data.msg });
       await loadTournaments();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Paarungs-Fehler.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('tournaments.pairingError') });
     }
   };
 
@@ -286,7 +286,7 @@ export default function ClubTournamentsPage() {
       setJudgeEmployeeId(null);
       await loadTournaments();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Judge konnte nicht hinzugefügt werden.' });
+      setStatusBanner({ type: 'error', msg: data.msg || t('tournaments.addJudgeError') });
     }
   };
 
@@ -645,7 +645,7 @@ export default function ClubTournamentsPage() {
                 <Table.Th>{t('tournaments.colTournament')}</Table.Th>
                 <Table.Th>{t('common.system')}</Table.Th>
                 <Table.Th>{t('tournaments.colMode')}</Table.Th>
-                <Table.Th>Judges</Table.Th>
+                <Table.Th>{t('tournaments.colJudges')}</Table.Th>
                 <Table.Th>{t('common.player')}</Table.Th>
                 <Table.Th>{t('common.status')}</Table.Th>
                 <Table.Th>{t('tournaments.colControls')}</Table.Th>
@@ -1077,6 +1077,13 @@ export default function ClubTournamentsPage() {
           downloadPngBtn: tQr('downloadPngBtn'),
           downloadSvgBtn: tQr('downloadSvgBtn'),
           loadError: tQr('loadError'),
+          modeQr: tQr('modeQr'),
+          modePoster: tQr('modePoster'),
+          posterThemeDark: tQr('posterThemeDark'),
+          posterThemeLight: tQr('posterThemeLight'),
+          posterHint: tQr('posterHint'),
+          openPrintHtmlBtn: tQr('openPrintHtmlBtn'),
+          downloadPosterSvgBtn: tQr('downloadPosterSvgBtn'),
         }}
       />
     </Stack>

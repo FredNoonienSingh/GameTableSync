@@ -12,7 +12,9 @@
       "days": "TAGE",
       "hours": "STD",
       "minutes": "MIN",
-      "seconds": "SEK"
+      "seconds": "SEK",
+      "launchedBadge": "SYSTEM ONLINE",
+      "launchedTitle": "GAMETABLESYNC IST LIVE!"
     }
   },
   "split": {
@@ -20,7 +22,7 @@
     "title": "WIE BEIDE SEITEN PROFITIEREN",
     "subtitle": "GameTableSync verbindet Game Stores, Vereine und Turnier-Organisatoren direkt mit ihren Spielern — in 4 Sprachen.",
     "b2b": {
-      "badge": "B2B • STORES, VEREINE & TOS",
+      "badge": "STORES, VEREINE & TOS",
       "title": "FÜR STORES & VEREINE",
       "subtitle": "Alle Werkzeuge für deinen Spielbetrieb, deine Tische, deinen Discord-Server und dein Team in einer Zentrale.",
       "bullet1": "Eigene Storefront (deinladen.gametablesync.com) mit Live-Split-View & Privat-Modus für Vereine",
@@ -32,7 +34,7 @@
       "cta": "Für Stores, Clubs & TOs entdecken"
     },
     "b2c": {
-      "badge": "B2C • SPIELER-HUB",
+      "badge": "SPIELER-HUB",
       "freeTag": "DAUERHAFT 0,00 €",
       "title": "FÜR SPIELER & GRUPPEN",
       "subtitle": "Vom Listenbau über die Tischbuchung bis zum Live-Match — alles für deine Spiele an einem Ort.",

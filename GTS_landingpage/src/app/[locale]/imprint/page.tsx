@@ -12,43 +12,18 @@ export default function ImprintPage() {
   const locale = useLocale();
 
   return (
-    <main
-      style={{
-        position: 'relative',
-        overflowX: 'hidden',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
       <SimpleHeader href={`/${locale}`} />
 
-      <Container size="md" py={{ base: 60, md: 100 }} style={{ flex: 1, position: 'relative', zIndex: 2 }}>
+      <Container size="md" py={{ base: 60, md: 100 }} className="gts-legal-container">
         <Stack gap="xl">
-          <Title
-            order={1}
-             
-            className="brand-logo"
-            style={{
-              fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-              textShadow: '0 4px 25px rgba(24, 100, 255, 0.35)',
-            }}
-          >
+          <Title order={1} className="brand-logo gts-legal-title">
             {t('title')}
           </Title>
 
-          <Paper
-            p={{ base: 'lg', sm: 'xl' }}
-            radius="md"
-            style={{
-              backgroundColor: 'rgba(20, 22, 27, 0.88)',
-              border: '1px solid rgba(24, 100, 255, 0.25)',
-              borderLeft: '4px solid #1864ff',
-              backdropFilter: 'blur(8px)',
-            }}
-          >
+          <Paper p={{ base: 'lg', sm: 'xl' }} radius="md" className="gts-legal-paper">
             <Stack gap="lg">
               {/* 1. § 5 DDG Provider Identification */}
               <Box>

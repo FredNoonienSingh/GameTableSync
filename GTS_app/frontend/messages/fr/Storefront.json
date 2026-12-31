@@ -33,7 +33,7 @@
     "noteLabel": "Note (optionnel)",
     "notePlaceholder": "ex. Partie à 2000 pts",
     "requestBtn": "Demander une réservation",
-    "onRequestNotice": "Lieu sur demande : choisissez le créneau souhaité — votre demande de réservation sera confirmée par le club.",
+    "onRequestNotice": "Ouvert sur rendez-vous — choisissez votre créneau pour validation.",
     "statusOnRequest": "Sur demande",
     "statusOffline": "Hors ligne / Fermé"
   },
@@ -65,7 +65,7 @@
     "sectionTitle": "HORAIRES D'OUVERTURE",
     "closed": "Fermé",
     "onRequestBadge": "Sur demande",
-    "onRequestDesc": "Ce club n'a pas d'horaires fixes. Les tables et sessions sont organisées sur demande et confirmées par un responsable."
+    "onRequestDesc": "Sur rendez-vous — demandez simplement le créneau souhaité."
   },
   "events": {
     "sectionTitle": "ÉVÉNEMENTS À VENIR ({count})",
@@ -106,6 +106,6 @@
     "statusPendingApproval": "En attente de validation",
     "viewGameBtn": "Voir la partie",
     "requestConfirmed": "Demande de partie publiée ! D'autres joueurs peuvent maintenant vous rejoindre.",
-    "requestPendingApproval": "Demande de partie envoyée ! Un responsable ou porte-clés confirmera votre créneau."
+    "requestPendingApproval": "Demande envoyée — votre créneau sera confirmé par l'équipe."
   }
 }

@@ -819,6 +819,15 @@ export function AppHeader({
                   onClick={closeMobile}
                 />
               )}
+              {activeClubRoles.length > 0 && (
+                <NavLink
+                  component={Link}
+                  href={p('/staff')}
+                  label={tr('Staff.navLabel', 'Staff Portal')}
+                  leftSection={<IconLayoutDashboard size={18} className="gts-text-primary" />}
+                  onClick={closeMobile}
+                />
+              )}
               {adminUser && (
                 <NavLink
                   component={Link}

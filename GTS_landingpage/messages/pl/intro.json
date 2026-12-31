@@ -12,7 +12,9 @@
       "days": "DNI",
       "hours": "GODZ",
       "minutes": "MIN",
-      "seconds": "SEK"
+      "seconds": "SEK",
+      "launchedBadge": "SYSTEM ONLINE",
+      "launchedTitle": "GAMETABLESYNC JEST ONLINE!"
     }
   },
   "split": {
@@ -20,7 +22,7 @@
     "title": "JAK ZYSKUJĄ OBIE STRONY",
     "subtitle": "GameTableSync łączy sklepy hobbystyczne, kluby i organizatorów turniejów bezpośrednio z graczami — w 4 językach.",
     "b2b": {
-      "badge": "B2B • SKLEPY, KLUBY I TO",
+      "badge": "SKLEPY, KLUBY I TO",
       "title": "DLA SKLEPÓW I KLUBÓW",
       "subtitle": "Wszystkie narzędzia dla Twojego lokalu, stołów do gry, serwera Discord i zespołu w jednym miejscu.",
       "bullet1": "Własna witryna (twojsklep.gametablesync.com) z podglądem na żywo i trybem prywatnym dla klubów",
@@ -32,7 +34,7 @@
       "cta": "Poznaj funkcje dla Sklepów i Klubów"
     },
     "b2c": {
-      "badge": "B2C • HUB GRACZA",
+      "badge": "CENTRUM GRACZA",
       "freeTag": "NA ZAWSZE 0,00 €",
       "title": "DLA GRACZY I DRUŻYN",
       "subtitle": "Od budowy rozpiski przez rezerwację stołu po mecz na żywo — wszystko w jednej aplikacji.",

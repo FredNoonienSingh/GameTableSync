@@ -15,14 +15,14 @@
     "cta": "GO TO PLAYER PAGE"
   },
   "OrganizersPage": {
-    "badge": "B2B VENUE & EVENT ENGINE",
+    "badge": "FOR STORES, CLUBS & TOS",
     "title": "FULL TABLES. ZERO SPREADSHEET CHAOS. MORE REGULARS.",
     "description": "End scattered Discord threads, PDF sign-ups, and double bookings — available in German, English, French, and Polish.",
     "back": "BACK TO HOME",
     "heroCtaPricing": "View Pricing & Licenses",
     "heroCtaFounding": "Become a Founding Store / Club",
     "discord": {
-      "badge": "SECTION 1 • TOP FEATURE • BIDIRECTIONAL DISCORD",
+      "badge": "DISCORD INTEGRATION",
       "title": "DISCORD ↔ GAMETABLESYNC CONNECTED IN REAL TIME",
       "description": "Two-way synchronization between your Discord server and GTS — zero duplicate maintenance for you or your players.",
       "sub1Title": "AUTOMATIC CHANNELS & THREADS FOR GAMES, EVENTS & PAIRINGS",
@@ -33,7 +33,7 @@
       "sub3Description": "Verified Discord sign-ins plus automatic role synchronization for approved club members, keymasters, and tournament players."
     },
     "storefront": {
-      "badge": "SECTION 2 • STOREFRONT BUILDER (/CLUB/PUBLIC-PAGE)",
+      "badge": "CUSTOM STOREFRONT",
       "title": "YOUR VENUE AT YOURNAME.GAMETABLESYNC.COM",
       "description": "Showcase your store or club in the server browser with a custom subdomain, live table occupancy, and upcoming events.",
       "sub1Title": "LIVE EDITOR WITH GUEST VS. MEMBER PREVIEW",
@@ -44,7 +44,7 @@
       "sub3Description": "Non-commercial tabletop clubs can restrict their street address and table calendar visibility exclusively to verified members."
     },
     "tables": {
-      "badge": "SECTION 3 • TABLE CALENDAR & INVENTORY (/CLUB)",
+      "badge": "TABLE CALENDAR",
       "title": "EVERY GAMING TABLE UNDER CONTROL",
       "description": "Digitize your entire gaming floor — from 60×44\" WTC wargaming mats and 4-seat Commander pods to dedicated Pen & Paper RPG rooms.",
       "sub1Title": "EXACT TABLE DIMENSIONS & CATEGORIES",
@@ -55,7 +55,7 @@
       "sub3Description": "Block individual tables or your entire venue floor on specific weekdays or dates for tournaments, painting workshops, and special events."
     },
     "tournaments": {
-      "badge": "SECTION 4 • SYNC & ASYNC TOURNAMENT ENGINE (/CLUB/TOURNAMENTS)",
+      "badge": "TOURNAMENTS & LEAGUES",
       "title": "FROM FRIDAY NIGHT MAGIC TO 6-WEEK LEAGUES",
       "description": "Run single-day tournaments or multi-week store leagues with automated table assignments, NewRecruit JSON roster checks, and official ELO.",
       "sub1Title": "SWISS & K.O. BRACKETS + NEWRECRUIT JSON LIST CHECKS",
@@ -66,9 +66,9 @@
       "sub3Description": "Both players report scores digitally. If a discrepancy occurs, your assigned Head Judge resolves disputes directly in the Judge Desk."
     },
     "staff": {
-      "badge": "SECTION 5 • STAFF & SHIFT PLANNER (/CLUB/EMPLOYEES)",
+      "badge": "STAFF & SHIFT PLANNER",
       "title": "MORE THAN TOURNAMENT SOFTWARE: YOUR TEAM PLANNER",
-      "description": "Our unique B2B advantage in Citadel+: schedule keymasters, retail staff, and judges right alongside your events and tournaments.",
+      "description": "Schedule keymasters, counter staff, and judges right alongside your events and tournaments.",
       "sub1Title": "EARLY/LATE SHIFT TEMPLATES & BULK ASSIGNMENT",
       "sub1Description": "Create reusable shift templates and roll out weekly schedules across multiple weekdays in seconds.",
       "sub2Title": "TIME-OFF & VACATION REQUESTS IN THE STAFF PORTAL",
@@ -90,7 +90,7 @@
   "PlayersPage": {
     "badge": "PLAYER COMPANION",
     "title": "FOR PLAYERS & CAMPAIGNS",
-    "description": "Discover the player hub: army list viewer, digital RPG character sheets, TCG companion, and global ELO profiles.",
+    "description": "Your player hub for army lists, character sheets, live companions, and global ELO.",
     "back": "BACK TO HOME"
   },
   "DemoPage": {

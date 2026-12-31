@@ -33,7 +33,7 @@
     "noteLabel": "Note (optional)",
     "notePlaceholder": "e.g. 2000 pts match",
     "requestBtn": "Request Table Reservation",
-    "onRequestNotice": "On-Request Venue: Pick any preferred time slot — your reservation request will be confirmed by the club keymaster.",
+    "onRequestNotice": "Open by appointment — pick your preferred time for confirmation.",
     "statusOnRequest": "On Request",
     "statusOffline": "Offline / Closed"
   },
@@ -65,7 +65,7 @@
     "sectionTitle": "OPENING HOURS",
     "closed": "Closed",
     "onRequestBadge": "On Request",
-    "onRequestDesc": "This club does not have fixed opening hours. Tables and sessions are arranged flexibly on request and confirmed by a keymaster."
+    "onRequestDesc": "Open by appointment — request your preferred time anytime."
   },
   "events": {
     "sectionTitle": "UPCOMING EVENTS ({count})",
@@ -106,6 +106,6 @@
     "statusPendingApproval": "Pending Approval",
     "viewGameBtn": "View Match",
     "requestConfirmed": "Game request published! Other players can now join your match.",
-    "requestPendingApproval": "Game request sent! A keymaster or store admin will confirm your requested time."
+    "requestPendingApproval": "Request sent — your slot will be confirmed by the team."
   }
 }

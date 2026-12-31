@@ -65,32 +65,32 @@
         "welcome": {
           "badge": "WITAMY",
           "title": "Witaj w Command Hub GameTableSync!",
-          "description": "Twoje konto jest gotowe. Ta krótka 30-sekundowa wycieczka pokaże Ci gry otwarte, turnieje, kampanie, lokalne sklepy oraz Twoje studia towarzyszące."
+          "description": "Twoje konto jest gotowe. Oto szybki przegląd najważniejszych działów."
         },
         "dashboard": {
           "badge": "DASHBOARD",
           "title": "Twój Feed na żywo i Hub Ról",
-          "description": "Śledź ogłoszenia, wydarzenia, turnieje, kampanie i otwarte gry ze swoich połączonych sklepów oraz korzystaj z Huba Gracza, rankingów ELO i narzędzi klubu."
+          "description": "Aktualności, wydarzenia, turnieje i otwarte gry z Twoich sklepów w jednym miejscu."
         },
         "games": {
           "badge": "GRY OTWARTE",
           "title": "Znajdź mecze i rezerwuj stoły",
-          "description": "Twórz ogłoszenia dla 24 systemów Wargaming, TCG i RPG (na miejscu lub online), dołączaj jednym kliknięciem i rezerwuj wolne stoły w sklepach."
+          "description": "Znajdź przeciwników na miejscu lub online i od razu zarezerwuj stół."
         },
         "tournaments": {
           "badge": "ORGANIZED PLAY",
           "title": "Turnieje i Kroniki Kampanii",
-          "description": "Bierz udział w turniejach Swiss, pucharowych i ligach, rozwijaj ranking ELO i prowadź narracyjne kampanie we wszystkich 5 archetypach z ilustrowanym dziennikiem."
+          "description": "Graj w turniejach i ligach, śledź swoje ELO i prowadź kampanie narracyjne."
         },
         "locations": {
           "badge": "LOKALIZACJE",
           "title": "Odkryj lokalne Sklepy i Kluby",
-          "description": "Przeglądaj pobliskie Local Game Stores i kluby hobbystyczne, dołączaj do społeczności i synchronizuj ich ogłoszenia oraz stoły ze swoim Feedem."
+          "description": "Odkrywaj sklepy i kluby w okolicy oraz dodawaj je do swojego feedu."
         },
         "account": {
           "badge": "KONTO I STUDIA",
           "title": "Twoje Rozpiski, Talie, Postacie i Discord",
-          "description": "Otwórz menu konta, aby uruchomić studia Necromunda i Wargaming, Deckbuilder TCG (7 systemów), Studio Kart RPG (6 systemów), import NewRecruit oraz integrację Discord."
+          "description": "Zarządzaj tutaj swoimi rozpiskami, taliami, postaciami i połączeniem z Discordem."
         }
       }
     }
@@ -229,7 +229,7 @@
     },
     "manager": {
       "headerTitle": "KAMPANIE NARRACYJNE",
-      "headerSubtitle": "Twórz i zarządzaj kampaniami Wargaming i RPG dla {name}. Pojawiają się automatycznie na publicznej stronie sklepu i w Organized Play.",
+      "headerSubtitle": "Zarządzaj kampaniami wargamingowymi i RPG dla {name}.",
       "formTitle": "UTWÓRZ NOWĄ KAMPANIĘ",
       "formSubtitle": "Dla narracyjnych kampanii bitewnych (np. Crusade, Path to Glory) lub stałych drużyn RPG.",
       "nameLabel": "Nazwa kampanii",
@@ -612,12 +612,12 @@
     "defaultEarlyShift": "Poranna zmiana",
     "defaultLateShift": "Popołudniowa zmiana",
     "rolesTitle": "ROLE W SKLEPIE",
-    "rolesSubtitle": "Zdefiniuj własne etykiety ról dla personelu (np. Kasa 1, Magazyn). Pojawią się bezpośrednio na liście wyboru roli.",
+    "rolesSubtitle": "Własne role dla zespołu (np. Kasa, Sędzia, Keymaster).",
     "rolePlaceholder": "np. Kasa 1, Magazyn, Obsługa...",
     "addRoleCta": "Dodaj rolę",
     "removeRoleTooltip": "Usuń rolę",
     "templatesTitle": "SZABLONY ZMIAN",
-    "templatesSubtitle": "Twórz gotowe szablony zmian (np. Poranna, Popołudniowa) ze stałymi godzinami i klikaj je, aby szybko uzupełnić grafik.",
+    "templatesSubtitle": "Powtarzalne szablony zmian ze stałymi godzinami.",
     "templateNameLabel": "Nazwa zmiany",
     "templateNamePlaceholder": "np. Poranna zmiana, Popołudniowa",
     "startTimeLabel": "Od",
@@ -625,7 +625,7 @@
     "addTemplateCta": "Zapisz szablon",
     "removeTemplateTooltip": "Usuń szablon",
     "schedulerTitle": "PLANOWANIE ZMIAN W ZAKRESIE DAT",
-    "schedulerSubtitle": "Wybierz pracownika, szablon zmiany, zakres dat (od – do) oraz dni tygodnia, aby dodać wiele zmian naraz.",
+    "schedulerSubtitle": "Zaplanuj powtarzające się zmiany w wybranym okresie naraz.",
     "employeeLabel": "Pracownik",
     "employeePlaceholder": "Wybierz pracownika...",
     "templateSelectLabel": "Szablon zmiany",
@@ -660,25 +660,32 @@
     "normalRollPrefix": "Wyrzucono"
   },
   "QRCode": {
-    "openBtn": "Kod QR",
-    "openTooltip": "Wygeneruj i pobierz kod QR",
-    "storeBtn": "Kod QR sklepu",
-    "modalTitle": "UDOSTĘPNIJ I WYDRUKUJ KOD QR",
+    "openBtn": "QR i Plakat",
+    "openTooltip": "Wygeneruj kod QR i plakat do druku",
+    "storeBtn": "Kod QR i Plakat",
+    "modalTitle": "UDOSTĘPNIJ I WYDRUKUJ QR / PLAKAT",
     "kindStore": "Sklep i Klub",
     "kindTournament": "Turniej",
     "kindCampaign": "Kampania",
-    "scanHint": "Idealny na stojaki przy ladzie, plakaty i ulotki — po zeskanowaniu gracze trafiają prosto na stronę.",
+    "scanHint": "Na stojaki przy ladzie, tablice i ulotki.",
     "copyLinkBtn": "Kopiuj link",
     "copiedLabel": "Skopiowano",
-    "downloadPngBtn": "Pobierz PNG (Druk)",
-    "downloadSvgBtn": "Pobierz SVG (Wektor)",
-    "loadError": "Nie udało się wygenerować kodu QR."
+    "downloadPngBtn": "Pobierz PNG",
+    "downloadSvgBtn": "Pobierz SVG",
+    "loadError": "Nie udało się wygenerować kodu QR.",
+    "modeQr": "Kod QR",
+    "modePoster": "Plakat (A4)",
+    "posterThemeDark": "Ciemny",
+    "posterThemeLight": "Jasny",
+    "posterHint": "Gotowy do druku plakat A4 dla Twojego lokalu.",
+    "openPrintHtmlBtn": "Drukuj / PDF",
+    "downloadPosterSvgBtn": "Pobierz SVG"
   },
   "BugReport": {
     "badge": "FEEDBACK I WSPARCIE",
     "title": "ZGŁOŚ BŁĄD LUB ZAPROPONUJ FUNKCJĘ",
-    "descriptionUser": "Znalazłeś błąd albo masz pomysł na nową funkcję? Wyślij swoją wiadomość prosto do zespołu GameTableSync.",
-    "descriptionStore": "Problem w panelu sklepu lub pomysł na nowe narzędzie dla klubów? Zgłoś go bezpośrednio z kontekstem swojego klubu.",
+    "descriptionUser": "Znalazłeś błąd lub masz pomysł na nową funkcję? Napisz do nas bezpośrednio.",
+    "descriptionStore": "Problem w panelu sklepu lub pomysł na funkcję? Daj znać naszemu zespołowi.",
     "typeBugTab": "Zgłoś błąd",
     "typeFeatureTab": "Zaproponuj funkcję",
     "typeBugBadge": "Błąd",
@@ -697,7 +704,7 @@
     "stepsPlaceholder": "1. Otwórz ...\n2. Kliknij ...\n3. Pojawia się błąd",
     "featureBenefitLabel": "Zastosowanie i korzyść (opcjonalnie)",
     "featureBenefitPlaceholder": "W czym ta funkcja pomogłaby Tobie lub Twojemu klubowi?",
-    "diagnosticsHint": "Bieżąca strona, rozdzielczość ekranu, język i platforma są dołączane automatycznie.",
+    "diagnosticsHint": "Bieżąca strona, urządzenie i język są dołączane automatycznie.",
     "submitBugBtn": "Wyślij zgłoszenie błędu",
     "submitFeatureBtn": "Wyślij propozycję funkcji",
     "successTicketCreated": "Dziękujemy! Twoje zgłoszenie zostało przyjęte (Referencja #{number}).",
@@ -735,5 +742,44 @@
     "loginToJoinGame": "Zaloguj się, aby dołączyć do gry",
     "actionSuccess": "Akcja zakończona sukcesem.",
     "actionError": "Akcja nie powiodła się."
+  },
+  "AccountClubs": {
+    "eyebrow": "SKLEPY I KLUBY",
+    "title": "MOJE KLUBY I SKLEPY",
+    "searchPlaceholder": "Szukaj sklepu lub klubu...",
+    "connectedSectionTitle": "POŁĄCZONE SKLEPY I CZŁONKOSTWA ({count})",
+    "allSectionTitle": "WSZYSTKIE SKLEPY I KLUBY ({count})",
+    "empty": "Nie znaleziono sklepów ani klubów.",
+    "statusMember": "Członek",
+    "statusConnected": "Połączono",
+    "statusPending": "Oczekująca prośba",
+    "openPageBtn": "Otwórz stronę",
+    "openStoreBtn": "Otwórz stronę sklepu",
+    "privateBadge": "Prywatny",
+    "defaultClubDesc": "Strona klubu (strefa członków)",
+    "defaultStoreDesc": "Oficjalna strona sklepu",
+    "disconnectBtn": "Połączono (Rozłącz)",
+    "withdrawRequestBtn": "Wycofaj prośbę",
+    "requestJoinBtn": "Poproś o dołączenie",
+    "connectStoreBtn": "Połącz ze sklepem"
+  },
+  "Catalog": {
+    "loadingFactions": "Ładowanie frakcji dla {system}...",
+    "factionsHeading": "FRAKCJE",
+    "filterFactionPlaceholder": "Filtruj frakcję...",
+    "unitsCount": "{count} JEDNOSTEK",
+    "subtitle": "Automatycznie synchronizowane profile jednostek, broń i koszty punktowe",
+    "filterAll": "Wszystkie",
+    "filterUnits": "Jednostki",
+    "filterModels": "Modele",
+    "filterUpgrades": "Ulepszenia",
+    "searchUnitPlaceholder": "Szukaj jednostki lub słowa kluczowego...",
+    "loadingDatasheets": "Ładowanie kart jednostek...",
+    "noUnitsForFilter": "Nie znaleziono jednostek dla tego filtra."
+  },
+  "Leaderboard": {
+    "place1": "1. miejsce",
+    "place2": "2. miejsce",
+    "place3": "3. miejsce"
   }
 }

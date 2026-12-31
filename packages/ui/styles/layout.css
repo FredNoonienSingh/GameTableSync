@@ -96,9 +96,10 @@
    5. FOOTER
    ========================================================================== */
 .gts-app-frame {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .gts-app-frame-main {
@@ -360,7 +361,8 @@
   top: 0;
   left: 0;
   right: 0;
-  height: var(--gts-navbar-height, 70px);
+  min-height: calc(var(--gts-navbar-height, 70px) + var(--gts-safe-top, 0px));
+  padding-top: var(--gts-safe-top, 0px);
   z-index: 1000;
   background-color: color-mix(in srgb, var(--gts-bg-footer) 85%, transparent);
   backdrop-filter: blur(12px);
@@ -440,7 +442,9 @@
    14. APP HEADER
    ========================================================================== */
 .gts-app-header {
-  height: 80px;
+  min-height: calc(76px + var(--gts-safe-top, 0px));
+  padding-top: var(--gts-safe-top, 0px);
+  flex-shrink: 0;
   background-color: var(--gts-bg-card);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid color-mix(in srgb, var(--gts-primary) 25%, transparent);
@@ -449,8 +453,8 @@
   z-index: 100;
   display: flex;
   align-items: center;
-  padding-left: 2rem;
-  padding-right: 2rem;
+  padding-left: max(2rem, var(--gts-safe-left, 0px));
+  padding-right: max(2rem, var(--gts-safe-right, 0px));
   width: 100%;
 }
 
@@ -471,6 +475,12 @@
 }
 
 @media (max-width: 48em) {
+  .gts-app-header {
+    min-height: calc(60px + var(--gts-safe-top, 0px));
+    padding-left: max(12px, var(--gts-safe-left, 0px));
+    padding-right: max(12px, var(--gts-safe-right, 0px));
+  }
+
   .gts-app-header-title {
     display: none;
   }

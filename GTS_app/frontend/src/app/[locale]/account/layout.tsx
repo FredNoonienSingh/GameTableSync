@@ -9,6 +9,7 @@ import {
   AccountShell,
   type AccountShellUser,
 } from '@gts/ui';
+import { getAuthToken } from '../../../lib/apiClient';
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   const t = useTranslations('Account.sidebar');
@@ -46,7 +47,7 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     window.addEventListener('gts-user-updated', syncFromStorage);
 
     // 2. Refresh live profile & S3 avatar from backend
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (token) {
       fetch('/api/account/me', {
         headers: { Authorization: `Bearer ${token}` },

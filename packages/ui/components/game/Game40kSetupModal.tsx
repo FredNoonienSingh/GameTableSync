@@ -117,17 +117,16 @@ export function Game40kSetupPanel({
         {!hideHeader ? (
           <>
             <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
-              <Group gap="sm" wrap="nowrap" miw={0} style={{ flex: 1 }}>
+              <Group gap="sm" wrap="nowrap" className="gts-grow">
                 <IconSettings
                   size={22}
                   color="var(--gts-accent)"
-                  style={{ flexShrink: 0 }}
+                  className="gts-shrink-0"
                 />
-                <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="gts-grow">
                   <Title
                     order={4}
-                    className="brand-logo gts-army-title"
-                    style={{ lineHeight: 1.25, wordBreak: 'break-word' }}
+                    className="brand-logo gts-army-title gts-title-wrap"
                   >
                     {t('setup.title')}
                   </Title>
@@ -154,7 +153,7 @@ export function Game40kSetupPanel({
           </>
         ) : (
           <Group justify="space-between" align="center" wrap="wrap" gap="xs">
-            <Text size="xs" c="dimmed" style={{ flex: 1, minWidth: 180 }}>
+            <Text size="xs" c="dimmed" className="gts-grow-180">
               {t('setup.subtitle')}
             </Text>
             {onSwapSides && (

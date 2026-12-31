@@ -18,10 +18,7 @@ export function SubSection({ title, description, icon }: SubSectionProps) {
             size="lg"
             radius="sm"
             mt={2}
-            style={{ 
-              backgroundColor: 'color-mix(in srgb, var(--gts-primary) 15%, transparent)',
-              color: 'var(--gts-primary)' 
-            }}
+            className="gts-subsection-icon"
           >
             {icon}
           </ThemeIcon>
@@ -30,11 +27,10 @@ export function SubSection({ title, description, icon }: SubSectionProps) {
           <Title
             order={4}
             className="brand-logo gts-subsection-title"
-            style={{ fontSize: 'clamp(0.95rem, 2.2vw, 1.15rem)' }}
           >
             {title}
           </Title>
-          <Text size="sm" style={{ color: 'var(--gts-text-secondary)', lineHeight: 1.5 }}>
+          <Text size="sm" className="gts-subsection-desc">
             {description}
           </Text>
         </Stack>

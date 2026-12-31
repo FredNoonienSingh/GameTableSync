@@ -75,7 +75,7 @@ export function FeatureShowcaseCard({
         >
           <Link
             href={href}
-            style={{ textDecoration: 'none', display: 'block' }}
+            className="gts-block-link"
             aria-label={linkLabel}
             onPointerDownCapture={(e) => e.stopPropagation()}
           >

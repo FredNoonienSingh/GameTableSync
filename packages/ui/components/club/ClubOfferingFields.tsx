@@ -14,17 +14,17 @@ import {
   Text,
 } from '@mantine/core';
 import { IconCards, IconDice2, IconSwords } from '@tabler/icons-react';
-import { inferGameCategory, type GameCategory } from '../../lib/gameCategory';
+import { inferGameCategory, type GameCategorySlug } from '../../utils/gameCategory';
 
-export const CLUB_CATEGORIES: GameCategory[] = ['wargaming', 'tcg', 'rpg'];
+export const CLUB_CATEGORIES: GameCategorySlug[] = ['wargaming', 'tcg', 'rpg'];
 
-const CATEGORY_ICONS: Record<GameCategory, React.ReactNode> = {
+const CATEGORY_ICONS: Record<GameCategorySlug, React.ReactNode> = {
   wargaming: <IconSwords size={15} className="gts-shell-system-icon" data-system="wargaming" />,
   tcg: <IconCards size={15} className="gts-shell-system-icon" data-system="tcg" />,
   rpg: <IconDice2 size={15} className="gts-shell-system-icon" data-system="rpg" />,
 };
 
-export const GAME_SYSTEM_SUGGESTIONS: Record<GameCategory, string[]> = {
+export const GAME_SYSTEM_SUGGESTIONS: Record<GameCategorySlug, string[]> = {
   wargaming: [
     'Warhammer 40k',
     'Age of Sigmar',
@@ -57,8 +57,8 @@ export const GAME_SYSTEM_SUGGESTIONS: Record<GameCategory, string[]> = {
 };
 
 export interface ClubOfferingFieldsProps {
-  categories: GameCategory[];
-  onCategoriesChange: (next: GameCategory[]) => void;
+  categories: GameCategorySlug[];
+  onCategoriesChange: (next: GameCategorySlug[]) => void;
   systems: string[];
   onSystemsChange: (next: string[]) => void;
   disabled?: boolean;
@@ -81,7 +81,7 @@ export function ClubOfferingFields({
   const tOffer = useTranslations('ClubOffering');
   const tGames = useTranslations('Games');
 
-  const categoryLabels: Record<GameCategory, string> = useMemo(
+  const categoryLabels: Record<GameCategorySlug, string> = useMemo(
     () => ({
       wargaming: tGames('wargaming'),
       tcg: tGames('tcg'),
@@ -90,9 +90,8 @@ export function ClubOfferingFields({
     [tGames]
   );
 
-  // Partition currently selected systems into their respective categories
   const systemsByCategory = useMemo(() => {
-    const map: Record<GameCategory, string[]> = { wargaming: [], tcg: [], rpg: [] };
+    const map: Record<GameCategorySlug, string[]> = { wargaming: [], tcg: [], rpg: [] };
     for (const s of systems) {
       const presetCat = CLUB_CATEGORIES.find((c) => GAME_SYSTEM_SUGGESTIONS[c].includes(s));
       const cat = presetCat || inferGameCategory(s);
@@ -101,7 +100,7 @@ export function ClubOfferingFields({
     return map;
   }, [systems]);
 
-  const togglePresetGame = (cat: GameCategory, gameName: string, checked: boolean) => {
+  const togglePresetGame = (cat: GameCategorySlug, gameName: string, checked: boolean) => {
     const next = checked
       ? Array.from(new Set([...systems, gameName]))
       : systems.filter((s) => s !== gameName);
@@ -111,7 +110,7 @@ export function ClubOfferingFields({
     }
   };
 
-  const handleCustomTagsChange = (cat: GameCategory, nextCustom: string[]) => {
+  const handleCustomTagsChange = (cat: GameCategorySlug, nextCustom: string[]) => {
     const presets = GAME_SYSTEM_SUGGESTIONS[cat];
     const selectedPresetsForCat = systemsByCategory[cat].filter((s) => presets.includes(s));
     const otherCatSystems = systems.filter((s) => !systemsByCategory[cat].includes(s));

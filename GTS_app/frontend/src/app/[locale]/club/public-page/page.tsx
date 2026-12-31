@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { getAuthToken } from '../../../../lib/apiClient';
 import {
   ActionIcon,
   Alert,
@@ -57,6 +58,7 @@ import {
   IconQrcode,
 } from '@tabler/icons-react';
 import {
+  ClubOfferingFields,
   GalleryShowcase,
   QRCodeModal,
   TacticalTableGrid,
@@ -74,7 +76,6 @@ import {
   getClubAuthHeaders,
   type OpeningHoursMap,
 } from '../../../../context/ClubManagementContext';
-import { ClubOfferingFields } from '../../../../components/club/ClubOfferingFields';
 import type { GameCategory } from '../../../../lib/gameCategory';
 
 const DEFAULT_GALLERY_NAME = 'IMPRESSIONEN // GALERIE';
@@ -306,12 +307,7 @@ export default function ClubPublicPageSetup() {
       if (picTitle.trim()) {
         fd.append('title', picTitle.trim());
       }
-      const token =
-        typeof window !== 'undefined'
-          ? localStorage.getItem('token') ||
-            localStorage.getItem('access_token') ||
-            localStorage.getItem('gts_token')
-          : null;
+      const token = getAuthToken();
       const res = await fetch(`/api/clubs/${selectedClubId}/pictures`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -394,10 +390,7 @@ export default function ClubPublicPageSetup() {
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const token =
-        typeof window !== 'undefined'
-          ? localStorage.getItem('token') || localStorage.getItem('access_token')
-          : null;
+      const token = getAuthToken();
       const res = await fetch(`/api/clubs/${selectedClubId}/logo`, {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -1457,6 +1450,13 @@ export default function ClubPublicPageSetup() {
           downloadPngBtn: tQr('downloadPngBtn'),
           downloadSvgBtn: tQr('downloadSvgBtn'),
           loadError: tQr('loadError'),
+          modeQr: tQr('modeQr'),
+          modePoster: tQr('modePoster'),
+          posterThemeDark: tQr('posterThemeDark'),
+          posterThemeLight: tQr('posterThemeLight'),
+          posterHint: tQr('posterHint'),
+          openPrintHtmlBtn: tQr('openPrintHtmlBtn'),
+          downloadPosterSvgBtn: tQr('downloadPosterSvgBtn'),
         }}
       />
     </Stack>

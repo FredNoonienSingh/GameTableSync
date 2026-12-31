@@ -33,7 +33,7 @@
     "noteLabel": "Notiz (optional)",
     "notePlaceholder": "z.B. 2000 Pkt. Match",
     "requestBtn": "Tisch-Reservierung anfragen",
-    "onRequestNotice": "Auf-Anfrage-Modus: Wähle einfach deinen Wunschtermin — deine Reservierung wird vom Club-Team bzw. Schlüsselmeister bestätigt.",
+    "onRequestNotice": "Öffnung nach Vereinbarung — wähle deinen Wunschtermin zur Bestätigung.",
     "statusOnRequest": "Auf Anfrage",
     "statusOffline": "Offline / Geschlossen"
   },
@@ -65,7 +65,7 @@
     "sectionTitle": "ÖFFNUNGSZEITEN",
     "closed": "Geschlossen",
     "onRequestBadge": "Auf Anfrage",
-    "onRequestDesc": "Dieser Club hat keine festen Öffnungszeiten. Tische und Spieltermine werden individuell auf Anfrage vereinbart und vom Schlüsselmeister bestätigt."
+    "onRequestDesc": "Termine nach Vereinbarung — frag einfach deinen Wunschtermin an."
   },
   "events": {
     "sectionTitle": "ANSTEHENDE EVENTS ({count})",
@@ -106,6 +106,6 @@
     "statusPendingApproval": "Wartet auf Freigabe",
     "viewGameBtn": "Match ansehen",
     "requestConfirmed": "Spiel-Anfrage veröffentlicht! Andere Spieler können deinem Match jetzt beitreten.",
-    "requestPendingApproval": "Spiel-Anfrage gesendet! Ein Schlüsselmeister oder Store-Admin bestätigt deinen Wunschtermin."
+    "requestPendingApproval": "Anfrage gesendet — dein Termin wird vom Team bestätigt."
   }
 }

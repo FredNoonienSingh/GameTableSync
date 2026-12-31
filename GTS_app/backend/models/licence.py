@@ -74,6 +74,7 @@ class ClubLicense(db.Model):
 
     stripe_subscription_id = db.Column(db.String(128), unique=True, nullable=True)
     stripe_checkout_session_id = db.Column(db.String(128), nullable=True)
+    cancel_at_period_end = db.Column(db.Boolean, default=False, nullable=False)
     is_mock = db.Column(db.Boolean, default=False, nullable=False)
     is_trial = db.Column(db.Boolean, default=False, nullable=False)
     trial_note = db.Column(db.String(200), nullable=True)
@@ -128,6 +129,13 @@ class ClubLicense(db.Model):
             "is_trial": bool(self.is_trial),
             "trial_note": self.trial_note,
             "is_expired": self.is_expired,
+            "cancel_at_period_end": bool(self.cancel_at_period_end),
+            "auto_renew": bool(
+                self.status == LicenseStatus.ACTIVE.value
+                and not self.cancel_at_period_end
+                and not self.is_trial
+                and bool(self.stripe_subscription_id)
+            ),
             "included_stores": self.included_stores,
             "extra_stores": self.extra_stores,
             "max_allowed_stores": self.max_allowed_stores,

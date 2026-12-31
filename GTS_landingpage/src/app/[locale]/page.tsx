@@ -101,6 +101,8 @@ export default function HomePage() {
             hours: t('intro.countdown.hours'),
             minutes: t('intro.countdown.minutes'),
             seconds: t('intro.countdown.seconds'),
+            launchedBadge: t('intro.countdown.launchedBadge'),
+            launchedTitle: t('intro.countdown.launchedTitle'),
           }}
         />
         <HeroDualCtas

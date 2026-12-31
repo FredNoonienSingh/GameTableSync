@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Grid,
   Paper,
@@ -37,6 +38,7 @@ export function SystemCatalogTab({
   system: CatalogSystemDto;
   accentColor: string;
 }) {
+  const t = useTranslations('Catalog');
   const [factions, setFactions] = useState<CatalogFactionDto[]>([]);
   const [selectedFactionId, setSelectedFactionId] = useState<string | null>(null);
   const [entries, setEntries] = useState<CatalogEntryDto[]>([]);
@@ -138,7 +140,7 @@ export function SystemCatalogTab({
         <Stack align="center" gap="sm">
           <Loader color="blue" size="lg" />
           <Text size="sm" c="dimmed">
-            Lade Fraktionen für {system.name}...
+            {t('loadingFactions', { system: system.name })}
           </Text>
         </Stack>
       </Center>
@@ -154,7 +156,7 @@ export function SystemCatalogTab({
             <Group gap="xs">
               <IconShield size={18} color={accentColor} />
               <Title order={4} className="brand-logo gts-army-title">
-                FRAKTIONEN
+                {t('factionsHeading')}
               </Title>
             </Group>
             <Badge variant="outline" className="gts-game-meta-tag">
@@ -163,7 +165,7 @@ export function SystemCatalogTab({
           </Group>
 
           <TextInput
-            placeholder="Fraktion filtern..."
+            placeholder={t('filterFactionPlaceholder')}
             leftSection={<IconSearch size={15} />}
             value={factionSearch}
             onChange={(e) => setFactionSearch(e.currentTarget.value)}
@@ -230,11 +232,11 @@ export function SystemCatalogTab({
                     {selectedFaction ? selectedFaction.name : system.name}
                   </Title>
                   <Badge variant="outline" className="gts-game-meta-tag">
-                    {filteredEntries.length} EINHEITEN
+                    {t('unitsCount', { count: filteredEntries.length })}
                   </Badge>
                 </Group>
                 <Text size="xs" c="dimmed">
-                  Automatisch synchronisierte Einheitenprofile, Waffen & Punktekosten
+                  {t('subtitle')}
                 </Text>
               </div>
 
@@ -247,15 +249,15 @@ export function SystemCatalogTab({
                     setPage(1);
                   }}
                   data={[
-                    { label: 'Alle', value: 'all' },
-                    { label: 'Units', value: 'unit' },
-                    { label: 'Models', value: 'model' },
-                    { label: 'Upgrades', value: 'upgrade' },
+                    { label: t('filterAll'), value: 'all' },
+                    { label: t('filterUnits'), value: 'unit' },
+                    { label: t('filterModels'), value: 'model' },
+                    { label: t('filterUpgrades'), value: 'upgrade' },
                   ]}
                 />
 
                 <TextInput
-                  placeholder="Einheit oder Keyword suchen..."
+                  placeholder={t('searchUnitPlaceholder')}
                   leftSection={<IconSearch size={16} />}
                   value={unitSearch}
                   onChange={(e) => {
@@ -275,13 +277,13 @@ export function SystemCatalogTab({
               <Stack align="center" gap="sm">
                 <Loader color="blue" size="lg" />
                 <Text size="sm" c="dimmed">
-                  Lade Datenblätter...
+                  {t('loadingDatasheets')}
                 </Text>
               </Stack>
             </Center>
           ) : paginatedEntries.length === 0 ? (
             <Paper p="xl" radius="md" className="gts-army-panel" ta="center">
-              <Text c="dimmed">Keine Einheiten für diesen Filter gefunden.</Text>
+              <Text c="dimmed">{t('noUnitsForFilter')}</Text>
             </Paper>
           ) : (
             <Stack gap="xl">

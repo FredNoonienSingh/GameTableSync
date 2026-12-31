@@ -152,7 +152,7 @@ export function ArmyUnitDatasheet({ unit }: { unit: ParsedUnit }) {
             })}
 
             {unit.rules.length > 0 && (
-              <div style={{ marginTop: 6 }}>
+              <div className="gts-mt-6">
                 <Text size="sm" fw={700}>
                   {t('datasheet.specialRules')}
                 </Text>

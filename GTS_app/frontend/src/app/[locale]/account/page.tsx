@@ -7,6 +7,7 @@ import {
   type AccountOverviewData,
 } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
+import { getAuthToken } from '../../../lib/apiClient';
 
 const BADGE_CODES = [
   'first_blood',
@@ -28,9 +29,7 @@ export default function AccountOverviewPage() {
   const [loading, setLoading] = useState(true);
 
   const loadOverview = useCallback(async () => {
-    const activeToken =
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null);
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       setLoading(false);
       return;

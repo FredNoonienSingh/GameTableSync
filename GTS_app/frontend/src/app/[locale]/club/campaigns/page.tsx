@@ -277,6 +277,13 @@ export default function ClubCampaignsPage() {
           downloadPngBtn: tQr('downloadPngBtn'),
           downloadSvgBtn: tQr('downloadSvgBtn'),
           loadError: tQr('loadError'),
+          modeQr: tQr('modeQr'),
+          modePoster: tQr('modePoster'),
+          posterThemeDark: tQr('posterThemeDark'),
+          posterThemeLight: tQr('posterThemeLight'),
+          posterHint: tQr('posterHint'),
+          openPrintHtmlBtn: tQr('openPrintHtmlBtn'),
+          downloadPosterSvgBtn: tQr('downloadPosterSvgBtn'),
         }}
       />
     </Stack>

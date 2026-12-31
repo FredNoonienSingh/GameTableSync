@@ -155,6 +155,7 @@ def test_public_storefront_on_request_virtual_games_and_qr(flask_app, client):
             name="Iron Dice Store",
             slug="iron-dice-store",
             address_city="Berlin",
+            categories=["wargaming", "tcg"],
             opening_hours_on_request=True,
             allow_virtual_games=True,
         )
@@ -186,6 +187,38 @@ def test_public_storefront_on_request_virtual_games_and_qr(flask_app, client):
     # Strict allowlist blocks arbitrary kinds & unknown slugs
     assert client.get("/api/qr?kind=external&target=https://evil.test").status_code == 400
     assert client.get("/api/qr?kind=store&target=does-not-exist").status_code == 404
+
+    # Printable A4 Poster endpoints (JSON preview, pure-vector SVG download, printable HTML)
+    poster_json_res = client.get("/api/qr/poster?kind=store&target=iron-dice-store&locale=de")
+    assert poster_json_res.status_code == 200
+    poster_json = poster_json_res.get_json()
+    assert poster_json["theme"] == "dark"
+    assert poster_json["store_name"] == "Iron Dice Store"
+    assert poster_json["svg_data_uri"].startswith("data:image/svg+xml;base64,")
+    assert "format=svg" in poster_json["download_svg_url"]
+    assert "format=html" in poster_json["print_html_url"]
+
+    poster_svg = client.get("/api/qr/poster?kind=store&target=iron-dice-store&locale=de&format=svg")
+    assert poster_svg.status_code == 200
+    assert poster_svg.mimetype == "image/svg+xml"
+    assert b'width="210mm"' in poster_svg.data
+    assert b"#0f100c" in poster_svg.data
+    assert b"GAMETABLESYNC" in poster_svg.data
+    assert b"Iron Dice Store" in poster_svg.data
+    assert b"STORE &amp; CLUB" not in poster_svg.data
+    assert b">WARGAMING<" in poster_svg.data
+    assert b">TCG<" in poster_svg.data
+    assert b">RPG<" not in poster_svg.data
+
+    poster_html = client.get("/api/qr/poster?kind=store&target=iron-dice-store&locale=de&format=html")
+    assert poster_html.status_code == 200
+    assert poster_html.mimetype == "text/html"
+    assert b"@page" in poster_html.data
+    assert b"window.print()" in poster_html.data
+    assert b"Iron Dice Store" in poster_html.data
+
+    assert client.get("/api/qr/poster?kind=external&target=https://evil.test").status_code == 400
+    assert client.get("/api/qr/poster?kind=store&target=does-not-exist").status_code == 404
 
 
 def test_public_game_detail_endpoint_for_share_previews(flask_app, client):

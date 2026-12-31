@@ -204,6 +204,8 @@ export {
   type QRCodeModalProps,
   type QRCodeModalLabels,
   type QRCodeEntityKind,
+  type QRCodeModalMode,
+  type PosterTheme,
 } from './components/shared/QRCodeModal';
 export { ShareButton, type ShareButtonProps } from './components/shared/ShareButton';
 export { MobileZoomGuard } from './components/shared/MobileZoomGuard';
@@ -244,7 +246,13 @@ export {
   type AccountOverviewViewProps,
 } from './components/account/overview/AccountOverviewView';
 export * from './components/club/ClubShell';
+export * from './components/club/ClubOfferingFields';
 export * from './components/club/CampaignManager';
+export {
+  inferGameCategory,
+  GAME_CATEGORIES,
+  type GameCategorySlug,
+} from './utils/gameCategory';
 export * from './components/club/LeagueManager';
 export * from './components/leagues/LeagueStandingsCard';
 export * from './components/club/ShiftPlannerControls';
@@ -257,7 +265,8 @@ export * from './components/shared/SidebarShell';
 // 5. MARKETING & LANDING PAGE COMPONENTS
 // ==========================================
 export { BrandHeader } from './components/marketing/BrandHeader';
-export { LaunchCountdown } from './components/marketing/LaunchCountdown';
+export { LaunchCountdown, type CountdownLabels } from './components/marketing/LaunchCountdown';
+export { LaunchFireworks, type LaunchFireworksProps } from './components/animations/LaunchFireworks';
 export { PriceDetail, type PriceDetailProps } from './components/marketing/PriceDetail';
 export {
   ContactForm,

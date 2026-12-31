@@ -102,7 +102,7 @@ export interface AccountSettingsLabels {
   securityBadge: string;
   securityTitle: string;
   securityDescription: string;
-  securityMockBadge: string;
+  securityMockBadge?: string;
   currentPasswordLabel: string;
   newPasswordLabel: string;
   confirmPasswordLabel: string;
@@ -478,9 +478,11 @@ export function AccountSettingsPanel({
               </Text>
             </Box>
             <Group gap="xs">
-              <Badge variant="light" color="yellow" size="xs" className="brand-logo">
-                {labels.securityMockBadge}
-              </Badge>
+              {labels.securityMockBadge && (
+                <Badge variant="light" color="yellow" size="xs" className="brand-logo">
+                  {labels.securityMockBadge}
+                </Badge>
+              )}
               <Badge variant="outline" size="xs" className="brand-logo gts-game-meta-tag">
                 {labels.securityBadge}
               </Badge>
