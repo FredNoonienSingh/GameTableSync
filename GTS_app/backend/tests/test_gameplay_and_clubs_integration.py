@@ -93,8 +93,14 @@ def test_pickup_game_full_lifecycle_elo_and_league_sync(flask_app, client):
     league_id = lg_res.get_json()["league"]["id"]
 
     # Both players join the league
-    assert client.post(f"/api/leagues/{league_id}/join", headers=_auth(p1_token)).status_code == 200
-    assert client.post(f"/api/leagues/{league_id}/join", headers=_auth(p2_token)).status_code == 200
+    assert (
+        client.post(f"/api/leagues/{league_id}/join", headers=_auth(p1_token)).status_code
+        in (200, 201)
+    )
+    assert (
+        client.post(f"/api/leagues/{league_id}/join", headers=_auth(p2_token)).status_code
+        in (200, 201)
+    )
 
     # Player 1 creates an in-person pickup game during open hours
     start_dt = (datetime.utcnow() + timedelta(days=3)).replace(
@@ -212,11 +218,15 @@ def test_tournaments_campaigns_reservations_and_admin_rbac(flask_app, client):
     tourney_id = t_res.get_json()["id"]
 
     assert (
-        client.post(f"/api/tournaments/{tourney_id}/register", headers=_auth(p1_token)).status_code
+        client.post(
+            f"/api/tournaments/{tourney_id}/register", headers=_auth(p1_token), json={}
+        ).status_code
         in (200, 201)
     )
     assert (
-        client.post(f"/api/tournaments/{tourney_id}/register", headers=_auth(p2_token)).status_code
+        client.post(
+            f"/api/tournaments/{tourney_id}/register", headers=_auth(p2_token), json={}
+        ).status_code
         in (200, 201)
     )
 

@@ -516,7 +516,7 @@ def schedule_async_tournament_match(match_id):
     if not is_participant and not is_manager:
         return jsonify({"msg": "Nur die beteiligten Spieler oder die Turnierleitung können den Spieltermin planen."}), 403
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     scheduled_at_str = data.get("scheduled_at")
     table_id = data.get("table_id")
 
@@ -576,7 +576,7 @@ def hand_in_match_score(match_id):
     if match.hand_in_by and datetime.utcnow() > match.hand_in_by:
         return jsonify({"msg": "Die Abgabefrist (Hand-in) für dieses Match ist abgelaufen."}), 400
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     my_score = data.get("my_score")
     opponent_score = data.get("opponent_score")
 
@@ -665,7 +665,7 @@ def admin_resolve_match_dispute(match_id):
     if not can_manage_club_tournaments(user_id, match.tournament.club_id) and not is_judge:
         return jsonify({"msg": "Keine Berechtigung."}), 403
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     s1 = data.get("score_player1")
     s2 = data.get("score_player2")
 
@@ -754,7 +754,7 @@ def register_tournament(tournament_id):
     if existing:
         return jsonify({"msg": "Du bist bereits für dieses Turnier angemeldet."}), 400
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     army_list_id = data.get("army_list_id")
 
     if army_list_id:
@@ -823,7 +823,7 @@ def get_admin_tournaments():
 @jwt_required()
 def create_tournament():
     user_id = get_jwt_identity()
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     
     club_id = data.get("club_id")
     club = db.session.get(Club, club_id) if club_id else None
@@ -933,7 +933,7 @@ def add_tournament_judge(tournament_id):
     if not can_manage_club_tournaments(actor_id, tournament.club_id):
         return jsonify({"msg": "Keine Berechtigung."}), 403
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     target_user_id = data.get("user_id")
     identifier = (data.get("user_identifier") or "").strip()
     role_label = (data.get("role_label") or "Judge").strip()

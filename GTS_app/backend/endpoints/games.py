@@ -697,7 +697,7 @@ def upsert_game_system():
         return jsonify({"msg": "Nur für Sudo-Admins erlaubt."}), 403
 
     _ensure_default_game_systems()
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     sys_id = data.get("id")
     name = (data.get("name") or "").strip()
     category = (data.get("category") or "wargaming").strip().lower()
@@ -769,7 +769,7 @@ def upsert_system_restriction(system_id):
     if not cfg:
         return jsonify({"msg": "System nicht gefunden."}), 404
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     res_id = data.get("id")
     key = (data.get("key") or "").strip().lower().replace(" ", "_")
     label_en = (data.get("label_en") or data.get("label") or "").strip()
@@ -1085,7 +1085,7 @@ def create_game():
     _ensure_default_game_systems()
     user_id = get_jwt_identity()
     user = db.session.get(User, user_id)
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
 
     if not user:
         return jsonify({"msg": "Sitzung ungültig."}), 401
@@ -1313,7 +1313,7 @@ def join_game(game_id):
     if any(p.user_id == user_id for p in game.participations):
         return jsonify({"msg": "Du bist diesem Spiel bereits beigetreten."}), 400
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     team = data.get("team") if game.format_type == GameFormat.TWO_VS_TWO.value else None
     army_list_id = data.get("army_list_id")
 
@@ -1485,7 +1485,7 @@ def submit_game_result(game_id):
     if not any(p.user_id == user_id for p in game.participations):
         return jsonify({"msg": "Nur Teilnehmer können Ergebnisse eintragen."}), 403
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True) or {}
     scores = data.get("scores", {})
 
     for p in game.participations:
