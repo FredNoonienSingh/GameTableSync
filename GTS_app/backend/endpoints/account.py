@@ -27,6 +27,9 @@ from models import (
     Campaign,
     CampaignParticipant,
     CampaignSession,
+    CampaignStatus,
+    MatchStatus,
+    TournamentStatus,
 )
 from storage import upload_stream_to_s3
 from .auth import ALLOWED_IMAGE_MIMES, _ensure_user_profile_columns, _serialize_user
@@ -172,7 +175,7 @@ def get_account_overview():
                 TournamentMatch.player1_id == user.id,
                 TournamentMatch.player2_id == user.id,
             ),
-            TournamentMatch.status == "Completed",
+            TournamentMatch.status == MatchStatus.COMPLETED.value,
         )
         .order_by(TournamentMatch.id.asc())
         .all()
@@ -382,7 +385,7 @@ def get_account_overview():
         j_tournaments = (
             Tournament.query.filter(
                 Tournament.id.in_(judge_t_ids),
-                Tournament.status != "Completed",
+                Tournament.status != TournamentStatus.COMPLETED.value,
             )
             .order_by(Tournament.start_date.asc())
             .all()
@@ -417,7 +420,7 @@ def get_account_overview():
     dm_campaigns = (
         Campaign.query.filter(
             or_(Campaign.dm_id == user.id, Campaign.created_by_id == user.id),
-            Campaign.status != "Completed",
+            Campaign.status != CampaignStatus.COMPLETED.value,
         )
         .order_by(Campaign.created_at.desc())
         .all()
@@ -427,7 +430,7 @@ def get_account_overview():
         next_sess = (
             CampaignSession.query.filter(
                 CampaignSession.campaign_id == camp.id,
-                CampaignSession.status != "Completed",
+                CampaignSession.status != CampaignStatus.COMPLETED.value,
             )
             .order_by(CampaignSession.scheduled_at.asc().nullslast())
             .first()
@@ -877,7 +880,7 @@ def get_dashboard_hub():
         t = db.session.get(Tournament, tp.tournament_id)
         if not t or t.club_id in banned_clubs:
             continue
-        if t.status == "Completed":
+        if t.status == TournamentStatus.COMPLETED.value:
             continue
         club = _get_club(t.club_id)
         player_tournaments_payload.append({
@@ -894,13 +897,13 @@ def get_dashboard_hub():
     player_campaigns_payload = []
     for cp in c_parts:
         camp = db.session.get(Campaign, cp.campaign_id)
-        if not camp or camp.club_id in banned_clubs or camp.status == "Completed":
+        if not camp or camp.club_id in banned_clubs or camp.status == CampaignStatus.COMPLETED.value:
             continue
         club = _get_club(camp.club_id)
         next_sess = (
             CampaignSession.query.filter(
                 CampaignSession.campaign_id == camp.id,
-                CampaignSession.status != "Completed",
+                CampaignSession.status != CampaignStatus.COMPLETED.value,
             )
             .order_by(CampaignSession.scheduled_at.asc().nullslast())
             .first()
@@ -957,7 +960,7 @@ def get_dashboard_hub():
         upcoming_tournaments = (
             Tournament.query.filter(
                 Tournament.club_id == cid,
-                Tournament.status != "Completed",
+                Tournament.status != TournamentStatus.COMPLETED.value,
             )
             .order_by(Tournament.start_date.asc())
             .limit(8)
@@ -1101,11 +1104,11 @@ def get_dashboard_hub():
     judge_matches_payload = []
     for jr in judge_roles:
         tr = db.session.get(Tournament, jr.tournament_id)
-        if not tr or tr.status == "Completed":
+        if not tr or tr.status == TournamentStatus.COMPLETED.value:
             continue
         club = _get_club(tr.club_id)
         all_matches = TournamentMatch.query.filter_by(tournament_id=tr.id).all()
-        open_matches = [m for m in all_matches if m.status != "Completed"]
+        open_matches = [m for m in all_matches if m.status != MatchStatus.COMPLETED.value]
         disputed_matches = [m for m in all_matches if m.status == "Disputed"]
         judge_tournaments_payload.append({
             "id": tr.id,
@@ -1138,7 +1141,7 @@ def get_dashboard_hub():
     dm_campaigns = (
         Campaign.query.filter(
             Campaign.dm_id == user.id,
-            Campaign.status != "Completed",
+            Campaign.status != CampaignStatus.COMPLETED.value,
         )
         .order_by(Campaign.created_at.desc())
         .all()
@@ -1149,7 +1152,7 @@ def get_dashboard_hub():
         next_sess = (
             CampaignSession.query.filter(
                 CampaignSession.campaign_id == camp.id,
-                CampaignSession.status != "Completed",
+                CampaignSession.status != CampaignStatus.COMPLETED.value,
             )
             .order_by(CampaignSession.scheduled_at.asc().nullslast())
             .first()

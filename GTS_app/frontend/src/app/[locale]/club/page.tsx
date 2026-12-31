@@ -48,6 +48,7 @@ import {
 } from '@tabler/icons-react';
 import {
   BugReportSource,
+  ClubOfferingFields,
   QRCodeModal,
   TacticalTableGrid,
   resolveClubTableStatus,
@@ -59,8 +60,8 @@ import {
   getClubAuthHeaders,
   type ClubTableDto,
 } from '../../../context/ClubManagementContext';
-import { ClubOfferingFields } from '../../../components/club/ClubOfferingFields';
 import { BugReportSection } from '../../../components/BugReportSection';
+import { getAuthToken } from '../../../lib/apiClient';
 import type { GameCategory } from '../../../lib/gameCategory';
 
 
@@ -275,7 +276,7 @@ export default function ClubOverviewPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Fehler beim Gründen.' });
+        setStatusBanner({ type: 'error', msg: data.msg || tMgr('overview.createError') });
         return;
       }
       setStatusBanner({ type: 'success', msg: data.msg });
@@ -293,10 +294,7 @@ export default function ClubOverviewPage() {
     setUploadingLogo(true);
     setStatusBanner(null);
 
-    const token =
-      localStorage.getItem('token') ||
-      localStorage.getItem('access_token') ||
-      localStorage.getItem('gts_token');
+    const token = getAuthToken();
 
     const formData = new FormData();
     formData.append('file', file);
@@ -312,7 +310,7 @@ export default function ClubOverviewPage() {
         setStatusBanner({ type: 'success', msg: data.msg });
         await refreshClubData();
       } else {
-        setStatusBanner({ type: 'error', msg: data.msg || 'Logo-Upload fehlgeschlagen.' });
+        setStatusBanner({ type: 'error', msg: data.msg || tMgr('overview.logoUploadError') });
       }
     } finally {
       setUploadingLogo(false);
@@ -385,7 +383,7 @@ export default function ClubOverviewPage() {
       setTableName('');
       await refreshClubData();
     } else {
-      setStatusBanner({ type: 'error', msg: data.msg || 'Tisch konnte nicht angelegt werden.' });
+      setStatusBanner({ type: 'error', msg: data.msg || tMgr('overview.tableCreateError') });
     }
   };
 
@@ -440,7 +438,7 @@ export default function ClubOverviewPage() {
         )
       );
 
-      setStatusBanner({ type: 'success', msg: 'Tisch-Blocker eingetragen!' });
+      setStatusBanner({ type: 'success', msg: tMgr('overview.blockerAddedSuccess') });
       setBlockerNote('');
       await refreshClubData();
     } finally {
@@ -1480,7 +1478,7 @@ export default function ClubOverviewPage() {
                     value={editName}
                     onChange={(e) => setEditName(e.currentTarget.value)}
                   />
-                  <TextInput label="Slug" value={clubDetail.slug} disabled />
+                  <TextInput label={tMgr('overview.slugLabel')} value={clubDetail.slug} disabled />
                 </SimpleGrid>
 
                 <Textarea
@@ -1715,6 +1713,13 @@ export default function ClubOverviewPage() {
           downloadPngBtn: tQr('downloadPngBtn'),
           downloadSvgBtn: tQr('downloadSvgBtn'),
           loadError: tQr('loadError'),
+          modeQr: tQr('modeQr'),
+          modePoster: tQr('modePoster'),
+          posterThemeDark: tQr('posterThemeDark'),
+          posterThemeLight: tQr('posterThemeLight'),
+          posterHint: tQr('posterHint'),
+          openPrintHtmlBtn: tQr('openPrintHtmlBtn'),
+          downloadPosterSvgBtn: tQr('downloadPosterSvgBtn'),
         }}
       />
     </Stack>

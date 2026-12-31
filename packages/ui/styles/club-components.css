@@ -397,10 +397,10 @@
    ========================================================================== */
 .gts-dashboard-root {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .gts-dashboard-main {
@@ -502,6 +502,40 @@
 
 .gts-feed-stores-bar {
   border-top: 1px solid var(--gts-border-faint);
+}
+
+/* ==========================================================================
+   MOBILE VIEWPORT FIX (iPhone Safari / Home-Screen PWA / Capacitor)
+   Prevents the nested 100dvh + overflow:hidden + overscroll-behavior:contain
+   scroll trap where the outer window scrolls toward <Footer /> or shifts for
+   the iOS virtual keyboard and strands .gts-app-header above the viewport.
+   ========================================================================== */
+@media (max-width: 62em) {
+  .gts-shell-root,
+  .gts-club-root,
+  .gts-dashboard-locked-vh {
+    height: auto;
+    max-height: none;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .gts-shell-root .gts-account-shell,
+  .gts-club-root .gts-account-shell,
+  .gts-shell-root .gts-account-split-layout,
+  .gts-club-root .gts-account-split-layout,
+  .gts-shell-root .gts-account-main-content,
+  .gts-club-root .gts-account-main-content,
+  .gts-dashboard-locked-main,
+  .gts-dashboard-locked-main .gts-account-shell,
+  .gts-dashboard-locked-main .gts-account-split-layout,
+  .gts-dashboard-locked-main .gts-account-main-content,
+  .gts-feed-scroll-container {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
 }
 
 .gts-feed-store-pill,

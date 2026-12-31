@@ -15,14 +15,14 @@
     "cta": "PRZEJDŹ DO STREFY GRACZA"
   },
   "OrganizersPage": {
-    "badge": "SILNIK B2B DLA SKLEPÓW I KLUBÓW",
+    "badge": "DLA SKLEPÓW, KLUBÓW I ORGANIZATORÓW",
     "title": "PEŁNE STOŁY. ZERO CHAOSU W EXCELU. WIĘCEJ STAŁYCH GRACZY.",
     "description": "Koniec z porozrzucanymi wątkami na Discordzie, zapisami w PDF i podwójnymi rezerwacjami — dostępne po niemiecku, angielsku, francusku i polsku.",
     "back": "POWRÓT DO STRONY GŁÓWNEJ",
     "heroCtaPricing": "Zobacz cennik i licencje",
     "heroCtaFounding": "Zostań Founding Store / Club",
     "discord": {
-      "badge": "SEKCJA 1 • TOP FUNKCJA • DWUKIERUNKOWY DISCORD",
+      "badge": "INTEGRACJA Z DISCORDEM",
       "title": "DISCORD ↔ GAMETABLESYNC POŁĄCZONE W CZASIE RZECZYWISTYM",
       "description": "Dwukierunkowa synchronizacja między serwerem Discord a GTS — bez podwójnej pracy dla Ciebie ani Twoich graczy.",
       "sub1Title": "AUTOMATYCZNE KANAŁY I WĄTKI DLA GIER, WYDARZEŃ I PAROWAŃ",
@@ -33,7 +33,7 @@
       "sub3Description": "Zweryfikowane logowanie Discord oraz automatyczne dopasowanie ról dla zatwierdzonych członków klubu, Keymasterów i uczestników turniejów."
     },
     "storefront": {
-      "badge": "SEKCJA 2 • KREATOR WITRYNY (/CLUB/PUBLIC-PAGE)",
+      "badge": "WŁASNA STRONA SKLEPU",
       "title": "TWÓJ LOKAL POD ADRESEM TWOJANAZWA.GAMETABLESYNC.COM",
       "description": "Zaprezentuj swój sklep lub klub w wyszukiwarce z własną subdomeną, obłożeniem stołów na żywo i kalendarzem wydarzeń.",
       "sub1Title": "EDYTOR LIVE Z PODGLĄDEM GOŚĆ VS. CZŁONEK",
@@ -44,7 +44,7 @@
       "sub3Description": "Niekomercyjne stowarzyszenia mogą ukryć dokładny adres i kalendarz stołów wyłącznie dla zweryfikowanych członków."
     },
     "tables": {
-      "badge": "SEKCJA 3 • KALENDARZ I INWENTARZ STOŁÓW (/CLUB)",
+      "badge": "KALENDARZ STOŁÓW",
       "title": "KAŻDY STÓŁ DO GRY POD KONTROLĄ",
       "description": "Zdigitalizuj całą salę gier — od stołów bitewnych 60×44\" WTC przez 4-osobowe pody Commander po osobną salkę Pen & Paper RPG.",
       "sub1Title": "DOKŁADNE WYMIARY I KATEGORIE STOŁÓW",
@@ -55,7 +55,7 @@
       "sub3Description": "Blokuj pojedyncze stoły lub cały lokal w wybrane dni tygodnia czy daty na turnieje, warsztaty malarskie i wydarzenia specjalne."
     },
     "tournaments": {
-      "badge": "SEKCJA 4 • SILNIK TURNIEJOWY SYNC I ASYNC (/CLUB/TOURNAMENTS)",
+      "badge": "TURNIEJE I LIGI",
       "title": "OD FRIDAY NIGHT MAGIC PO 6-TYGODNIOWĄ LIGĘ",
       "description": "Organizuj jednodniowe turnieje lub wielotygodniowe ligi sklepowe z automatycznym przypisywaniem stołów, weryfikacją rozpisek NewRecruit JSON i oficjalnym ELO.",
       "sub1Title": "DRABINKI SWISS I K.O. + WERYFIKACJA NEWRECRUIT JSON",
@@ -66,9 +66,9 @@
       "sub3Description": "Obaj gracze zgłaszają wynik cyfrowo. W razie rozbieżności przypisany Head Judge rozstrzyga spór bezpośrednio w Judge Desku."
     },
     "staff": {
-      "badge": "SEKCJA 5 • GRAFIK PRACOWNIKÓW I ZMIAN (/CLUB/EMPLOYEES)",
+      "badge": "GRAFIK ZESPOŁU",
       "title": "WIĘCEJ NIŻ PROGRAM TURNIEJOWY: TWÓJ PLANER ZESPOŁU",
-      "description": "Nasza unikalna przewaga B2B od pakietu Citadel: planuj zmiany Keymasterów, obsługi sklepu i sędziów razem z wydarzeniami i turniejami.",
+      "description": "Planuj zmiany keymasterów, obsługi i sędziów bezpośrednio obok wydarzeń i turniejów.",
       "sub1Title": "SZABLONY ZMIAN PORANNYCH/POPOŁUDNIOWYCH I MASOWE PRZYPISYWANIE",
       "sub1Description": "Twórz szablony zmian i rozpisuj cały tydzień pracy na wybrane dni tygodnia w kilka sekund.",
       "sub2Title": "WNIOSKI URLOPOWE I NIEOBECNOŚCI W PORTALU STAFF",
@@ -90,7 +90,7 @@
   "PlayersPage": {
     "badge": "TOWARZYSZ GRACZA",
     "title": "DLA GRACZY I KAMPANII",
-    "description": "Odkryj centrum gracza: przeglądarka rozpisek armii, cyfrowe karty postaci RPG, towarzysz TCG i globalne profile ELO.",
+    "description": "Twoje centrum gracza: rozpiski, karty postaci, towarzysze na żywo i globalne ELO.",
     "back": "POWRÓT DO STRONY GŁÓWNEJ"
   },
   "DemoPage": {

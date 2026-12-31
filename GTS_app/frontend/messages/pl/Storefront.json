@@ -33,7 +33,7 @@
     "noteLabel": "Notatka (opcjonalnie)",
     "notePlaceholder": "np. gra na 2000 pkt",
     "requestBtn": "Wyślij prośbę o rezerwację",
-    "onRequestNotice": "Tryb na zapytanie: wybierz preferowany termin — Twoja prośba o rezerwację zostanie potwierdzona przez obsługę klubu.",
+    "onRequestNotice": "Otwarte po uzgodnieniu — wybierz preferowany termin do potwierdzenia.",
     "statusOnRequest": "Na zapytanie",
     "statusOffline": "Offline / Zamknięte"
   },
@@ -65,7 +65,7 @@
     "sectionTitle": "GODZINY OTWARCIA",
     "closed": "Zamknięte",
     "onRequestBadge": "Na zapytanie",
-    "onRequestDesc": "Ten klub nie ma stałych godzin otwarcia. Stoły i terminy gier są ustalane indywidualnie na zapytanie i potwierdzane przez klucznika."
+    "onRequestDesc": "Terminy po uzgodnieniu — po prostu zgłoś preferowaną datę."
   },
   "events": {
     "sectionTitle": "NADCHODZĄCE WYDARZENIA ({count})",
@@ -106,6 +106,6 @@
     "statusPendingApproval": "Oczekuje na akceptację",
     "viewGameBtn": "Zobacz mecz",
     "requestConfirmed": "Prośba o grę opublikowana! Inni gracze mogą już dołączyć do meczu.",
-    "requestPendingApproval": "Prośba o grę wysłana! Klucznik lub administrator lokalu potwierdzi wybrany termin."
+    "requestPendingApproval": "Zgłoszenie wysłane — termin zostanie potwierdzony przez zespół."
   }
 }

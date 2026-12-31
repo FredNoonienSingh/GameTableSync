@@ -488,6 +488,32 @@
   letter-spacing: 0.12em;
 }
 
+.gts-countdown-launched-banner {
+  padding: 0.85rem 1.5rem;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--gts-primary) 16%, var(--gts-bg-card));
+  border: 1px solid color-mix(in srgb, var(--gts-accent) 65%, transparent);
+  box-shadow:
+    0 0 28px color-mix(in srgb, var(--gts-accent) 30%, transparent),
+    0 0 48px color-mix(in srgb, var(--gts-primary) 22%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.gts-countdown-launched-title {
+  font-size: clamp(1.1rem, 2.8vw, 1.65rem);
+  letter-spacing: 0.14em;
+  color: var(--gts-text-heading);
+}
+
+.gts-fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 2000;
+}
+
 /* ==========================================================================
    17. PLAYER FREE CALLOUT BUTTON & TIER FORTIFICATION GRAPHICS
    ========================================================================== */
@@ -556,8 +582,8 @@
    ========================================================================== */
 .gts-landing-main {
   position: relative;
-  overflow-x: hidden;
-  min-height: 100vh;
+  overflow-x: clip;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -860,6 +886,101 @@
 .gts-faq-answer {
   color: var(--gts-text-secondary);
   line-height: 1.7;
+}
+
+/* ==========================================================================
+   LEGAL, DEMO & SUBSECTION HELPERS
+   ========================================================================== */
+.gts-legal-container {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+}
+
+.gts-legal-title {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  text-shadow: 0 4px 25px color-mix(in srgb, var(--gts-primary) 35%, transparent);
+}
+
+.gts-legal-paper {
+  background-color: var(--gts-bg-card);
+  border: 1px solid var(--gts-border-subtle);
+  border-left: 4px solid var(--gts-primary);
+  backdrop-filter: blur(8px);
+}
+
+.gts-legal-paper[data-accent="cyan"] {
+  border-left-color: var(--gts-accent);
+}
+
+.gts-legal-paper[data-accent="warning"] {
+  border-left-color: var(--gts-warning);
+}
+
+.gts-demo-container {
+  flex: 1;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+}
+
+.gts-demo-paper {
+  background-color: var(--gts-bg-card);
+  border: 1px solid var(--gts-border-subtle);
+  border-top: 4px solid var(--gts-accent);
+  box-shadow: var(--gts-shadow-card);
+  backdrop-filter: blur(10px);
+}
+
+.gts-demo-badge {
+  letter-spacing: 0.1em;
+}
+
+.gts-demo-title {
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  line-height: 1.2;
+  text-shadow: 0 4px 25px color-mix(in srgb, var(--gts-accent) 30%, transparent);
+}
+
+.gts-demo-status-pill {
+  background-color: color-mix(in srgb, var(--gts-primary) 12%, transparent);
+  border: 1px solid var(--gts-border-subtle);
+  border-radius: 6px;
+}
+
+.gts-demo-spinner {
+  display: flex;
+  color: var(--gts-accent);
+}
+
+.gts-demo-status-text {
+  letter-spacing: 0.08em;
+}
+
+.gts-demo-40k-root {
+  position: relative;
+  min-height: 100dvh;
+  overflow: clip;
+}
+
+.gts-demo-40k-root[data-mode="companion"] {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.gts-subsection-icon {
+  background-color: color-mix(in srgb, var(--gts-primary) 15%, transparent);
+  color: var(--gts-primary);
+}
+
+.gts-subsection-title {
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+}
+
+.gts-subsection-desc {
+  color: var(--gts-text-secondary);
+  line-height: 1.5;
 }
 
 

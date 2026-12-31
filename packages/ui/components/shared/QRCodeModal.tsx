@@ -11,6 +11,7 @@ import {
   Loader,
   Modal,
   Paper,
+  SegmentedControl,
   Stack,
   Text,
 } from '@mantine/core';
@@ -20,10 +21,13 @@ import {
   IconCopy,
   IconDownload,
   IconPhoto,
+  IconPrinter,
   IconQrcode,
 } from '@tabler/icons-react';
 
 export type QRCodeEntityKind = 'store' | 'tournament' | 'campaign';
+export type QRCodeModalMode = 'qr' | 'poster';
+export type PosterTheme = 'dark' | 'light';
 
 export interface QRCodeModalLabels {
   modalTitle: string;
@@ -36,6 +40,13 @@ export interface QRCodeModalLabels {
   downloadPngBtn: string;
   downloadSvgBtn: string;
   loadError: string;
+  modeQr: string;
+  modePoster: string;
+  posterThemeDark: string;
+  posterThemeLight: string;
+  posterHint: string;
+  openPrintHtmlBtn: string;
+  downloadPosterSvgBtn: string;
 }
 
 export interface QRCodeModalProps {
@@ -47,6 +58,7 @@ export interface QRCodeModalProps {
   subtitle?: string | null;
   locale: string;
   labels: QRCodeModalLabels;
+  defaultMode?: QRCodeModalMode;
 }
 
 interface QrApiResponse {
@@ -54,6 +66,17 @@ interface QrApiResponse {
   title: string;
   filename: string;
   svg_data_uri: string;
+}
+
+interface PosterApiResponse {
+  url: string;
+  title: string;
+  store_name: string;
+  filename: string;
+  theme: PosterTheme;
+  svg_data_uri: string;
+  download_svg_url: string;
+  print_html_url: string;
 }
 
 export function QRCodeModal({
@@ -65,17 +88,31 @@ export function QRCodeModal({
   subtitle,
   locale,
   labels,
+  defaultMode = 'qr',
 }: QRCodeModalProps) {
-  const [loading, setLoading] = useState(false);
+  const [mode, setMode] = useState<QRCodeModalMode>(defaultMode);
+  const [posterTheme, setPosterTheme] = useState<PosterTheme>('dark');
+
+  const [loadingQr, setLoadingQr] = useState(false);
   const [qrData, setQrData] = useState<QrApiResponse | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [qrError, setQrError] = useState<string | null>(null);
   const [downloadingPng, setDownloadingPng] = useState(false);
+
+  const [loadingPoster, setLoadingPoster] = useState(false);
+  const [posterData, setPosterData] = useState<PosterApiResponse | null>(null);
+  const [posterError, setPosterError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (opened) {
+      setMode(defaultMode);
+    }
+  }, [opened, defaultMode]);
 
   useEffect(() => {
     if (!opened || !target) return;
     let cancelled = false;
-    setLoading(true);
-    setErrorMsg(null);
+    setLoadingQr(true);
+    setQrError(null);
     setQrData(null);
 
     const qs = new URLSearchParams({
@@ -95,17 +132,53 @@ export function QRCodeModal({
       })
       .catch((err) => {
         if (!cancelled) {
-          setErrorMsg(err instanceof Error ? err.message : labels.loadError);
+          setQrError(err instanceof Error ? err.message : labels.loadError);
         }
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadingQr(false);
       });
 
     return () => {
       cancelled = true;
     };
   }, [opened, kind, target, locale, labels.loadError]);
+
+  useEffect(() => {
+    if (!opened || !target || mode !== 'poster') return;
+    let cancelled = false;
+    setLoadingPoster(true);
+    setPosterError(null);
+
+    const qs = new URLSearchParams({
+      kind,
+      target,
+      locale,
+      theme: posterTheme,
+    });
+    fetch(`/api/qr/poster?${qs.toString()}`)
+      .then(async (res) => {
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.msg || labels.loadError);
+        }
+        if (!cancelled) {
+          setPosterData(data as PosterApiResponse);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setPosterError(err instanceof Error ? err.message : labels.loadError);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingPoster(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [opened, mode, kind, target, locale, posterTheme, labels.loadError]);
 
   const kindLabel =
     kind === 'store'
@@ -115,7 +188,7 @@ export function QRCodeModal({
         : labels.kindCampaign;
 
   const handleDownloadSvg = () => {
-    if (!target) return;
+    if (!target || typeof document === 'undefined') return;
     const qs = new URLSearchParams({
       kind,
       target,
@@ -125,6 +198,16 @@ export function QRCodeModal({
     const link = document.createElement('a');
     link.href = `/api/qr?${qs.toString()}`;
     link.download = `${qrData?.filename || `gts-${kind}`}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleDownloadPosterSvg = () => {
+    if (!posterData || typeof document === 'undefined') return;
+    const link = document.createElement('a');
+    link.href = posterData.download_svg_url;
+    link.download = `${posterData.filename}.svg`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -179,12 +262,15 @@ export function QRCodeModal({
       link.click();
       document.body.removeChild(link);
     } catch {
-      // Fallback to SVG download if canvas export fails
       handleDownloadSvg();
     } finally {
       setDownloadingPng(false);
     }
   };
+
+  const activeUrl = posterData?.url || qrData?.url || '';
+  const activeError = mode === 'poster' ? posterError : qrError;
+  const activeLoading = mode === 'poster' ? loadingPoster : loadingQr;
 
   return (
     <Modal
@@ -222,23 +308,46 @@ export function QRCodeModal({
           )}
         </Stack>
 
-        {loading && (
+        <SegmentedControl
+          fullWidth
+          size="xs"
+          value={mode}
+          onChange={(val) => setMode(val as QRCodeModalMode)}
+          data={[
+            { label: labels.modeQr, value: 'qr' },
+            { label: labels.modePoster, value: 'poster' },
+          ]}
+        />
+
+        {mode === 'poster' && (
+          <SegmentedControl
+            size="xs"
+            value={posterTheme}
+            onChange={(val) => setPosterTheme(val as PosterTheme)}
+            data={[
+              { label: labels.posterThemeDark, value: 'dark' },
+              { label: labels.posterThemeLight, value: 'light' },
+            ]}
+          />
+        )}
+
+        {activeLoading && (
           <Center py="xl">
             <Loader size="md" />
           </Center>
         )}
 
-        {errorMsg && (
+        {activeError && (
           <Alert
             className="gts-alert gts-full-width"
             data-tone="danger"
             icon={<IconAlertTriangle size={16} />}
           >
-            {errorMsg}
+            {activeError}
           </Alert>
         )}
 
-        {qrData && !loading && (
+        {mode === 'qr' && qrData && !loadingQr && (
           <>
             <div className="gts-qr-frame">
               <img
@@ -251,27 +360,6 @@ export function QRCodeModal({
             <Text size="xs" className="gts-text-secondary" ta="center">
               {labels.scanHint}
             </Text>
-
-            <Paper p="xs" radius="md" className="gts-subcard gts-full-width">
-              <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
-                <Text size="xs" className="gts-text-muted" truncate="end">
-                  {qrData.url}
-                </Text>
-                <CopyButton value={qrData.url}>
-                  {({ copied, copy }) => (
-                    <Button
-                      size="xs"
-                      variant="default"
-                      className="gts-btn-ghost gts-shrink-0"
-                      leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                      onClick={copy}
-                    >
-                      {copied ? labels.copiedLabel : labels.copyLinkBtn}
-                    </Button>
-                  )}
-                </CopyButton>
-              </Group>
-            </Paper>
 
             <Group justify="center" gap="sm" wrap="wrap" className="gts-full-width">
               <Button
@@ -293,6 +381,67 @@ export function QRCodeModal({
               </Button>
             </Group>
           </>
+        )}
+
+        {mode === 'poster' && posterData && !loadingPoster && (
+          <>
+            <div className="gts-poster-preview-frame">
+              <img
+                src={posterData.svg_data_uri}
+                alt={title}
+                className="gts-poster-preview-img"
+              />
+            </div>
+
+            <Text size="xs" className="gts-text-secondary" ta="center">
+              {labels.posterHint}
+            </Text>
+
+            <Group justify="center" gap="sm" wrap="wrap" className="gts-full-width">
+              <Button
+                component="a"
+                href={posterData.print_html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="default"
+                className="gts-btn-primary"
+                leftSection={<IconPrinter size={16} />}
+              >
+                {labels.openPrintHtmlBtn}
+              </Button>
+              <Button
+                variant="default"
+                className="gts-btn-secondary"
+                leftSection={<IconDownload size={16} />}
+                onClick={handleDownloadPosterSvg}
+              >
+                {labels.downloadPosterSvgBtn}
+              </Button>
+            </Group>
+          </>
+        )}
+
+        {activeUrl && !activeLoading && (
+          <Paper p="xs" radius="md" className="gts-subcard gts-full-width">
+            <Group justify="space-between" align="center" wrap="nowrap" gap="xs">
+              <Text size="xs" className="gts-text-muted" truncate="end">
+                {activeUrl}
+              </Text>
+              <CopyButton value={activeUrl}>
+                {({ copied, copy }) => (
+                  <Button
+                    size="xs"
+                    variant="default"
+                    className="gts-btn-ghost gts-shrink-0"
+                    leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                    onClick={copy}
+                  >
+                    {copied ? labels.copiedLabel : labels.copyLinkBtn}
+                  </Button>
+                )}
+              </CopyButton>
+            </Group>
+          </Paper>
         )}
       </Stack>
     </Modal>

@@ -65,32 +65,32 @@
         "welcome": {
           "badge": "WELCOME",
           "title": "Welcome to the GameTableSync Command Hub!",
-          "description": "Your account is ready. This quick 30-second tour highlights where to find pickup games, tournaments, campaigns, local stores, and your companion studios."
+          "description": "Your account is ready. Here is a quick look at the main areas."
         },
         "dashboard": {
           "badge": "DASHBOARD",
           "title": "Your Live Feed & Role Hub",
-          "description": "See announcements, events, tournaments, campaigns, and open games from your connected stores, plus your Player Hub, ELO leaderboards, and club tools."
+          "description": "News, events, tournaments, and open games from your stores at a glance."
         },
         "games": {
           "badge": "PICKUP GAMES",
           "title": "Find Matches & Reserve Tables",
-          "description": "Post match requests across 24 Wargaming, TCG, and RPG systems (in-store or online), join open games in one click, and book available gaming tables."
+          "description": "Find opponents in-store or online and book your gaming table directly."
         },
         "tournaments": {
           "badge": "ORGANIZED PLAY",
           "title": "Tournaments & Campaign Chronicles",
-          "description": "Join Swiss, Elimination, or League tournaments, track your system ELO, and run narrative campaigns across all 5 archetypes with illustrated journals."
+          "description": "Join tournaments and leagues, track your ELO, and run narrative campaigns."
         },
         "locations": {
           "badge": "LOCATIONS",
           "title": "Discover Local Stores & Clubs",
-          "description": "Browse nearby Local Game Stores and tabletop clubs, join their communities, and sync their announcements, tables, and events straight into your feed."
+          "description": "Discover nearby stores and clubs and connect them to your feed."
         },
         "account": {
           "badge": "ACCOUNT & STUDIOS",
           "title": "Your Rosters, Decks, Characters & Discord",
-          "description": "Open your account menu to launch the Necromunda & Wargaming Studios, 7-system TCG Deckbuilder, 6-system RPG Sheet Studio, NewRecruit imports, and Discord settings."
+          "description": "Manage your army lists, decks, characters, and Discord link here."
         }
       }
     }
@@ -229,7 +229,7 @@
     },
     "manager": {
       "headerTitle": "NARRATIVE CAMPAIGNS",
-      "headerSubtitle": "Create and manage Wargaming & RPG campaigns for {name}. They appear automatically on your public store page and in Organized Play.",
+      "headerSubtitle": "Manage wargaming and RPG campaigns for {name}.",
       "formTitle": "CREATE NEW CAMPAIGN",
       "formSubtitle": "For narrative wargaming campaigns (e.g. Crusade, Path to Glory) or ongoing RPG tables.",
       "nameLabel": "Campaign name",
@@ -612,12 +612,12 @@
     "defaultEarlyShift": "Early Shift",
     "defaultLateShift": "Late Shift",
     "rolesTitle": "STORE ROLES",
-    "rolesSubtitle": "Define custom role labels for your staff (e.g. Register 1, Inventory, Floor). They appear directly in the role dropdown.",
+    "rolesSubtitle": "Custom roles for your team (e.g. Register, Judge, Keymaster).",
     "rolePlaceholder": "e.g. Register 1, Inventory, Counter...",
     "addRoleCta": "Add role",
     "removeRoleTooltip": "Remove role",
     "templatesTitle": "SHIFT TEMPLATES",
-    "templatesSubtitle": "Create reusable shift presets (e.g. Early Shift, Late Shift) with fixed hours and click any preset to apply it.",
+    "templatesSubtitle": "Reusable shift presets with fixed hours.",
     "templateNameLabel": "Shift name",
     "templateNamePlaceholder": "e.g. Early Shift, Late Shift",
     "startTimeLabel": "From",
@@ -625,7 +625,7 @@
     "addTemplateCta": "Save template",
     "removeTemplateTooltip": "Delete template",
     "schedulerTitle": "ASSIGN SHIFTS BY DATE RANGE",
-    "schedulerSubtitle": "Pick an employee, shift preset, date range (from – to), and weekdays to schedule multiple shifts at once.",
+    "schedulerSubtitle": "Assign recurring shifts across a date range in one step.",
     "employeeLabel": "Employee",
     "employeePlaceholder": "Select employee...",
     "templateSelectLabel": "Shift template",
@@ -660,25 +660,32 @@
     "normalRollPrefix": "Rolled"
   },
   "QRCode": {
-    "openBtn": "QR Code",
-    "openTooltip": "Generate & download QR code",
-    "storeBtn": "Store QR Code",
-    "modalTitle": "SHARE & PRINT QR CODE",
+    "openBtn": "QR & Poster",
+    "openTooltip": "Generate QR code & printable poster",
+    "storeBtn": "QR Code & Poster",
+    "modalTitle": "SHARE & PRINT QR / POSTER",
     "kindStore": "Store & Club",
     "kindTournament": "Tournament",
     "kindCampaign": "Campaign",
-    "scanHint": "Ideal for counter displays, posters, or flyers — scanning takes players straight to this page.",
+    "scanHint": "For counter displays, notices, or flyers.",
     "copyLinkBtn": "Copy Link",
     "copiedLabel": "Copied",
-    "downloadPngBtn": "Download PNG (Print)",
-    "downloadSvgBtn": "Download SVG (Vector)",
-    "loadError": "Could not generate QR code."
+    "downloadPngBtn": "Download PNG",
+    "downloadSvgBtn": "Download SVG",
+    "loadError": "Could not generate QR code.",
+    "modeQr": "QR Code",
+    "modePoster": "Poster (A4)",
+    "posterThemeDark": "Dark",
+    "posterThemeLight": "Light",
+    "posterHint": "Print-ready A4 poster for your venue.",
+    "openPrintHtmlBtn": "Print / PDF",
+    "downloadPosterSvgBtn": "Download SVG"
   },
   "BugReport": {
     "badge": "FEEDBACK & SUPPORT",
     "title": "BUG REPORTS & FEATURE REQUESTS",
-    "descriptionUser": "Spotted a glitch or have an idea for a new feature? Send your feedback straight to the GameTableSync team.",
-    "descriptionStore": "Found an issue in the Store Portal or want to request a new store feature? Submit it directly with your club context.",
+    "descriptionUser": "Spotted a bug or have a feature idea? Send it straight to our team.",
+    "descriptionStore": "Issue in the store portal or a feature idea? Let our team know directly.",
     "typeBugTab": "Report a Bug",
     "typeFeatureTab": "Request a Feature",
     "typeBugBadge": "Bug",
@@ -697,7 +704,7 @@
     "stepsPlaceholder": "1. Open ...\n2. Click ...\n3. Error occurs",
     "featureBenefitLabel": "Use Case & Benefit (optional)",
     "featureBenefitPlaceholder": "How would this feature help you, your playgroup, or your store?",
-    "diagnosticsHint": "Current page URL, screen size, locale, and platform are automatically attached for context.",
+    "diagnosticsHint": "Current page, device, and language are attached automatically.",
     "submitBugBtn": "Submit Bug Report",
     "submitFeatureBtn": "Submit Feature Request",
     "successTicketCreated": "Thank you! Your submission has been received (Reference #{number}).",
@@ -735,5 +742,44 @@
     "loginToJoinGame": "Sign in to join this match",
     "actionSuccess": "Action completed successfully.",
     "actionError": "Action failed."
+  },
+  "AccountClubs": {
+    "eyebrow": "STORES & CLUBS",
+    "title": "MY CLUBS & STORES",
+    "searchPlaceholder": "Search store or club...",
+    "connectedSectionTitle": "CONNECTED STORES & CLUB MEMBERSHIPS ({count})",
+    "allSectionTitle": "ALL STORES & CLUBS ({count})",
+    "empty": "No stores or clubs found.",
+    "statusMember": "Member",
+    "statusConnected": "Connected",
+    "statusPending": "Pending Request",
+    "openPageBtn": "Open Page",
+    "openStoreBtn": "Open Storefront",
+    "privateBadge": "Private",
+    "defaultClubDesc": "Club page (members area)",
+    "defaultStoreDesc": "Official store page",
+    "disconnectBtn": "Connected (Leave)",
+    "withdrawRequestBtn": "Withdraw Request",
+    "requestJoinBtn": "Request to Join",
+    "connectStoreBtn": "Connect with Store"
+  },
+  "Catalog": {
+    "loadingFactions": "Loading factions for {system}...",
+    "factionsHeading": "FACTIONS",
+    "filterFactionPlaceholder": "Filter faction...",
+    "unitsCount": "{count} UNITS",
+    "subtitle": "Automatically synced unit profiles, weapons & point costs",
+    "filterAll": "All",
+    "filterUnits": "Units",
+    "filterModels": "Models",
+    "filterUpgrades": "Upgrades",
+    "searchUnitPlaceholder": "Search unit or keyword...",
+    "loadingDatasheets": "Loading datasheets...",
+    "noUnitsForFilter": "No units found for this filter."
+  },
+  "Leaderboard": {
+    "place1": "1st Place",
+    "place2": "2nd Place",
+    "place3": "3rd Place"
   }
 }

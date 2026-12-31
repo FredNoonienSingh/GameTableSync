@@ -14,6 +14,7 @@ import {
 } from '@gts/ui';
 import { getAuthJsonHeaders } from '../../../../lib/apiClient';
 import { BugReportSection } from '../../../../components/BugReportSection';
+import { getAuthToken } from '../../../../lib/apiClient';
 
 export default function AccountSettingsPage() {
   const t = useTranslations('Account.settings');
@@ -39,7 +40,7 @@ export default function AccountSettingsPage() {
       }
     }
 
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (token) {
       fetch('/api/account/me', {
         headers: { Authorization: `Bearer ${token}` },
@@ -64,7 +65,7 @@ export default function AccountSettingsPage() {
   const handleSaveProfile = async (payload: AccountSettingsProfilePayload) => {
     setIsSavingProfile(true);
     setStatusMessage(null);
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     try {
       const res = await fetch('/api/account/profile', {
         method: 'PUT',
@@ -102,7 +103,7 @@ export default function AccountSettingsPage() {
   const handleUploadAvatar = async (file: File) => {
     setIsUploadingAvatar(true);
     setStatusMessage(null);
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     const formData = new FormData();
     formData.append('file', file);
 
@@ -146,7 +147,7 @@ export default function AccountSettingsPage() {
   const handleSavePassword = async (payload: AccountSettingsPasswordPayload) => {
     setIsSavingPassword(true);
     setStatusMessage(null);
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     try {
       const res = await fetch('/api/account/password', {
         method: 'PUT',
@@ -346,7 +347,6 @@ export default function AccountSettingsPage() {
         securityBadge: t('security.badge'),
         securityTitle: t('security.title'),
         securityDescription: t('security.description'),
-        securityMockBadge: t('security.mockBadge'),
         currentPasswordLabel: t('security.currentPasswordLabel'),
         newPasswordLabel: t('security.newPasswordLabel'),
         confirmPasswordLabel: t('security.confirmPasswordLabel'),

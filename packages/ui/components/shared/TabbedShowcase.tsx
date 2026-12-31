@@ -99,7 +99,7 @@ export function TabbedShowcase({
         size={containerSize}
         w="100%"
         px={{ base: 'xs', sm: 'md' }}
-        style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
+        className="gts-flex-col-grow"
       >
         {(badge || title || subtitle) && (
           <Stack align="center" ta="center" gap="sm" mb="xl">
@@ -114,7 +114,7 @@ export function TabbedShowcase({
               </Title>
             )}
             {subtitle && (
-              <Text size="md" maw={680} style={{ color: 'var(--gts-text-secondary)' }}>
+              <Text size="md" maw={680} className="gts-text-secondary">
                 {subtitle}
               </Text>
             )}
@@ -198,7 +198,7 @@ export function TabbedShowcase({
                     paginate(-1);
                   }
                 }}
-                style={{ width: '100%', flex: 1, display: 'flex', flexDirection: 'column' }}
+                className="gts-flex-col-grow"
               >
                 {renderContent(activeTabObj.content)}
               </motion.div>

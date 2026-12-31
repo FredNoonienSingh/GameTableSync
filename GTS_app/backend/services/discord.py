@@ -3,6 +3,8 @@ import sys
 import json
 import requests
 
+from models.enums import GameFormat, GameStatus, MatchStatus
+
 
 def log(msg):
     print(msg, file=sys.stderr, flush=True)
@@ -309,8 +311,8 @@ def format_discord_user(user):
 
 def build_game_embed(game):
     participations = game.participations.all()
-    max_players = 2 if game.format_type == "1v1" else 4
-    is_matched = game.status == "Matched" or len(participations) >= max_players
+    max_players = 2 if game.format_type == GameFormat.ONE_VS_ONE.value else 4
+    is_matched = game.status == GameStatus.MATCHED.value or len(participations) >= max_players
 
     if not game.is_virtual and not game.is_approved:
         color = 16098851
@@ -323,7 +325,7 @@ def build_game_embed(game):
     for p in participations:
         army = p.faction.name if p.faction else (p.custom_army or "Unbekannte Armee")
         user_str = format_discord_user(p.user)
-        team_prefix = f"[{p.team}] " if game.format_type == "2v2" and p.team else ""
+        team_prefix = f"[{p.team}] " if game.format_type == GameFormat.TWO_VS_TWO.value and p.team else ""
         player_lines.append(f"• {team_prefix}{user_str} — *{army}*")
 
     empty_slots = max(0, max_players - len(participations))
@@ -400,7 +402,7 @@ def create_game_webhook(game, *, target_club=None):
         guild_id, forum_id = _resolve_club_channel(game, "gamefinder_channel_id", override_club=target_club)
 
     if guild_id and forum_id and _bot_bridge_enabled():
-        is_matched = game.status == "Matched"
+        is_matched = game.status == GameStatus.MATCHED.value
         points_suffix = f" ({game.points} pts)" if game.points else ""
         thread_title = f"{game.system}{points_suffix} — {game.format_type}"[:100]
         tags = [game.system, "Matched" if is_matched else "Open"]
@@ -474,7 +476,7 @@ def update_game_webhook(game, *, removed_discord_ids: list[str] | None = None):
             panel={"type": "game", "id": str(game.id)},
         )
         if game.discord_thread_id:
-            is_matched = game.status == "Matched"
+            is_matched = game.status == GameStatus.MATCHED.value
             bot_update_thread(
                 guild_id,
                 game.discord_thread_id,
@@ -810,7 +812,7 @@ def build_match_widget_embed(match, tournament, table_number=1):
     p1_submit_icon = "✅" if match.p1_submitted else "⏳"
     p2_submit_icon = "✅" if match.p2_submitted else "⏳"
 
-    if match.status == "Completed":
+    if match.status == MatchStatus.COMPLETED.value:
         color = 3066993  # Grün
         status_text = "✅ Beendet & Ausgewertet"
     elif match.status == "Disqualified":

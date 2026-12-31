@@ -21,12 +21,12 @@
     "pickupGames": {
       "label": "2. Pickup Games & Table Booking",
       "badge": "STEP 2 • LFG",
-      "description": "How open challenges, game-system filters, schedule-conflict checks, Open/Closed lists, and live table booking work — with real interactive components."
+      "description": "Create challenges, filter by system, avoid schedule conflicts, and book open tables directly."
     },
     "organizedPlay": {
       "label": "3. Organized Play: Tournaments & Campaigns",
       "badge": "STEP 3 • EVENTS",
-      "description": "Everything about Swiss & KO tournaments, async leagues, ELO ratings, Judge Portal, and all 5 campaign archetypes — explained interactively."
+      "description": "Swiss & KO tournaments, async leagues, ELO ratings, judge portal, and all 5 campaign archetypes."
     },
     "clubSetup": {
       "label": "1. Start & Store Basics",
@@ -46,7 +46,7 @@
     "deckbuilders": {
       "label": "4. TCG Deckbuilders (7 Systems)",
       "badge": "STEP 4 • 7 TCGS",
-      "description": "Build, validate, import, and export decks for Magic, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, Flesh & Blood, and Star Wars: Unlimited — with the live studio."
+      "description": "Build, validate, import, and export decks for Magic, Yu-Gi-Oh!, Pokémon, One Piece, Lorcana, Flesh & Blood, and Star Wars: Unlimited."
     },
     "clubTables": {
       "label": "2. Tables & Blockers",
@@ -69,9 +69,9 @@
       "description": "NewRecruit JSON Army Viewer, Necromunda Gang Studio, Wargaming Campaign Forces, and 6-system RPG Character Sheets with live Dice Tray."
     },
     "leaguesAndSharing": {
-      "label": "Leagues, QR Codes, Sharing & 2FA",
+      "label": "Leagues, QR Codes, Posters & Security",
       "badge": "NEW",
-      "description": "Seasonal leagues, on-request & virtual clubs, branded QR codes, native sharing, 2FA, and in-app feedback."
+      "description": "Seasonal leagues, by-appointment & online clubs, QR codes, printable A4 posters, sharing, and 2FA."
     }
   },
   "hub": {
@@ -84,7 +84,7 @@
   "gettingStarted": {
     "badge": "PLAYER GUIDE • STEP 1 OF 5",
     "title": "GETTING STARTED & DASHBOARD",
-    "subtitle": "Go from a free account, Discord link, and joining your local stores to your live Dashboard Feed and ELO rankings in 5 clear steps — with real interactive UI components.",
+    "subtitle": "Five quick steps from your free account to Discord sync, local stores, your live feed, and ELO rankings.",
     "steps": {
       "s1Title": "Create an account or sign in directly with Discord",
       "s1Body": "Register with email and password or click 'Sign in with Discord'. If you plan to use Discord bot commands like /link-club or quick match sign-ups, your GTS account must be linked to Discord.",
@@ -103,9 +103,9 @@
     "quickStartTitle": "Free forever (€0.00) for players — ready in 2 minutes",
     "quickStartBody": "No subscription, no paywall: (1) Create an account or sign in with Discord, (2) join your favorite stores or virtual clubs under Locations, (3) announcements, pickup games, and tournaments automatically stream into your Dashboard Feed.",
     "onboardingSandbox": {
-      "badge": "LIVE SANDBOX • ACCOUNT, /LOCATIONS & DASHBOARD FEED",
+      "badge": "INTERACTIVE PREVIEW • ACCOUNT & FEED",
       "title": "Try Discord linking, joining stores & your live Dashboard Feed",
-      "caption": "Toggle Discord on/off and click \"Join\" or \"Joined\" on the sample venues — your Dashboard Feed below updates instantly just like in the live app.",
+      "caption": "Try linking Discord and joining sample stores below — the feed updates immediately.",
       "accountSectionTitle": "1. Your Player Account & Discord Link",
       "accountFreeBadge": "PLAYER • €0.00",
       "accountHint": "Open Account -> Settings at any time to check your Discord status or replay the interactive onboarding tour.",
@@ -152,9 +152,9 @@
       }
     },
     "leaderboardDemo": {
-      "badge": "LIVE COMPONENT • LEADERBOARDTABLE (DASHBOARD -> LEADERBOARDS)",
+      "badge": "INTERACTIVE PREVIEW • LEADERBOARDS",
       "title": "System-Specific ELO Leaderboards & Tournament Podiums",
-      "caption": "This is the actual LeaderboardTable component from the Dashboard. Switch between Warhammer 40k, Magic: The Gathering, and Age of Sigmar — every game system tracks its own rating and Gold/Silver/Bronze trophies."
+      "caption": "Switch between Warhammer 40k, Magic: The Gathering, and Age of Sigmar — every system tracks its own ELO rating."
     },
     "menuMapHeading": "WHERE DO I FIND WHAT? — PLAYER NAVIGATION CHEAT SHEET",
     "menuMapHeaders": {
@@ -182,10 +182,10 @@
   },
   "clubSetup": {
     "badge": "STEP-BY-STEP • STORE & CLUB HANDBOOK",
-    "title": "SET UP YOUR STORE OR CLUB — ZERO GUESSWORK",
-    "subtitle": "The complete operational manual for busy store clerks, LGS owners, and club organizers: every menu item, every required field, and live interactive components explained step by step.",
+    "title": "SET UP YOUR STORE & CLUB",
+    "subtitle": "A practical step-by-step handbook for store owners, staff, and club boards.",
     "quickStartTitle": "Ready in 10 Minutes — Day-1 Checklist",
-    "quickStartBody": "Juggling customers at the counter? Simply follow the 6 numbered steps below in exact order: (1) create your store slot, (2) save address, opening hours & game systems, (3) add gaming tables, (4) check your public storefront, (5) post your first announcement, (6) invite staff & link Discord. Everything else is optional.",
+    "quickStartBody": "Six quick steps to go live: (1) create your store, (2) add address, hours & game systems, (3) add tables, (4) review your storefront, (5) post your first announcement, (6) connect your team & Discord.",
     "stepsHeading": "STEP-BY-STEP SETUP (1 → 6)",
     "steps": {
       "s1Title": "1. Open Club Management & Create Your Store Slot",
@@ -205,15 +205,15 @@
       "s6Title": "6. Approve Members, Schedule Staff, Manage Banlist & Link Discord",
       "s6Body": "Under 'Overview -> Members', approve join requests (for private clubs) and promote trusted clerks to Keymasters. Under 'Employees', configure custom roles, shift templates, and bulk shift schedules (Citadel & up). Under 'Banlist', block disruptive players by username or email (permanently or with an expiry date). Finally, link your Discord server under 'Discord' and click 'Check / Update Server Setup'."
     },
-    "demoTablesBadge": "LIVE COMPONENT • TACTICALTABLEGRID (OVERVIEW -> TABLES)",
+    "demoTablesBadge": "INTERACTIVE PREVIEW • TABLES",
     "demoTablesTitle": "How Your Live Table Grid Looks",
     "demoTablesCaption": "Every table you add appears as an interactive card showing Free / Occupied status, dimensions, and a live countdown until the current booking ends. Click any table below to toggle its status.",
     "tableNote": "Selected table: {table} ({status}) — click again to toggle between Free and Occupied.",
     "tableFree": "Free",
     "tableOccupied": "Occupied",
-    "demoAnnouncementsBadge": "LIVE COMPONENT • ANNOUNCEMENTMANAGER (ANNOUNCEMENTS)",
+    "demoAnnouncementsBadge": "INTERACTIVE PREVIEW • ANNOUNCEMENTS",
     "demoAnnouncementsTitle": "Test Posting & Pinning a Store Announcement",
-    "demoAnnouncementsCaption": "This is the real AnnouncementManager from My Store / Club -> Announcements. Write a sample update (e.g. 'FNM Draft starts 18:30'), toggle Pin, and click Publish.",
+    "demoAnnouncementsCaption": "Try drafting a sample store post (e.g. 'FNM Draft at 6:30 PM'), pin it, and publish.",
     "announcementSaved": "Sample announcement published — in your live store it immediately appears in every member's Dashboard Feed and in Discord #gts-announcements.",
     "sampleAnn1Title": "Friday Night Magic — Doors Open at 17:30",
     "sampleAnn1Body": "Tonight we are running Modern & Commander Pods! Please sign up in the Tournaments tab ahead of time so we can assign tables cleanly.",
@@ -236,9 +236,9 @@
       "pinnedBadge": "PINNED",
       "deleteTooltip": "Delete announcement"
     },
-    "demoShiftsBadge": "LIVE COMPONENT • SHIFTPLANNERCONTROLS (EMPLOYEES — CITADEL & UP)",
+    "demoShiftsBadge": "INTERACTIVE PREVIEW • SHIFT PLANNER (FROM CITADEL)",
     "demoShiftsTitle": "Try Roles, Shift Templates & Bulk Scheduling Live",
-    "demoShiftsCaption": "This is the real ShiftPlannerControls component from My Store / Club -> Employees. Add custom store roles (e.g. Register, Judge), define reusable shift templates, and bulk-assign shifts across weekdays — your team immediately sees their schedule in the Staff Portal (/staff).",
+    "demoShiftsCaption": "Define store roles and shift presets, then assign shifts across weeks — your team sees them immediately in the staff portal.",
     "shiftAssignedFeedback": "Simulated shift series for {employee}: {start}–{end} ({days} weekdays selected). In production, every shift immediately appears in the Staff Portal.",
     "shiftRolesFeedback": "Staff roles updated ({count} roles saved).",
     "shiftTemplatesFeedback": "Shift templates updated ({count} templates saved).",
@@ -391,9 +391,9 @@
     "calloutTitle": "Multi-Store Management with Fortress of Terra",
     "calloutBody": "Running multiple retail branches? Switch between all of your locations in one click from the top-left club card inside Club Management — with centralized billing and staff management.",
     "basicsSandbox": {
-      "badge": "LIVE UI • STORE SLOT & SETTINGS (LICENSES + OVERVIEW -> SETTINGS)",
+      "badge": "INTERACTIVE PREVIEW • BASICS & OPENING HOURS",
       "title": "Try Store Basics & Opening Hours Live",
-      "caption": "These are the exact controls you fill out in the app. Type your store name, toggle Virtual Club or Private Mode, pick your game systems, and click weekdays to toggle open/closed days.",
+      "caption": "Enter your venue name, test Online Club and Private Mode, pick your game systems, and set opening hours.",
       "slotSectionTitle": "Store Basics & Visibility",
       "storeNameLabel": "Store or Club Name",
       "storeNamePlaceholder": "e.g. Iron Bastion Tabletop",
@@ -440,7 +440,7 @@
       "s3Body": "Return to My Store / Club -> Discord, choose your Discord server from the dropdown (or paste its Guild ID), and click 'Link Server'. You can also configure a custom bot nickname and your server language (DE / EN / FR / PL) right here.",
       "s3Code": "Web App: My Store / Club -> Discord -> Select & Link Server",
       "s4Title": "Run Auto-Setup & Structure Check with /update",
-      "s4Body": "Click 'Check / Update Server Setup' in the Web Dashboard or run /update directly in Discord. The bot verifies subscription status, Community Mode & all 10 permissions, and automatically creates the top-level Announcements channel, the GameTableSync category, #gts-hub (with persistent Game-Finder panel), the 3 moderated Forum channels (#pickup-games, #tournaments, #campaigns with post guidelines & tags), and the GTS-Linked role with automatic member scanning.",
+      "s4Body": "Click 'Check / update server setup' in the club portal or run /update in Discord. The bot verifies permissions and automatically sets up all channels, forums (#pickup-games, #tournaments, #campaigns), the Game Finder panel, and the @GTS-Linked role.",
       "s4Code": "/update\n/set-language language:English (en)\n/gts-status",
       "s5Title": "Fine-tune channels & verify connection",
       "s5Body": "Adjust channel mappings and save your public Discord invite link for your storefront anytime under My Store / Club -> Discord. Use /setup-gamefinder-panel to post the Game-Finder panel in additional channels, or /gts-ping to test live latency.",
@@ -505,7 +505,7 @@
         "desc": "Verifies subscription, Community Mode & permissions and auto-creates/repairs all GTS channels, forums (with guidelines & tags), the panel, and the GTS-Linked role."
       }
     },
-    "syncBody": "In the auto-provisioned forums (#pickup-games, #tournaments, #campaigns), regular members cannot create arbitrary posts — only the bot creates clean match, tournament, and campaign threads with matching tags. As soon as a player joins a pickup game, they automatically receive write permissions in that match's thread. The bot also scans members and assigns the GTS-Linked role automatically. Comments mirror bidirectionally via webhooks and all interactive buttons survive bot restarts."
+    "syncBody": "In the forums (#pickup-games, #tournaments, #campaigns), the bot automatically creates structured threads with matching tags. Players who join a match receive write access to its thread right away, and comments sync both ways between web and Discord."
   },
   "features": {
     "badge": "FEATURE OVERVIEW",
@@ -570,28 +570,28 @@
         "badge": "ORGANIZED PLAY",
         "title": "Club & Store Seasonal Leagues",
         "description": "Three-month seasonal leagues automatically aggregate rated pickup games with fair activity-weighted scoring and ELO.",
-        "b1": "Activity-weighted league score prevents 1-0 players from camping #1",
+        "b1": "Activity-weighted scoring that rewards consistent play",
         "b2": "Auto-links club games and optional virtual matches when enabled",
         "b3": "Full per-system ELO impact whenever match results are recorded",
         "b4": "Automatic Champion Achievement awarded to the winner at season end"
       },
       "sharingQr": {
-        "badge": "GROWTH & MOBILE",
-        "title": "QR Codes, Sharing & Mobile UX",
-        "description": "Share stores, tournaments, campaigns, and pickup games in seconds — via native share sheets or printed counter displays.",
-        "b1": "Branded QR codes with centered GTS emblem in print-ready PNG (1024px) & vector SVG",
-        "b2": "Native OS Share Sheet on iOS/Android with dynamic 1200×630 social preview cards",
-        "b3": "E-commerce-style mobile bottom-sheet filter drawer with removable active chips",
-        "b4": "Mobile zoom lock keeps touch controls and life counters crisp without accidental zoom"
+        "badge": "QR CODES & POSTERS",
+        "title": "QR Codes, A4 Posters & Sharing",
+        "description": "Share stores, tournaments, campaigns, and pickup games in seconds — online or as print-ready A4 posters in your shop.",
+        "b1": "Branded QR codes for your store, tournaments, and campaigns (PNG & SVG)",
+        "b2": "Print-ready A4 store posters (vector SVG download or instant PDF print view)",
+        "b3": "One-tap mobile sharing with rich link previews for WhatsApp, Discord & Messenger",
+        "b4": "Compact filters and smooth touch controls built for phones at the gaming table"
       },
       "securityFeedback": {
-        "badge": "SECURITY & FEEDBACK",
-        "title": "2FA, Flexible Clubs & Feedback",
-        "description": "Protected admin and store accounts, flexible venue modes, and a direct feedback channel to the team.",
-        "b1": "Google Authenticator (TOTP) 2FA with 8 single-use recovery backup codes",
-        "b2": "On-request club opening hours plus dedicated virtual/online club mode",
-        "b3": "In-app Bug Reports & Feature Requests right inside User & Store Settings",
-        "b4": "Guest-accessible storefronts and shared tournament, campaign & match links"
+        "badge": "SECURITY & FLEXIBILITY",
+        "title": "2FA, Flexible Club Modes & Feedback",
+        "description": "Protected accounts, flexible appointment-only hours, and direct support from inside the app.",
+        "b1": "Two-factor authentication via authenticator app with backup codes",
+        "b2": "By-appointment opening hours and online-only clubs without a physical address",
+        "b3": "Report bugs and suggest features straight from your settings",
+        "b4": "Public storefronts, tournaments, campaigns, and shared matches viewable without login"
       }
     }
   },
@@ -599,16 +599,16 @@
     "badge": "INTERACTIVE GUIDE • PICKUP GAMES",
     "title": "PICKUP GAMES & LIVE TABLE BOOKING",
     "subtitle": "Find opponents in seconds, filter by system, venue, and points, prevent double-bookings automatically, and reserve a free gaming table in one flow.",
-    "demoFilterBadge": "LIVE COMPONENT • GAMEFILTERBAR & GAMECARD",
+    "demoFilterBadge": "INTERACTIVE PREVIEW • GAME FINDER",
     "demoFilterTitle": "Try the Game Finder live",
-    "demoFilterCaption": "These are the actual GameFilterBar and GameCard components from the app. Filter by system or venue (In-Store / Online), switch between Cards and List view, or click a card to inspect details and test joining.",
+    "demoFilterCaption": "Filter by system or venue (In-Person / Online), switch between cards and list view, or click a card to inspect details.",
     "demoEmptyFilter": "No sample matches for your current filter — click 'Reset Filters'.",
     "demoJoinedFeedback": "Simulated join for: {game} — inside the app you pick your army list or deck, schedule conflicts are checked automatically, and you instantly gain write access to the Discord match thread.",
     "demoLeftFeedback": "You left the sample match '{game}'.",
     "sampleGame1Desc": "2000 pts Pariah Nexus practice match on WTC terrain — friendly competitive game with optional chess clock.",
     "sampleGame2Desc": "Casual 4-player Commander pod (Power Level 6–7, no infinite combos before turn 7).",
     "sampleGame3Desc": "Online practice match on Tabletop Simulator with automatic Discord voice room creation.",
-    "demoTablesBadge": "LIVE COMPONENT • TACTICALTABLEGRID",
+    "demoTablesBadge": "INTERACTIVE PREVIEW • TABLE AVAILABILITY",
     "demoTablesTitle": "Interactive In-Store & Club Table Grid",
     "demoTablesCaption": "When creating an in-person game, GameTableSync only offers tables that are genuinely free in your chosen time window. Click any table below to toggle Free / Occupied status.",
     "tableSelectedNote": "Selected table: {table} ({status}) — click again to toggle between Free and Occupied.",
@@ -636,15 +636,15 @@
     "title": "TOURNAMENTS, LEAGUES & CAMPAIGNS",
     "subtitle": "From Friday Night Magic and 64-player Grand Tournaments to multi-month Necromunda, 40K Crusade, and tabletop RPG campaigns — automated on one platform.",
     "tournamentsHeading": "TOURNAMENTS: SWISS, K.O. & ASYNC LEAGUES",
-    "demoTournamentBadge": "LIVE COMPONENT • TOURNAMENTCARD",
+    "demoTournamentBadge": "INTERACTIVE PREVIEW • TOURNAMENTS",
     "demoTournamentTitle": "Explore Tournament Cards live",
-    "demoTournamentCaption": "Click the headers of these real TournamentCard components to expand or collapse them, inspect the embedded Swiss & K.O. pairings, or test registration.",
+    "demoTournamentCaption": "Click a tournament header to inspect Swiss & KO pairings or test registration.",
     "demoTournamentFeedback": "Toggled registration for '{name}' ({state}). Inside the app, required army lists or decklists are collected right during sign-up.",
     "demoRegistered": "Registered",
     "demoUnregistered": "Unregistered",
-    "demoBracketBadge": "LIVE COMPONENT • SWISS, K.O. BRACKET & STANDINGS",
+    "demoBracketBadge": "INTERACTIVE PREVIEW • PAIRINGS & STANDINGS",
     "demoBracketTitle": "Compare Pairings & Live Standings",
-    "demoBracketCaption": "Switch between the Swiss Round Tracker (with Buchholz & VP differential) and the K.O. Elimination Bracket — plus the live TournamentStandingsTable.",
+    "demoBracketCaption": "Switch between the Swiss round tracker, KO bracket, and live standings table.",
     "tabSwiss": "Swiss System",
     "tabKo": "K.O. Bracket",
     "tabStandings": "Live Standings",
@@ -657,9 +657,9 @@
       "s3Body": "Players submit match results right from their phones and opponents confirm in one tap. Disputes go straight to the dedicated Judge Portal. Ranked games automatically update per-system ELO ratings."
     },
     "campaignsHeading": "CAMPAIGNS: 5 TAILORED ARCHETYPES",
-    "demoCampaignBadge": "LIVE COMPONENT • CAMPAIGNCARD",
+    "demoCampaignBadge": "INTERACTIVE PREVIEW • CAMPAIGNS",
     "demoCampaignTitle": "Wargaming & RPG Campaigns in Action",
-    "demoCampaignCaption": "These live CampaignCard components display chapter progress, game system, GM/Arbitrator, active participant rosters, and join actions at a glance.",
+    "demoCampaignCaption": "Chapter progress, game system, game master, roster, and one-click join at a glance.",
     "demoCampaignFeedback": "Simulated campaign action for '{name}' ({state}). Inside the app, you directly attach your Necromunda Gang, Crusade Force, or RPG Character Sheet.",
     "campaignJoined": "Joined",
     "campaignLeft": "Left",
@@ -686,12 +686,12 @@
     "badge": "INTERACTIVE GUIDE • TCG DECKBUILDERS",
     "title": "7-SYSTEM TCG DECKBUILDER & RULES ENGINE",
     "subtitle": "One unified 3-pane studio for all seven major Trading Card Games — with real-time legality validation, banlists, zone rules, native import/export, and one-click tournament submission.",
-    "demoStudioBadge": "LIVE COMPONENT • TCGDECKBUILDERSTUDIO",
+    "demoStudioBadge": "INTERACTIVE PREVIEW • DECKBUILDER",
     "demoStudioTitle": "Try the Deckbuilder Studio live",
-    "demoStudioCaption": "This is the real TcgDeckbuilderStudio from the app backed by a curated sample catalog across all 7 systems. Switch systems or formats via the top bar/menu, add cards to Main/Extra/Side/Commander/Leader zones, test live legality validation (banlists & copy limits), and try native export.",
-    "demoHubBadge": "LIVE COMPONENT • TCGACCOUNTHUBVIEW",
+    "demoStudioCaption": "Switch systems or formats above, add cards to your deck, test live legality checks, and try exporting.",
+    "demoHubBadge": "INTERACTIVE PREVIEW • DECK ARCHIVE",
     "demoHubTitle": "Your TCG Deck Library by Game System",
-    "demoHubCaption": "Under Account -> Systems -> TCG, the real TcgAccountHubView organizes all saved decks per game system — showing legality badges, card counts, and one-click launch into the studio.",
+    "demoHubCaption": "Under Account -> Systems -> TCG you can manage all saved decks by game with instant legality badges.",
     "systemsHeading": "ALL 7 SUPPORTED TCG SYSTEMS & FORMATS",
     "tableHeaders": {
       "system": "TCG System",
@@ -775,7 +775,7 @@
       "s3Body": "Setting up for a 40K tournament, running inventory, or hosting a private group? Open the 'Planner' tab, choose either one table OR 'ALL Tables', pick the date/time and reason, and click 'Block'.",
       "s3Tip": "Picking 'ALL Tables' closes the entire play space in 5 seconds — nobody can book a table during that time."
     },
-    "demoBadge": "LIVE UI • ADD TABLE, BLOCK TABLES & TACTICALTABLEGRID",
+    "demoBadge": "INTERACTIVE PREVIEW • TABLES & BLOCKERS",
     "demoTitle": "Try Adding & Blocking Tables Live",
     "demoCaption": "Add a new table on the left (it immediately appears in the grid below), block a single table or ALL tables on the right, or click any table tile directly.",
     "sandbox": {
@@ -819,7 +819,7 @@
       "s3Title": "3. Post & Pin Store News ('Announcements')",
       "s3Body": "Click 'Announcements', enter a headline & message (optional flyer image), toggle 'Pin to top of feed' for big dates, and click 'Publish'. It immediately appears in members' dashboards and Discord #gts-announcements."
     },
-    "demoThemeBadge": "LIVE UI • SPLIT-VIEW STOREFRONT BUILDER (PUBLIC PAGE)",
+    "demoThemeBadge": "INTERACTIVE PREVIEW • STOREFRONT DESIGN",
     "demoThemeTitle": "Try Theme Presets & Live Storefront Preview",
     "demoThemeCaption": "Edit the store name, tagline, and click any of the 7 color presets on the left — watch the storefront card update live on the right.",
     "themeSandbox": {
@@ -850,7 +850,7 @@
       "s3Title": "3. Ban a Troublemaker in 10 Seconds ('Banlist')",
       "s3Body": "Dealing with repeated no-shows or bad behavior? Open 'Banlist', type their username or email, add an optional internal reason and expiry date, and click 'Ban Player'. They are immediately blocked from booking tables or joining events."
     },
-    "demoModBadge": "LIVE UI • MEMBER APPROVALS & BANLIST",
+    "demoModBadge": "INTERACTIVE PREVIEW • MEMBERS & BANLIST",
     "demoModTitle": "Test Approving Members, Keymasters & Bans Live",
     "demoModCaption": "On the left, approve a pending join request and promote a member to Keymaster; on the right, test banning and unbanning a player.",
     "modSandbox": {
@@ -886,7 +886,7 @@
     "steps": {
       "s1Title": "Upload NewRecruit JSON & inspect in the interactive Army Viewer",
       "s1Body": "Open Account -> Systems -> Wargaming, pick your system (e.g. Warhammer 40k, Age of Sigmar, Horus Heresy, Kill Team, or Bolt Action), and upload your exported NewRecruit JSON file. GTS detects faction, detachment, and points limit automatically and renders full unit datasheets, weapons, and rules.",
-      "s1Tip": "Click any sample roster in the live hub below (e.g. \"Iron Hand Vanguard\") to open the real ArmyListView modal.",
+      "s1Tip": "Click any saved army list in the preview below to try the army list viewer.",
       "s2Title": "Necromunda Gang Studio & Live In-Game Companion",
       "s2Body": "Inside the Necromunda tab, manage complete gangs including House, Credits, Stash/Vault, Territories, fighter portraits, backstories, XP, D66 Lasting Injuries, and Live Battle Mode for wounds and ammo checks. You can even seed a new gang directly from an uploaded NewRecruit list.",
       "s3Title": "Wargaming Campaign Forces (40K Crusade, AoS Path to Glory & more)",
@@ -896,9 +896,9 @@
       "s4Tip": "When playing in a GTS RPG campaign, your Game Master can view your linked character sheet directly and record sessions with the party in the shared campaign journal."
     },
     "wargamingDemo": {
-      "badge": "LIVE COMPONENT • WARGAMINGACCOUNTHUBVIEW (ACCOUNT -> SYSTEMS -> WARGAMING)",
+      "badge": "INTERACTIVE PREVIEW • WARGAMING HUB",
       "title": "Your Wargaming Hub: Army Lists, Crusade Forces & Necromunda Gangs",
-      "caption": "This is the actual WargamingAccountHubView from the app. Switch between Warhammer 40k, Age of Sigmar, and Necromunda — and click a saved army list to open the real ArmyListView.",
+      "caption": "Switch between Warhammer 40k, Age of Sigmar, and Necromunda — click any list to open its unit datasheets.",
       "uploadBlockedNotice": "Demo note: In the live app, this button uploads your NewRecruit .json file straight into your account.",
       "hubLabels": {
         "eyebrow": "SYSTEMS • TABLETOP & WARGAMING",
@@ -925,9 +925,9 @@
       }
     },
     "rpgHubDemo": {
-      "badge": "LIVE COMPONENT • RPGACCOUNTHUBVIEW (ACCOUNT -> SYSTEMS -> RPG)",
+      "badge": "INTERACTIVE PREVIEW • RPG CHARACTER SHEETS",
       "title": "Your 6-System RPG Character Hub",
-      "caption": "This is the real RpgAccountHubView. Click across all 6 supported systems — D&D 5e, Pathfinder 2e, Call of Cthulhu 7e, DSA 5, Shadowrun, and Cyberpunk RED.",
+      "caption": "Browse all 6 supported RPG systems — D&D 5e, Pathfinder 2e, Call of Cthulhu 7e, The Dark Eye 5, Shadowrun, and Cyberpunk RED.",
       "hubLabels": {
         "eyebrow": "SYSTEMS • PEN & PAPER RPG",
         "title": "RPG CHARACTER SHEETS (6 SYSTEMS)",
@@ -944,7 +944,7 @@
       }
     },
     "diceDemo": {
-      "badge": "LIVE COMPONENT • RPGDICETRAYPANE (REAL DICE ENGINE)",
+      "badge": "INTERACTIVE PREVIEW • DICE TRAY",
       "title": "Try the 6-System Dice Tray Live",
       "caption": "Pick any RPG system on the left, adjust Advantage/Disadvantage or Target DC, and roll using the sample sheet checks or polyhedral dice bar (d4 to d100).",
       "systemSelectLabel": "Select Active RPG System",
@@ -974,20 +974,20 @@
     "calloutBody": "Every saved Wargaming roster, Necromunda gang, Crusade force, and RPG character sheet is automatically available when registering for matches, tournaments, or campaigns — zero duplicate uploads."
   },
   "leaguesAndSharing": {
-    "badge": "PLATFORM UPDATES & POWER FEATURES",
-    "title": "Leagues, QR Codes, Sharing, 2FA & Feedback",
-    "subtitle": "All new tools for active communities, high-converting storefronts, smooth mobile handling, and account security — complete with live interactive components.",
+    "badge": "GUIDE • LEAGUES, POSTERS & SECURITY",
+    "title": "Leagues, QR Codes, Posters & Security",
+    "subtitle": "Seasonal leagues, printable A4 store posters, instant sharing, flexible venue hours, and account security.",
     "secLeaguesEyebrow": "1 · SEASONAL LEAGUES & VIRTUAL GAMES",
     "secLeaguesTitle": "Club & Store Leagues with Activity-Weighted Scoring",
     "secLeaguesBody": "Launch 3-month (or custom-length) seasonal leagues under Club Portal → Leagues. Every reported pickup game automatically updates per-system ELO and recalculates the standings table. Activity-weighted scoring rewards both win rate and volume so a 1-0 player cannot camp #1. When the season wraps up, the winner automatically receives a permanent Champion Achievement.",
-    "leagueDemoBadge": "LIVE COMPONENT · LEAGUESTANDINGSCARD",
+    "leagueDemoBadge": "INTERACTIVE PREVIEW • SEASON LEAGUE",
     "leagueDemoTitle": "Spring Warhammer 40k League (Interactive Preview)",
-    "leagueDemoDesc": "Try joining or leaving right inside the real league card — complete with season progress, ELO column, W/D/L record, and weighting badge.",
+    "leagueDemoDesc": "Try joining a league in the preview below with season progress, record, and ELO rating.",
     "leagueSampleDesc": "All 2000pt in-store matches and authorized Discord matches count toward the season leaderboard.",
-    "secQrShareEyebrow": "2 · QR CODES, SHARING & LINK PREVIEWS",
-    "secQrShareTitle": "Branded QR Codes & Native Mobile Sharing",
-    "secQrShareBody": "Store owners can generate crisp QR codes featuring the centered GameTableSync emblem (Error Correction Level H) for their Store, every Tournament, and every Campaign — downloadable as a print-ready 1024px captioned PNG or lossless vector SVG. Every Store, Tournament, Campaign, and Pickup Game also has a Share button that opens the native OS share sheet on phones and renders a tailored 1200×630 preview card in WhatsApp, Discord, and iMessage.",
-    "shareDemoBadge": "LIVE COMPONENT · SHAREBUTTON & QR WORKFLOW",
+    "secQrShareEyebrow": "2 · QR CODES, A4 POSTERS & SHARING",
+    "secQrShareTitle": "QR Codes, A4 Posters & Instant Sharing",
+    "secQrShareBody": "Generate QR codes or print-ready A4 posters for your store, tournaments, and campaigns in one click — as vector SVG or ready-to-print PDF. Every store, tournament, campaign, and pickup game also includes a share button with rich link previews for WhatsApp and Discord.",
+    "shareDemoBadge": "INTERACTIVE PREVIEW • SHARING",
     "shareDemoTitle": "Test Native Sharing Live",
     "shareDemoDesc": "On mobile devices this opens the native OS share sheet; on desktop browsers without Web Share API it copies the link to your clipboard cleanly.",
     "shareBtnLabel": "Share",
@@ -996,25 +996,25 @@
     "shareSampleTourney": "Share Tournament",
     "shareSampleCampaign": "Share Campaign",
     "shareSampleGame": "Share Pickup Game",
-    "qrPrintTip": "Every store, tournament, and campaign QR code uses ERROR_CORRECT_H (30% recovery) around the white-backed GTS emblem so phone cameras scan reliably even on curved counter stands or printed flyers.",
+    "qrPrintTip": "Tip: Use the A4 Poster view in your store portal to print a ready-to-hang poster featuring your store's game categories for your window or play area.",
     "secStepsEyebrow": "3 · FLEXIBLE CLUBS, MOBILE UX & 2FA",
     "secStepsTitle": "Setup & Highlights in 4 Steps",
     "steps": {
       "s1Title": "On-Request Opening Hours & Virtual Clubs",
       "s1Body": "Clubs without fixed shop hours simply enable “Opening Hours on Request” under Club Portal → Settings. Table bookings stay flexible and the storefront clearly shows “On Request”. Online-only communities can enable “Virtual Club”, while physical stores can toggle whether virtual games (e.g. created on Discord) are associated with their venue.",
       "s1Tip": "When virtual club association is disabled, GTS still links those matches to every running league where all match participants are enrolled.",
-      "s2Title": "Mobile Bottom-Sheet Filter Drawer & Zoom Lock",
-      "s2Body": "On phones (< 768px), tall filter panels collapse into a single e-commerce toolbar ([Filters] + [Sort] + [View toggle]). Tapping Filters opens a smooth bottom-sheet drawer, and active filters stay visible as removable chips. A built-in mobile zoom lock prevents accidental pinch-zoom and iOS input focus zoom while keeping rapid taps snappy.",
-      "s3Title": "Enable Google Authenticator (2FA)",
-      "s3Body": "Under Account → Settings, players and store owners can enable TOTP 2FA using Google Authenticator (or any RFC 6238 authenticator app) with 8 single-use recovery backup codes. 2FA is mandatory for SudoAdmin and Sales accounts.",
-      "s3Tip": "If a store owner loses their phone and backup codes, a SudoAdmin can reset their 2FA from /sudo-admin/users.",
+      "s2Title": "Built for phones at the gaming table",
+      "s2Body": "On phones, filters tuck neatly into a compact drawer so games, tournaments, and live companions always get the full screen.",
+      "s3Title": "Enable Two-Factor Authentication (2FA)",
+      "s3Body": "Under Account → Settings you can protect your account with an authenticator app (such as Google Authenticator). Setup generates 8 single-use backup codes for emergencies.",
+      "s3Tip": "Keep your backup codes in a safe place — if you lose your phone, you can sign in with them or reach out to our support team.",
       "s4Title": "In-App Bug Reports & Feature Requests",
       "s4Body": "Both User Account Settings and Store Owner Settings include an integrated feedback form. Switch cleanly between “Report a Bug” and “Request a Feature” — page context, viewport size, locale, and store context are attached automatically."
     },
     "secFeedbackEyebrow": "4 · IN-APP FEEDBACK FORM",
     "secFeedbackTitle": "Bug Reports & Feature Requests in Action",
-    "secFeedbackDesc": "Try switching between Report a Bug and Request a Feature in the live component below (sandbox mode — no real tickets are submitted).",
-    "feedbackDemoBadge": "LIVE COMPONENT · BUGREPORTCARD",
+    "secFeedbackDesc": "Try out the feedback form right here (preview — nothing is submitted).",
+    "feedbackDemoBadge": "INTERACTIVE PREVIEW • FEEDBACK",
     "calloutTitle": "Frictionless Guest Access on Shared Links",
     "calloutBody": "Public storefronts, tournament pages, campaign pages, and shared pickup game permalinks can be viewed without logging in. Guests only see the login prompt when they tap Join or Register — perfect for counter QR codes and Discord/WhatsApp invites.",
     "demoWidgets": {
@@ -1028,7 +1028,7 @@
         "playersUnit": "Players",
         "gamesUnit": "Games",
         "winnerBannerPrefix": "Season Champion",
-        "scoringHint": "Activity-weighted score (reference: {minGames} games) · ELO rated",
+        "scoringHint": "Full weight from {minGames} games · ELO rated",
         "joinBtn": "Join League",
         "leaveBtn": "Leave",
         "loginToJoinBtn": "Sign in",
@@ -1063,7 +1063,7 @@
         "stepsPlaceholder": "1. Open ...\n2. Click ...",
         "featureBenefitLabel": "Use Case & Benefit (optional)",
         "featureBenefitPlaceholder": "How would this help you or your store?",
-        "diagnosticsHint": "Page URL, screen size, locale, and platform are attached automatically.",
+        "diagnosticsHint": "Current page, device, and language are attached automatically.",
         "submitBugBtn": "Submit Bug Report",
         "submitFeatureBtn": "Submit Feature Request",
         "successTicketCreated": "Demo submitted! Saved with Reference #{number}.",

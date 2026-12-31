@@ -15,6 +15,7 @@ import {
   PlayerFreePromiseBanner,
   FaqAccordionSection,
   Footer,
+  getActivePlatformBaseUrl,
   type TabbedShowcaseItem,
 } from '@gts/ui';
 
@@ -27,6 +28,7 @@ export default function PlayersPage() {
   const tFaq = useTranslations('FaqSection.players');
   const tFooter = useTranslations('Common.footer');
   const locale = useLocale();
+  const platformHref = `${getActivePlatformBaseUrl()}/${locale}`;
 
   const playerTabs: TabbedShowcaseItem[] = [
     {
@@ -40,14 +42,14 @@ export default function PlayersPage() {
       value: 'tcg',
       label: t('tabs.tcg'),
       icon: <IconCards size={18} />,
-      color: '#7c3aed',
+      color: '#29d4ff',
       content: () => <TcgTab />,
     },
     {
       value: 'rpg',
       label: t('tabs.rpg'),
       icon: <IconDice2 size={18} />,
-      color: '#d97706',
+      color: '#e5c158',
       content: () => <RpgTab />,
     },
   ];
@@ -61,26 +63,27 @@ export default function PlayersPage() {
       <Box
         component="section"
         pt={{ base: 110, md: 140 }}
-        pb={{ base: 20, md: 30 }}
+        pb={{ base: 24, md: 36 }}
         className="gts-players-hero-section"
       >
-        <Container size="lg">
-          <Stack align="center" ta="center" gap="md" mb="md">
+        <Container size="xl">
+          <Stack align="center" ta="center" gap="md">
             <Badge variant="outline" size="lg" className="brand-logo gts-game-meta-tag">
               {t('hero.badge')}
             </Badge>
             <Title order={1} className="brand-logo gts-section-intro-title">
               {t('hero.title')}
             </Title>
-            <Text size="lg" maw={680} className="gts-players-hero-subtitle">
+            <Text size="lg" maw={700} className="gts-players-hero-subtitle">
               {t('hero.subtitle')}
             </Text>
           </Stack>
         </Container>
       </Box>
 
-      {/* 2. Live Game Companions, Deckbuilder & Core Player Highlights */}
+      {/* 2. Live Game Companions (Warhammer 40K & Magic: The Gathering) & Core Player Tools */}
       <PlayerHighlightsGrid
+        hideHeader
         demo40kHref={`/${locale}/demo-40k`}
         demoMtgHref={`/${locale}/demo-mtg`}
         labels={{
@@ -122,20 +125,24 @@ export default function PlayersPage() {
         }}
       />
 
-      {/* 3. Forever Free Player Promise Banner (Full Width Above Tabbed Showcase) */}
+      {/* 3. Forever Free Player Promise Banner */}
       <PlayerFreePromiseBanner
+        ctaHref={platformHref}
         labels={{
           badge: t('promise.badge'),
           freeForeverTag: t('promise.freeForeverTag'),
           title: t('promise.title'),
           description: t('promise.description'),
+          cta: t('promise.cta'),
         }}
       />
 
-      {/* 4. Dynamic Tabbed Showcase (Wargaming | TCG | RPG) */}
+      {/* 4. Harmonized Discipline Deep-Dive Tabs (Wargaming | TCG | RPG) */}
       <TabbedShowcase
+        badge={t('switcher.badge')}
+        title={t('switcher.title')}
+        subtitle={t('switcher.subtitle')}
         tabs={playerTabs}
-        fullHeight
         containerSize="xl"
       />
 
@@ -145,6 +152,7 @@ export default function PlayersPage() {
         title={tFaq('title')}
         subtitle={tFaq('subtitle')}
         includeJsonLd
+        containerSize="xl"
         items={[
           { id: 'players-q1', question: tFaq('q1'), answer: tFaq('a1') },
           {

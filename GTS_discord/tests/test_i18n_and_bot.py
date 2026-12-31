@@ -80,3 +80,15 @@ def test_all_discord_python_files_compile():
     assert len(py_files) > 0
     for py_file in py_files:
         py_compile.compile(str(py_file), doraise=True)
+
+
+def test_required_permission_keys_are_localized_in_all_locales():
+    from ops.permissions import REQUIRED_PERMISSION_KEYS
+
+    for code in LOCALES:
+        catalog = json.loads((LOCALES_DIR / f"{code}.json").read_text(encoding="utf-8"))
+        perms = catalog.get("permissions") or {}
+        for key in REQUIRED_PERMISSION_KEYS:
+            assert isinstance(perms.get(key), str) and len(perms[key].strip()) > 0, (
+                f"Missing localized permission '{key}' in Discord locale '{code}'"
+            )

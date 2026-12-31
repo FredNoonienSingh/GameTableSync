@@ -166,6 +166,9 @@ export interface ClubLicenseDto {
   discount_percent: number;
   price_eur: number;
   is_mock: boolean;
+  is_trial?: boolean;
+  cancel_at_period_end?: boolean;
+  auto_renew?: boolean;
   stripe_subscription_id: string | null;
   club_id: string | null;
   club_name: string | null;

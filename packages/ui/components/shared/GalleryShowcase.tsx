@@ -68,7 +68,7 @@ export function GalleryShowcase({
               src={images[currentIndex]?.src}
               alt={images[currentIndex]?.alt}
               fit="cover"
-              style={{ width: '100%', height: '100%' }}
+              className="gts-full-size"
               fallbackSrc="https://placehold.co/800x500/14161b/29d4ff?text=GTS+ARENA"
             />
           </Box>
@@ -81,15 +81,14 @@ export function GalleryShowcase({
               return (
                 <Box
                   key={`${currentIndex}-${idx}`}
-                  className="gts-gallery-frame gts-gallery-thumb"
-                  style={{ flex: 1 }}
+                  className="gts-gallery-frame gts-gallery-thumb gts-grow"
                   onClick={() => setCurrentIndex(imgIdx)}
                 >
                   <Image
                     src={img?.src}
                     alt={img?.alt}
                     fit="cover"
-                    style={{ width: '100%', height: '100%' }}
+                    className="gts-full-size"
                     fallbackSrc="https://placehold.co/300x220/14161b/1864ff?text=NEXT"
                   />
                 </Box>

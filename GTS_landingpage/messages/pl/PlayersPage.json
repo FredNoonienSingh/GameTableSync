@@ -15,10 +15,10 @@
       "cta": "Przetestuj demo 40K Battle Companion"
     },
     "companionTcg": {
-      "badge": "LIVE GAME COMPANION • TCG",
-      "title": "TCG MATCH COMPANION",
-      "description": "4-osobowy licznik życia, matryca Commander Damage, zegar rundy i timer turniejowy na pody Commander, weeklysy i Store Championships.",
-      "cta": "Przetestuj demo TCG Match Companion"
+      "badge": "TOWARZYSZ GRY • MAGIC: THE GATHERING",
+      "title": "TOWARZYSZ MAGIC: THE GATHERING",
+      "description": "Licznik życia 4-osobowy Commander i 1v1, macierz obrażeń dowódcy, znaczniki trucizny i zegar rundy na turnieje i pody.",
+      "cta": "Przetestuj towarzysz Magic: The Gathering"
     },
     "deckbuilderAndRoster": {
       "badge": "DECKBUILDER I NEWRECRUIT JSON",
@@ -46,7 +46,7 @@
     "freeForeverTag": "NA ZAWSZE 0,00 €",
     "title": "DLA GRACZY NA ZAWSZE ZA DARMO – W CAŁYM WSZECHŚWIECIE",
     "description": "GameTableSync nie kosztuje pojedynczych graczy ani grosza — ani dziś, ani jutro, ani w 41. Tysiącleciu. Rezerwacja stołów, gry Pickup, turnieje, Deckbuilder, przeglądarka NewRecruit JSON, Live Companions i globalny profil ELO pozostają darmowe na zawsze.",
-    "cta": "URUCHOM DEMO NA ŻYWO"
+    "cta": "ZACZNIJ ZA DARMO"
   },
   "switcher": {
     "badge": "WYBÓR SYSTEMU",
@@ -117,8 +117,8 @@
         "description": "Buduj i zarządzaj własnymi taliami, sprawdzaj legalność formatu i załączaj gotowe decklisty bezpośrednio do turniejów i wyzwań."
       },
       "subIngame": {
-        "title": "LIVE TCG MATCH COMPANION",
-        "description": "4-osobowy licznik życia Commander z matrycą Commander Damage, zegarem rundy i timerem turniejowym oraz companiony dla Yu-Gi-Oh!, Pokémon i Leader TCG."
+        "title": "TOWARZYSZ NA ŻYWO MAGIC: THE GATHERING",
+        "description": "Licznik życia Commander 4 graczy i 1v1 dla Magic: The Gathering z obrażeniami dowódcy, zegarem rundy oraz wsparciem innych TCG."
       },
       "subDraft": {
         "title": "REZERWACJA PODÓW I MECZE PICKUP",

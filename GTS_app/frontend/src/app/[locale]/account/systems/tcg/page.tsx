@@ -10,6 +10,7 @@ import {
   type TcgSystemId,
 } from '@gts/ui';
 import { useAuth } from '../../../../../context/AuthContext';
+import { getAuthToken } from '../../../../../lib/apiClient';
 import { getDocsPageUrl } from '../../../../../lib/legalUrl';
 
 export default function AccountSystemsTcgPage() {
@@ -28,9 +29,7 @@ export default function AccountSystemsTcgPage() {
       : 'Magic: The Gathering';
 
   const getActiveToken = useCallback(
-    () =>
-      token ||
-      (typeof window !== 'undefined' ? localStorage.getItem('token') : null),
+    () => token || getAuthToken(),
     [token]
   );
 

@@ -32,6 +32,7 @@ import { getClubAuthHeaders } from '@/context/ClubManagementContext';
 export default function AccountClubsPage() {
   const params = useParams();
   const locale = (params?.locale as string) || 'de';
+  const t = useTranslations('AccountClubs');
   const tLoc = useTranslations('Locations');
 
   const [clubs, setClubs] = useState<any[]>([]);
@@ -92,14 +93,14 @@ export default function AccountClubsPage() {
         <Group justify="space-between" align="center" wrap="wrap">
           <Stack gap={4}>
             <Badge variant="outline" w="fit-content" className="gts-status-badge" data-tone="accent">
-              STORES & VEREINE
+              {t('eyebrow')}
             </Badge>
             <Title order={2} className="brand-logo gts-army-title">
-              MEINE CLUBS & STORES
+              {t('title')}
             </Title>
           </Stack>
           <TextInput
-            placeholder="Store oder Club suchen..."
+            placeholder={t('searchPlaceholder')}
             leftSection={<IconSearch size={16} />}
             value={search}
             onChange={(e) => setSearch(e.currentTarget.value)}
@@ -111,7 +112,7 @@ export default function AccountClubsPage() {
       {myClubs.length > 0 && (
         <Paper p="lg" radius="md" withBorder className="gts-panel-card">
           <Text mb="md" className="gts-section-heading">
-            VERBUNDENE STORES & VEREINSMITGLIEDSCHAFTEN ({myClubs.length})
+            {t('connectedSectionTitle', { count: myClubs.length })}
           </Text>
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             {myClubs.map((club) => {
@@ -136,9 +137,9 @@ export default function AccountClubsPage() {
                           >
                             {club.membership_status === 'Approved'
                               ? isOutpost
-                                ? 'Mitglied'
-                                : 'Verbunden'
-                              : 'Anfrage offen'}
+                                ? t('statusMember')
+                                : t('statusConnected')
+                              : t('statusPending')}
                           </Badge>
                         </Group>
                         {club.address?.city && (
@@ -160,7 +161,7 @@ export default function AccountClubsPage() {
                       className="gts-btn-secondary gts-shrink-0"
                       rightSection={<IconExternalLink size={14} />}
                     >
-                      Zur Seite
+                      {t('openPageBtn')}
                     </Button>
                   </Group>
                 </Paper>
@@ -172,14 +173,14 @@ export default function AccountClubsPage() {
 
       <Paper p="lg" radius="md" withBorder className="gts-panel-card">
         <Text mb="md" className="gts-section-heading">
-          ALLE STORES & CLUBS ({filteredDirectory.length})
+          {t('allSectionTitle', { count: filteredDirectory.length })}
         </Text>
 
         {loading ? (
           <Loader size="sm" />
         ) : filteredDirectory.length === 0 ? (
           <Text size="xs" className="gts-text-muted">
-            Keine Stores oder Clubs gefunden.
+            {t('empty')}
           </Text>
         ) : (
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
@@ -221,7 +222,7 @@ export default function AccountClubsPage() {
                                 data-tone="muted"
                                 leftSection={<IconLock size={10} />}
                               >
-                                Privat
+                                {t('privateBadge')}
                               </Badge>
                             )}
                           </Group>
@@ -237,8 +238,8 @@ export default function AccountClubsPage() {
                               {club.description
                                 ? club.description.slice(0, 70)
                                 : isOutpost
-                                  ? 'Vereinsseite (Mitgliederbereich)'
-                                  : 'Offizielle Store-Seite'}
+                                  ? t('defaultClubDesc')
+                                  : t('defaultStoreDesc')}
                             </Text>
                           )}
                         </Stack>
@@ -254,7 +255,7 @@ export default function AccountClubsPage() {
                         className="gts-btn-ghost"
                         rightSection={<IconExternalLink size={14} />}
                       >
-                        Store-Seite öffnen
+                        {t('openStoreBtn')}
                       </Button>
 
                       {!club.is_owner_or_staff && (
@@ -279,12 +280,12 @@ export default function AccountClubsPage() {
                           onClick={() => handleToggleMembership(club)}
                         >
                           {club.membership_status === 'Approved'
-                            ? 'Verbunden (Trennen)'
+                            ? t('disconnectBtn')
                             : club.membership_status === 'Pending'
-                              ? 'Anfrage zurückziehen'
+                              ? t('withdrawRequestBtn')
                               : isOutpost || club.is_private
-                                ? 'Beitritt anfragen'
-                                : 'Mit Store verbinden'}
+                                ? t('requestJoinBtn')
+                                : t('connectStoreBtn')}
                         </Button>
                       )}
                     </Group>

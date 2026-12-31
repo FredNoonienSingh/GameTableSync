@@ -22,31 +22,15 @@ export default function TermsPage() {
   ] as const;
 
   return (
-    <main
-      style={{
-        position: 'relative',
-        overflowX: 'hidden',
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
       <SimpleHeader href={`/${locale}`} />
 
-      <Container size="md" py={{ base: 60, md: 100 }} style={{ flex: 1, position: 'relative', zIndex: 2 }}>
+      <Container size="md" py={{ base: 60, md: 100 }} className="gts-legal-container">
         <Stack gap="xl">
           <Box>
-            <Title
-              order={1}
-               
-              className="brand-logo"
-              style={{
-                fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
-                textShadow: '0 4px 25px rgba(24, 100, 255, 0.35)',
-              }}
-            >
+            <Title order={1} className="brand-logo gts-legal-title">
               {t('title')}
             </Title>
             <Text size="sm" c="gray.4" mt="xs">
@@ -57,12 +41,8 @@ export default function TermsPage() {
           <Paper
             p={{ base: 'lg', sm: 'xl' }}
             radius="md"
-            style={{
-              backgroundColor: 'rgba(20, 22, 27, 0.88)',
-              border: '1px solid rgba(24, 100, 255, 0.25)',
-              borderLeft: '4px solid #f59f00',
-              backdropFilter: 'blur(8px)',
-            }}
+            className="gts-legal-paper"
+            data-accent="warning"
           >
             <Stack gap="lg">
               <Text c="gray.3" size="sm" lh={1.7}>
@@ -75,7 +55,7 @@ export default function TermsPage() {
                   <Title order={3}   size="h4" mb="xs" className="brand-logo">
                     {t(`${key}.title`)}
                   </Title>
-                  <Text c="gray.3" size="sm" lh={1.7} style={{ whiteSpace: 'pre-line' }}>
+                  <Text c="gray.3" size="sm" lh={1.7} className="gts-pre-line">
                     {t(`${key}.text`)}
                   </Text>
                 </Box>

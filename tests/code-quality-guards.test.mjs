@@ -189,3 +189,77 @@ test('Geo haversineKm math matches known distances', () => {
     `Expected Berlin-Munich ~504km, got ${berlinToMunich}`
   );
 });
+
+test('No stray backup files (*.bak, *_old.*, * copy*) are tracked in git', () => {
+  const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' })
+    .split('\n')
+    .filter(Boolean);
+
+  const stray = tracked.filter((f) => {
+    const base = path.basename(f);
+    return (
+      base.endsWith('.bak') ||
+      base.endsWith('.orig') ||
+      /_old\./.test(base) ||
+      / copy\./i.test(base)
+    );
+  });
+
+  assert.deepEqual(stray, [], `Stray backup files must not exist in repo: ${stray.join(', ')}`);
+});
+
+test('No duplicated localStorage.getItem("token") in GTS_app/frontend/src/app pages', () => {
+  const appDir = path.join(ROOT, 'GTS_app/frontend/src/app');
+  const violations = [];
+  for (const file of walkFiles(appDir, ['.ts', '.tsx'])) {
+    const content = fs.readFileSync(file, 'utf8');
+    if (/localStorage\.getItem\(\s*['"]token['"]\s*\)/.test(content)) {
+      violations.push(path.relative(ROOT, file));
+    }
+  }
+  assert.deepEqual(
+    violations,
+    [],
+    `Use getAuthToken() from lib/apiClient.ts instead of localStorage.getItem('token'): ${violations.join(', ')}`
+  );
+});
+
+test('No binary locale === "de" ? "de-DE" : "en-GB" date formatting ternaries', () => {
+  const dirs = [
+    path.join(ROOT, 'packages/ui/components'),
+    path.join(ROOT, 'GTS_app/frontend/src'),
+    path.join(ROOT, 'GTS_landingpage/src'),
+  ];
+  const violations = [];
+  const binaryDateRe = /locale\s*===\s*['"]de['"]\s*\?\s*['"]de-DE['"]\s*:\s*['"]en-GB['"]/;
+  for (const dir of dirs) {
+    for (const file of walkFiles(dir, ['.ts', '.tsx'])) {
+      const content = fs.readFileSync(file, 'utf8');
+      if (binaryDateRe.test(content)) {
+        violations.push(path.relative(ROOT, file));
+      }
+    }
+  }
+  assert.deepEqual(
+    violations,
+    [],
+    `Binary de/en date ternaries break fr & pl locales: ${violations.join(', ')}`
+  );
+});
+
+test('Mobile viewport CSS guards prevent iOS top-bar scroll-trap and notch overlap', () => {
+  const layoutCss = fs.readFileSync(path.join(ROOT, 'packages/ui/styles/layout.css'), 'utf8');
+  const clubCss = fs.readFileSync(
+    path.join(ROOT, 'packages/ui/styles/club-components.css'),
+    'utf8'
+  );
+
+  assert.match(layoutCss, /\.gts-app-header\s*\{[^}]*var\(--gts-safe-top/s);
+  assert.match(layoutCss, /\.gts-app-header\s*\{[^}]*flex-shrink:\s*0/s);
+  assert.match(layoutCss, /\.gts-landing-navbar\s*\{[^}]*var\(--gts-safe-top/s);
+  assert.match(
+    clubCss,
+    /@media\s*\(max-width:\s*62em\)\s*\{[\s\S]*\.gts-shell-root[\s\S]*overflow:\s*visible/s
+  );
+  assert.match(clubCss, /\.gts-dashboard-root\s*\{[^}]*overflow-x:\s*clip/s);
+});

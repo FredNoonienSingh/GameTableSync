@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { getAuthToken } from '../../../lib/apiClient';
 import {
   Container,
   Paper,
@@ -102,8 +103,10 @@ function LicenseCheckoutInner() {
     (baseMonthlyPrice + extraStoresMonthlyTotal).toFixed(2)
   );
 
+  const canceled = searchParams.get('canceled') === '1';
+
   const handleConfirmOrder = async () => {
-    const activeToken = token || localStorage.getItem('token');
+    const activeToken = token || getAuthToken();
     if (!activeToken) {
       openLogin();
       return;
@@ -117,6 +120,7 @@ function LicenseCheckoutInner() {
       const payload = {
         tier: resolvedTier,
         billing_cycle: cycle,
+        locale,
         ...(isMultiHost ? { extra_stores: extraStores } : {}),
       };
 
@@ -233,6 +237,16 @@ function LicenseCheckoutInner() {
                 {t('checkout.pricePerMonthLong', { price: totalMonthlyPrice.toFixed(2) })}
               </Title>
             </Group>
+
+            {canceled && !errorMsg && !successMsg && (
+              <Alert
+                className="gts-alert"
+                data-tone="warning"
+                icon={<IconAlertTriangle size={16} />}
+              >
+                {t('checkout.canceledNotice')}
+              </Alert>
+            )}
 
             {errorMsg && (
               <Alert

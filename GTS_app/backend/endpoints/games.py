@@ -1148,11 +1148,11 @@ def create_game():
 
     is_structured = bool(data.get("is_structured", False))
     is_open_list = bool(data.get("is_open_list", False)) if uses_army_lists else False
-    format_type = data.get("format_type", "1v1")
-    team = data.get("team") if format_type == "2v2" else None
+    format_type = data.get("format_type", GameFormat.ONE_VS_ONE.value)
+    team = data.get("team") if format_type == GameFormat.TWO_VS_TWO.value else None
     army_list_id = data.get("army_list_id") if uses_army_lists else None
 
-    if format_type == "2v2" and not team:
+    if format_type == GameFormat.TWO_VS_TWO.value and not team:
         return jsonify({"msg": "Bitte wähle ein Team (Team 1 oder Team 2) aus!"}), 400
 
     if is_open_list and not army_list_id:

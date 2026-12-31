@@ -39,14 +39,7 @@ export default function Demo40kCompanion() {
   const opponentRawJson = swapped ? archmagosFredJson : bigForgeJson;
 
   return (
-    <main
-      style={{
-        position: 'relative',
-        overflow: screenMode === 'companion' ? 'hidden' : 'clip',
-        height: screenMode === 'companion' ? '100dvh' : undefined,
-        minHeight: '100dvh',
-      }}
-    >
+    <main className="gts-demo-40k-root" data-mode={screenMode}>
       <AnimatedBackground />
 
       {screenMode === 'companion' ? (
@@ -72,7 +65,7 @@ export default function Demo40kCompanion() {
           }
         />
       ) : (
-        <Container size="xl" py="md" style={{ position: 'relative', zIndex: 2 }}>
+        <Container size="xl" py="md" className="gts-relative-layer">
           {screenMode === 'army-player' && (
             <Box>
               <ArmyListView

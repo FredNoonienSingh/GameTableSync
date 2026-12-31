@@ -54,6 +54,31 @@ export function MobileZoomGuard() {
       }
     };
 
+    // Recover from iOS Safari visual-viewport drift after dismissing the
+    // virtual keyboard on inputs so sticky top bars never remain nudged off-screen.
+    const handleFocusOut = (event: FocusEvent) => {
+      if (!active) return;
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const tag = target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') return;
+      window.setTimeout(() => {
+        const activeEl = document.activeElement as HTMLElement | null;
+        if (
+          activeEl &&
+          (activeEl.tagName === 'INPUT' ||
+            activeEl.tagName === 'TEXTAREA' ||
+            activeEl.tagName === 'SELECT')
+        ) {
+          return;
+        }
+        const vv = window.visualViewport;
+        if (vv && vv.offsetTop > 0) {
+          window.scrollBy({ top: -vv.offsetTop, left: 0, behavior: 'auto' });
+        }
+      }, 120);
+    };
+
     applyModeAttribute();
 
     const coarseMq = window.matchMedia?.('(pointer: coarse)');
@@ -64,6 +89,7 @@ export function MobileZoomGuard() {
     widthMq?.addEventListener?.('change', applyModeAttribute);
     standaloneMq?.addEventListener?.('change', applyModeAttribute);
     window.addEventListener('resize', applyModeAttribute, { passive: true });
+    document.addEventListener('focusout', handleFocusOut, { passive: true });
 
     // iOS Safari & WKWebView proprietary pinch gesture events
     document.addEventListener('gesturestart', preventGesture, { passive: false });
@@ -83,6 +109,7 @@ export function MobileZoomGuard() {
       widthMq?.removeEventListener?.('change', applyModeAttribute);
       standaloneMq?.removeEventListener?.('change', applyModeAttribute);
       window.removeEventListener('resize', applyModeAttribute);
+      document.removeEventListener('focusout', handleFocusOut);
       document.removeEventListener('gesturestart', preventGesture);
       document.removeEventListener('gesturechange', preventGesture);
       document.removeEventListener('gestureend', preventGesture);

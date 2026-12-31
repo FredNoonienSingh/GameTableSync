@@ -14,7 +14,9 @@ from models import (
     ClubMember,
     Event,
     Game,
+    GameStatus,
     Tournament,
+    TournamentStatus,
 )
 from services.blog_publisher import (
     ensure_live_blog_feed_announcements,
@@ -250,7 +252,7 @@ def get_dashboard_feed():
 
     # 3. Open Tournaments (public stores + all non-completed from connected stores)
     tournaments = (
-        Tournament.query.filter(Tournament.status != "Completed")
+        Tournament.query.filter(Tournament.status != TournamentStatus.COMPLETED.value)
         .order_by(Tournament.start_date.asc())
         .all()
     )
@@ -261,7 +263,7 @@ def get_dashboard_feed():
             continue
         is_connected = trn.club_id in club_id_set
         is_public_open = (
-            trn.status == "Registration"
+            trn.status == TournamentStatus.REGISTRATION.value
             and trn.club is not None
             and not is_club_only_venue(trn.club)
         )
@@ -309,7 +311,7 @@ def get_dashboard_feed():
         if club_filter and str(gm.club_id or "") != club_filter:
             continue
         is_connected = bool(gm.club_id and gm.club_id in club_id_set)
-        is_public_open = gm.status == "Open" and (
+        is_public_open = gm.status == GameStatus.OPEN.value and (
             bool(gm.is_virtual)
             or (gm.club is not None and not is_club_only_venue(gm.club))
         )

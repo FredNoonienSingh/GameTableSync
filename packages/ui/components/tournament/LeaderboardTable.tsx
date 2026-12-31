@@ -44,24 +44,28 @@ export interface LeaderboardTableProps {
 }
 
 export function PodiumIcons({ podiums }: { podiums: UIPodiumCounts }) {
+  const t = useTranslations();
+  const tr = (key: string, fallback: string) =>
+    t.has(key as any) ? t(key as any) : fallback;
+
   return (
     <Group gap={4} wrap="nowrap">
       {Array.from({ length: podiums.first }).map((_, i) => (
-        <Tooltip key={`1st-${i}`} label="1. Platz" withArrow>
+        <Tooltip key={`1st-${i}`} label={tr('Leaderboard.place1', '1. Platz')} withArrow>
           <span className="gts-inline-icon">
             <IconTrophy size={16} className="gts-podium-gold" />
           </span>
         </Tooltip>
       ))}
       {Array.from({ length: podiums.second }).map((_, i) => (
-        <Tooltip key={`2nd-${i}`} label="2. Platz" withArrow>
+        <Tooltip key={`2nd-${i}`} label={tr('Leaderboard.place2', '2. Platz')} withArrow>
           <span className="gts-inline-icon">
             <IconMedal size={16} className="gts-podium-silver" />
           </span>
         </Tooltip>
       ))}
       {Array.from({ length: podiums.third }).map((_, i) => (
-        <Tooltip key={`3rd-${i}`} label="3. Platz" withArrow>
+        <Tooltip key={`3rd-${i}`} label={tr('Leaderboard.place3', '3. Platz')} withArrow>
           <span className="gts-inline-icon">
             <IconMedal size={16} className="gts-podium-bronze" />
           </span>

@@ -15,14 +15,14 @@
     "cta": "ZUR SPIELER SEITE"
   },
   "OrganizersPage": {
-    "badge": "B2B VENUE & EVENT ENGINE",
+    "badge": "FÜR STORES, VEREINE & TOS",
     "title": "VOLLE TISCHE. NULL EXCEL-CHAOS. MEHR STAMMKUNDEN.",
     "description": "Schluss mit verstreuten Discord-Threads, PDF-Anmeldungen und Doppelbuchungen — verfügbar auf Deutsch, Englisch, Französisch und Polnisch.",
     "back": "ZURÜCK ZUR STARTSEITE",
     "heroCtaPricing": "Preise & Lizenzen ansehen",
     "heroCtaFounding": "Founding Store / Club werden",
     "discord": {
-      "badge": "SEKTION 1 • TOP-FEATURE • BIDIREKTIONALES DISCORD",
+      "badge": "DISCORD-INTEGRATION",
       "title": "DISCORD ↔ GAMETABLESYNC IN ECHTZEIT VERBUNDEN",
       "description": "Zwei-Wege-Synchronisation zwischen deinem Discord-Server und GTS — ohne doppelte Pflege für dich oder deine Spieler.",
       "sub1Title": "AUTOMATISCHE CHANNELS & THREADS FÜR GAMES, EVENTS & PAIRINGS",
@@ -33,7 +33,7 @@
       "sub3Description": "Verifizierte Discord-Logins plus sauberer Rollen-Abgleich für bestätigte Vereinsmitglieder, Keymaster und Turnier-Teilnehmer."
     },
     "storefront": {
-      "badge": "SEKTION 2 • STOREFRONT BUILDER (/CLUB/PUBLIC-PAGE)",
+      "badge": "EIGENE STOREFRONT",
       "title": "DEIN LADEN UNTER DEINNAME.GAMETABLESYNC.COM",
       "description": "Präsentiere deinen Store oder Verein im Serverbrowser mit eigener Subdomain, Live-Tischauslastung und anstehenden Events.",
       "sub1Title": "LIVE-EDITOR MIT GAST- VS. MITGLIED-VORSCHAU",
@@ -44,7 +44,7 @@
       "sub3Description": "Nicht-kommerzielle Vereine können ihre Adresse und Tische auf Wunsch nur für verifizierte Mitglieder sichtbar schalten."
     },
     "tables": {
-      "badge": "SEKTION 3 • TISCHKALENDER & INVENTAR (/CLUB)",
+      "badge": "TISCHKALENDER",
       "title": "JEDER SPIELTISCH IM GRIFF",
       "description": "Verwalte deine gesamte Spielfläche digital — von 60×44\" WTC-Platten über 4er-Commander-Pods bis zum separaten Pen-&-Paper-Raum.",
       "sub1Title": "EXAKTE TISCHMASSE & KATEGORIEN HINTERLEGEN",
@@ -55,7 +55,7 @@
       "sub3Description": "Blockiere einzelne Tische oder den gesamten Laden an bestimmten Wochentagen oder Daten für Turniere, Workshops und Events."
     },
     "tournaments": {
-      "badge": "SEKTION 4 • SYNC & ASYNC TURNIER-ENGINE (/CLUB/TOURNAMENTS)",
+      "badge": "TURNIERE & LIGEN",
       "title": "VOM FRIDAY NIGHT MAGIC BIS ZUR 6-WOCHEN-LIGA",
       "description": "Starte klassische Tagesturniere oder mehrwöchige Hausligen mit automatischer Tischzuweisung, NewRecruit JSON Listen-Prüfung und offiziellem ELO.",
       "sub1Title": "SWISS- & K.O.-BRACKETS + NEWRECRUIT JSON LISTEN-PRÜFUNG",
@@ -66,9 +66,9 @@
       "sub3Description": "Beide Spieler reichen ihr Ergebnis digital ein. Bei Abweichungen greift dein zugewiesener Head Judge direkt im Judge-Desk ein."
     },
     "staff": {
-      "badge": "SEKTION 5 • PERSONAL- & SCHICHTPLANER (/CLUB/EMPLOYEES)",
+      "badge": "TEAM- & SCHICHTPLANER",
       "title": "MEHR ALS NUR TURNIER-SOFTWARE: DEIN TEAM-PLANER",
-      "description": "Unser B2B-Alleinstellungsmerkmal ab Citadel: Plane Keymaster, Thekenpersonal und Judges direkt neben deinen Events und Turnieren.",
+      "description": "Plane Keymaster, Thekenpersonal und Judges direkt neben deinen Events und Turnieren.",
       "sub1Title": "FRÜH-/SPÄTSCHICHT-VORLAGEN & MASSEN-ZUWEISUNG",
       "sub1Description": "Erstelle wiederverwendbare Schicht-Templates und rolle komplette Wochenpläne über mehrere Wochentage mit wenigen Klicks aus.",
       "sub2Title": "URLAUBS- & ABWESENHEITSANTRÄGE IM STAFF-PORTAL",
@@ -90,7 +90,7 @@
   "PlayersPage": {
     "badge": "PLAYER COMPANION",
     "title": "FÜR SPIELER & KAMPAGNEN",
-    "description": "Hier entsteht der Spieler-Hub: Armeelisten-Viewer, digitale RPG-Charakterbögen, TCG Companion und globale ELO-Profile.",
+    "description": "Dein Spieler-Hub für Armeelisten, Charakterbögen, Live-Companions und globales ELO.",
     "back": "ZURÜCK ZUR STARTSEITE"
   },
   "DemoPage": {

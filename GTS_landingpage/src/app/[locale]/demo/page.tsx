@@ -12,41 +12,21 @@ export default function DemoPage() {
   const locale = useLocale();
 
   return (
-    <main style={{ position: 'relative', overflowX: 'hidden', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <main className="gts-landing-main">
       <LandingNavbar />
       <AnimatedBackground />
       <SimpleHeader href={`/${locale}`} />
 
-      <Container size="md" py={{ base: 40, md: 80 }} style={{ flex: 1, position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center' }}>
-        <Paper
-          p={{ base: 'xl', sm: '3.5rem' }}
-          radius="md"
-          w="100%"
-          style={{
-            backgroundColor: 'rgba(15, 16, 12, 0.9)',
-            border: '1px solid rgba(24, 100, 255, 0.3)',
-            borderTop: '4px solid #29d4ff',
-            boxShadow: '0 16px 50px rgba(0, 0, 0, 0.75)',
-            backdropFilter: 'blur(10px)',
-          }}
-        >
+      <Container size="md" py={{ base: 40, md: 80 }} className="gts-demo-container">
+        <Paper p={{ base: 'xl', sm: '3.5rem' }} radius="md" w="100%" className="gts-demo-paper">
           <Stack align="center" ta="center" gap="lg">
             <CommandForgeGraphic />
 
-            <Badge color="cyan" variant="outline" size="lg" style={{ letterSpacing: '0.1em' }}>
+            <Badge color="cyan" variant="outline" size="lg" className="gts-demo-badge">
               {t('badge')}
             </Badge>
 
-            <Title
-              order={1}
-               
-              className="brand-logo"
-              style={{
-                fontSize: 'clamp(1.5rem, 4vw, 2.4rem)',
-                lineHeight: 1.2,
-                textShadow: '0 4px 25px rgba(41, 212, 255, 0.3)',
-              }}
-            >
+            <Title order={1} className="brand-logo gts-demo-title">
               {t('title')}
             </Title>
 
@@ -54,24 +34,15 @@ export default function DemoPage() {
               {t('description')}
             </Text>
 
-            <Group
-              gap="xs"
-              px="md"
-              py={8}
-              style={{
-                backgroundColor: 'rgba(24, 100, 255, 0.1)',
-                border: '1px solid rgba(24, 100, 255, 0.3)',
-                borderRadius: 6,
-              }}
-            >
+            <Group gap="xs" px="md" py={8} className="gts-demo-status-pill">
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
-                style={{ display: 'flex', color: '#29d4ff' }}
+                className="gts-demo-spinner"
               >
                 <IconSettings size={16} />
               </motion.div>
-              <Text size="xs" c="cyan.3" className="brand-logo" style={{ letterSpacing: '0.08em' }}>
+              <Text size="xs" c="cyan.3" className="brand-logo gts-demo-status-text">
                 {t('status')}
               </Text>
             </Group>

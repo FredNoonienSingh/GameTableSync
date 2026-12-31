@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   IconListCheck,
   IconSwords,
@@ -8,33 +8,19 @@ import {
   IconTrophy,
   IconCalendarEvent,
   IconBrandDiscord,
-  IconDeviceGamepad2,
 } from '@tabler/icons-react';
 import {
   Section,
   SubSection,
-  FeatureShowcaseCard,
   FallingD6Graphic,
   HobbyEssentialsGraphic,
-  AnimatedContainerBackground,
-  BCMockup,
-  type ShowcaseImageSource,
 } from '@gts/ui';
 
-export interface WargamingTabProps {
-  companionMockupSrc?: ShowcaseImageSource;
-}
-
-export function WargamingTab({
-  companionMockupSrc = BCMockup,
-}: WargamingTabProps) {
-  const locale = useLocale();
+export function WargamingTab() {
   const t = useTranslations('PlayersPage.wargaming');
 
   return (
     <>
-      <AnimatedContainerBackground />
-
       <Section
         badge={t('arsenal.badge')}
         title={t('arsenal.title')}
@@ -81,24 +67,6 @@ export function WargamingTab({
           description={t('competitive.subDiscord.description')}
         />
       </Section>
-
-      <FeatureShowcaseCard
-        badge={t('companion.badge')}
-        title={t('companion.title')}
-        description={t('companion.description')}
-        inlineLinkText={t('companion.inlineLink')}
-        href={`/${locale}/demo-40k`}
-        linkLabel={t('companion.cta')}
-        imageSrc={companionMockupSrc}
-        imageAlt={t('companion.imageAlt')}
-        imageTag={t('companion.imageTag')}
-      >
-        <SubSection
-          icon={<IconDeviceGamepad2 size={20} />}
-          title={t('companion.subHud.title')}
-          description={t('companion.subHud.description')}
-        />
-      </FeatureShowcaseCard>
     </>
   );
 }

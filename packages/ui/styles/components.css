@@ -749,8 +749,8 @@
 
 .gts-tabbed-trigger[data-active="true"] {
   color: var(--gts-text-heading);
-  background-color: color-mix(in srgb, var(--tab-color) 4%, var(--gts-bg-canvas));
-  border-color: color-mix(in srgb, var(--tab-color) 35%, var(--gts-border-subtle));
+  background-color: var(--gts-bg-card);
+  border-color: color-mix(in srgb, var(--tab-color) 42%, var(--gts-border-subtle));
   border-top: 3px solid var(--tab-color);
   padding-top: 10px;
 }
@@ -763,7 +763,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background-color: color-mix(in srgb, var(--tab-color) 4%, var(--gts-bg-canvas));
+  background-color: var(--gts-bg-card);
   z-index: 2;
 }
 
@@ -790,9 +790,10 @@
   position: relative;
   width: 100%;
   border-radius: 12px;
-  background-color: color-mix(in srgb, var(--tab-active-color) 4%, var(--gts-bg-canvas));
-  border: 1px solid color-mix(in srgb, var(--tab-active-color) 35%, var(--gts-border-subtle));
-  box-shadow: 0 10px 36px color-mix(in srgb, var(--tab-active-color) 8%, transparent);
+  background-color: var(--gts-bg-card);
+  border: 1px solid color-mix(in srgb, var(--tab-active-color) 42%, var(--gts-border-subtle));
+  box-shadow: var(--gts-shadow-card), 0 0 28px color-mix(in srgb, var(--tab-active-color) 12%, transparent);
+  backdrop-filter: blur(10px);
   min-height: 500px;
   display: flex;
   flex-direction: row;

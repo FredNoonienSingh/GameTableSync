@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
+import { getAuthToken } from '../../../../lib/apiClient';
 import {
   Paper,
   Title,
@@ -118,10 +119,7 @@ export default function ClubPicturesPage() {
     setUploading(true);
     setStatusBanner(null);
 
-    const token =
-      localStorage.getItem('token') ||
-      localStorage.getItem('access_token') ||
-      localStorage.getItem('gts_token');
+    const token = getAuthToken();
 
     const formData = new FormData();
     formData.append('file', file);

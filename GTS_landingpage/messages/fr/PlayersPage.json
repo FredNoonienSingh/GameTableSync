@@ -15,10 +15,10 @@
       "cta": "Tester la démo 40K Battle Companion"
     },
     "companionTcg": {
-      "badge": "LIVE GAME COMPANION • TCG",
-      "title": "TCG MATCH COMPANION",
-      "description": "Compteur de vie 4 joueurs, matrice Commander Damage, chrono de ronde et minuteur de tournoi pour vos pods et Store Championships.",
-      "cta": "Tester la démo TCG Match Companion"
+      "badge": "COMPAGNON LIVE • MAGIC: THE GATHERING",
+      "title": "COMPAGNON MAGIC: THE GATHERING",
+      "description": "Compteur de points de vie Commander 4 joueurs & 1v1, matrice de dégâts de commandant, marqueurs poison et minuteur de ronde.",
+      "cta": "Tester le compagnon Magic: The Gathering"
     },
     "deckbuilderAndRoster": {
       "badge": "DECKBUILDER & NEWRECRUIT JSON",
@@ -46,7 +46,7 @@
     "freeForeverTag": "0,00 € À VIE",
     "title": "GRATUIT POUR LES JOUEURS À VIE – DANS TOUT L'UNIVERS",
     "description": "GameTableSync ne coûte pas un centime aux joueurs individuels — ni aujourd'hui, ni demain, ni au 41e Millénaire. Réservation de tables, Pickup Games, tournois, Deckbuilder, visionneuse NewRecruit JSON, Live Companions et profil ELO global restent gratuits pour toujours.",
-    "cta": "LANCER LA DÉMO LIVE"
+    "cta": "COMMENCER GRATUITEMENT"
   },
   "switcher": {
     "badge": "CHOIX DU SYSTÈME",
@@ -117,8 +117,8 @@
         "description": "Construisez et gérez vos propres decks, vérifiez leur légalité par format et joignez-les directement à vos tournois et défis."
       },
       "subIngame": {
-        "title": "LIVE TCG MATCH COMPANION",
-        "description": "Compteur de points de vie Commander 4 joueurs avec matrice Commander Damage, chrono de ronde et minuteur de tournoi pour MTG, Yu-Gi-Oh!, Pokémon et Leader TCG."
+        "title": "COMPAGNON LIVE MAGIC: THE GATHERING",
+        "description": "Compteur de vie Commander 4 joueurs et 1v1 pour Magic: The Gathering avec dégâts de commandant, minuteur et outils pour d'autres TCG."
       },
       "subDraft": {
         "title": "RÉSERVATION DE PODS & PARTIES PICKUP",

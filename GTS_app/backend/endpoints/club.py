@@ -9,6 +9,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from extensions import db, limiter
 from models import (
+    GameFormat,
     GameStatus,
     User,
     Club,
@@ -45,7 +46,13 @@ from storage import upload_stream_to_s3
 from .auth import ALLOWED_IMAGE_MIMES
 from services.discord import update_game_webhook
 from services.geocoding import geocode_address, geocode_query
+from urllib.parse import urlencode
 from services.totp import generate_qr_svg_bytes, generate_qr_svg_data_uri
+from services.posters import (
+    generate_poster_html,
+    generate_poster_svg_bytes,
+    generate_poster_svg_data_uri,
+)
 from .utils import (
     log,
     get_frontend_url,
@@ -63,23 +70,132 @@ clubs_bp = Blueprint("clubs", __name__)
 VALID_CATEGORIES = {c.value for c in ClubCategory}
 
 
+SUPPORTED_BILLING_LOCALES = ("de", "en", "fr", "pl")
+
+
+def _sanitize_billing_locale(raw_locale: str | None) -> str:
+    loc = (raw_locale or "de").strip().lower()
+    return loc if loc in SUPPORTED_BILLING_LOCALES else "de"
+
+
 def _is_stripe_mock_mode() -> bool:
     if is_demo_instance():
         return True
     return os.environ.get("STRIPE_MOCK_MODE", "true").strip().lower() in ("true", "1", "yes")
 
 
-def _init_stripe():
-    stripe.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
+def _is_stripe_tax_enabled() -> bool:
+    return os.environ.get("STRIPE_AUTOMATIC_TAX", "false").strip().lower() in ("true", "1", "yes")
+
+
+def _init_stripe() -> str:
+    api_key = (os.environ.get("STRIPE_SECRET_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError("STRIPE_SECRET_KEY is not configured in .env")
+    stripe.api_key = api_key
+    return api_key
+
+
+def _is_valid_stripe_price_id(value: str | None) -> bool:
+    if not value:
+        return False
+    cleaned = value.strip()
+    return cleaned.startswith("price_") and not cleaned.startswith("price_replace_me")
+
+
+def _resolve_stripe_price_id(
+    tier_key: str,
+    billing_cycle: str,
+    *,
+    extra_store: bool = False,
+) -> str | None:
+    """Resolve live Stripe Price ID for a tier + billing cycle.
+
+    Checks `.env` overrides first (so Test & Live Stripe accounts never collide in Git),
+    then falls back to `tiers.json`. Rejects placeholder `price_replace_me*` strings.
+    """
+    cycle = "yearly" if (billing_cycle or "").strip().lower() == "yearly" else "monthly"
+    cycle_upper = cycle.upper()
+    tier_upper = tier_key.upper()
+
+    if extra_store:
+        env_candidates = [
+            f"STRIPE_PRICE_{tier_upper}_EXTRA_STORE_{cycle_upper}",
+            f"STRIPE_PRICE_{tier_upper}_EXTRA_STORE",
+        ]
+    else:
+        env_candidates = [
+            f"STRIPE_PRICE_{tier_upper}_{cycle_upper}",
+            f"STRIPE_PRICE_{tier_upper}",
+        ]
+
+    for env_key in env_candidates:
+        val = (os.environ.get(env_key) or "").strip()
+        if _is_valid_stripe_price_id(val):
+            return val
+
+    tier_cfg = get_all_tiers().get(tier_key) or {}
+    if extra_store:
+        json_candidates = [
+            tier_cfg.get(f"stripe_additional_store_price_id_{cycle}"),
+            tier_cfg.get("stripe_additional_store_price_id"),
+        ]
+    else:
+        json_candidates = [
+            tier_cfg.get(f"stripe_price_id_{cycle}"),
+            tier_cfg.get("stripe_price_id"),
+        ]
+
+    for val in json_candidates:
+        if _is_valid_stripe_price_id(val):
+            return val.strip()
+
+    return None
+
+
+def _is_extra_store_price_id(price_id: str | None) -> bool:
+    if not price_id:
+        return False
+    for cycle in ("monthly", "yearly"):
+        resolved = _resolve_stripe_price_id(
+            LicenseTier.FORTRESS_OF_TERRA.value, cycle, extra_store=True
+        )
+        if resolved and resolved == price_id:
+            return True
+    return False
+
+
+def _resolve_tier_and_cycle_from_price_id(price_id: str | None) -> tuple[str | None, str | None]:
+    if not price_id:
+        return None, None
+    for tier_key in get_all_tiers().keys():
+        for cycle in ("monthly", "yearly"):
+            resolved = _resolve_stripe_price_id(tier_key, cycle, extra_store=False)
+            if resolved and resolved == price_id:
+                return tier_key, cycle
+    return None, None
 
 
 def _resolve_tier_from_price_id(price_id: str) -> str | None:
-    if not price_id:
+    tier_key, _ = _resolve_tier_and_cycle_from_price_id(price_id)
+    return tier_key
+
+
+def _extract_subscription_period_end(sub_obj: dict | None) -> datetime | None:
+    """Read current_period_end safely across classic & 2025-03-31+ Stripe API versions."""
+    if not sub_obj:
         return None
-    for tier_key, cfg in get_all_tiers().items():
-        if cfg.get("stripe_price_id") == price_id:
-            return tier_key
-    return None
+    raw_end = sub_obj.get("current_period_end")
+    if not raw_end:
+        items = (sub_obj.get("items") or {}).get("data") or []
+        if items and isinstance(items[0], dict):
+            raw_end = items[0].get("current_period_end")
+    if not raw_end:
+        return None
+    try:
+        return datetime.utcfromtimestamp(int(raw_end))
+    except (TypeError, ValueError):
+        return None
 
 
 def slugify(value: str) -> str:
@@ -452,32 +568,82 @@ def create_checkout_session():
         }), 201
 
     # --- B) LIVE STRIPE CHECKOUT ---
-    frontend_url = (os.environ.get("FRONTEND_URL") or "https://app.gametablesync.com").rstrip("/")
-    success_url = data.get("success_url") or f"{frontend_url}/billing/success?session_id={{CHECKOUT_SESSION_ID}}"
-    cancel_url = data.get("cancel_url") or f"{frontend_url}/billing/cancel"
+    frontend_url = (get_frontend_url() or "https://app.gametablesync.com").rstrip("/")
+    locale = _sanitize_billing_locale(data.get("locale"))
 
-    _init_stripe()
-    line_items = [{"price": tier_cfg["stripe_price_id"], "quantity": 1}]
-    if tier == LicenseTier.FORTRESS_OF_TERRA.value and extra_stores > 0:
-        addon_price_id = tier_cfg.get("stripe_additional_store_price_id")
-        if addon_price_id:
-            line_items.append({"price": addon_price_id, "quantity": extra_stores})
-
-    session = stripe.checkout.Session.create(
-        mode="subscription",
-        customer=user.stripe_customer_id or None,
-        customer_email=None if user.stripe_customer_id else user.email,
-        line_items=line_items,
-        success_url=success_url,
-        cancel_url=cancel_url,
-        metadata={
-            "gts_user_id": user.id,
-            "tier": tier,
-            "club_id": str(club_id) if club_id else "",
-            "billing_cycle": billing_cycle,
-            "extra_stores": str(extra_stores),
-        },
+    default_success_url = (
+        f"{frontend_url}/{locale}/club/licenses?checkout=success&session_id={{CHECKOUT_SESSION_ID}}"
     )
+    cancel_qs = f"tier={tier}&cycle={billing_cycle}&canceled=1"
+    if tier == LicenseTier.FORTRESS_OF_TERRA.value:
+        cancel_qs += f"&mode=multi_host&extra_stores={extra_stores}"
+    default_cancel_url = f"{frontend_url}/{locale}/license-checkout?{cancel_qs}"
+
+    success_url = data.get("success_url") or default_success_url
+    cancel_url = data.get("cancel_url") or default_cancel_url
+
+    base_price_id = _resolve_stripe_price_id(tier, billing_cycle, extra_store=False)
+    if not base_price_id:
+        return jsonify({
+            "msg": (
+                f"Stripe Price-ID für {tier_cfg.get('name', tier)} ({billing_cycle}) ist nicht konfiguriert. "
+                "Bitte STRIPE_PRICE_* in .env hinterlegen."
+            )
+        }), 503
+
+    line_items = [{"price": base_price_id, "quantity": 1}]
+    if tier == LicenseTier.FORTRESS_OF_TERRA.value and extra_stores > 0:
+        addon_price_id = _resolve_stripe_price_id(tier, billing_cycle, extra_store=True)
+        if not addon_price_id:
+            return jsonify({
+                "msg": (
+                    f"Stripe Price-ID für Zusatz-Store-Slots ({billing_cycle}) ist nicht konfiguriert. "
+                    "Bitte STRIPE_PRICE_TIER_4_EXTRA_STORE_* in .env hinterlegen."
+                )
+            }), 503
+        line_items.append({"price": addon_price_id, "quantity": extra_stores})
+
+    try:
+        _init_stripe()
+    except RuntimeError as exc:
+        return jsonify({"msg": str(exc)}), 503
+
+    checkout_metadata = {
+        "gts_user_id": str(user.id),
+        "tier": tier,
+        "club_id": str(club_id) if club_id else "",
+        "billing_cycle": billing_cycle,
+        "extra_stores": str(extra_stores),
+    }
+
+    session_kwargs: dict = {
+        "mode": "subscription",
+        "line_items": line_items,
+        "success_url": success_url,
+        "cancel_url": cancel_url,
+        "billing_address_collection": "required",
+        "tax_id_collection": {"enabled": True},
+        "allow_promotion_codes": True,
+        "metadata": checkout_metadata,
+        "subscription_data": {
+            "metadata": checkout_metadata,
+        },
+    }
+    if user.stripe_customer_id:
+        session_kwargs["customer"] = user.stripe_customer_id
+        session_kwargs["customer_update"] = {"address": "auto", "name": "auto"}
+    else:
+        session_kwargs["customer_email"] = user.email
+
+    if _is_stripe_tax_enabled():
+        session_kwargs["automatic_tax"] = {"enabled": True}
+
+    try:
+        session = stripe.checkout.Session.create(**session_kwargs)
+    except Exception as exc:
+        log(f"DEBUG [Stripe Checkout]: Error creating session - {exc}")
+        return jsonify({"msg": f"Stripe Checkout konnte nicht gestartet werden: {exc}"}), 502
+
     return jsonify({"checkout_url": session.url, "session_id": session.id, "mock": False}), 200
 
 
@@ -505,11 +671,76 @@ def upgrade_club_license(license_id):
             "msg": f"Ein Downgrade oder Wechsel auf dasselbe Tier ({target_cfg.get('name')}) ist nicht erlaubt. Nur Upgrades sind möglich."
         }), 400
 
+    new_extra_stores = (
+        max(0, int(data["extra_stores"] or 0))
+        if target_tier == LicenseTier.FORTRESS_OF_TERRA.value and "extra_stores" in data
+        else (lic.extra_stores or 0)
+    )
+
+    if not _is_stripe_mock_mode():
+        if lic.is_trial or lic.is_mock or not lic.stripe_subscription_id:
+            return jsonify({
+                "msg": "Für ein Upgrade einer Trial- oder manuellen Lizenz bitte eine neue Lizenz über den Stripe-Checkout abschließen."
+            }), 400
+
+        target_price_id = _resolve_stripe_price_id(target_tier, lic.billing_cycle, extra_store=False)
+        if not target_price_id:
+            return jsonify({
+                "msg": f"Stripe Price-ID für {target_cfg.get('name', target_tier)} ({lic.billing_cycle}) fehlt in .env."
+            }), 503
+
+        try:
+            _init_stripe()
+            sub = stripe.Subscription.retrieve(lic.stripe_subscription_id)
+            sub_items = (sub.get("items") or {}).get("data") or []
+            base_item = next(
+                (it for it in sub_items if not _is_extra_store_price_id((it.get("price") or {}).get("id"))),
+                sub_items[0] if sub_items else None,
+            )
+            if not base_item:
+                return jsonify({"msg": "Stripe-Abo-Position konnte nicht ermittelt werden."}), 400
+
+            modify_items = [{"id": base_item["id"], "price": target_price_id, "quantity": 1}]
+            if target_tier == LicenseTier.FORTRESS_OF_TERRA.value and new_extra_stores > 0:
+                addon_price_id = _resolve_stripe_price_id(
+                    target_tier, lic.billing_cycle, extra_store=True
+                )
+                if not addon_price_id:
+                    return jsonify({
+                        "msg": f"Stripe Price-ID für Zusatz-Store-Slots ({lic.billing_cycle}) fehlt in .env."
+                    }), 503
+                existing_addon = next(
+                    (it for it in sub_items if _is_extra_store_price_id((it.get("price") or {}).get("id"))),
+                    None,
+                )
+                if existing_addon:
+                    modify_items.append({"id": existing_addon["id"], "quantity": new_extra_stores})
+                else:
+                    modify_items.append({"price": addon_price_id, "quantity": new_extra_stores})
+
+            updated_sub = stripe.Subscription.modify(
+                lic.stripe_subscription_id,
+                items=modify_items,
+                proration_behavior="create_prorations",
+                metadata={
+                    "gts_user_id": str(user_id),
+                    "tier": target_tier,
+                    "billing_cycle": lic.billing_cycle,
+                    "extra_stores": str(new_extra_stores),
+                },
+            )
+            period_end = _extract_subscription_period_end(updated_sub)
+            if period_end:
+                lic.valid_until = period_end
+        except Exception as exc:
+            log(f"DEBUG [Stripe Upgrade]: Error modifying subscription {lic.stripe_subscription_id} - {exc}")
+            return jsonify({"msg": f"Stripe-Upgrade fehlgeschlagen: {exc}"}), 502
+
     lic.tier = target_tier
     lic.license_type = _resolve_license_type(target_tier)
     lic.included_stores = int(target_cfg.get("included_stores", 3 if target_tier == LicenseTier.FORTRESS_OF_TERRA.value else 1))
-    if target_tier == LicenseTier.FORTRESS_OF_TERRA.value and "extra_stores" in data:
-        lic.extra_stores = max(0, int(data["extra_stores"] or 0))
+    if target_tier == LicenseTier.FORTRESS_OF_TERRA.value:
+        lic.extra_stores = new_extra_stores
     lic.price_eur = _compute_license_price(target_cfg, lic.billing_cycle, lic.extra_stores)
 
     db.session.commit()
@@ -546,13 +777,111 @@ def add_extra_store_slot():
 
     tiers = get_all_tiers()
     tier_cfg = tiers[LicenseTier.FORTRESS_OF_TERRA.value]
+    new_extra_stores = (lic.extra_stores or 0) + count
 
-    lic.extra_stores = (lic.extra_stores or 0) + count
+    if not _is_stripe_mock_mode():
+        if lic.is_trial or lic.is_mock or not lic.stripe_subscription_id:
+            return jsonify({
+                "msg": "Zusatz-Store-Slots erfordern ein aktives Stripe-Abonnement."
+            }), 400
+
+        addon_price_id = _resolve_stripe_price_id(
+            LicenseTier.FORTRESS_OF_TERRA.value, lic.billing_cycle, extra_store=True
+        )
+        if not addon_price_id:
+            return jsonify({
+                "msg": f"Stripe Price-ID für Zusatz-Store-Slots ({lic.billing_cycle}) fehlt in .env."
+            }), 503
+
+        try:
+            _init_stripe()
+            sub = stripe.Subscription.retrieve(lic.stripe_subscription_id)
+            sub_items = (sub.get("items") or {}).get("data") or []
+            existing_addon = next(
+                (it for it in sub_items if _is_extra_store_price_id((it.get("price") or {}).get("id"))),
+                None,
+            )
+            if existing_addon:
+                modify_items = [{"id": existing_addon["id"], "quantity": new_extra_stores}]
+            else:
+                modify_items = [{"price": addon_price_id, "quantity": new_extra_stores}]
+
+            stripe.Subscription.modify(
+                lic.stripe_subscription_id,
+                items=modify_items,
+                proration_behavior="create_prorations",
+                metadata={
+                    "gts_user_id": str(user_id),
+                    "tier": lic.tier,
+                    "billing_cycle": lic.billing_cycle,
+                    "extra_stores": str(new_extra_stores),
+                },
+            )
+        except Exception as exc:
+            log(f"DEBUG [Stripe Add Slot]: Error modifying subscription {lic.stripe_subscription_id} - {exc}")
+            return jsonify({"msg": f"Stripe-Abrechnung für Zusatz-Slot fehlgeschlagen: {exc}"}), 502
+
+    lic.extra_stores = new_extra_stores
     lic.price_eur = _compute_license_price(tier_cfg, lic.billing_cycle, lic.extra_stores)
     db.session.commit()
 
     return jsonify({
         "msg": f"+{count} zusätzlicher Store-Slot erfolgreich freigeschaltet ({lic.max_allowed_stores} Stores gesamt)!",
+        "license": _serialize_license(lic, tiers),
+    }), 200
+
+
+@clubs_bp.route("/api/billing/licenses/<string:license_id>/auto-renew", methods=["PUT"])
+@jwt_required()
+def toggle_license_auto_renew(license_id):
+    """Enable or pause automatic renewal (`cancel_at_period_end`) for a subscription license."""
+    user_id = get_jwt_identity()
+    lic = db.session.get(ClubLicense, license_id)
+    if not lic or lic.owner_id != user_id:
+        return jsonify({"msg": "Lizenz nicht gefunden."}), 404
+
+    if lic.is_trial or not lic.stripe_subscription_id:
+        return jsonify({
+            "msg": "Automatische Verlängerung gilt nur für reguläre Stripe-Abonnements."
+        }), 400
+
+    if lic.status != LicenseStatus.ACTIVE.value:
+        return jsonify({
+            "msg": "Nur aktive Abonnements können geändert werden."
+        }), 400
+
+    data = request.get_json(silent=True) or {}
+    if "auto_renew" not in data:
+        return jsonify({"msg": "Parameter 'auto_renew' (true/false) fehlt."}), 400
+
+    enable_auto_renew = bool(data["auto_renew"])
+    cancel_at_end = not enable_auto_renew
+
+    if not _is_stripe_mock_mode():
+        try:
+            _init_stripe()
+            updated_sub = stripe.Subscription.modify(
+                lic.stripe_subscription_id,
+                cancel_at_period_end=cancel_at_end,
+            )
+            lic.cancel_at_period_end = bool(updated_sub.get("cancel_at_period_end", cancel_at_end))
+            period_end = _extract_subscription_period_end(updated_sub)
+            if period_end:
+                lic.valid_until = period_end
+        except Exception as exc:
+            log(f"DEBUG [Stripe Auto-Renew]: Error modifying subscription {lic.stripe_subscription_id} - {exc}")
+            return jsonify({"msg": f"Stripe-Aktualisierung fehlgeschlagen: {exc}"}), 502
+    else:
+        lic.cancel_at_period_end = cancel_at_end
+
+    db.session.commit()
+    tiers = get_all_tiers()
+    return jsonify({
+        "msg": (
+            "Automatische Verlängerung wieder aktiviert."
+            if not lic.cancel_at_period_end
+            else "Automatische Verlängerung pausiert — deine Lizenz bleibt bis zum Periodenende aktiv."
+        ),
         "license": _serialize_license(lic, tiers),
     }), 200
 
@@ -565,9 +894,10 @@ def create_customer_portal_session():
     if not user:
         return jsonify({"msg": "Benutzer nicht gefunden."}), 404
 
-    frontend_url = (os.environ.get("FRONTEND_URL") or "https://app.gametablesync.com").rstrip("/")
+    frontend_url = (get_frontend_url() or "https://app.gametablesync.com").rstrip("/")
     data = request.get_json(silent=True) or {}
-    return_url = data.get("return_url") or f"{frontend_url}/account/billing"
+    locale = _sanitize_billing_locale(data.get("locale"))
+    return_url = data.get("return_url") or f"{frontend_url}/{locale}/club/licenses"
 
     if _is_stripe_mock_mode():
         return jsonify({
@@ -579,8 +909,8 @@ def create_customer_portal_session():
     if not user.stripe_customer_id:
         return jsonify({"msg": "Kein aktives Stripe-Kundenkonto für diesen Account gefunden."}), 400
 
-    _init_stripe()
     try:
+        _init_stripe()
         portal_session = stripe.billing_portal.Session.create(
             customer=user.stripe_customer_id,
             return_url=return_url,
@@ -595,13 +925,18 @@ def create_customer_portal_session():
 def stripe_webhook():
     payload = request.get_data(as_text=False)
     sig_header = request.headers.get("Stripe-Signature")
-    webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET")
+    webhook_secret = (os.environ.get("STRIPE_WEBHOOK_SECRET") or "").strip()
 
     if not webhook_secret:
         log("⚠️ [Stripe Webhook]: STRIPE_WEBHOOK_SECRET missing in .env")
         return jsonify({"msg": "Webhook secret not configured"}), 500
 
-    _init_stripe()
+    try:
+        _init_stripe()
+    except RuntimeError as exc:
+        log(f"⚠️ [Stripe Webhook]: {exc}")
+        return jsonify({"msg": str(exc)}), 500
+
     try:
         event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
     except ValueError:
@@ -631,10 +966,14 @@ def stripe_webhook():
                     user.stripe_customer_id = customer_id
 
                 valid_until = datetime.utcnow() + timedelta(days=365 if billing_cycle == "yearly" else 32)
+                cancel_at_period_end = False
                 if subscription_id:
                     sub = stripe.Subscription.retrieve(subscription_id)
-                    if sub and sub.get("current_period_end"):
-                        valid_until = datetime.utcfromtimestamp(sub["current_period_end"])
+                    extracted_end = _extract_subscription_period_end(sub)
+                    if extracted_end:
+                        valid_until = extracted_end
+                    if sub:
+                        cancel_at_period_end = bool(sub.get("cancel_at_period_end", False))
 
                 tier_cfg = tiers.get(tier) or {}
                 included_stores = int(tier_cfg.get("included_stores", 3 if tier == LicenseTier.FORTRESS_OF_TERRA.value else 1))
@@ -658,6 +997,8 @@ def stripe_webhook():
                     existing_lic.billing_cycle = billing_cycle
                     existing_lic.price_eur = price_eur
                     existing_lic.is_mock = False
+                    existing_lic.is_trial = False
+                    existing_lic.cancel_at_period_end = cancel_at_period_end
                     existing_lic.stripe_subscription_id = subscription_id
                     existing_lic.stripe_checkout_session_id = session_id
                     existing_lic.valid_until = valid_until
@@ -672,6 +1013,8 @@ def stripe_webhook():
                         billing_cycle=billing_cycle,
                         price_eur=price_eur,
                         is_mock=False,
+                        is_trial=False,
+                        cancel_at_period_end=cancel_at_period_end,
                         stripe_subscription_id=subscription_id,
                         stripe_checkout_session_id=session_id,
                         issued_at=datetime.utcnow(),
@@ -690,17 +1033,35 @@ def stripe_webhook():
         elif event_type in ("customer.subscription.updated", "customer.subscription.created"):
             subscription_id = data_object.get("id")
             sub_status = data_object.get("status")
-            period_end = data_object.get("current_period_end")
+            period_end = _extract_subscription_period_end(data_object)
 
             lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
             if lic:
-                items = data_object.get("items", {}).get("data", [])
-                if items:
-                    new_price_id = items[0].get("price", {}).get("id")
-                    resolved_tier = _resolve_tier_from_price_id(new_price_id)
-                    if resolved_tier:
-                        lic.tier = resolved_tier
-                        lic.license_type = _resolve_license_type(resolved_tier)
+                items = (data_object.get("items") or {}).get("data") or []
+                for item in items:
+                    item_price_id = (item.get("price") or {}).get("id")
+                    if _is_extra_store_price_id(item_price_id):
+                        lic.extra_stores = max(0, int(item.get("quantity") or 0))
+                    else:
+                        resolved_tier, resolved_cycle = _resolve_tier_and_cycle_from_price_id(
+                            item_price_id
+                        )
+                        if resolved_tier:
+                            lic.tier = resolved_tier
+                            lic.license_type = _resolve_license_type(resolved_tier)
+                            tier_cfg = tiers.get(resolved_tier) or {}
+                            lic.included_stores = int(
+                                tier_cfg.get(
+                                    "included_stores",
+                                    3 if resolved_tier == LicenseTier.FORTRESS_OF_TERRA.value else 1,
+                                )
+                            )
+                        if resolved_cycle:
+                            lic.billing_cycle = resolved_cycle
+
+                tier_cfg = tiers.get(lic.tier) or {}
+                lic.price_eur = _compute_license_price(tier_cfg, lic.billing_cycle, lic.extra_stores)
+                lic.cancel_at_period_end = bool(data_object.get("cancel_at_period_end", False))
 
                 if sub_status in ("active", "trialing"):
                     lic.status = LicenseStatus.ACTIVE.value
@@ -710,7 +1071,7 @@ def stripe_webhook():
                     lic.status = LicenseStatus.CANCELED.value
 
                 if period_end:
-                    lic.valid_until = datetime.utcfromtimestamp(period_end)
+                    lic.valid_until = period_end
 
                 db.session.commit()
 
@@ -719,10 +1080,36 @@ def stripe_webhook():
             lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
             if lic:
                 lic.status = LicenseStatus.CANCELED.value
+                lic.cancel_at_period_end = False
                 db.session.commit()
 
+        elif event_type == "invoice.paid":
+            subscription_id = data_object.get("subscription") or (
+                (data_object.get("parent") or {}).get("subscription_details") or {}
+            ).get("subscription")
+            if subscription_id:
+                lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
+                if lic:
+                    lic.status = LicenseStatus.ACTIVE.value
+                    period_end = None
+                    lines = (data_object.get("lines") or {}).get("data") or []
+                    for ln in lines:
+                        ln_end = ((ln.get("period") or {}).get("end"))
+                        if ln_end:
+                            candidate = datetime.utcfromtimestamp(int(ln_end))
+                            if period_end is None or candidate > period_end:
+                                period_end = candidate
+                    if not period_end:
+                        sub = stripe.Subscription.retrieve(subscription_id)
+                        period_end = _extract_subscription_period_end(sub)
+                    if period_end:
+                        lic.valid_until = period_end
+                    db.session.commit()
+
         elif event_type == "invoice.payment_failed":
-            subscription_id = data_object.get("subscription")
+            subscription_id = data_object.get("subscription") or (
+                (data_object.get("parent") or {}).get("subscription_details") or {}
+            ).get("subscription")
             if subscription_id:
                 lic = ClubLicense.query.filter_by(stripe_subscription_id=subscription_id).first()
                 if lic:
@@ -1086,7 +1473,7 @@ def get_public_club_page(slug_or_id):
             "description": g.description,
             "creator_name": creators_by_id.get(g.created_by_id, "Spieler"),
             "players_count": g.participations.count() if g.participations is not None else 1,
-            "max_players": 4 if g.format_type == "2v2" else 2,
+            "max_players": 4 if g.format_type == GameFormat.TWO_VS_TWO.value else 2,
         }
         for g in upcoming_club_games
     ]
@@ -2036,7 +2423,7 @@ def ban_user_from_club(club_id):
             part = GamePlayer.query.filter_by(game_id=g.id, user_id=target_user.id).first()
             if part:
                 db.session.delete(part)
-                if g.status == "Matched":
+                if g.status == GameStatus.MATCHED.value:
                     g.status = "Open"
                     g.table_id = None
 
@@ -2679,8 +3066,97 @@ def review_club_time_off_request(club_id, request_id):
 
 
 # ==========================================
-# SHAREABLE QR CODES (STORE, TOURNAMENTS, CAMPAIGNS)
+# SHAREABLE QR CODES & PRINTABLE A4 POSTERS (STORE, TOURNAMENTS, CAMPAIGNS)
 # ==========================================
+
+def _resolve_qr_entity(kind: str, target: str, locale: str):
+    """Resolve and validate a verified GameTableSync entity for QR & poster generation."""
+    norm_kind = (kind or "").strip().lower()
+    norm_target = (target or "").strip()
+    norm_locale = (locale or "de").strip().lower()
+    if norm_locale not in ("de", "en", "fr", "pl"):
+        norm_locale = "de"
+
+    if norm_kind not in ("store", "tournament", "campaign") or not norm_target:
+        return None, (jsonify({"msg": "Ungültige QR-Code-Anfrage."}), 400)
+
+    def _as_uuid_str(val: str) -> str | None:
+        try:
+            return str(uuid.UUID(val))
+        except (ValueError, TypeError):
+            return None
+
+    base_url = get_frontend_url() or request.host_url.rstrip("/")
+
+    categories: list[str] = []
+
+    if norm_kind == "store":
+        club = Club.query.filter_by(slug=norm_target).first()
+        if not club:
+            target_uuid = _as_uuid_str(norm_target)
+            club = db.session.get(Club, target_uuid) if target_uuid else None
+        if not club:
+            return None, (jsonify({"msg": "Store oder Club nicht gefunden."}), 404)
+        title = club.name
+        store_name = club.name
+        headline = None
+        subtitle = None if getattr(club, "is_virtual", False) else (club.address_city or None)
+        safe_slug = club.slug
+        path = f"/{norm_locale}/s/{club.slug}"
+        raw_cats = [str(c).strip().lower() for c in (club.categories or []) if c]
+        if not raw_cats:
+            active_tables = club.tables.filter_by(is_active=True).all()
+            if any(t.supports_wargaming for t in active_tables):
+                raw_cats.append(ClubCategory.WARGAMING.value)
+            if any(t.supports_tcg for t in active_tables):
+                raw_cats.append(ClubCategory.TCG.value)
+            if any(t.supports_rpg for t in active_tables):
+                raw_cats.append(ClubCategory.RPG.value)
+        categories = [
+            cat.value
+            for cat in (ClubCategory.WARGAMING, ClubCategory.TCG, ClubCategory.RPG)
+            if cat.value in raw_cats
+        ]
+    elif norm_kind == "tournament":
+        target_uuid = _as_uuid_str(norm_target)
+        tourney = db.session.get(Tournament, target_uuid) if target_uuid else None
+        if not tourney:
+            return None, (jsonify({"msg": "Turnier nicht gefunden."}), 404)
+        host_club = db.session.get(Club, tourney.club_id) if tourney.club_id else None
+        title = tourney.name
+        headline = tourney.name
+        store_name = host_club.name if host_club else tourney.name
+        subtitle_parts = [p for p in (tourney.system, tourney.format_type) if p]
+        subtitle = " · ".join(subtitle_parts) or None
+        safe_slug = slugify(tourney.name) or tourney.id[:8]
+        path = f"/{norm_locale}/tournaments/{tourney.id}"
+    else:
+        target_uuid = _as_uuid_str(norm_target)
+        campaign = db.session.get(Campaign, target_uuid) if target_uuid else None
+        if not campaign:
+            return None, (jsonify({"msg": "Kampagne nicht gefunden."}), 404)
+        host_club = db.session.get(Club, campaign.club_id) if campaign.club_id else None
+        title = campaign.name
+        headline = campaign.name
+        store_name = host_club.name if host_club else campaign.name
+        subtitle_parts = [p for p in (campaign.system, campaign.campaign_type) if p]
+        subtitle = " · ".join(subtitle_parts) or None
+        safe_slug = slugify(campaign.name) or campaign.id[:8]
+        path = f"/{norm_locale}/campaigns/{campaign.id}"
+
+    return {
+        "kind": norm_kind,
+        "target": norm_target,
+        "locale": norm_locale,
+        "title": title,
+        "store_name": store_name,
+        "headline": headline,
+        "subtitle": subtitle,
+        "categories": categories,
+        "safe_slug": safe_slug,
+        "url": f"{base_url}{path}",
+    }, None
+
 
 @clubs_bp.route("/api/qr", methods=["GET"])
 @limiter.limit("60 per minute")
@@ -2691,58 +3167,18 @@ def generate_entity_qr_code():
     - kind=tournament -> /{locale}/tournaments/{tournament.id}
     - kind=campaign   -> /{locale}/campaigns/{campaign.id}
     """
-    kind = (request.args.get("kind") or "").strip().lower()
-    target = (request.args.get("target") or "").strip()
-    locale = (request.args.get("locale") or "de").strip().lower()
-    if locale not in ("de", "en", "fr", "pl"):
-        locale = "de"
+    entity, err = _resolve_qr_entity(
+        request.args.get("kind") or "",
+        request.args.get("target") or "",
+        request.args.get("locale") or "de",
+    )
+    if err:
+        return err
 
-    if kind not in ("store", "tournament", "campaign") or not target:
-        return jsonify({"msg": "Ungültige QR-Code-Anfrage."}), 400
-
-    base_url = get_frontend_url() or request.host_url.rstrip("/")
-    title = ""
-    safe_slug = ""
-    path = ""
-
-    def _as_uuid_str(val: str) -> str | None:
-        try:
-            return str(uuid.UUID(val))
-        except (ValueError, TypeError):
-            return None
-
-    if kind == "store":
-        club = Club.query.filter_by(slug=target).first()
-        if not club:
-            target_uuid = _as_uuid_str(target)
-            club = db.session.get(Club, target_uuid) if target_uuid else None
-        if not club:
-            return jsonify({"msg": "Store oder Club nicht gefunden."}), 404
-        title = club.name
-        safe_slug = club.slug
-        path = f"/{locale}/s/{club.slug}"
-    elif kind == "tournament":
-        target_uuid = _as_uuid_str(target)
-        tourney = db.session.get(Tournament, target_uuid) if target_uuid else None
-        if not tourney:
-            return jsonify({"msg": "Turnier nicht gefunden."}), 404
-        title = tourney.name
-        safe_slug = slugify(tourney.name) or tourney.id[:8]
-        path = f"/{locale}/tournaments/{tourney.id}"
-    else:
-        target_uuid = _as_uuid_str(target)
-        campaign = db.session.get(Campaign, target_uuid) if target_uuid else None
-        if not campaign:
-            return jsonify({"msg": "Kampagne nicht gefunden."}), 404
-        title = campaign.name
-        safe_slug = slugify(campaign.name) or campaign.id[:8]
-        path = f"/{locale}/campaigns/{campaign.id}"
-
-    full_url = f"{base_url}{path}"
-    filename_base = f"gts-{kind}-{safe_slug}"
+    filename_base = f"gts-{entity['kind']}-{entity['safe_slug']}"
 
     if (request.args.get("download") or "").strip().lower() == "svg":
-        svg_bytes = generate_qr_svg_bytes(full_url, box_size=10, border=3, embed_logo=True)
+        svg_bytes = generate_qr_svg_bytes(entity["url"], box_size=10, border=3, embed_logo=True)
         return Response(
             svg_bytes,
             mimetype="image/svg+xml",
@@ -2752,11 +3188,128 @@ def generate_entity_qr_code():
             },
         )
 
-    svg_data_uri = generate_qr_svg_data_uri(full_url, embed_logo=True)
+    svg_data_uri = generate_qr_svg_data_uri(entity["url"], embed_logo=True)
     return jsonify({
-        "kind": kind,
-        "title": title,
-        "url": full_url,
+        "kind": entity["kind"],
+        "title": entity["title"],
+        "url": entity["url"],
         "filename": filename_base,
         "svg_data_uri": svg_data_uri,
+    }), 200
+
+
+@clubs_bp.route("/api/qr/poster", methods=["GET"])
+@limiter.limit("60 per minute")
+def generate_entity_poster():
+    """
+    Generates a print-ready A4 vector poster (GTS logo & wordmark at top,
+    branded QR code in center, Store/Club name at bottom, dark-mode app
+    tactical grid background by default).
+
+    Query params:
+      - kind: store | tournament | campaign
+      - target: club slug/id, tournament id, or campaign id
+      - locale: de | en | fr | pl
+      - theme: dark (default — exact GTS dark-mode grid) | light
+      - format: json (default) | svg | html
+    """
+    entity, err = _resolve_qr_entity(
+        request.args.get("kind") or "",
+        request.args.get("target") or "",
+        request.args.get("locale") or "de",
+    )
+    if err:
+        return err
+
+    theme = (request.args.get("theme") or "dark").strip().lower()
+    if theme not in ("dark", "light"):
+        theme = "dark"
+    alt_theme = "light" if theme == "dark" else "dark"
+
+    fmt = (request.args.get("format") or "json").strip().lower()
+    if (request.args.get("download") or "").strip().lower() == "svg":
+        fmt = "svg"
+    if fmt not in ("json", "svg", "html"):
+        fmt = "json"
+
+    filename_base = f"gts-poster-{entity['kind']}-{entity['safe_slug']}-{theme}"
+
+    base_params = {
+        "kind": entity["kind"],
+        "target": entity["target"],
+        "locale": entity["locale"],
+        "theme": theme,
+    }
+    download_svg_url = f"/api/qr/poster?{urlencode({**base_params, 'format': 'svg'})}"
+    print_html_url = f"/api/qr/poster?{urlencode({**base_params, 'format': 'html'})}"
+    alt_html_url = f"/api/qr/poster?{urlencode({**base_params, 'theme': alt_theme, 'format': 'html'})}"
+
+    if fmt == "svg":
+        svg_bytes = generate_poster_svg_bytes(
+            entity["url"],
+            entity["store_name"],
+            kind=entity["kind"],
+            headline=entity["headline"],
+            subtitle=entity["subtitle"],
+            categories=entity["categories"],
+            locale=entity["locale"],
+            theme=theme,
+        )
+        return Response(
+            svg_bytes,
+            mimetype="image/svg+xml",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename_base}.svg"',
+                "Cache-Control": "public, max-age=300",
+            },
+        )
+
+    if fmt == "html":
+        svg_bytes = generate_poster_svg_bytes(
+            entity["url"],
+            entity["store_name"],
+            kind=entity["kind"],
+            headline=entity["headline"],
+            subtitle=entity["subtitle"],
+            categories=entity["categories"],
+            locale=entity["locale"],
+            theme=theme,
+        )
+        html_doc = generate_poster_html(
+            svg_bytes,
+            document_title=entity["store_name"],
+            locale=entity["locale"],
+            theme=theme,
+            download_svg_url=download_svg_url,
+            alternate_theme_url=alt_html_url,
+        )
+        return Response(
+            html_doc,
+            mimetype="text/html; charset=utf-8",
+            headers={"Cache-Control": "public, max-age=300"},
+        )
+
+    svg_data_uri = generate_poster_svg_data_uri(
+        entity["url"],
+        entity["store_name"],
+        kind=entity["kind"],
+        headline=entity["headline"],
+        subtitle=entity["subtitle"],
+        categories=entity["categories"],
+        locale=entity["locale"],
+        theme=theme,
+    )
+    return jsonify({
+        "kind": entity["kind"],
+        "title": entity["title"],
+        "store_name": entity["store_name"],
+        "headline": entity["headline"],
+        "subtitle": entity["subtitle"],
+        "categories": entity["categories"],
+        "url": entity["url"],
+        "filename": filename_base,
+        "theme": theme,
+        "svg_data_uri": svg_data_uri,
+        "download_svg_url": download_svg_url,
+        "print_html_url": print_html_url,
     }), 200

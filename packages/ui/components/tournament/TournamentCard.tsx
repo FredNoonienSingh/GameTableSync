@@ -462,16 +462,22 @@ export function TournamentCard({
         <Group gap={5} wrap="nowrap" className="gts-game-time gts-game-row-time-col">
           <IconClock size={14} />
           <span suppressHydrationWarning>
-            {startDate.toLocaleDateString(locale === 'de' ? 'de-DE' : 'en-GB', {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-            })}{' '}
+            {startDate.toLocaleDateString(
+              locale === 'de' ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'pl' ? 'pl-PL' : 'en-GB',
+              {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+              }
+            )}{' '}
             ·{' '}
-            {startDate.toLocaleTimeString(locale === 'de' ? 'de-DE' : 'en-GB', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
+            {startDate.toLocaleTimeString(
+              locale === 'de' ? 'de-DE' : locale === 'fr' ? 'fr-FR' : locale === 'pl' ? 'pl-PL' : 'en-GB',
+              {
+                hour: '2-digit',
+                minute: '2-digit',
+              }
+            )}
           </span>
         </Group>
 

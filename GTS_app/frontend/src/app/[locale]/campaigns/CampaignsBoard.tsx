@@ -31,7 +31,7 @@ import {
   type GameFilterValues,
   type UICampaign,
 } from '@gts/ui';
-import { GAME_SYSTEM_SUGGESTIONS } from '../../../components/club/ClubOfferingFields';
+import { GAME_SYSTEM_SUGGESTIONS } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
 
 export type CampaignsScope = 'upcoming' | 'live' | 'archive' | 'mine';

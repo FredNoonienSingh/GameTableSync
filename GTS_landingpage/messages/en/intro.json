@@ -12,7 +12,9 @@
       "days": "DAYS",
       "hours": "HRS",
       "minutes": "MIN",
-      "seconds": "SEC"
+      "seconds": "SEC",
+      "launchedBadge": "SYSTEM ONLINE",
+      "launchedTitle": "GAMETABLESYNC IS LIVE!"
     }
   },
   "split": {
@@ -20,7 +22,7 @@
     "title": "HOW BOTH SIDES WIN",
     "subtitle": "GameTableSync connects game stores, clubs, and tournament organizers directly with their players — in 4 languages.",
     "b2b": {
-      "badge": "B2B • STORES, CLUBS & TOS",
+      "badge": "STORES, CLUBS & TOS",
       "title": "FOR STORES & CLUBS",
       "subtitle": "Every tool for your venue floor, gaming tables, Discord server, and team in one command center.",
       "bullet1": "Custom Storefront (yourstore.gametablesync.com) with live split-view & private club mode",
@@ -32,7 +34,7 @@
       "cta": "Explore Store & Club Features"
     },
     "b2c": {
-      "badge": "B2C • PLAYER HUB",
+      "badge": "PLAYER HUB",
       "freeTag": "FOREVER €0.00",
       "title": "FOR PLAYERS & GROUPS",
       "subtitle": "From list building and table reservations to live match play — everything in one app.",

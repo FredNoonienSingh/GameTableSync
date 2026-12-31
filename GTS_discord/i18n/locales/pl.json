@@ -169,5 +169,17 @@
     "eyebrow": "GAMETABLESYNC JOURNAL • NOWY ARTYKUŁ",
     "read_cta": "Czytaj artykuł",
     "footer": "Blog GameTableSync • Więcej artykułów na gametablesync.com"
+  },
+  "permissions": {
+    "manage_roles": "Zarządzanie rolami",
+    "manage_channels": "Zarządzanie kanałami",
+    "manage_threads": "Zarządzanie wątkami",
+    "manage_webhooks": "Zarządzanie webhookami",
+    "move_members": "Przenoszenie członków",
+    "send_messages": "Wysyłanie wiadomości",
+    "send_messages_in_threads": "Wysyłanie wiadomości w wątkach",
+    "embed_links": "Zamieszczanie linków",
+    "read_message_history": "Czytanie historii czatu",
+    "manage_messages": "Zarządzanie wiadomościami"
   }
 }

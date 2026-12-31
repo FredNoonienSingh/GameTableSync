@@ -381,7 +381,7 @@ export default function PricingPage() {
                     <Text size="sm" c="gray.4" maw={560} mt={4}>
                       {t('multiStore.description', {
                         included: includedStores,
-                        price: formatEur(extraStoreMonthlyPrice, locale === 'de' ? '25 €' : '€25'),
+                        price: formatEur(extraStoreMonthlyPrice, '25 €'),
                       })}
                     </Text>
                   </div>
@@ -436,7 +436,7 @@ export default function PricingPage() {
                       </Text>
                       <Text size="xs" c="dimmed">
                         {t('multiStore.extraSubtitle', {
-                          price: formatEur(extraStoreMonthlyPrice, locale === 'de' ? '25 €' : '€25'),
+                          price: formatEur(extraStoreMonthlyPrice, '25 €'),
                           period: t('tier4.period'),
                         })}
                       </Text>

@@ -63,6 +63,7 @@ export interface PlayerFreePromiseBannerLabels {
 export interface PlayerHighlightsGridProps {
   demo40kHref?: string;
   demoMtgHref?: string;
+  hideHeader?: boolean;
   labels: PlayerHighlightsGridLabels;
 }
 
@@ -74,6 +75,7 @@ export interface PlayerFreePromiseBannerProps {
 export function PlayerHighlightsGrid({
   demo40kHref,
   demoMtgHref,
+  hideHeader = false,
   labels,
 }: PlayerHighlightsGridProps) {
   const highlights = [
@@ -102,17 +104,19 @@ export function PlayerHighlightsGrid({
   return (
     <Container size="xl" w="100%" pb={{ base: 24, md: 36 }} className="gts-landing-content-z">
       <Stack gap="xl">
-        <Stack align="center" ta="center" gap={6}>
-          <Badge variant="outline" size="md" color="cyan" className="brand-logo">
-            {labels.sectionBadge}
-          </Badge>
-          <Title order={2} className="brand-logo gts-army-title">
-            {labels.sectionTitle}
-          </Title>
-          <Text size="sm" maw={700} className="gts-text-secondary">
-            {labels.sectionSubtitle}
-          </Text>
-        </Stack>
+        {!hideHeader && (
+          <Stack align="center" ta="center" gap={6}>
+            <Badge variant="outline" size="md" color="cyan" className="brand-logo">
+              {labels.sectionBadge}
+            </Badge>
+            <Title order={2} className="brand-logo gts-army-title">
+              {labels.sectionTitle}
+            </Title>
+            <Text size="sm" maw={700} className="gts-text-secondary">
+              {labels.sectionSubtitle}
+            </Text>
+          </Stack>
+        )}
 
         {/* Prominent Live Game Companions Row with Interactive Demo Buttons */}
         {(labels.companion40k || labels.companionTcg) && (

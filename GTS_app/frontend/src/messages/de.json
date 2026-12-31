@@ -65,32 +65,32 @@
         "welcome": {
           "badge": "WILLKOMMEN",
           "title": "Willkommen im GameTableSync Command Hub!",
-          "description": "Dein Account ist startklar. Diese kurze 30-Sekunden-Tour zeigt dir die wichtigsten Bereiche für Matches, Turniere, Kampagnen, lokale Stores und deine Spielsystem-Studios."
+          "description": "Dein Account ist startklar. Hier ein kurzer Überblick über die wichtigsten Bereiche."
         },
         "dashboard": {
           "badge": "DASHBOARD",
           "title": "Dein Live-Feed & Rollen-Hub",
-          "description": "Hier findest du alle Ankündigungen, Events, Turniere, Kampagnen und Pickup Games deiner verbundenen Stores sowie dein Spieler-Hub, ELO-Ranglisten und Club-Aufgaben."
+          "description": "Neuigkeiten, Events, Turniere und offene Spiele deiner Stores auf einen Blick."
         },
         "games": {
           "badge": "PICKUP GAMES",
           "title": "Matches finden & Spieltische buchen",
-          "description": "Erstelle Spielsuchen für 24 Wargaming-, TCG- und RPG-Systeme (vor Ort oder online), tritt offenen Spielen bei und reserviere direkt freie Tische in verbundenen Stores."
+          "description": "Finde Mitspieler vor Ort oder online und reserviere direkt deinen Spieltisch."
         },
         "tournaments": {
           "badge": "ORGANIZED PLAY",
           "title": "Turniere & Kampagnen-Chroniken",
-          "description": "Nimm an Swiss-, K.O.- oder Liga-Turnieren teil, verfolge dein ELO-Rating und spiele narrative Kampagnen über alle 5 Archetypen inklusive illustriertem Kampagnen-Journal."
+          "description": "Spiele Turniere und Ligen, verfolge dein ELO und führe Kampagnen-Chroniken."
         },
         "locations": {
           "badge": "LOCATIONS",
           "title": "Vereine & Local Game Stores entdecken",
-          "description": "Suche nach Hobbyläden und Tabletop-Vereinen in deiner Nähe, tritt ihnen bei und verbinde ihre Feeds, Tische und Discord-Communitys direkt mit deinem Dashboard."
+          "description": "Entdecke Stores und Clubs in deiner Nähe und verbinde sie mit deinem Feed."
         },
         "account": {
           "badge": "ACCOUNT & STUDIOS",
           "title": "Deine Armeelisten, Decks, Charaktere & Discord",
-          "description": "Öffne hier dein Profil für das Necromunda- & Wargaming-Studio, den 7-System-TCG-Deckbuilder, das 6-System-RPG-Studio, NewRecruit-Imports sowie deine Discord-Verknüpfung."
+          "description": "Verwalte hier deine Armeelisten, Decks, Charaktere und deine Discord-Verknüpfung."
         }
       }
     }
@@ -229,7 +229,7 @@
     },
     "manager": {
       "headerTitle": "NARRATIVE KAMPAGNEN",
-      "headerSubtitle": "Erstelle und verwalte Wargaming- & RPG-Kampagnen für {name}. Sie erscheinen automatisch auf der öffentlichen Store-Seite und im Organized-Play-Bereich.",
+      "headerSubtitle": "Verwalte Wargaming- und RPG-Kampagnen für {name}.",
       "formTitle": "NEUE KAMPAGNE ERSTELLEN",
       "formSubtitle": "Für narrative Wargaming-Kampagnen (z.B. Crusade, Path to Glory) oder laufende RPG-Runden.",
       "nameLabel": "Kampagnen-Name",
@@ -612,12 +612,12 @@
     "defaultEarlyShift": "Frühschicht",
     "defaultLateShift": "Spätschicht",
     "rolesTitle": "STORE-ROLLEN",
-    "rolesSubtitle": "Definiere eigene Rollen-Labels für dein Team (z.B. Kasse 1, Inventar, Ladenhilfe). Sie erscheinen direkt im Rollen-Dropdown.",
+    "rolesSubtitle": "Eigene Rollen für dein Team (z. B. Kasse, Judge, Keymaster).",
     "rolePlaceholder": "z.B. Kasse 1, Inventar, Café...",
     "addRoleCta": "Rolle hinzufügen",
     "removeRoleTooltip": "Rolle entfernen",
     "templatesTitle": "SCHICHT-VORLAGEN",
-    "templatesSubtitle": "Erstelle wiederverwendbare Schichten (z.B. Frühschicht, Spätschicht) mit festen Zeiten und klicke sie zum Übernehmen an.",
+    "templatesSubtitle": "Wiederkehrende Standard-Schichten mit festen Zeiten.",
     "templateNameLabel": "Schichtname",
     "templateNamePlaceholder": "z.B. Frühschicht, Spätschicht",
     "startTimeLabel": "Von",
@@ -625,7 +625,7 @@
     "addTemplateCta": "Vorlage speichern",
     "removeTemplateTooltip": "Vorlage löschen",
     "schedulerTitle": "SCHICHTEN PER ZEITRAUM PLANEN",
-    "schedulerSubtitle": "Wähle Mitarbeiter, Schicht-Vorlage, Zeitraum (Von – Bis) und Wochentage, um mehrere Schichten auf einmal einzutragen.",
+    "schedulerSubtitle": "Trage wiederkehrende Schichten für einen Zeitraum auf einmal ein.",
     "employeeLabel": "Mitarbeiter",
     "employeePlaceholder": "Mitarbeiter wählen...",
     "templateSelectLabel": "Schicht-Vorlage",
@@ -660,25 +660,32 @@
     "normalRollPrefix": "Gewürfelt"
   },
   "QRCode": {
-    "openBtn": "QR-Code",
-    "openTooltip": "QR-Code erstellen & herunterladen",
-    "storeBtn": "Store-QR-Code",
-    "modalTitle": "QR-CODE TEILEN & DRUCKEN",
+    "openBtn": "QR & Poster",
+    "openTooltip": "QR-Code & Druck-Poster erstellen",
+    "storeBtn": "QR-Code & Poster",
+    "modalTitle": "QR-CODE & POSTER DRUCKEN",
     "kindStore": "Store & Club",
     "kindTournament": "Turnier",
     "kindCampaign": "Kampagne",
-    "scanHint": "Perfekt für Thekenaufsteller, Aushänge, Poster oder Flyer — Spieler landen nach dem Scan direkt auf der Seite.",
+    "scanHint": "Für Thekenaufsteller, Aushänge oder Flyer.",
     "copyLinkBtn": "Link kopieren",
     "copiedLabel": "Kopiert",
-    "downloadPngBtn": "PNG herunterladen (Druck)",
-    "downloadSvgBtn": "SVG herunterladen (Vektor)",
-    "loadError": "QR-Code konnte nicht geladen werden."
+    "downloadPngBtn": "PNG laden",
+    "downloadSvgBtn": "SVG laden",
+    "loadError": "QR-Code konnte nicht geladen werden.",
+    "modeQr": "QR-Code",
+    "modePoster": "Poster (A4)",
+    "posterThemeDark": "Dunkel",
+    "posterThemeLight": "Hell",
+    "posterHint": "Druckfertiges A4-Poster für deinen Laden.",
+    "openPrintHtmlBtn": "Drucken / PDF",
+    "downloadPosterSvgBtn": "Als SVG laden"
   },
   "BugReport": {
     "badge": "FEEDBACK & SUPPORT",
     "title": "FEHLER MELDEN & FEATURE-WÜNSCHE",
-    "descriptionUser": "Du hast einen Fehler entdeckt oder wünschst dir eine neue Funktion? Schick uns dein Feedback direkt an das GameTableSync-Team.",
-    "descriptionStore": "Problem im Store-Portal entdeckt oder eine Idee für neue Store-Features? Melde es direkt mit deinem Club-Kontext an unser Team.",
+    "descriptionUser": "Fehler gefunden oder Idee für ein neues Feature? Schreib uns direkt.",
+    "descriptionStore": "Problem im Store-Portal oder Feature-Wunsch? Melde es direkt an unser Team.",
     "typeBugTab": "Fehler melden",
     "typeFeatureTab": "Feature wünschen",
     "typeBugBadge": "Bug",
@@ -697,7 +704,7 @@
     "stepsPlaceholder": "1. Öffne ...\n2. Klicke auf ...\n3. Fehler erscheint",
     "featureBenefitLabel": "Anwendungsfall & Nutzen (optional)",
     "featureBenefitPlaceholder": "Warum wäre diese Funktion für dich oder deinen Club hilfreich?",
-    "diagnosticsHint": "Aktuelle Seite, Bildschirmgröße, Sprache und Plattform werden automatisch als Kontext angehängt.",
+    "diagnosticsHint": "Aktuelle Seite, Gerät und Sprache werden automatisch mitgesendet.",
     "submitBugBtn": "Bug-Report absenden",
     "submitFeatureBtn": "Feature-Wunsch absenden",
     "successTicketCreated": "Danke! Deine Meldung wurde erfolgreich übermittelt (Referenz #{number}).",
@@ -735,5 +742,44 @@
     "loginToJoinGame": "Anmelden, um diesem Spiel beizutreten",
     "actionSuccess": "Aktion erfolgreich ausgeführt.",
     "actionError": "Aktion fehlgeschlagen."
+  },
+  "AccountClubs": {
+    "eyebrow": "STORES & VEREINE",
+    "title": "MEINE CLUBS & STORES",
+    "searchPlaceholder": "Store oder Club suchen...",
+    "connectedSectionTitle": "VERBUNDENE STORES & VEREINSMITGLIEDSCHAFTEN ({count})",
+    "allSectionTitle": "ALLE STORES & CLUBS ({count})",
+    "empty": "Keine Stores oder Clubs gefunden.",
+    "statusMember": "Mitglied",
+    "statusConnected": "Verbunden",
+    "statusPending": "Anfrage offen",
+    "openPageBtn": "Zur Seite",
+    "openStoreBtn": "Store-Seite öffnen",
+    "privateBadge": "Privat",
+    "defaultClubDesc": "Vereinsseite (Mitgliederbereich)",
+    "defaultStoreDesc": "Offizielle Store-Seite",
+    "disconnectBtn": "Verbunden (Trennen)",
+    "withdrawRequestBtn": "Anfrage zurückziehen",
+    "requestJoinBtn": "Beitritt anfragen",
+    "connectStoreBtn": "Mit Store verbinden"
+  },
+  "Catalog": {
+    "loadingFactions": "Lade Fraktionen für {system}...",
+    "factionsHeading": "FRAKTIONEN",
+    "filterFactionPlaceholder": "Fraktion filtern...",
+    "unitsCount": "{count} EINHEITEN",
+    "subtitle": "Automatisch synchronisierte Einheitenprofile, Waffen & Punktekosten",
+    "filterAll": "Alle",
+    "filterUnits": "Einheiten",
+    "filterModels": "Modelle",
+    "filterUpgrades": "Upgrades",
+    "searchUnitPlaceholder": "Einheit oder Keyword suchen...",
+    "loadingDatasheets": "Lade Datenblätter...",
+    "noUnitsForFilter": "Keine Einheiten für diesen Filter gefunden."
+  },
+  "Leaderboard": {
+    "place1": "1. Platz",
+    "place2": "2. Platz",
+    "place3": "3. Platz"
   }
 }

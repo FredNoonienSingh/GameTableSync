@@ -605,7 +605,7 @@ def bot_toggle_game_join(game_id):
             game.table_id = free_tables[0].id
         game.status = "Matched"
 
-    player = GamePlayer(game_id=game.id, user_id=user.id, team="Team 2" if game.format_type == "2v2" else None)
+    player = GamePlayer(game_id=game.id, user_id=user.id, team="Team 2" if game.format_type == GameFormat.TWO_VS_TWO.value else None)
     db.session.add(player)
     if game.is_virtual and len(current_players) + 1 >= max_players:
         game.status = GameStatus.MATCHED.value

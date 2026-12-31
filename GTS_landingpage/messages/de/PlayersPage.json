@@ -15,10 +15,10 @@
       "cta": "40K Battle Companion Demo testen"
     },
     "companionTcg": {
-      "badge": "LIVE GAME COMPANION • TCG",
-      "title": "TCG MATCH COMPANION",
-      "description": "4-Spieler Life Counter, Commander Damage Matrix, Round Timer & Turnier-Timer für Commander-Pods, Weeklys und Store Championships.",
-      "cta": "TCG Match Companion Demo testen"
+      "badge": "LIVE GAME COMPANION • MAGIC: THE GATHERING",
+      "title": "MAGIC: THE GATHERING COMPANION",
+      "description": "4-Spieler-Commander & 1v1 Life Counter, Commander-Damage-Matrix, Giftmarken und Runden-Timer für Commander-Pods, Weeklys und Turniere.",
+      "cta": "Magic: The Gathering Companion testen"
     },
     "deckbuilderAndRoster": {
       "badge": "DECKBUILDER & NEWRECRUIT JSON",
@@ -46,7 +46,7 @@
     "freeForeverTag": "DAUERHAFT 0,00 €",
     "title": "FÜR SPIELER FÜR IMMER KOSTENLOS – IM GESAMTEN UNIVERSUM",
     "description": "GameTableSync kostet für einzelne Spieler keinen Cent – heute nicht, morgen nicht und auch im 41. Jahrtausend nicht. Tischbuchung, Pickup Games, Turniere, Deckbuilder, NewRecruit JSON Viewer, Live Companions und dein globales ELO-Profil bleiben auf ewig gratis.",
-    "cta": "LIVE-DEMO STARTEN"
+    "cta": "KOSTENLOS STARTEN"
   },
   "switcher": {
     "badge": "SYSTEM-WAHL",
@@ -117,8 +117,8 @@
         "description": "Baue und verwalte deine eigenen Decks, prüfe die Format-Legalität und hänge deine Deckliste direkt an Turniere und Challenges an."
       },
       "subIngame": {
-        "title": "LIVE TCG MATCH COMPANION",
-        "description": "4-Spieler-Commander Life Counter mit Commander-Damage-Matrix, Round Timer und Turnier-Timer sowie Companions für Yu-Gi-Oh!, Pokémon und Leader-TCGs."
+        "title": "MAGIC: THE GATHERING LIVE COMPANION",
+        "description": "4-Spieler-Commander & 1v1 Life Counter für Magic: The Gathering mit Commander-Damage-Matrix, Runden-Timer sowie weiteren TCG-Begleitern."
       },
       "subDraft": {
         "title": "POD-TISCHRESERVIERUNG & PICKUP-RUNDEN",

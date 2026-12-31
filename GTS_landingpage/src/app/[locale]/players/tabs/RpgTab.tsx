@@ -14,7 +14,6 @@ import {
   SubSection,
   RotatingD20Graphic,
   HexTilePathGraphic,
-  AnimatedContainerBackground
 } from '@gts/ui';
 
 export function RpgTab() {
@@ -22,7 +21,6 @@ export function RpgTab() {
 
   return (
     <>
-    <AnimatedContainerBackground/>
       <Section
         badge={t('chronicles.badge')}
         title={t('chronicles.title')}

@@ -184,6 +184,11 @@ def _ensure_club_columns():
         db.session.execute(
             db.text("ALTER TABLE bug_reports ADD COLUMN IF NOT EXISTS report_type VARCHAR(16) NOT NULL DEFAULT 'bug'")
         )
+        db.session.execute(
+            db.text(
+                "ALTER TABLE club_licenses ADD COLUMN IF NOT EXISTS cancel_at_period_end BOOLEAN NOT NULL DEFAULT FALSE"
+            )
+        )
         db.session.commit()
     except Exception as exc:
         db.session.rollback()

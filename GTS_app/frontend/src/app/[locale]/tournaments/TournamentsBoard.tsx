@@ -31,7 +31,7 @@ import {
   type GameFilterValues,
   type UITournament,
 } from '@gts/ui';
-import { GAME_SYSTEM_SUGGESTIONS } from '../../../components/club/ClubOfferingFields';
+import { GAME_SYSTEM_SUGGESTIONS } from '@gts/ui';
 import { useAuth } from '../../../context/AuthContext';
 
 export type TournamentsScope = 'upcoming' | 'live' | 'archive' | 'mine';
